@@ -6,9 +6,9 @@ const TOPICS = [
   ['binary-search', 'Binary Search', 14.6, 2], ['sliding-window', 'Sliding Window', 40, 2], ['linked-list', 'Linked List', 65.2, 2],
   ['trees', 'Trees', 40, 3],
   ['tries', 'Tries', 14.6, 4, 'Prefix Tree'], ['heap', 'Heap', 40, 4, 'Priority Queue'], ['backtracking', 'Backtracking', 72, 4],
-  ['graphs', 'Graphs', 57.5, 5], ['dp-1', '1-D DP', 86, 5],
-  ['intervals', 'Intervals', 12.2, 6], ['greedy', 'Greedy', 36.8, 6], ['advanced-graphs', 'Advanced Graphs', 58.6, 6], ['dp-2', '2-D DP', 73.8, 6], ['bits', 'Bit Manipulation', 90.4, 6],
-  ['math', 'Math & Geometry', 80.5, 7],
+  ['intervals', 'Intervals', 12.2, 5], ['greedy', 'Greedy', 36.8, 5], ['graphs', 'Graphs', 61.4, 5], ['dp-1', '1-D DP', 86, 5],
+  ['advanced-graphs', 'Advanced Graphs', 44.5, 6], ['dp-2', '2-D DP', 67, 6], ['bits', 'Bit Manipulation', 90.4, 6],
+  ['math', 'Math & Geometry', 79, 7],
 ];
 const LINES = ['arrays-hashing two-pointers', 'arrays-hashing stack', 'two-pointers binary-search', 'two-pointers sliding-window', 'two-pointers linked-list', 'binary-search trees', 'linked-list trees',
   'trees tries', 'trees heap', 'trees backtracking', 'backtracking graphs', 'backtracking dp-1', 'heap intervals', 'heap greedy', 'heap advanced-graphs', 'graphs advanced-graphs', 'graphs dp-2', 'dp-1 dp-2', 'dp-1 bits', 'dp-2 math', 'bits math'];

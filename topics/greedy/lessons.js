@@ -164,7 +164,7 @@ const LESSONS = [
     nums.sort()¤sort
     first, last = nums[0], nums[-1]
     best = last - first  # no border¤sort
-    for a, b in pairwise(nums):  # a goes up, b goes down
+    for a, b in pairwise(nums):  # a goes up, b down
         low = min(first + k, b - k)¤try
         high = max(a + k, last - k)¤try
         best = min(best, high - low)¤try
@@ -502,7 +502,7 @@ const LESSONS = [
             gap += nums[i]¤take
             i += 1¤take
         else:¤new
-            gap += gap  # a new coin, as large as the gap¤new
+            gap += gap  # a coin as large as the gap¤new
             added += 1¤new
     return added¤done`, jump: 'Next coin ⏭',
   run(add) {

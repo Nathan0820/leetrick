@@ -15,6 +15,7 @@ const SITES = [ // order = suggested order on the map; key = where each site kee
   { slug: 'dp-1', key: 'dp1-tricks', icon: '🪜' },
   { slug: 'intervals', key: 'iv-tricks', icon: '📅' },
   { slug: 'greedy', key: 'gr-tricks', icon: '🍬' },
+  { slug: 'dp-2', key: 'dp2-tricks', icon: '🧮' },
 ];
 const swap = (text, from, to, where) => { if (text.split(from).length !== 2) throw Error(`${where}: expected once: ${from}`); return text.replace(from, () => to); };
 const favicon = e => `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${e}</text></svg>">`;
