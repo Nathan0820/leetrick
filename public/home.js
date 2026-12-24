@@ -7,8 +7,8 @@ const TOPICS = [
   ['trees', 'Trees', 40, 3],
   ['tries', 'Tries', 14.6, 4, 'Prefix Tree'], ['heap', 'Heap', 40, 4, 'Priority Queue'], ['backtracking', 'Backtracking', 72, 4],
   ['intervals', 'Intervals', 12.2, 5], ['greedy', 'Greedy', 36.8, 5], ['graphs', 'Graphs', 61.4, 5], ['dp-1', '1-D DP', 86, 5],
-  ['advanced-graphs', 'Advanced Graphs', 41, 6], ['dp-2', '2-D DP', 67, 6], ['bits', 'Bit Manipulation', 90.4, 6],
-  ['math', 'Math & Geometry', 79, 7],
+  ['advanced-graphs', 'Advanced Graphs', 36.8, 6], ['dp-2', '2-D DP', 61.4, 6], ['bits', 'Bit Manipulation', 86, 6],
+  ['math', 'Math & Geometry', 73.7, 7],
 ];
 const LINES = ['arrays-hashing two-pointers', 'arrays-hashing stack', 'two-pointers binary-search', 'two-pointers sliding-window', 'two-pointers linked-list', 'binary-search trees', 'linked-list trees',
   'trees tries', 'trees heap', 'trees backtracking', 'backtracking graphs', 'backtracking dp-1', 'heap intervals', 'heap greedy', 'heap advanced-graphs', 'graphs advanced-graphs', 'graphs dp-2', 'dp-1 dp-2', 'dp-1 bits', 'dp-2 math', 'bits math'];
@@ -30,7 +30,7 @@ function map() {
   const lines = `<svg viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">${LINES.map(l => { const [a, b] = l.split(' ').map(k => at[k]), y = a[3] * 100 + 50, z = b[3] * 100 + 50, m = (y + z) / 2;
     return `<path class="${CH[a[0]] && CH[b[0]] ? 'on' : ''}" d="M${a[2]} ${y}C${a[2]} ${m} ${b[2]} ${m} ${b[2]} ${z}"/>`; }).join('')}</svg>`;
   const node = ([slug, name, x, y]) => { const s = stats[slug], c = CH[slug], pos = `--x:${x};--y:${y}`;
-    return s ? `<a class="node ${slug === here ? 'here' : ''}" href="${slug}/" style="${pos};--k:${c.color}"><span class="n">${roman(c.no)}.</span><span class="e">${c.emoji}</span><span class="name">${name}</span><span class="bar"><i style="width:${s.done / s.n * 100}%"></i></span>${s.done === s.n ? '<small class="tick"><span class="sr">all done</span><span aria-hidden="true">✓</span></small>' : `<small>${s.done ? `${s.done}/${s.n}` : `${s.n} new`}</small>`}</a>`
+    return s ? `<a class="node ${slug === here ? 'here' : ''} ${name.length > 14 ? 'long' : ''}" href="${slug}/" style="${pos};--k:${c.color}"><span class="n">${roman(c.no)}.</span><span class="e">${c.emoji}</span><span class="name">${name}</span><span class="bar"><i style="width:${s.done / s.n * 100}%"></i></span>${s.done === s.n ? '<small class="tick"><span class="sr">all done</span><span aria-hidden="true">✓</span></small>' : `<small>${s.done ? `${s.done}/${s.n}` : `${s.n} new`}</small>`}</a>`
       : `<div class="node" style="${pos}">${name}</div>`; };
   // Ready topics come first, so on a phone the dragon sits between them and the rest.
   const note = (css, html, cls = 'aside') => `<p class="pen ${cls}" style="${css}">${html}</p>`, now = stats[here];

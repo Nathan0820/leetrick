@@ -1,6 +1,6 @@
 # Leetrick 📜
 
-341 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
+363 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
 
 **Read it here: https://leetrick.vercel.app**
 
@@ -22,6 +22,7 @@
 | 🍬 Greedy | 22 |
 | 🧮 2-D DP | 22 |
 | 🗺️ Advanced Graphs | 22 |
+| 🔢 Bit Manipulation | 22 |
 
 Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Each chapter opens with a small game. Your progress is saved in your browser.
 
