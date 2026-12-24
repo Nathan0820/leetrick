@@ -1,6 +1,6 @@
 # Leetrick 📜
 
-122 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
+145 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
 
 **Read it here: https://leetrick.vercel.app**
 
@@ -12,6 +12,7 @@
 | 🍣 Sliding Window | 20 |
 | 🔍 Binary Search | 15 |
 | 🔗 Linked List | 22 |
+| 🌳 Trees | 23 |
 
 Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Each chapter opens with a small game. Your progress is saved in your browser.
 
