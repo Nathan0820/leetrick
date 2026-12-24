@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'let-it-sink': [7, 'One array, drawn twice', 'too small up here? Sink!', '🪨', 'Tested this in the well. The bucket has also sunk.'],
+  'worst-on-top': [6, 'The words, and the two we keep', 'the one who has to go stands at the door', '🙃', 'Turned the ranking of the choir around. I’m first now.'],
+  'ignore-the-ghosts': [15, 'The truth above, the rumors below', 'don’t dig. Check the top', '👻', 'There’s a ghost in the cellar. We don’t go down there, so it’s fine.'],
+  'move-the-border': [12, 'The ranking, cut in two', 'worst of the left meets best of the right', '🛂', 'Stood at the border for a day. I know everyone’s rank and nobody’s name.'],
+  'locked-and-ready': [4, 'The projects, locked and unlocked', 'first unlock, then pick the best', '🔓', 'The honey cupboard is locked. I’m saving up.'],
+  'free-and-busy': [9, 'The rooms, and who sits in them', 'free by number, busy by end time', '🛎️', 'The good room is always taken. By the abbot. For a nap.'],
+  'sweep-from-both-sides': [12, 'One sweep each way, then add', 'every border, one addition', '🧹', 'Brother Otto swept from the left, and I from the right. We met at the dust.'],
+  'pay-when-you-must': [8, 'The road, and the stations we passed', 'drive on, and regret it later', '⛽', 'My donkey also runs on regret.'],
+  'swap-out-the-worst': [6, 'Your courses and your calendar', 'say yes, then drop the longest', '🎓', 'Said yes to everything this week. Now I need this trick.'],
+  'best-tool-for-the-worst': [7, 'The roofs, with ladders and bricks', 'ladders for the highest, bricks for the rest', '🧗', 'The ladder is back. We don’t talk about the roof.'],
+  'fix-the-weakest': [9, 'The pairs, sorted by the weaker side', 'name the minimum, then max the sum', '⚓', 'In the tug of war, I was the minimum.'],
+  'biggest-gain-next': [2, 'Three classes, and who comes next', 'not who has least, but who gains most', '📈', 'One more pillow would raise my average a lot.'],
+  'most-urgent-first': [7, 'The events, and when we went', 'what ends first goes first', '🥧', 'The pie ends today. My duty is clear.'],
+  'invite-the-neighbors': [9, 'The table we never write down', 'your turn comes when the one before you is gone', '👋', 'Only invited the neighbors. They invited theirs. It took k steps.'],
+  'one-from-each': [10, 'One finger on every list', 'always move the smallest', '🪢', 'Needed a third hand for this one. Brother Anselm lent me his.'],
+  'add-or-swap': [9, 'The losses, and the sums that are left', 'add the next, or swap for the next', '🔀', 'Swapped my porridge for the next bowl. Then for the next.'],
+  'lowest-wall-first': [12, 'The walls, closing in', 'the lowest point decides the water', '🏰', 'It rained on my drawing. I now have real data.'],
+  'bench-the-last-one': [7, 'The string, letter by letter', 'use it, rest it, bring it back', '🛋️', 'I’m not lazy. I’m on the bench.'],
+  'glue-the-smallest': [4, 'The tree of glued sticks', 'short ones early, long ones late', '🪵', 'Glued two sticks and one sleeve.'],
+  'one-way-only': [1, 'The numbers, on their way down', 'go to one end, then only one way is left', '🧊', 'The stairs to the tower are like this, too. Up is a decision.'],
+  'play-it-backward': [9, 'The array, going back in time', 'the largest was written last', '⏪', 'Read this page from the end. It’s about a monk who gives back his soup.'],
+  'draw-the-skyline': [10, 'The city, seen from the front', 'stop at the edges, ask for the tallest', '🌆', 'Our skyline is one tower and a goat.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

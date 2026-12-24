@@ -5,7 +5,7 @@ const TOPICS = [
   ['two-pointers', 'Two Pointers', 40, 1], ['stack', 'Stack', 72, 1],
   ['binary-search', 'Binary Search', 14.6, 2], ['sliding-window', 'Sliding Window', 40, 2], ['linked-list', 'Linked List', 65.2, 2],
   ['trees', 'Trees', 40, 3],
-  ['tries', 'Tries', 12, 4], ['heap', 'Heap / Priority Queue', 40, 4], ['backtracking', 'Backtracking', 72, 4],
+  ['tries', 'Tries', 12, 4], ['heap', 'Heap', 40, 4, 'Priority Queue'], ['backtracking', 'Backtracking', 72, 4],
   ['graphs', 'Graphs', 61, 5], ['dp-1', '1-D DP', 84, 5],
   ['intervals', 'Intervals', 9, 6], ['greedy', 'Greedy', 29, 6], ['advanced-graphs', 'Advanced Graphs', 49.5, 6], ['dp-2', '2-D DP', 70, 6], ['bits', 'Bit Manipulation', 91, 6],
   ['math', 'Math & Geometry', 80.5, 7],
@@ -50,9 +50,9 @@ function find() {
   if (!words.length) { $('count').textContent = ''; $('found').innerHTML = ''; return; }
   // Whole numbers match problem numbers exactly; words match the start of any word.
   const hits = (text, w) => /^\d+$/.test(w) ? new RegExp(`(^|\\D)${w}(\\D|$)`).test(text) : text.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w));
-  const rank = t => { const own = `${t.name} ${t.clue} ${at[t.site][1]} ${t.lc[0]} ${t.lc[1]}`.toLowerCase(), more = t.more.map(m => m.join(' ')).join(' | ').toLowerCase();
+  const rank = t => { const own = `${t.name} ${t.clue} ${at[t.site][1]} ${at[t.site][4] || ''} ${t.lc[0]} ${t.lc[1]}`.toLowerCase(), more = t.more.map(m => m.join(' ')).join(' | ').toLowerCase();
     return words.every(w => hits(own, w)) ? 0 : words.every(w => hits(own + ' | ' + more, w)) ? 1 : 2; };
-  const basics = CLASSICS.filter(c => words.every(w => hits(`${c.name} ${c.clue} ${at[c.site][1]} ${c.lc[0]}`.toLowerCase(), w)));
+  const basics = CLASSICS.filter(c => words.every(w => hits(`${c.name} ${c.clue} ${at[c.site][1]} ${at[c.site][4] || ''} ${c.lc[0]}`.toLowerCase(), w)));
   const list = TRICKS.map(t => [rank(t), t]).filter(x => x[0] < 2).sort((a, b) => a[0] - b[0]);
   const n = list.length + basics.length;
   $('count').textContent = n ? `${n} ${n === 1 ? 'match' : 'matches'}` : 'Nothing matches. Try a shorter word, like “sum” or “longest”.';
