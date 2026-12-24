@@ -7,7 +7,7 @@ const TOPICS = [
   ['trees', 'Trees', 40, 3],
   ['tries', 'Tries', 14.6, 4, 'Prefix Tree'], ['heap', 'Heap', 40, 4, 'Priority Queue'], ['backtracking', 'Backtracking', 72, 4],
   ['graphs', 'Graphs', 57.5, 5], ['dp-1', '1-D DP', 86, 5],
-  ['intervals', 'Intervals', 14.6, 6], ['greedy', 'Greedy', 33, 6], ['advanced-graphs', 'Advanced Graphs', 49.5, 6], ['dp-2', '2-D DP', 70, 6], ['bits', 'Bit Manipulation', 91, 6],
+  ['intervals', 'Intervals', 12.2, 6], ['greedy', 'Greedy', 36.8, 6], ['advanced-graphs', 'Advanced Graphs', 58.6, 6], ['dp-2', '2-D DP', 73.8, 6], ['bits', 'Bit Manipulation', 90.4, 6],
   ['math', 'Math & Geometry', 80.5, 7],
 ];
 const LINES = ['arrays-hashing two-pointers', 'arrays-hashing stack', 'two-pointers binary-search', 'two-pointers sliding-window', 'two-pointers linked-list', 'binary-search trees', 'linked-list trees',

@@ -19,7 +19,7 @@ a.node{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 8
 .dragon{left:79.5%;top:226px;color:var(--red);text-align:center}.dragon span{display:block;font-size:60px;line-height:1.05;transform:scaleX(-1)}.dragon small{display:block;font-size:22px;color:var(--soft)}
 .road{left:28px;bottom:26px;color:var(--soft);font-size:23px!important;display:flex;gap:16px;align-items:center}.road span{font-size:62px;line-height:1}
 @media(max-width:1160px){.map{height:auto;display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;padding:22px 18px}.map>svg:first-child,.map .aside{display:none}.map>.pen{position:static}.node{position:relative;left:auto;top:auto;transform:none;flex:0 1 auto}a.node{flex:0 1 calc(50% - 8px);width:auto;min-height:72px}.dragon{flex:1 1 100%;margin:8px 0 2px}.dragon span{display:inline-block;font-size:34px;vertical-align:-6px;margin-right:8px}.road{margin-top:10px;flex:1 1 100%;justify-content:center}.road span{font-size:44px}}
-@media(max-width:620px){a.node{flex-basis:100%}.node{padding:7px 10px}.map .pen{white-space:normal}}
+@media(max-width:620px){.node.here::after{right:0}a.node{flex-basis:100%}.node{padding:7px 10px}.map .pen{white-space:normal}}
 /* finder */
 label{display:block;font-weight:700;margin:12px 0 8px}
 input[type=search]{width:min(100%,620px);min-height:52px;border:1.5px solid var(--line2);border-radius:2px;background:var(--pap);color:var(--ink);font:17.8px var(--body);padding:0 16px;appearance:none}input::placeholder{color:var(--faint);opacity:1}

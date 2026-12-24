@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'swap-two-neighbors': [1, 'The tasks, and what’s left over', 'swap two neighbors, and look what happens', '🔁', 'I swapped places with Otto at dinner. Now I sit by the window, and he sits by the soup.'],
+  'sort-by-the-difference': [1, 'The prices for each person, and the difference', 'who loses the least gives in', '⚖️', 'I always give in first. The abbot calls it a virtue. I call it a small difference.'],
+  'tallest-first': [4, 'The queue, from tall to small', 'who doesn’t disturb anyone comes last', '🦒', 'I stand behind the cook in church. I’ve never seen the altar.'],
+  'only-the-cuts-count': [1, 'The marbles, and what each cut costs', 'write down the sum first!', '🔪', 'We cut the bread fairly. Only the crumbs are still being discussed.'],
+  'try-every-border': [4, 'The small ones go up, the large ones go down', 'only n borders? Then try them all', '🚧', 'Half of us sing higher, half of us sing lower. Nobody sings the melody.'],
+  'as-long-as-it-helps': [5, 'The dishes, and the order that we serve them in', 'what does one more change?', '🍲', 'One more spoon of salt made it better. The one after that did not.'],
+  'only-the-climbs': [3, 'The towers, from left to right', 'up costs something, down is free', '🧗', 'Going down the bell tower is free. Unless you miss a step.'],
+  'only-the-largest-matters': [4, 'The largest project against all the rest', 'can the rest keep the big one apart?', '🐘', 'Two brothers may not sit together, because they giggle. I’m both of them.'],
+  'what-must-pass-through': [7, 'The machines, and what must cross each line', 'don’t plan the way. Find the bottleneck!', '🚿', 'Forty monks and one door. I know how long Mass takes to begin.'],
+  'collect-them-all': [5, 'The rolls, and the full rounds', 'all there? Then start again', '🃏', 'I own every saint’s picture except one. Everyone owns that one twice, but nobody tells me.'],
+  'the-middle-wins': [6, 'The ones, and where they meet', 'not the average. The middle one!', '📍', 'We meet at the middle cell. It’s mine. Nobody has asked me.'],
+  'once-from-each-side': [8, 'The grades, and the candies', 'two rules? Then walk twice', '🍭', 'I looked left and right before I took the candy. Not up. The abbot was up.'],
+  'go-backward': [3, 'The way from the target back to the start', 'from the back, there’s only one way', '⏪', 'I read the last page first. The monk did it. It was me.'],
+  'as-equal-as-possible': [6, 'The numbers, and how we cut them', 'leave the last one alone', '🍰', 'I cut the cake into equal pieces. Then I cut one more, to test the knife.'],
+  'the-first-one-decides': [3, 'The lights, before and after', 'begin where there’s no choice', '👈', 'There’s no choice for breakfast, either. Porridge is easy to decide.'],
+  'close-the-first-gap': [8, 'The coins, and how far they reach', 'a gap? Fill it with itself', '🪙', 'I can pay every amount up to three. Luckily, nobody has ever asked me for four.'],
+  'extend-before-you-start': [6, 'The numbers, and the runs they join', 'join first. Start only if you must', '🚂', 'I have started nine diets. I should have joined one.'],
+  'the-next-free-place': [3, 'The numbers, and their seats', 'taken? The next free one, please', '🪑', 'My chair was taken. So I took the next one. Now the whole choir is angry.'],
+  'fill-it-up': [5, 'The table, and what’s still missing', 'any solution? Then the simplest one', '🫗', 'I filled the first jug to the top, and then the next one. The last one stayed empty. It’s Otto’s.'],
+  'one-big-beats-all-small': [5, 'The bits, and how much they’re worth', 'the most expensive decision comes first', '👑', 'One abbot counts more than all of us together. He says so himself.'],
+  'swap-with-the-last-one': [7, 'The digits, and the last place of each one', 'first what I win, then what I lose', '🔃', 'I swapped my small apple for a big one. The big one had a worm. It’s small, too.'],
+  'remove-as-little-as-possible': [6, 'The digits, and their remainders', 'first the length, then the digits', '✂️', 'The barber should remove as little as possible. He heard “as much as possible”.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };
