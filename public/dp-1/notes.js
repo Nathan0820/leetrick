@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'turn-it-into-houses': [5, 'The street, and the best sum so far', 'a new problem? Look for an old one', '🏘️', 'I took one bun. The buns next to it were gone, too. I don’t know why.'],
+  'one-joker': [4, 'Two rows: before the joker, and after it', 'played or not: that’s all you must know', '🃏', 'I had one joker. I used it on Tuesday’s soup.'],
+  'hold-or-not': [5, 'The prices, and our two situations', 'draw the circles, then the arrows', '🤲', 'Bought a goat for 9, sold it for 4. I’ll read this page again.'],
+  'swapped-or-not': [9, 'Two arrays, and the price of both choices', 'one number for each choice', '🔀', 'Hugo and I swapped our shoes. Now four feet hurt.'],
+  'only-the-remainder': [4, 'Three boxes, one for each remainder', 'equal for the future? Then keep one', '➗', 'Eleven pies, three brothers. The remainder was me.'],
+  'start-at-the-end': [6, 'The questions, and the points from there on', 'if it blocks what’s ahead, start at the end', '🔚', 'I always read the end of a book first. This one ends well.'],
+  'days-not-tickets': [7, 'The calendar, and what we’ve paid', 'walk along the time, not along the things', '📅', 'A ticket for the bath house: thirty days. I went once.'],
+  'the-last-piece': [7, 'The array, and its last piece', 'only ask: how long is the last piece?', '🍞', 'The last piece of bread is always the best one. I checked it often.'],
+  'lowest-first': [3, 'Seven hills, and how many we can visit', 'find what always goes in one direction', '🏔️', 'I climbed the small hill first. And then I went home.'],
+  'only-the-lead': [7, 'The stones, and the lead of the player', 'their lead is my deficit', '♟️', 'I play against the cat. The cat plays perfectly. It also eats the stones.'],
+  'order-or-no-order': [4, 'The sums, and how many ways there are', 'sum outside: the order counts', '🪙', 'Soup, then bread. Or bread, then soup. That’s two dinners!'],
+  'subtract-the-last-time': [6, 'The letters, and how many texts there are', 'double it, minus what you had last time', '♻️', 'I wrote this joke on page 12 already. Please subtract it.'],
+  'the-ragged-edge': [6, 'Two kinds of edges, and the last piece', 'doesn’t fit? You’re missing a state', '🧩', 'I laid the kitchen floor myself. The edge is still ragged.'],
+  'best-and-how-many': [9, 'The best length, and how many ways', 'longer: take over. Equal: add', '👯', 'I know the longest prayer. There are two of them. I sleep in both.'],
+  'what-does-the-new-one-add': [4, 'The letters, and the two sums', 'don’t count the pieces, count the change', '➕', 'A new brother came today. He added one chair, and a lot of noise.'],
+  'a-running-count': [8, 'The string, and the range behind us', 'one comes in, one goes out', '🪟', 'I count the sheep as they pass the window. I’ve never seen the last one.'],
+  'ask-the-dictionary': [3, 'The numbers, and who came before them', 'you know what you need? Then ask', '📒', 'I looked for my glasses for an hour. I should have asked my nose.'],
+  'shift-the-whole-row': [3, 'The old row, the shifted one, and both', 'one shift adds x to all the sums', '🎚️', 'We all moved one seat to the right. Otto is now on the floor.'],
+  'jump-in-powers-of-two': [13, 'A table for the jump, and one for the result', 'don’t walk n steps, double them', '🚀', 'I take the stairs two at a time. Then four. Then the doctor came.'],
+  'leave-a-trail': [7, 'The sizes, and the footprints', 'only remember who came before you', '🥾', 'Followed the crumbs to the thief. It was a long way back to my own bed.'],
+  'grow-from-the-middle': [6, 'A palindrome, and the cuts up to its end', 'start in the middle, and let it grow', '🎈', '“Otto” is a palindrome. He tells everybody. Forward and backward.'],
+  'digit-by-digit': [6, 'The digits of n, and our own ones', 'smaller here? Then the rest is free', '🔢', 'I counted to a billion today. I began with the big blocks.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

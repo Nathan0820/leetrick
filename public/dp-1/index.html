@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>1-D DP tricks</title>
+<meta name="description" content="An interactive course on 22 advanced one-dimensional dynamic programming tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a game about jam at midnight. Also: state machine DP, knapsack, counting DP, digit DP, bitset, matrix power, stone game, algorithm visualizer, LeetCode tutor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪜</text></svg>">
+<style>
+/* the jam cellar */
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px;width:min(100%,400px);margin:auto}
+.shelf .jar{display:grid;place-content:center;justify-items:center;gap:3px;min-height:92px;padding:6px 0;background:var(--up);border:1.25px solid var(--line2);border-bottom:5px solid var(--ink);border-radius:2px;box-shadow:none;color:var(--ink);opacity:1;font:700 15px/1.2 var(--body)}
+.shelf .jar span{font-size:22px;line-height:1.1}.shelf .jar b{font-size:20px;line-height:1.1}.shelf .jar small{font:400 14px/1.2 var(--body);white-space:nowrap}
+.shelf .jar.can{outline:2.5px solid var(--green);outline-offset:-2px}.shelf .jar.got{background:var(--mid)}.shelf .jar.won{background:var(--t)}.shelf .jar.asleep{background:var(--dim)}.shelf .jar.past{border-style:dashed;border-bottom-style:solid}
+.table .left{text-align:center;margin:16px 0 0}.gamebar button:disabled .candles{opacity:.6}
+/* hills, and little boards */
+.peaks{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:6px;justify-content:center;align-items:end;height:130px}.peaks i{display:grid;align-content:start;justify-content:center;border:1.25px solid var(--ink);border-bottom-width:3px;border-radius:14px 14px 0 0;background:var(--up);font:700 15px/22px var(--mono)}.peaks .now{background:var(--mid)}.peaks .a{background:var(--lo)}.peaks .hit{background:var(--t)}.peaks .dim{background:var(--dim)}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;min-height:112px}.pics>div{width:86px;text-align:center}.pics small{display:block;margin-top:6px;font-size:15px}.pics em{align-self:center}
+.rowwrap + .rowwrap,.rowwrap + .lab,.peaks + .rowwrap,.grid + .lab{margin-top:12px}.rowwrap + .facts{margin-top:14px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
+</style></head><body>
+<main id="app"><section class="band"><h1>Midnight jam</h1><p>Loading 22 tricks…</p></section></main>
+<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="book.js"></script><script src="app.js"></script>
+</body></html>

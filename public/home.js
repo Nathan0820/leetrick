@@ -6,7 +6,7 @@ const TOPICS = [
   ['binary-search', 'Binary Search', 14.6, 2], ['sliding-window', 'Sliding Window', 40, 2], ['linked-list', 'Linked List', 65.2, 2],
   ['trees', 'Trees', 40, 3],
   ['tries', 'Tries', 14.6, 4, 'Prefix Tree'], ['heap', 'Heap', 40, 4, 'Priority Queue'], ['backtracking', 'Backtracking', 72, 4],
-  ['graphs', 'Graphs', 61, 5], ['dp-1', '1-D DP', 84, 5],
+  ['graphs', 'Graphs', 57.5, 5], ['dp-1', '1-D DP', 86, 5],
   ['intervals', 'Intervals', 9, 6], ['greedy', 'Greedy', 29, 6], ['advanced-graphs', 'Advanced Graphs', 49.5, 6], ['dp-2', '2-D DP', 70, 6], ['bits', 'Bit Manipulation', 91, 6],
   ['math', 'Math & Geometry', 80.5, 7],
 ];
