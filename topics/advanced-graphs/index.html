@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Advanced graph tricks</title>
+<meta name="claude:search" content="An interactive course on 22 advanced graph tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving graphs, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a game about bridges. Also: Dijkstra, Floyd–Warshall, Kruskal, minimum spanning tree, union-find, Tarjan bridges, Euler path, de Bruijn, algorithm visualizer, LeetCode tutor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+<style>
+/* every bridge once */
+.town{position:relative;width:264px;height:244px;margin:auto}.town svg{position:absolute;inset:0;width:100%;height:100%}.town path{stroke:var(--ink);stroke-width:5;stroke-linecap:round}.town .used{stroke:var(--line2);stroke-width:2;stroke-dasharray:4 6}.town .won{stroke:var(--green)}
+.town b{position:absolute;transform:translate(-50%,-50%);display:grid;place-content:center;width:25px;height:25px;border:1.25px solid var(--ink);border-radius:50%;background:var(--up);font:700 14px/1 var(--mono)}
+.town .place{position:absolute;transform:translate(-50%,-50%);display:grid;place-content:center;width:50px;min-height:50px;padding:0;background:var(--up);border:1.5px solid var(--ink);border-radius:50%;box-shadow:none;color:var(--ink);opacity:1;font-size:25px;line-height:1}.town .can{outline:2.5px solid var(--green);outline-offset:-3px}.town .me{background:var(--mid)}.town .place.won{background:var(--t)}
+.table .left{text-align:center;margin:14px 0 0}.gamebar button:disabled .candles{opacity:.6}
+/* graphs: a field of 264 px that fits on every phone, and is larger on a big screen */
+.net{position:relative;width:264px;margin:auto}.net svg{position:absolute;inset:0;width:100%;height:100%}.net path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.net path.hot{stroke:#a5301e;stroke-width:3}.net path.good{stroke:var(--green);stroke-width:2.4}.net path.soft{stroke:var(--line2);stroke-dasharray:4 5}.net path.bad{stroke:#a5301e;stroke-width:2.2;stroke-dasharray:7 4}
+.net .cell{position:absolute;transform:translate(-50%,-50%);width:36px;min-height:36px;border-radius:50%;font-size:16px}.net .cell.sq{border-radius:5px}.net .cell.off,.net .cell.bad{text-decoration:none}
+.net small,.net em{position:absolute;white-space:nowrap;font:700 13px/16px var(--body);color:var(--soft);background:var(--up);padding:0 3px;border-radius:3px}.net small{transform:translateX(-50%)}.net em{transform:translate(-50%,-50%);color:var(--ink);font-family:var(--mono)}
+.net .box{position:absolute;border:1.5px dashed var(--line2);border-radius:6px;font:italic 400 13px/1 var(--body);color:var(--soft);text-align:center}.net .box{padding-top:3px}
+.cell.wall{background:var(--ink)}.lab + .net,.net + .facts{margin-top:4px}
+@media(min-width:481px){.net,.town{zoom:1.2}}
+.cell.hd{background:none;border-color:transparent;color:var(--soft)}.net + .lab,.grid + .lab,.net + .rowwrap{margin-top:12px}.rowwrap + .rowwrap{margin-top:8px}.rowwrap + .facts,.grid + .facts{margin-top:14px}
+#view:has(.op){gap:8px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
+</style></head><body>
+<main id="app"><section class="band"><h1>Every bridge once</h1><p>Loading 22 tricks…</p></section></main>
+<script src="lessons.js"></script><script src="notes.js"></script><script src="book.js"></script><script src="app.js"></script>
+</body></html>
