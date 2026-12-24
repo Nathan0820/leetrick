@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'name-the-islands': [25, 'The map, with a name for each island', 'measure once, then only ask', '🏷️', 'I named two islands today: Hugo and Otto. Otto is the bigger one.'],
+  'zoom-in': [7, 'The cells, and the same thing up close', 'don’t change the search, change the map', '🔬', 'I looked at this page through a glass. So many crumbs.'],
+  'grow-until-you-touch': [21, 'Two islands, and the water in between', 'start everywhere at once', '🌉', 'The bridge at our river took nine years. BFS would have been faster.'],
+  'the-place-isnt-enough': [12, 'One building with two floors', 'ask what you must know to go on', '🔨', 'Brother Anselm has no hammer left. Brother Anselm also has no door left.'],
+  'keys-in-your-pocket': [17, 'The same corridor, once for each pocket', 'new key, new world', '🗝️', 'I carry eleven keys. I remember what three of them are for.'],
+  'free-rides-first': [13, 'The arrows, and what’s finished', 'free to the front, paid to the back', '🎢', 'At our table, whoever pays nothing sits in front. Guess where I sit.'],
+  'dig-from-both-sides': [11, 'Two teams, and the positions they reach', 'two small circles beat a big one', '⛏️', 'This time the two tunnels met. We celebrated in the middle.'],
+  'the-bus-is-a-node': [12, 'Buses as squares, and stops as circles', 'a group needs a center, not all the pairs', '🚌', 'I asked the abbot what a bus is. He said: a very long donkey.'],
+  'use-the-shortcut-once': [8, 'Eight places, and the jumps between them', 'use it once, then throw it away', '🐇', 'There’s a hole in the garden wall. I used it once. Then the cook found it.'],
+  'walk-the-arrows-backward': [8, 'Six nodes, and the arrows we still have to check', 'start where everything ends', '🔄', 'To find the kitchen, I follow the crumbs backward.'],
+  'the-last-one-decides': [13, 'The courses, and the calendar below', 'wait for the slowest one', '⏰', 'Dinner starts when Brother Otto sits down. Dinner never starts early.'],
+  'sort-the-boxes-too': [18, 'Three boxes, and the arrows between them', 'sort twice: things and boxes', '📦', 'I sorted the library by box. Now I can’t find the box with the list.'],
+  'what-lies-on-top': [9, 'The picture, and which color lies on which', 'draw the graph yourself', '🖼️', 'Under this page, there’s another page. Under that one, there’s jam.'],
+  'leave-a-timestamp': [10, 'Each node, and the time when we were there', 'one clock is enough', '🕰️', 'Walked around the yard until I saw my own footprints. 212 steps.'],
+  'the-round-table': [16, 'Who wants to sit next to whom', 'a pair leaves two seats open', '🍽️', 'Nobody pointed at me. So I sit next to the soup.'],
+  'carry-the-ratio': [5, 'Who is how many times whom', 'one unit for the whole group', '⚖️', 'One loaf is worth two fish. One fish is worth nothing after a week.'],
+  'rows-meet-columns': [10, 'The stones, and the lines that they connect', 'the stone is the edge', '🪨', 'Carried five stones out of the field. The field has more ideas than I do.'],
+  'rewind-time': [25, 'The wall, and what the roof still holds', 'can’t take apart? Play it backward', '⏪', 'I read my diary backward. In the end, I was young and had no debts.'],
+  'forget-the-meeting': [16, 'Six people, and who knows the secret', 'no secret, no memory', '🤫', 'I know a secret about page 40. I mustn’t write it down here.'],
+  'count-the-rings': [14, 'Four sofas, and four couples', 'couples minus groups', '💑', 'We have no couples here. But we do have two brothers who share a sock.'],
+  'the-opposite-side': [10, 'Four people, and the lines between enemies', 'my enemy’s enemy is in my team', '⚔️', 'Brother Hugo and I don’t speak. The cat carries the letters.'],
+  'two-suspects': [17, 'The arrows, and our two suspects', 'list the cases, then test one', '🕵️', 'The cheese is gone. Suspects: Otto, and me. I’ve tested Otto. It wasn’t him.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };
