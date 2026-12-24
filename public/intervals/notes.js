@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'the-tie-decides': [1, 'Five intervals, sorted by their start', 'equal? Then you decide who goes first', '⚖️', 'Otto and I sat down at the same time. The longer one covered the bench.'],
+  'two-nails': [10, 'The intervals, and the nails below them', 'the end is the best place for a nail', '🔨', 'I put the nail as late as possible. The picture fell down in time.'],
+  'cover-the-line': [8, 'The clips, and how far the film is finished', 'who begins in time and gets the furthest?', '🎬', 'I joined four short naps into one long one. The abbot joined in, too. Loudly.'],
+  'grow-until-it-closes': [8, 'The string, and the place of each letter', 'every new letter may move the end', '🧶', 'I only wanted to pull one thread. Now I have no sleeve.'],
+  'everything-is-an-interval': [5, 'Each number is an interval', 'first the blocks, then the borders', '🔤', 'I found my first shoe at place 0, and the second one at place 97. So the whole room is one block.'],
+  'the-furthest-end': [3, 'The meetings, and the holes in between', 'don’t count the days, count the holes', '🕳️', 'My calendar has three holes. The mouse made two of them.'],
+  'three-are-enough': [7, 'The day, and its five holes', 'two are forbidden? Then remember three', '🛋️', 'I moved my nap to the afternoon. Now both halves of the day are free.'],
+  'the-best-one-thats-over': [6, 'The events, and the best one that’s over', 'what’s over stays over', '🏆', 'The best feast is always the one that’s over. No dishes left.'],
+  'start-at-an-edge': [11, 'The white tiles, and the carpet', 'push it, until it hits an edge', '🪄', 'The carpet hides the stain best if it begins exactly at the stain.'],
+  'plus-one-minus-one': [9, 'The bookings, and how many there are at once', 'stand at the door and count', '🚪', 'I counted at the door: nine in, eight out. Someone’s still in the pantry.'],
+  'cut-at-every-edge': [4, 'The paint, and the result below it', 'cut where anything happens', '🎨', 'Red and blue make purple. Purple and my sleeve make trouble.'],
+  'begun-minus-ended': [7, 'The flowers, and their torn-off ends', 'begun, minus ended, is active', '🌷', 'I’ve begun nine books and ended two. So seven are in bloom.'],
+  'ask-each-target': [6, 'The possible sums, and what they cost', 'ask each answer how much it costs', '🎯', 'Nobody could agree on a dinner. So I asked each dinner instead.'],
+  'around-the-corner': [8, 'The turns that each number likes', 'around the corner? Then two pieces', '🎡', 'I turned the table until the soup stood in front of me. It took three turns.'],
+  'only-when-you-need-it': [12, 'The numbers, and the queries that we need', 'take the next one only if you must', '🧯', 'I do my work only when it’s needed. The abbot calls that something else.'],
+  'keep-the-overlaps': [9, 'The bookings, and the parts taken twice', 'larger start, smaller end', '📚', 'Two brothers fit into this bath. We’ve tried three. Once.'],
+  'one-list-of-edges': [8, 'What’s inside, and the list of edges', 'odd: inside. Even: outside', '📐', 'I counted the doors on my way: five. So I must be inside. But inside of what?'],
+  'only-the-ends-know': [10, 'The numbers, and the intervals they form', 'only the two ends must know each other', '🪢', 'The two ends of our dinner table can’t hear each other. That’s why there’s peace.'],
+  'jump-over-the-paint': [8, 'Four days of painting, and the signs', 'leave a sign for whoever comes next', '🖌️', 'A sign on page 9 says: go on at page 30. Somebody spilled the soup.'],
+  'look-from-one-side': [5, 'The sheet, and the shadows on its edge', 'two dimensions? Look from one side', '🔦', 'From the side, the cook looks quite thin. From above, too. Only from the front, he doesn’t.'],
+  'sweep-the-plane': [8, 'The rectangles, cut into strips', 'cut it into strips, and fill each one', '🧹', 'I sweep the yard in strips. Then the wind sweeps it back in circles.'],
+  'corners-cancel': [4, 'The pieces, and the corners that are left', 'what comes in pairs disappears', '🧩', 'Everything here disappears in pairs. Except for socks.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

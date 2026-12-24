@@ -1,6 +1,6 @@
 # Leetrick 📜
 
-253 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
+275 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
 
 **Read it here: https://leetrick.vercel.app**
 
@@ -18,6 +18,7 @@
 | 🔤 Tries | 20 |
 | 🕸️ Graphs | 22 |
 | 🪜 1-D DP | 22 |
+| 📅 Intervals | 22 |
 
 Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Each chapter opens with a small game. Your progress is saved in your browser.
 

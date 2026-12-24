@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Interval tricks</title>
+<meta name="claude:search" content="An interactive course on 22 advanced interval tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a game about guests and one bed. Also: merge intervals, sweep line, difference array, greedy by end, meeting rooms, calendar, rectangles, algorithm visualizer, LeetCode tutor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+<style>
+/* one bed, eight guests */
+.inn{position:relative;width:min(100%,520px);margin:auto;display:grid;gap:4px}
+.inn .guest{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;min-height:44px;padding:0;background:repeating-linear-gradient(90deg,var(--line2) 0 1px,#0000 1px calc(100%/12));border:0;border-right:1px solid var(--line2);border-radius:0;box-shadow:none;color:var(--ink);opacity:1}
+.inn .guest span{display:block;height:32px;font-size:17px;line-height:29px;text-align:center;background:var(--up);border:1.25px solid var(--line2);border-radius:3px}
+.inn .guest.can span{outline:2.5px solid var(--green);outline-offset:-2px;border-color:var(--ink)}.inn .guest.got span{background:var(--mid);border-color:var(--ink)}.inn .guest.won span{background:var(--t);border-color:var(--ink)}.inn .guest.full span{background:var(--dim);border-style:dashed}
+.inn .days{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font:400 14px/1.3 var(--body);color:var(--soft);text-align:center}
+.table .left{text-align:center;margin:12px 0 0}.gamebar button:disabled .candles{opacity:.6}
+/* bars on a line. The columns are the units */
+.tl{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:4px;width:min(100%,var(--n)*40px,440px);margin:auto;background:repeating-linear-gradient(90deg,var(--line2) 0 1px,#0000 1px calc(100%/var(--n)))}
+.tl i{display:grid;place-content:center;min-height:26px;white-space:nowrap;border:1.25px solid var(--ink);border-radius:4px;background:var(--up);font:700 13px/1 var(--mono);letter-spacing:-.4px;color:var(--ink)}.tl i.num{font-size:14px;border-radius:0;min-height:30px}.tl i.top{background:none;border-color:#0000;min-height:20px;color:var(--soft)}
+.tl i.a{background:var(--lo)}.tl i.nb{background:var(--hi)}.tl i.now{background:var(--mid)}.tl i.hit{background:var(--t)}.tl i.bad{background:var(--f)}.tl i.dim{background:var(--dim);border-color:var(--line2);color:var(--soft)}.tl i.ghost{background:none;border:1.25px dashed var(--line2)}.tl i.none{visibility:hidden}.tl i.off{background:none;border:1.25px dashed var(--red);color:var(--red);text-decoration:line-through}
+.tl b{position:relative;z-index:2;background:inherit;padding:0 2px;font-weight:700}.tl b:empty{display:none}.tl i.none b{visibility:hidden}
+.tl small{font:400 13px/1.3 var(--body);color:var(--soft);text-align:center}.tl:not(.days) small{position:relative;background:var(--pap);padding:0 2px;justify-self:start;transform:translateX(-50%)}.tl:not(.days) small.end{justify-self:end;transform:translateX(50%)}
+.tl u,.plane u{position:absolute;top:-3px;bottom:20px;width:0;z-index:1;border-left:2.5px solid #a5301e;transform:translateX(-1px);text-decoration:none}
+/* rectangles on a sheet */
+.plane{position:relative;width:min(100%,var(--w)*var(--u));aspect-ratio:var(--w)/var(--h);margin:auto;border:1.25px solid var(--ink);background:repeating-linear-gradient(90deg,var(--line2) 0 1px,#0000 1px calc(100%/var(--w))),repeating-linear-gradient(0deg,var(--line2) 0 1px,#0000 1px calc(100%/var(--h)))}
+.plane i{position:absolute;display:grid;place-content:center;border:2px solid var(--ink);font:700 16px/1 var(--mono);color:var(--ink)}.plane b{position:relative;z-index:2}.plane i.corner{place-content:start end;padding:5px 6px}.plane i.a{background:#8db4d680}.plane i.now{background:var(--mid)}.plane i.fill{border:0;opacity:.75}.plane i.hit{background:var(--t)}
+.plane u{bottom:-3px}.plane u.flat{top:auto;left:-3px;right:-3px;bottom:0;width:auto;height:0;border-left:0;border-top:2.5px solid #a5301e;transform:translateY(1px)}
+.plane s{position:absolute;width:15px;height:15px;margin:0 0 -7.5px -7.5px;border-radius:50%;border:2.5px solid #a5301e;background:#a5301e}.plane s.gone{background:var(--pap)}
+.lab + .plane{margin-top:12px}.rowwrap + .rowwrap,.rowwrap + .lab{margin-top:10px}.rowwrap + .facts{margin-top:14px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
+</style></head><body>
+<main id="app"><section class="band"><h1>One bed only</h1><p>Loading 22 tricks…</p></section></main>
+<script src="lessons.js"></script><script src="notes.js"></script><script src="book.js"></script><script src="app.js"></script>
+</body></html>
