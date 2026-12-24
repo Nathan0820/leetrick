@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'dummy-in-front': [6, 'The list, and the actor in front', 'the head may go, the dummy never does', '🎭', 'The dummy says nothing and does nothing. We need more monks like him.'],
+  'pull-to-the-front': [8, 'The part, one pull at a time', 'before stands still, everyone else moves', '🪝', 'I pulled Brother Anselm to the front of the soup line. He agrees with this trick.'],
+  'count-then-flip': [6, 'The groups, and the scout’s count', 'count, decide, then touch', '🥁', 'Counted the eggs before I promised an omelet. A first.'],
+  'two-ropes': [12, 'One old list, two new ropes', 'two dummies in, one list out', '🪢', 'Close the second rope, or you will walk in circles until Easter.'],
+  'close-the-ring': [5, 'The ring, before and after the cut', 'k % n, then walk n − k % n', '💍', 'A ring has no beginning. The abbot’s speeches are the same.'],
+  'become-your-neighbor': [1, 'Two boxes, and one disguise', 'copy the next one, then skip it', '🥸', 'I put on Brother Otto’s robe and got Brother Otto’s dinner.'],
+  'stop-one-early': [1, 'Slow starts behind, fast as always', 'start one behind, stop one before', '🛑', 'I also like to stop just before the end of my shift.'],
+  'keep-the-distance': [4, 'Two walkers on one leash', 'the distance never changes', '🐕', 'The dog reached the wall first. The dog is always right.'],
+  'fair-pieces': [4, 'The cake, and where it’s cut', 'n // k for each, n % k get one more', '🍰', 'Seven slices, three monks. I did the division, so I got the extra one.'],
+  'cut-and-merge': [5, 'The pieces, cut and sewn back', 'cut until it’s easy, then sew', '🧵', 'Ripped the page in half. Then in half again. The abbot was watching.'],
+  'list-sets-the-pace': [8, 'The list above, the tree below', 'left first, then take one from the list', '🌱', 'The tree grew in the order I read. I have never been so proud of a plant.'],
+  'build-from-the-back': [8, 'Two numbers, and the answer that grows to the left', 'pop from the stacks, push in front', '🏗️', 'Started building at the chimney. The mason has questions.'],
+  'peek-ahead': [6, 'The digits, before and after', 'the carry is 1, and only the next digit decides', '👀', 'I peeked at tomorrow’s menu. It’s turnips. I should not have peeked.'],
+  'reverse-solve-reverse': [6, 'The same list, seen in the mirror', 'hard from the left? try from the right', '🪞', '.tfel ot thgir morf reisae saw sihT'],
+  'same-total': [10, 'The list, and its running totals', 'same total twice = zero in between', '🧮', 'Two coins earned, three spent, one found. I’m as poor as before.'],
+  'count-the-endings': [5, 'The blue nodes are in the set', 'one ending per group', '🚏', 'To count the sausages, I count the ends. Then I divide by two. Not here.'],
+  'weave-the-copies': [8, 'The originals, and their copies in between', 'the copy of x is x.next', '👯', 'Copying a tangled book is my whole job. Nobody gave me a hash map.'],
+  'pick-one-fairly': [10, 'The nodes, and each one’s chance', 'number i takes the seat with chance 1/i', '🎲', 'Dice are forbidden here. This is for science.'],
+  'unfold-the-branches': [4, 'The floors, one below the other', 'splice the child in, then keep walking', '🪭', 'Fixed the stairs by moving the cellar into the hall.'],
+  'list-without-nodes': [16, 'The array, and the arrows between indexes', 'nobody points at it, so it’s gone', '🗃️', 'He still lives in cell four. We just don’t visit him any more.'],
+  'list-for-every-count': [12, 'Three lists, one for each count', 'lowest list, leftmost item: out', '📇', 'The least-read book gets thrown out. Please open this one often.'],
+  'express-lanes': [14, 'Three lanes over the same stops', 'ride, go down, ride, go down', '🚄', 'I don’t know what a train is. But I want one.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

@@ -3,7 +3,7 @@
 const TOPICS = [
   ['arrays-hashing', 'Arrays & Hashing', 50, 0],
   ['two-pointers', 'Two Pointers', 40, 1], ['stack', 'Stack', 72, 1],
-  ['binary-search', 'Binary Search', 14.6, 2], ['sliding-window', 'Sliding Window', 40, 2], ['linked-list', 'Linked List', 63, 2],
+  ['binary-search', 'Binary Search', 14.6, 2], ['sliding-window', 'Sliding Window', 40, 2], ['linked-list', 'Linked List', 65.2, 2],
   ['trees', 'Trees', 40, 3],
   ['tries', 'Tries', 12, 4], ['heap', 'Heap / Priority Queue', 40, 4], ['backtracking', 'Backtracking', 72, 4],
   ['graphs', 'Graphs', 61, 5], ['dp-1', '1-D DP', 84, 5],
@@ -39,7 +39,7 @@ function map() {
     + TOPICS.filter(t => !CH[t[0]]).map(node).join('')
     + (HERE[here] ? note(HERE[here][0], `you’re here!${HERE[here][1]}`) : '')
     + (here === 'arrays-hashing' ? '' : note('left:67%;top:26px', '<svg width="34" height="20" style="left:-46px;top:10px" aria-hidden="true"><path d="M36 9C24 5 12 6 1 13M10 3L0 14L15 18"/></svg>start here,<br>as every student does'))
-    + (now ? note('left:28px;top:26px', `${at[here][1]}: ${now.done}<br><span style="display:block;margin-top:6px;height:24px;position:relative">${tally(now.done)}</span>`) : note('left:28px;top:26px', 'One trick a day<br>is a book in a season.'))
+    + (now?.done ? note('left:28px;top:26px', `${at[here][1]}: ${now.done}<br><span style="display:block;margin-top:6px;height:24px;position:relative">${tally(now.done)}</span>`) : note('left:28px;top:26px', 'One trick a day<br>is a book in a season.'))
     + note('', '<span aria-hidden="true">🧭</span>Past Trees the road gets steep.<br>Bring bread. 🥖', 'road');
   $('app').querySelector('.thumbs')?.remove(); $('app').insertAdjacentHTML('beforeend', thumbs('', ''));
   $('intro').textContent = `${TRICKS.length} LeetCode tricks, each explained first and then solved step by step. Start at the top and follow the lines.${done ? ` You’ve finished ${done} so far. 🎉` : ''}`;

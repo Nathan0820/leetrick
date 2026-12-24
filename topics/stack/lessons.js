@@ -815,7 +815,7 @@ class FreqStack:
 {
   id: 'leave-a-note', emoji: '📝', name: 'Leave a note for later', group: 'Build your own',
   signal: 'Change many items at once, but cheaply', lc: [1381, 'Design a Stack With Increment Operation', 'design-a-stack-with-increment-operation', 'Medium'],
-  idea: ['“Add 10 to the bottom k items” takes k steps if you do it right away. But who’s going to look at those items? **Nobody**, until they’re popped. So don’t change them. Leave a note.',
+  idea: ['Adding 10 to the bottom k items takes k steps if you do it right away. But who’s going to look at those items? **Nobody**, until they’re popped. So don’t change them. Leave a note.',
     'One note is enough: on the **highest** item it applies to. It means “add this to me and to everyone below me”.',
     'When you pop that item, add the note to it and **pass the note down** to the next one. That way, everyone gets it exactly when it matters.'],
   push: 'The item, with an empty note.', pop: 'Add the note to the item, and pass it down.', why: 'Items only leave from the top, so a note always reaches everyone it’s meant for.', cost: 'O(1) for every operation.',

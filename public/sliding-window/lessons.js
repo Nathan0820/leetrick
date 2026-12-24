@@ -261,7 +261,7 @@ def findSubstring(s, words):
 {
   id: 'never-shrink', emoji: '🦺', name: 'Never shrink', group: 'Stretch and shrink',
   signal: 'You only need the length of the longest window', lc: [1004, 'Max Consecutive Ones III', 'max-consecutive-ones-iii', 'Medium'],
-  idea: ['“Flip at most k zeros” really means: find the longest window with **at most k zeros**. You never have to flip anything.',
+  idea: ['Flipping at most k zeros really means this: find the longest window with **at most k zeros**. You never have to flip anything.',
     'Now a neat shortcut. Say you’ve already found a window of length 5. Would you ever care about one of length 4? No! So don’t let the window shrink. If it’s bad, **slide** it: one in, one out, same length.',
     'It grows only when a longer window really works. So at the end, its size is the answer, and you don’t even need a `best` variable.'],
   good: 'It has at most k zeros.', move: 'By one step, and only if the window is bad.', why: 'The size only grows when a good window of that size exists, and a shorter one could never win.', cost: 'O(n) time and O(1) space.',
@@ -533,7 +533,7 @@ def longestSubstring(s, k):
 {
   id: 'exactly-k', emoji: '➖', name: 'Exactly = at most − at most', group: 'Count windows',
   signal: 'Count subarrays with exactly k of something', lc: [992, 'Subarrays with K Different Integers', 'subarrays-with-k-different-integers', 'Hard'],
-  idea: ['“Exactly k” is awkward for a window. The good starts sit somewhere in the middle: too far left is too many, and too far right is too few. One left edge can’t mark both borders.',
+  idea: ['Finding exactly k is awkward for a window. The good starts sit somewhere in the middle: too far left is too many, and too far right is too few. One left edge can’t mark both borders.',
     'But “**at most** k” is easy, as you’ve seen. And everything with at most 2 kinds is made of two groups: exactly 2 kinds, and at most 1 kind.',
     'So subtract: exactly k = at most k − at most (k − 1). You write **one** simple function and call it twice.'],
   good: 'In each pass, it has at most k kinds.', move: 'While there are too many kinds.', why: 'The subtraction removes precisely the subarrays with too few kinds.', cost: 'O(n) time, two passes.',
