@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Leetrick</title>
+<meta name="description" content="A roadmap of coding interview topics, written like a medieval monk’s book. Every trick is explained first, then solved step by step with a visual LeetCode example and a quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+<link rel="stylesheet" href="book.css">
+<style>
+.title h1{font:400 clamp(46px,6vw,72px)/1.1 var(--uncial)}
+.lead{display:flex;gap:16px 40px;align-items:center;justify-content:space-between;margin:20px 0 26px}.lead p{margin:0;font-size:19px}.go{flex:none;min-height:48px;padding:10px 20px}@media(max-width:800px){.lead{display:grid;justify-items:start}.go{flex:auto}}
+/* the map: nodes sit at --x (percent) in rows of 106px, and the lines are drawn behind them */
+.map{height:858px;--row:106px}.map>svg:first-child{position:absolute;left:2%;top:5px;width:96%;height:848px}.map>svg:first-child path{fill:none;stroke:var(--line2);stroke-width:1.5;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}.map>svg:first-child path.on{stroke:var(--ink);stroke-width:2;stroke-dasharray:none}
+.node{position:absolute;left:calc(var(--x)*.96% + 2%);top:calc(var(--y)*var(--row) + 58px);transform:translate(-50%,-50%);background:var(--pap);border:1.25px dashed var(--line2);color:var(--soft);padding:7px 14px;white-space:nowrap;text-align:center}
+a.node{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;width:min(22.4%,226px);padding:10px 13px 11px;border:1.6px solid var(--ink);box-shadow:0 0 0 3px var(--pap),0 0 0 4.6px var(--k);color:var(--ink);text-decoration:none;text-align:left;transition:translate .15s}a.node:hover{translate:0 -3px}
+.node .n{color:var(--red)}.node .e{font-size:20px;line-height:1.2}.node .name{font:700 18.5px/1.2 var(--head);grid-column:3/-1}.bar{grid-column:1/4;height:9px;border-bottom:1px solid var(--line2)}.bar i{display:block;height:100%;background:var(--mid)}.node small{grid-column:4;font-size:15.5px;line-height:1.1}.node small.tick{font:700 30px/.55 var(--pen)}
+.node.here::after{content:"📍";position:absolute;right:-13px;top:-19px;font-size:27px;line-height:1}
+.map .pen{position:absolute;white-space:nowrap}.map .pen svg{position:absolute;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.dragon{left:77%;top:226px;color:var(--red);text-align:center}.dragon span{display:block;font-size:60px;line-height:1.05;transform:scaleX(-1)}.dragon small{display:block;font-size:22px;color:var(--soft)}
+.road{left:28px;bottom:26px;color:var(--soft);font-size:23px!important;display:flex;gap:16px;align-items:center}.road span{font-size:62px;line-height:1}
+@media(max-width:1160px){.map{height:auto;display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;padding:22px 18px}.map>svg:first-child,.map .aside{display:none}.map>.pen{position:static}.node{position:relative;left:auto;top:auto;transform:none;flex:0 1 auto}a.node{flex:0 1 calc(50% - 8px);width:auto;min-height:72px}.dragon{flex:1 1 100%;margin:8px 0 2px}.dragon span{display:inline-block;font-size:34px;vertical-align:-6px;margin-right:8px}.road{margin-top:10px;flex:1 1 100%;justify-content:center}.road span{font-size:44px}}
+@media(max-width:620px){a.node{flex-basis:100%}.node{padding:7px 10px}.map .pen{white-space:normal}}
+/* finder */
+label{display:block;font-weight:700;margin:12px 0 8px}
+input[type=search]{width:min(100%,620px);min-height:52px;border:1.5px solid var(--line2);border-radius:2px;background:var(--pap);color:var(--ink);font:17.8px var(--body);padding:0 16px;appearance:none}input::placeholder{color:var(--faint);opacity:1}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.try .pen{margin-right:6px}.try button{font-weight:400}
+#count{margin:20px 0 4px;color:var(--soft)}
+#found{list-style:none;margin:0;padding:0}#found a{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1.2fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}#found a:hover b{text-decoration:underline}
+#found .e{font-size:24px}#found b{font:700 19.5px/1.25 var(--head);display:block}#found small{color:var(--soft);font-size:15.5px;display:block}#found .clue{color:var(--soft);font-style:italic;line-height:1.35}#found .tick{font-size:26px;margin-left:6px}
+.tag{color:var(--k);font-weight:700;font-size:16px;white-space:nowrap}
+@media(max-width:760px){#found a{grid-template-columns:34px minmax(0,1fr)}#found .clue,.tag{grid-column:2;justify-self:start}}
+</style></head><body>
+<main id="app">
+<div class="run"><a href="./"><b>Leetrick</b></a><span style="padding:9px 0 7px"><i>copied by hand, one trick at a time</i></span></div>
+<section class="band"><div class="head title"><div class="mini" aria-hidden="true">🗺️</div><h1>Leetrick</h1></div>
+<div class="lead"><p id="intro">LeetCode tricks, each explained first and then solved step by step.</p><a class="go" id="go" href="#"></a></div>
+<p class="kick">Contents</p><div class="map" id="map"></div></section>
+<section class="band"><p class="kick">Index</p><h2>Stuck on a problem? 🔎</h2>
+<label for="q">Search by clue, trick, or LeetCode number</label><input id="q" type="search" autocomplete="off" placeholder="e.g. exactly k, palindrome, 992">
+<div class="try"><span class="pen">try these:</span><button>exactly k</button><button>circular</button><button>linked list</button><button>median</button></div>
+<p id="count" aria-live="polite"></p><ul id="found"></ul></section>
+</main>
+<script src="tricks.js"></script><script src="book.js"></script><script src="home.js"></script>
+</body></html>

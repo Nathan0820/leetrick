@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'store-positions': [4, 'The string, and the open brackets below', 'an index knows its letter, a letter forgets its index', '📍', 'I marked the spot with an X. Then I lost the page.'],
+  'wall-at-the-bottom': [8, 'The brackets, and the wall below', 'length = i − the new top', '🧱', 'Every tower needs a floor. Mine is number −1.'],
+  'two-counters': [7, 'The range of brackets that may be open', 'low can’t go below 0, and high must not', '🃏', 'The joker says yes to everything. Useful fellow.'],
+  'save-your-place': [6, 'The text so far, and the bookmarks', 'opening: save and reset. closing: combine.', '🔖', 'My bookmark is a slice of dried ham. It works.'],
+  'wait-with-the-plus': [8, 'The formula, and the numbers that wait', '+ and − can wait, × and ÷ act on the top', '➕', 'Patience, said the plus, and sat down on the stack.'],
+  'who-is-running': [7, 'Who runs when, and who has to wait', 'the top is working, everyone below is waiting', '⏱️', 'The bell rang, I paused. Nobody paid me for the pause.'],
+  'count-the-run': [4, 'The letters, each with a counter', 'store the letter and its count together', '🔢', 'Three crows on the roof. Then, suddenly, none.'],
+  'let-them-fight': [4, 'The sky, and the rocks flying right', 'they only meet when → comes before ←', '☄️', 'A hairy star in the sky tonight. I blame Brother Hugo.'],
+  'just-play-it': [4, 'What went on, and what must come off', 'pop as soon as you can', '🎬', 'Sometimes the proof is simply doing the dishes in order.'],
+  'throw-out-the-bigger': [3, 'The digits, and the ones worth keeping', 'the earliest digit weighs the most', '🗑️', 'A smaller digit in front is worth more than my dignity.'],
+  'only-if-it-returns': [6, 'The letters, and their last appearances', 'throw it out only if it comes back later', '🪃', 'I lent out my good quill. I should have checked its last position.'],
+  'go-around-twice': [3, 'The circle, walked twice', 'i % n walks the circle, and nobody new waits in round two', '🔁', 'Walked around the cloister twice. The answer was behind me.'],
+  'swallow-the-smaller': [7, 'The prices, and the spans they swallowed', 'pop it, and keep its span', '🐍', 'The snake had lunch, and the lunch had had lunch.'],
+  'last-one-thrown-out': [6, 'Read from the right, with the middle remembered', 'the last one popped is a proven middle', '🕵️', 'The one who was thrown out knew too much.'],
+  'count-the-kingdom': [6, 'The bars, and the stack below', 'starts × ends. Remember this one!', '🐌', 'Slow is the snail, but O(n) is enough for anyone.',
+    { at: 5, in: '.hill', on: [1, 2], say: '3 rules\nboth!' }],
+  'widest-pair': [3, 'The new lows, and the ends from the right', 'only a new low is worth starting from', '🌉', 'Built the widest bridge I could. The river was somewhere else.'],
+  'row-by-row': [4, 'The grid, and the bars standing on this row', 'a 1 adds a floor, a 0 tears down the tower', '🏙️', 'They keep adding floors to the bell tower. Then came the 0.'],
+  'jump-to-the-smaller': [7, 'The towers, pressed down from the left', 'take the smaller one’s answer and add a flat piece', '⛰️', 'Climbed the mountain by standing on yesterday’s work.'],
+  'stack-of-stacks': [10, 'One stack for each count', 'third visit? it goes on stack three', '🥞', 'A stack of stacks. The cook calls it breakfast.'],
+  'pour-it-over': [10, 'The inbox and the outbox', 'reversed twice = the right way round', '🫗', 'Poured the soup from pot to pot. Now the old soup is on top.'],
+  'leave-a-note': [14, 'The numbers, and the notes stuck to them', 'pop it, pay it, pass the note down', '📝', 'Left a note for the night monk. He left a note for the morning monk.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

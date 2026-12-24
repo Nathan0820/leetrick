@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Binary search tricks</title>
+<meta name="claude:search" content="An interactive course on 15 advanced binary search tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and a true/false strip, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a door-opening game on the first screen. Also: algorithm visualizer, LeetCode tutor, binary search on the answer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+<style>
+.T{color:var(--green)}.F{color:var(--red)}
+/* the doors */
+.doors{display:grid;grid-template-columns:repeat(12,1fr);gap:26px clamp(4px,.9vw,12px);padding:clamp(14px,2.5vw,26px) clamp(8px,2vw,24px) 30px}
+.door,.door:hover{position:relative;display:block;min-height:0;padding:0;aspect-ratio:5/9;border:1.5px solid var(--ink);border-radius:50% 50% 0 0/28% 28% 0 0;background:repeating-linear-gradient(90deg,#0000 0 30%,#5b341988 30% 33.3%),#b9824f;box-shadow:0 4px 0 -1px #a88f62,0 5.5px 0 -1px var(--ink);font:700 clamp(17px,2.2vw,26px) var(--body);overflow:hidden}
+.door::after{content:"";position:absolute;right:14%;top:54%;width:14%;aspect-ratio:1;border-radius:50%;background:var(--mid);border:1px solid var(--ink)}.door:hover:enabled{background-color:#cd9560}
+.door:disabled{opacity:1;border-color:var(--ink)}.door.o{background:#33200f;cursor:default}.door.o::after,.door.k::after{display:none}.door.oT{color:#b9dba6}.door.oF{color:#f7a88b}
+.door.k{background:none;border:1.25px dashed var(--line2);box-shadow:none;color:var(--faint);cursor:default}.door.w{background:var(--t);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 0 0 3px var(--gold)}
+@media(max-width:480px){.doors{grid-template-columns:repeat(8,1fr)}}
+/* this chapter's figures line up in flexible rows, not grids */
+.rowwrap,.cutrow,#mem>div{overflow-x:auto}.rowwrap{padding:3px;margin:-3px}.lab{text-align:left}
+.row{display:flex;gap:5px;justify-content:center}.col{flex:1 1 0;max-width:var(--max);text-align:center}.col small,.shelf small{display:block;color:var(--soft);font-size:13.5px;line-height:1.3;margin-top:3px}
+.cell.mid,.hill.mid{background:var(--mid)}.cell.in{box-shadow:inset 0 0 0 2.5px var(--gold)}.cell.yes{background:var(--t)}.cell.no{background:var(--up)}.cell.water{background:#8fb6d3}.cell.win,.hill.win{box-shadow:inset 0 0 0 2.5px var(--green)}
+.off:not(.cell){opacity:.45}.cell.off{background:var(--dim);border:1.25px solid var(--line2);color:var(--faint);text-decoration:none}.cell.now:not(.g0,.g1,.g2,.g3){background:var(--up)}.cell.now{outline:2.5px solid #a5301e;outline-offset:0}.cell.g0{background:var(--lo)}.cell.g1{background:var(--hi)}.cell.g2{background:var(--t)}.cell.g3{background:var(--f)}.g0{background:var(--lo)}.g1{background:var(--hi)}.g2{background:var(--t)}.g3{background:var(--f)}
+.tpos{color:var(--green)}.tneg{color:var(--red)}.cell.tpos,.cell.tneg{background:none;border-color:var(--line2);font-size:clamp(13px,1.5vw,15px)}
+.ptrs{height:60px;margin-top:3px}.grid{gap:6px}.grid .cell{min-height:52px}.frac small{font-size:13px;font-weight:400}.rowhot{box-shadow:inset 0 0 0 2px var(--gold)}
+.bins{display:grid;gap:8px;min-height:104px;align-content:start}.bin{display:grid;grid-template-columns:62px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15.5px}.bin>div{height:22px;border:1.25px solid var(--ink);overflow:hidden}.bin i{display:block;height:100%;transition:width .2s}.bin.bad b,.bin.bad span{color:var(--red)}
+.shelf{display:flex;border-bottom:5px solid #7a5233}.shelf div{flex:1;text-align:center;font-size:clamp(20px,3.6vw,32px);line-height:1.15;padding-bottom:4px}.shelf span{display:block;min-height:1.15em}.shelf .at{background:#efc04c66}.shelf .at.bad{background:#e88f6c66}
+.hills{padding-top:8px}.hills .col{max-width:none}.hill{border-radius:40% 40% 0 0/22px 22px 0 0;justify-items:center;padding-bottom:1px;font-size:15px;line-height:1.1}
+.cutrow{display:flex;gap:5px;align-items:center;min-height:52px}.cutrow .cell{flex:1 1 0;max-width:62px}.cutrow>b{width:22px;font-family:var(--head)}.cut{font-size:20px;transform:rotate(-90deg)}
+.planks{display:flex;gap:2px;position:relative;padding-top:34px}.planks div{height:44px;display:grid;place-content:center;font-weight:700;border:1.25px solid var(--ink)}.planks .hit{outline:3px solid #a5301e}.planks span{position:absolute;top:0;font-size:25px;line-height:1.2;transform:translateX(-50%)}
+.gantt{display:grid;gap:5px}.gantt>div{display:grid;grid-template-columns:44px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:15px}.gantt small{font-size:13.5px;color:var(--soft)}.gantt div div{position:relative;height:26px;border-bottom:1.25px solid var(--line2)}.gantt i{position:absolute;height:100%;border:1.25px solid var(--ink);background:var(--up);font:700 13.5px/23px var(--body);text-align:center}.gantt .now i{background:var(--lo)}.gantt .mid i{background:var(--mid)}.gantt .yes i{background:var(--t)}
+/* the strip */
+#mem{min-height:172px}#mem>p{font-size:16px;color:var(--ink)}.tf{display:flex;gap:2px;padding:4px 3px}.tf .col{flex:1 0 21px;max-width:64px}.tf .v{display:grid;place-content:center;height:34px;border:1.25px solid var(--ink);border-radius:2px;font:700 16px var(--mono);background:var(--up);color:var(--soft)}
+.tf .vT{background:var(--t);color:var(--ink)}.tf .vF{background:var(--f);color:var(--ink)}.tf .x .v{background:none;border-color:var(--line2);color:var(--faint)}.tf .x .vT{background:#a9cb9655;color:var(--green)}.tf .x .vF{background:#e88f6c40;color:var(--red)}.tf .m .v{outline:3px solid var(--gold)}.tf .ptrs{height:56px}.tf .ptrs i{font-size:18px;letter-spacing:-.3px}.tf .ptrs i::before{content:none!important}
+.line{position:relative;height:36px;border:1.25px solid var(--ink);background:var(--up);display:flex;overflow:hidden}.line div{display:grid;place-content:center;font:700 16px var(--mono);transition:width .25s}.line s{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#a5301e}
+.nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-weight:700}.nums i{font:700 23px/1 var(--pen);margin-right:6px}.nums .p-lo{color:var(--blue)}.nums .p-hi{color:#96283f}.nums .p-mid{color:#7a4e08}
+@media(max-width:480px){.row,.cutrow{gap:3px}}@media(max-width:480px){.cell.tpos,.cell.tneg{letter-spacing:-1px}}@media(max-width:350px){.cell.tpos,.cell.tneg{font-family:var(--body);letter-spacing:-.5px}}
+</style></head><body>
+<main id="app"><section class="band"><h1>Binary search, minus the sorted array</h1><p>Loading 15 tricks…</p></section></main>
+<script src="lessons.js"></script><script src="notes.js"></script><script src="book.js"></script><script src="app.js"></script>
+</body></html>

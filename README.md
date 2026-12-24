@@ -1,1 +1,46 @@
-# leetrick
+# Leetrick 📜
+
+100 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
+
+**Read it here: https://leetrick.vercel.app**
+
+| Chapter | Tricks |
+| --- | --- |
+| 🗄️ Arrays & Hashing | 24 |
+| 🐸 Two Pointers | 20 |
+| 🥞 Stack | 21 |
+| 🍣 Sliding Window | 20 |
+| 🔍 Binary Search | 15 |
+
+Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Each chapter opens with a small game. Your progress is saved in your browser.
+
+## Run it
+
+You need [Node.js](https://nodejs.org). There is nothing to install.
+
+```bash
+node build.js
+```
+
+Then open `public/index.html` through any local web server, for example:
+
+```bash
+python3 -m http.server -d public
+```
+
+and go to http://localhost:8000.
+
+## Where things are
+
+| Folder | What's inside |
+| --- | --- |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `notes.js` (handwritten notes), `app.js` (the game) |
+| `book/` | The shared look and the page engine |
+| `home/` | The home page with the map and search |
+| `public/` | The finished site, made by `build.js`. Don't edit it by hand |
+
+`book/make-art.js` redraws the paper and the borders. Only that script needs Playwright and Pillow.
+
+## Put it online
+
+`public/` is committed, so Vercel can serve this repo without a build step. To upload by hand, set `VERCEL_TOKEN` in your shell and run `python3 deploy.py`.

@@ -1,0 +1,11 @@
+# Copies made by build.js
+book/book.css
+topics/*/book.css
+topics/*/book.js
+topics/*/parchment.webp
+
+node_modules/
+__pycache__/
+.env*
+.vercel/
+.DS_Store

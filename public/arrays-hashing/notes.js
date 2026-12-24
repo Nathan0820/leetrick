@@ -1,0 +1,28 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside]
+const NOTES = {
+  'prefix-map': [5, 'The numbers, and every total seen so far', 'total now − k = the total you want to have met', '🥾', 'I walk the road only once. The map remembers it for me.'],
+  'first-sighting': [6, 'The running total, and where each total first appeared', 'longest? keep the first. counting? keep them all.', '🧓', 'The oldest monk has the longest stories. Same with first sightings.'],
+  'remainders': [7, 'The numbers, and one box per remainder', 'same remainder at both ends = divisible in between', '🥧', 'I cut the pie in k slices. The crumbs are the remainder.'],
+  'switches': [5, 'The letters, and five switches', 'even or odd fits in one bit', '🕯️', 'Snuff the candle twice and it burns as before. That is XOR.'],
+  'same-key': [3, 'The rows, and the key each one gets', 'equal keys = equal for our purposes', '🗝️', 'One key opened both doors. The locksmith denies everything.'],
+  'rearrange': [4, 'Each number, and its own private value', 'put all the i on one side and all the j on the other', '⚖️', 'My algebra teacher was right after all. Tell no one.'],
+  'meet-in-middle': [8, 'Two halves that meet at zero', 'n⁴ becomes n² + n²', '🌉', 'Two digging crews, one tunnel. Somehow it met in the middle.'],
+  'buckets': [4, 'The buckets, one number in each', 'check your own bucket, then both neighbors', '🪣', 'The roof leaks again. At least I have buckets.'],
+  'rolling-hash': [7, 'The window, read as one number', 'drop the first digit, shift, add the new one', '🧬', 'Four letters for all of life, and I still misspell things.'],
+  'loop': [6, 'Long division, and the remainders seen', 'same state again = the loop is closed', '🌀', 'Woke up, copied, slept. Woke up, copied, slept. I found the loop.'],
+  'stock': [11, 'The shelf, and what is still in stock', 'the smallest one left has no choice', '🧀', 'Counted the cheese twice. The mouse counted it too.'],
+  'own-order': [4, 'Two neighbors, glued both ways', 'try ab and ba, and keep the larger', '🥇', '9 stands before 34. Rank is not about size here.'],
+  'difference': [4, 'The changes, and the total that reads them', '+ at the start, − just after the end', '✍️', 'I write only what changes. My abbot calls it lazy.'],
+  'rectangles': [14, 'The grid, and the four corners', 'big − top − left + the corner you cut twice', '🧇', 'Cut the waffle twice, pay the corner back once.'],
+  'ring': [11, 'The ring, and the two best stretches', 'to take the most, skip the least', '🍩', 'The hole is not the best part. Skip it.'],
+  'shares': [8, 'One letter, and how far its share reaches', 'starts × ends', '🍞', 'Everyone counts his own bread, and the total comes out right.'],
+  'both-ends': [8, 'Largest from the left, smallest from the right', 'cut where max on the left ≤ min on the right', '🪞', 'I read this page from both ends. We met at the comma.'],
+  'seats': [3, 'The numbers, looking for their seats', 'x sits at index x − 1', '💺', 'Brother Seven sat in my chair again. Swap!'],
+  'voting': [16, 'The two candidates, and their votes', 'a survivor is a suspect: count again!', '🗳️', 'We voted on silence. The debate was very loud.'],
+  'three-zones': [10, 'Three zones and one unknown stretch', 'after a swap with high, don’t move i yet', '🚩', 'Red, white, blue. I sorted the flag, and now I want a country.'],
+  'next-order': [2, 'The tail that only goes down', 'find the dip, swap, reverse the tail', '🔄', 'Change as little as possible: my motto since the year 780.'],
+  'two-in-one': [9, 'The board, old and new in each cell', 'old state in bit 0, new state in bit 1', '🧫', 'Vellum is costly, so I wrote two books on one page.'],
+  'swap-delete': [17, 'The array, and the map of addresses', 'fill the hole with the last one', '🎲', 'The last one in line got my seat. Nobody shuffled along.'],
+  'piles': [11, 'One pile per count', 'top of the highest pile = the answer', '🥞', 'Fifth pancake. Purely for research.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };
