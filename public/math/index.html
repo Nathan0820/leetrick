@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Math tricks</title>
+<meta name="description" content="An interactive course on 22 advanced math and geometry tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and drawings, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a divisor game. Also: gcd, primes, sieve, modular inverse, combinatorics, cross product, convex hull, Manhattan distance, probability, algorithm visualizer, LeetCode tutor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<style>
+/* the abbot's tax */
+.coins{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:9px;justify-content:center}.coins .coin{display:grid;place-content:center;justify-items:center;min-height:56px;padding:2px;background:var(--up);border:1.6px solid var(--ink);border-radius:50%;box-shadow:none;color:var(--ink);opacity:1;font:700 20px/1.1 var(--mono)}
+.coins .coin:enabled:is(:hover,:focus-visible){background:var(--mid)}.coins .coin.mine{background:var(--t)}.coins .coin.tax{background:var(--f)}.coins .coin.poor{background:none;border-style:dashed;border-color:var(--line2);color:var(--faint)}.coin small{font:400 14px/1 var(--body)}
+.table .left{text-align:center;margin:16px 0 0}.gamebar button:disabled .candles{opacity:.6}
+/* drawings on squared paper, and pictures of balls and bars */
+.plot{display:block;margin:0 auto;max-width:100%;height:auto}.plot + .rowwrap,.plot + .facts,.pics + .facts{margin-top:12px}.plot path,.plot circle{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.plot .g{stroke:var(--line2);stroke-width:.8;opacity:.55}.plot text{font:700 15px var(--mono);fill:var(--ink)}
+.plot .l{stroke-width:2.2}.plot .soft{stroke:var(--faint);stroke-width:1.5;stroke-dasharray:4 4}.plot .hot{stroke:var(--red);stroke-width:2.8}.plot .good{stroke:var(--green);stroke-width:3}
+.plot .d{fill:var(--up)}.plot .d.now{fill:var(--mid)}.plot .d.a{fill:var(--lo)}.plot .d.hit{fill:var(--t)}.plot .d.bad{fill:var(--f)}.plot .fa{fill:var(--lo)}.plot .fb{fill:var(--hi);fill-opacity:.5}.plot .fh{fill:var(--t)}.plot .fd{fill:var(--dim)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:9px;justify-content:center}.pics div{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;min-height:62px;padding:6px 4px;border:1.25px solid var(--ink);border-radius:2px;background:var(--up)}.pics .no{background:none;border:1.25px dashed var(--line2)}.pics small{flex:1 1 100%;text-align:center;font:700 14px/1 var(--mono)}.ball{width:15px;height:15px;border-radius:50%;background:var(--t);border:1.4px solid var(--ink)}.bar.bar{width:3px;height:22px;background:var(--red);border:0;margin:0 3px}
+/* tables */
+.bt{gap:4px}.cell.hd{background:none;border-color:transparent;color:var(--soft);white-space:nowrap}.grid.bt .cell{min-height:36px}.bt .cell.hd:nth-child(-n+9){font-size:15px}
+.bt .cell span{display:grid;justify-items:center;line-height:1.25}.bt .cell small{font:700 13px/1.2 var(--body);color:inherit}
+.lab + .grid{margin-top:6px}.grid + .lab,.rowwrap + .lab,.lab + .lab{margin-top:14px}.grid + .rowwrap{margin-top:14px}.rowwrap + .rowwrap{margin-top:10px}.rowwrap + .facts,.grid + .facts{margin-top:14px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
+</style></head><body>
+<main id="app"><section class="band"><h1>The abbot’s tax</h1><p>Loading 22 tricks…</p></section></main>
+<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="book.js"></script><script src="app.js"></script>
+</body></html>

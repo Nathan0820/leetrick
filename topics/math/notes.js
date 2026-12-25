@@ -1,0 +1,26 @@
+// Handwritten notes. id: [code line to underline (from 0), figure caption, line to remember, emoji, the scribe's aside, and maybe a figure to circle: { at: step, in: selector, on: which of them, say }]
+const NOTES = {
+  'a-direction-without-fractions': [6, 'The points, and the directions', 'a slope is two whole numbers', '📐', 'I only ever go in one direction: to the kitchen. The gcd is one loaf.'],
+  'walk-to-the-nearest-point': [2, 'The circle, and the nearest point', 'push it inside: nine cases, one line', '🚶', 'The nearest point of the monastery is always the one with the soup.'],
+  'always-turn-left': [8, 'The trees, and the fence', 'a right turn? The last tree is inside', '🐑', 'I built the fence with only left turns. Then I noticed that I was inside, too.'],
+  'the-diagonals-know': [3, 'The points, and two diagonals', 'same middle, same length: a rectangle', '✖️', 'Otto and I meet in the middle. We only argue about the length.'],
+  'turn-the-map': [2, 'The city, and the two sums', 'too many pairs? Turn the map by 45°', '🗺️', 'I turned the map around. We’re still lost, but now it’s diagonal.'],
+  'unfold-the-mirrors': [2, 'The room, and its mirrored copies', 'don’t fold the ray, unfold the room', '🪞', 'I looked into the mirror, and the monk in there also hadn’t slept.'],
+  'cross-out-from-the-square': [5, 'The numbers from 0 to 29', 'begin at p · p, the rest is gone already', '🕳️', 'I crossed out everything I shouldn’t eat. The list is still long: 2, 3, 5, 7 pies.'],
+  'ask-the-multiples': [5, 'The numbers, and the possible gcds', 'n/1 + n/2 + n/3 + …: only n log n!', '🎼', 'I asked all the multiples of three. They answered in chorus.'],
+  'only-the-gcd-with-k': [3, 'The numbers, and what they bring', 'only what k needs is worth counting', '🧩', 'For the feast, I bring what’s missing: an empty stomach.'],
+  'what-the-gcd-can-build': [3, 'The numbers, and what they can build', 'you can build all multiples of the gcd', '⚓', 'With one jug of three and one of five liters, I measured everything. I don’t remember how it ended.'],
+  'count-the-fives': [5, 'The numbers, and their fives', 'a zero needs a five. 25 has two!', '🖐️', 'I count on one hand how often I was on time. It’s a very relaxed hand.'],
+  'there-is-only-one-way-back': [3, 'The way back, from top to bottom', 'forward two ways, backward only one', '⏪', 'The way back from the wine cellar is unique. I’ve still missed it twice.'],
+  'who-has-no-partner': [4, 'The lamps, and the divisors', 'divisors come in pairs, except the root', '💡', 'At the dance, everybody had a partner. I was the square root.'],
+  'skip-whole-blocks': [3, 'The blocks, the number and the digit', 'first the block, then the number', '📚', 'I skipped whole chapters of the rules. The one about skipping, for example.'],
+  'peel-off-the-exponent': [4, 'The digits, and the results', 'digit by digit, always mod', '🧅', 'I peeled the exponent like an onion. In both cases, I cried.'],
+  'divide-by-multiplying': [9, 'The letters, and the number for ½', 'can’t divide? Multiply by the inverse', '🪄', 'I’ve found a way to divide the pie by multiplying. Now there’s more pie.'],
+  'bars-between-the-balls': [10, 'The balls, and the bars between them', 'e balls, n − 1 bars: choose!', '🫘', 'I put bars between the beans. Now each bean has its own room, and I share mine with six.'],
+  'only-five-candidates': [4, 'The number, and its five candidates', 'don’t search, there are only five', '🔎', 'For the last piece of pie, there are only five candidates. All of them are me.'],
+  'give-everybody-a-new-number': [3, 'The winners, circle by circle', 'one leaves: same game, new numbers', '🪑', 'They gave me a new number. I’m still the one who washes the dishes.'],
+  'throw-it-away-and-roll-again': [4, 'The 49 fields', 'doesn’t fit? Throw it away, it’s fair', '🎲', 'The bread didn’t turn out well. So I threw it away, and rolled again.'],
+  'how-many-stories-can-they-tell': [4, 'The buckets, and the pigs’ plan', 'first count the possible results', '🐷', 'The pigs tell three stories. In all three, it was my fault.'],
+  'too-far-then-turn': [3, 'The jumps, and the line', 'too far by 2j? Turn jump j around', '🐇', 'I went too far, and turned around. That’s what I call a balanced life.'],
+};
+if (typeof module !== 'undefined') module.exports = { NOTES };

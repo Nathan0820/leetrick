@@ -35,7 +35,7 @@ function map() {
   // Ready topics come first, so on a phone the dragon sits between them and the rest.
   const note = (css, html, cls = 'aside') => `<p class="pen ${cls}" style="${css}">${html}</p>`, now = stats[here];
   $('map').innerHTML = lines + CHAPTERS.map(c => node(at[c[0]])).join('')
-    + note('', '<span aria-hidden="true">🐉</span>Here be dragons<small>(dashed chapters are<br>not written yet)</small>', 'dragon')
+    + note('', `<span aria-hidden="true">🐉</span>${TOPICS.every(t => CH[t[0]]) ? 'The dragon sleeps<small>(every chapter<br>is written!)</small>' : 'Here be dragons<small>(dashed chapters are<br>not written yet)</small>'}`, 'dragon')
     + TOPICS.filter(t => !CH[t[0]]).map(node).join('')
     + (HERE[here] ? note(HERE[here][0], `you’re here!${HERE[here][1]}`) : '')
     + (here === 'arrays-hashing' ? '' : note('left:67%;top:26px', '<svg width="34" height="20" style="left:-46px;top:10px" aria-hidden="true"><path d="M36 9C24 5 12 6 1 13M10 3L0 14L15 18"/></svg>start here,<br>as every student does'))

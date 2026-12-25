@@ -1,6 +1,6 @@
 // Leetrick: the monk's book. Shared by every topic: the chapter page, the lesson page, and everything handwritten.
 // A topic's app.js calls BOOK({...}) once, after lessons.js (LESSONS, CLASSICS, md) and notes.js (NOTES).
-const CHAPTERS = [['arrays-hashing', 'Arrays & Hashing', '🗄️', '#7a5426'], ['two-pointers', 'Two Pointers', '🐸', '#2b5273'], ['stack', 'Stack', '🥞', '#4b3b66'], ['sliding-window', 'Sliding Window', '🍣', '#83384c'], ['binary-search', 'Binary Search', '🔍', '#2b5d4b'], ['linked-list', 'Linked List', '🔗', '#5d5a1e'], ['trees', 'Trees', '🌳', '#35602c'], ['heap', 'Heap', '⛰️', '#8c3b22'], ['backtracking', 'Backtracking', '🧭', '#1f5a63'], ['tries', 'Tries', '🔤', '#6d2f5e'], ['graphs', 'Graphs', '🕸️', '#3d3f7d'], ['dp-1', '1-D DP', '🪜', '#7d3a2b'], ['intervals', 'Intervals', '📅', '#46505c'], ['greedy', 'Greedy', '🍬', '#8a4a12'], ['dp-2', '2-D DP', '🧮', '#2f4a78'], ['advanced-graphs', 'Advanced Graphs', '🗺️', '#54542a'], ['bits', 'Bit Manipulation', '🔢', '#5a3d6b']];
+const CHAPTERS = [['arrays-hashing', 'Arrays & Hashing', '🗄️', '#7a5426'], ['two-pointers', 'Two Pointers', '🐸', '#2b5273'], ['stack', 'Stack', '🥞', '#4b3b66'], ['sliding-window', 'Sliding Window', '🍣', '#83384c'], ['binary-search', 'Binary Search', '🔍', '#2b5d4b'], ['linked-list', 'Linked List', '🔗', '#5d5a1e'], ['trees', 'Trees', '🌳', '#35602c'], ['heap', 'Heap', '⛰️', '#8c3b22'], ['backtracking', 'Backtracking', '🧭', '#1f5a63'], ['tries', 'Tries', '🔤', '#6d2f5e'], ['graphs', 'Graphs', '🕸️', '#3d3f7d'], ['dp-1', '1-D DP', '🪜', '#7d3a2b'], ['intervals', 'Intervals', '📅', '#46505c'], ['greedy', 'Greedy', '🍬', '#8a4a12'], ['dp-2', '2-D DP', '🧮', '#2f4a78'], ['advanced-graphs', 'Advanced Graphs', '🗺️', '#54542a'], ['bits', 'Bit Manipulation', '🔢', '#5a3d6b'], ['math', 'Math & Geometry', '📐', '#2f5a5e']];
 const roman = n => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
 const tally = n => { let d = ''; const w = i => 6 + i * 8 + Math.floor(i / 5) * 6; for (let i = 0; i < n; i++) { const x = w(i); d += i % 5 === 4 ? `M${x - 37} 17L${x - 3} 4` : `M${x} ${i % 2}L${x + (i % 3) - 1} ${21 - i % 2}`; } return `<svg width="${w(n)}" height="22" aria-hidden="true"><path d="${d}"/></svg>`; };
 // A loop as if drawn around something with a pen. pathLength 1 lets the CSS draw it.
@@ -19,7 +19,7 @@ const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
 let timer = null, keys = null, sizer = null, speed = 5;
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
 const url = s => `https://leetcode.com/problems/${s}/`;
-const run = `<div class="run"><a href="${HUB || '#home'}"${HUB ? ' aria-label="Leetrick home"' : ''}><b>Leetrick</b></a><a href="#home"><i>Chapter ${roman(no).toUpperCase()} ${EMOJI} ${NAME.replace('&', '&amp;')}</i></a></div>${HUB ? thumbs(HUB, site.slug) : ''}`;
+const run = `<div class="run"><a href="${HUB || '#home'}"${HUB ? ' aria-label="Leetrick home"' : ''}><b>Leetrick</b></a><a href="#home"><i><span class="w">Chapter </span>${roman(no).toUpperCase()} ${EMOJI} ${NAME.replace('&', '&amp;')}</i></a></div>${HUB ? thumbs(HUB, site.slug) : ''}`;
 
 // ---------- the chapter's first page ----------
 function home() {
