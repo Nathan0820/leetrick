@@ -37,6 +37,7 @@ BOOK({
   intro: `Behind these doors the answers read <b class="F">F F F</b>, then <b class="T">T T T</b>. Find the <b>first T</b>. All 15 tricks here are this one game with a cleverer question on the doors.`,
   table: '<div class="table doors"></div>',
   buttons: `<button id="hint">Open the middle one</button>`,
+  warmup: 'Warm up with the seven classics 🔥',
   recipe: [['Where do you search?', 'space'], ['What do you ask?', 'ask'], ['Why does halving work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['The loop never ends', 'If you write `lo = mid`, round up: `(lo + hi + 1) // 2`.'],

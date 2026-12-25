@@ -16,6 +16,9 @@ const FAREWELLS = [site.farewell, 'Three fingers write, and the whole body aches
 let solved = {}; try { solved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
 const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
+// The NeetCode 150 problems of this chapter: [problem, tip] from lessons.js, and the page with its animation from classics.js, or the trick that already solves it.
+const NC = CLASSICS.map(([p, tip]) => { const X = CLASSIC_PAGES[p[0]], own = typeof X === 'string'; return { p, tip, own, X, under: own ? X : X.under, href: own ? X : `lc-${p[0]}`, done: () => own ? isDone(LESSONS.find(L => L.id === X)) : solved[`lc-${p[0]}`] }; });
+const tickOf = on => on ? '<span class="tick"><span class="sr">done</span><span aria-hidden="true">✓</span></span>' : '';
 let timer = null, keys = null, sizer = null, speed = 5;
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
 const url = s => `https://leetcode.com/problems/${s}/`;
@@ -27,9 +30,9 @@ function home() {
   app.innerHTML = `${run}<section class="band"><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${roman(no).toUpperCase()}: ${NAME.replace('&', '&amp;')}</p><h1>${site.title}</h1></div></div>
     <p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
   <section class="band"><h2>Which trick does your problem need?</h2><p class="pen tally">${done ? done === LESSONS.length ? `All ${done} learned. The abbot is impressed! 🎉` : `${done} of ${LESSONS.length} so far ${tally(done)}` : 'Match your problem to a clue. Pass both exercises to earn a ✓'}</p>
-    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.map((L, i) => L.group !== g ? '' : `<li><a href="#${L.id}"><span class="num">${roman(i + 1)}.</span><span class="em">${L.emoji}</span><span><b>${L.name}</b><small>${face[L.lc[3]]} LC ${L.lc[0]}</small></span><em>${md(L.signal)}</em><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}</span></a></li>`).join('')}</ul></div>`).join('')}</section>
-  ${site.warmup ? `<section class="band"><h2>${site.warmup}</h2><p>These are the NeetCode 150 problems for this topic, one line each. The lessons above build on them.</p>
-    <div class="classics">${CLASSICS.map(([p, t]) => `<div><a href="${url(p[2])}">${p[0]}. ${p[1]}</a>${p[4] ? ' 🔒' : ''}<p>${md(t)}</p></div>`).join('')}</div></section>` : ''}
+    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.map((L, i) => L.group !== g ? '' : `<li><a href="#${L.id}"><span class="num">${roman(i + 1)}.</span><span class="em">${L.emoji}</span><span><b>${L.name}</b><small>${face[L.lc[3]]} LC ${L.lc[0]}</small></span><em>${md(L.signal)}</em><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}</span></a>${NC.some(c => c.under === L.id) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c.done())}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
+  ${site.warmup ? `<section class="band"><h2>${site.warmup}</h2><p>These are the NeetCode 150 problems for this topic. Each one has its own explanation and animation, and the tricks above build on them.</p>
+    <div class="classics">${NC.map(c => `<div><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c.done())}<p>${face[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
   <section class="band"><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section>`;
   site.play();
 }
@@ -61,17 +64,40 @@ function lesson(L, k) {
       <p class="pen colophon">Here ends the ${NTH[k]} trick.<br>${FAREWELLS[k % FAREWELLS.length]}</p></div></section>
   <section class="ends">${prev ? `<a href="#${prev.id}">← ${prev.emoji} ${prev.name}</a>` : '<a href="#home">← Contents</a>'}<span class="pg">${roman(k + 1)}</span>${next ? `<a href="#${next.id}">${next.emoji} ${next.name} →</a>` : '<a href="#home">🎓 Back to all tricks</a>'}</section>`;
 
+  play(L, k, steps, lines, keyLine, mark);
+}
+
+// ---------- a NeetCode 150 problem ----------
+function classic(c) {
+  const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), prev = pages[k - 1], next = pages[k + 1], [n, title, slug, diff, prem] = c.p, T = LESSONS.find(L => L.id === X.under);
+  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!'));
+  app.innerHTML = `${run}<nav aria-label="NeetCode 150 problems"><a class="home" href="#home">Contents</a>${pages.map(x => `<a href="#${x.href}" title="${x.p[1]}" aria-label="${x.p[1]}" class="${x.done() ? 'ok' : ''}" ${x === c ? 'aria-current="page"' : ''}>${x.X.emoji}</a>`).join('')}</nav>
+  <section class="band lesson"><div class="head"><div class="mini" aria-hidden="true">${X.emoji}</div><div><p class="kick">NeetCode 150: ${NAME.replace('&', '&amp;')}, ${k + 1} of ${pages.length}</p><h1>${title}</h1><p class="pen">${md(c.tip)}</p></div></div>
+    <div class="trick"><div><p class="ask">${face[diff]} ${diff}${prem ? ' 🔒 Premium' : ''}. ${md(X.ask)} <a href="${url(slug)}">Open LC ${n} on LeetCode</a></p>${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>
+    <div class="recipe"><h3>In short</h3><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>Which trick is next?</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a>: ${md(T.signal)}</dd></dl></div></div></section>
+  <section class="band"><h2>Step by step</h2><div class="lab2" style="margin-top:16px"><div class="stage"><p class="fig">Figure ${k + 1} <i>${X.fig ? md(X.fig) : `<code>${X.test.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`}</i></p><div id="view"></div><div id="mem"></div><p id="note" aria-live="polite"></p>
+      <div class="ctl"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key">Next →</button><button id="play">▶ Play</button><button id="jump">To the end ⏭</button></div>
+      <div class="scrub"><input id="scrub" type="range" min="0" value="0" aria-label="Step"><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label></div></div>
+    <div class="side"><div class="codebox"><header><p class="fig">The spell <i>in Python</i></p><button id="copy">Copy</button></header><pre tabindex="0">${lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('')}</pre></div>
+      ${X.trap ? `<div class="trap"><h3>Watch out!</h3><p>${md(X.trap)}</p></div>` : ''}<div class="more"><p class="kick">Ready for more? The closest trick in this chapter:</p><a href="#${T.id}"><span aria-hidden="true">${T.emoji}</span><b>${T.name}</b></a></div></div></div></section>
+  <section class="ends">${prev ? `<a href="#${prev.href}">← ${prev.X.emoji} ${prev.p[1]}</a>` : '<a href="#home">← Contents</a>'}<span class="pg">${k + 1}</span>${next ? `<a href="#${next.href}">${next.X.emoji} ${next.p[1]} →</a>` : '<a href="#home">🎓 Back to all tricks</a>'}</section>`;
+  const steps = KIT.steps(X); $('#scrub').max = steps.length - 1;
+  play({ id: c.href, nc: 1, quiz: [] }, k, steps, lines, keyLine);
+}
+
+// ---------- the player: steps, code and buttons ----------
+function play(L, k, steps, lines, keyLine, mark) {
   let at = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage');
-  const parts = [[$('#view'), s => s.view], [$('#mem'), (s, i) => site.mem ? site.mem(s, i, steps) : s.mem], [$('#note'), s => md(s.note)]];
+  const parts = [[$('#view'), s => s.view], [$('#mem'), (s, i) => L.nc ? '' : site.mem ? site.mem(s, i, steps) : s.mem], [$('#note'), s => md(s.note)]];
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
   function show(i) {
     at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at]; here = { id: L.id, at };
-    const settle = site.keep?.($); for (const [el, html] of parts) el.innerHTML = html(s, at); settle?.(s);
+    const settle = L.nc ? null : site.keep?.($); for (const [el, html] of parts) el.innerHTML = html(s, at); settle?.(s);
     rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight) pre.scrollTop = on.offsetTop - pre.offsetTop - pre.clientHeight / 2;
     $('#scrub').value = at; $('#count').textContent = `${at + 1} of ${steps.length}`;
     $('#back').disabled = !at; $('#fwd').disabled = at === steps.length - 1; $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
-    if (at === steps.length - 1) stop();
+    if (at === steps.length - 1) { stop(); if (L.nc && !solved[L.id]) { solved[L.id] = 1; save(); $('nav [aria-current]').classList.add('ok'); } }
     circle();
   }
   const answer = () => { const b = [...stage.querySelectorAll('.facts b,.big b')].at(-1); if (b) return [b];
@@ -133,7 +159,8 @@ addEventListener('keydown', e => keys?.(e));
 function route() {
   clearInterval(timer); timer = keys = sizer = here = null;
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
-  k < 0 ? home() : lesson(LESSONS[k], k); scrollTo({ top: 0, behavior: 'instant' });
+  const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
+  k >= 0 ? lesson(LESSONS[k], k) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }

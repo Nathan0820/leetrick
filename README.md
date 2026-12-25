@@ -1,6 +1,6 @@
 # Leetrick 📜
 
-385 LeetCode tricks, each explained first and then solved step by step. It looks like a monk's handwritten book.
+385 LeetCode tricks, each explained first and then solved step by step, plus a page with an animation for every NeetCode 150 problem. It looks like a monk's handwritten book.
 
 **Read it here: https://leetrick.vercel.app**
 
@@ -25,7 +25,7 @@
 | 🔢 Bit Manipulation | 22 |
 | 📐 Math & Geometry | 22 |
 
-Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Each chapter opens with a small game. Your progress is saved in your browser.
+Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with a short idea, an animation and Python code. The home page has a checklist of all 150. Each chapter opens with a small game. Your progress is saved in your browser.
 
 ## Run it
 
@@ -47,8 +47,8 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `notes.js` (handwritten notes), `app.js` (the game) |
-| `book/` | The shared look and the page engine |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (handwritten notes), `app.js` (the game) |
+| `book/` | The shared look (`book.src.css`), the page engine (`book.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `home/` | The home page with the map and search |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 

@@ -2,6 +2,7 @@
 book/book.css
 topics/*/book.css
 topics/*/book.js
+topics/*/kit.js
 topics/*/parchment.webp
 
 node_modules/

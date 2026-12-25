@@ -18,6 +18,16 @@ const solved = {};
 const read = () => { for (const s in KEYS) try { solved[s] = JSON.parse(localStorage.getItem(KEYS[s])) || {}; } catch { solved[s] = {}; } };
 const isDone = t => Array.from({ length: t.quiz }, (_, i) => solved[t.site][t.id + i]).every(Boolean);
 const link = t => `${t.site}/#${t.id}`;
+// A NeetCode 150 problem has its own page (lc-123), or it’s the main problem of a trick.
+const seen = c => c.id.startsWith('lc-') ? !!solved[c.site][c.id] : isDone(TRICKS.find(t => t.site === c.site && t.id === c.id));
+const TICK = '<span class="tick"><span class="sr">done</span><span aria-hidden="true">✓</span></span>', FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' };
+function checklist() {
+  const total = CLASSICS.filter(seen).length, first = CLASSICS.find(c => !seen(c)), open = new Set([...document.querySelectorAll('#nc details[open]')].map(d => d.dataset.s));
+  if (!open.size && first) open.add(first.site);
+  $('nctext').textContent = total === CLASSICS.length ? 'All 150 are done. What a season! 🎉' : `Every problem has its own page, with a short idea, an animation and the Python code. Watch the animation to the end to get a tick.${total ? ` You have ${total} of ${CLASSICS.length}.` : ''}`;
+  $('nc').innerHTML = CHAPTERS.map(([slug, name, emoji, color], i) => { const L = CLASSICS.filter(c => c.site === slug), n = L.filter(seen).length;
+    return `<details data-s="${slug}" style="--k:${color}" ${open.has(slug) ? 'open' : ''}><summary><span class="n">${roman(i + 1)}.</span><span class="e">${emoji}</span><b>${name}</b>${n === L.length ? TICK : `<small>${n}/${L.length}</small>`}</summary><ul>${L.map(c => `<li><a href="${link(c)}"><span>${FACE[c.lc[3]]} ${c.lc[0]}. ${c.name}</span>${seen(c) ? TICK : ''}</a></li>`).join('')}</ul></details>`; }).join('');
+}
 
 // "You're here!" next to the current topic, where the map has room for it. The others only get the pin.
 const arrow = (css, d) => `<svg width="34" height="24" style="${css}" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -42,7 +52,7 @@ function map() {
     + (now?.done ? note('left:28px;top:26px', `${at[here][1]}: ${now.done}<br><span style="display:block;margin-top:6px;height:24px;position:relative">${tally(now.done)}</span>`) : note('left:28px;top:26px', 'One trick a day<br>is a book in a season.'))
     + note('', '<span aria-hidden="true">🧭</span>Past Trees the road gets steep.<br>Bring bread. 🥖', 'road');
   $('app').querySelector('.thumbs')?.remove(); $('app').insertAdjacentHTML('beforeend', thumbs('', ''));
-  $('intro').textContent = `${TRICKS.length} LeetCode tricks, each explained first and then solved step by step. Start at the top and follow the lines.${done ? ` You’ve finished ${done} so far. 🎉` : ''}`;
+  $('intro').textContent = `${TRICKS.length} LeetCode tricks, each explained first and then solved step by step. All of the NeetCode 150 problems are here, too. Start at the top and follow the lines.${done ? ` You’ve finished ${done} so far. 🎉` : ''}`;
   $('go').href = next ? link(next) : 'arrays-hashing/'; $('go').textContent = !next ? 'Visit them again' : done ? `Next: ${next.name} →` : 'Start the first trick →';
 }
 function find() {
@@ -57,11 +67,11 @@ function find() {
   const n = list.length + basics.length;
   $('count').textContent = n ? `${n} ${n === 1 ? 'match' : 'matches'}` : 'Nothing matches. Try a shorter word, like “sum” or “longest”.';
   const item = (t, href, name, small) => `<li><a href="${href}" style="--k:${CH[t.site].color}"><span class="e">${t.emoji}</span><span><b>${name}</b><small>${small}</small></span><span class="clue">${t.clue.replace(/`/g, '').replace(/</g, '&lt;')}</span><span class="tag">${roman(CH[t.site].no)}. ${at[t.site][1]}</span></a></li>`;
-  $('found').innerHTML = basics.map(c => item(c, c.site + '/', c.name, `LC ${c.lc[0]}, NeetCode 150 classic`)).join('') + list.map(([r, t]) => { const m = r && t.more.find(m => words.some(w => hits(m.join(' ').toLowerCase(), w)));
+  $('found').innerHTML = basics.map(c => item(c, link(c), c.name + (seen(c) ? TICK : ''), `LC ${c.lc[0]}, NeetCode 150`)).join('') + list.map(([r, t]) => { const m = r && t.more.find(m => words.some(w => hits(m.join(' ').toLowerCase(), w)));
     return item(t, link(t), t.name + (isDone(t) ? '<span class="tick">✓</span>' : ''), m ? `Practice: LC ${m[0]}, ${m[1]}` : `LC ${t.lc[0]}, ${t.lc[1]}`); }).join('');
 }
-map(); find();
+map(); checklist(); find();
 $('q').oninput = find;
 document.querySelectorAll('.try button').forEach(b => b.onclick = () => { $('q').value = b.textContent; find(); });
-addEventListener('pageshow', e => { if (e.persisted) { map(); find(); } }); // coming back with the browser's Back button
+addEventListener('pageshow', e => { if (e.persisted) { map(); checklist(); find(); } }); // coming back with the browser's Back button
 }

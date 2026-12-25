@@ -811,4 +811,13 @@ class Solution:
   practice: [[643, 'Maximum Average Subarray I', 'maximum-average-subarray-i', 'Easy']],
 },
 ];
-if (typeof module !== 'undefined') module.exports = { LESSONS };
+const CLASSICS = [
+  [[704, 'Binary Search', 'binary-search', 'Easy'], 'Look in the middle, and throw away the wrong half.'],
+  [[74, 'Search a 2D Matrix', 'search-a-2d-matrix', 'Medium'], 'Read the rows as one long list: row = i // n, column = i % n.'],
+  [[875, 'Koko Eating Bananas', 'koko-eating-bananas', 'Medium'], 'Search for the speed. Too slow, too slow, then fast enough.'],
+  [[153, 'Find Minimum in Rotated Sorted Array', 'find-minimum-in-rotated-sorted-array', 'Medium'], 'Compare the middle with the last number: which part is it in?'],
+  [[33, 'Search in Rotated Sorted Array', 'search-in-rotated-sorted-array', 'Medium'], 'One of the two halves is always sorted. Ask that one.'],
+  [[981, 'Time Based Key-Value Store', 'time-based-key-value-store', 'Medium'], 'The times are already sorted, so search for the last one that fits.'],
+  [[4, 'Median of Two Sorted Arrays', 'median-of-two-sorted-arrays', 'Hard'], 'Search for the right cut in the shorter list. The other cut follows.'],
+];
+if (typeof module !== 'undefined') module.exports = { LESSONS, CLASSICS };

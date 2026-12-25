@@ -25,9 +25,9 @@ const favicon = e => `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const book = f => path.join(__dirname, 'book', f), BOOK = ['book.css', 'book.js', 'parchment.webp'];
+const book = f => path.join(__dirname, 'book', f), BOOK = ['book.css', 'book.js', 'kit.js', 'parchment.webp'];
 fs.writeFileSync(book('book.css'), fs.readFileSync(book('art.css'), 'utf8') + fs.readFileSync(book('book.src.css'), 'utf8'));
-for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) fs.copyFileSync(book(f), path.join(to, f));
+for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || f !== 'kit.js') fs.copyFileSync(book(f), path.join(to, f));
 const tricks = [], classics = [];
 for (const s of SITES) {
   const from = path.join(__dirname, 'topics', s.slug), to = path.join(out, s.slug), read = f => fs.readFileSync(path.join(from, f), 'utf8');
@@ -39,9 +39,11 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'lessons.js', 'notes.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'lessons.js', 'notes.js', 'classics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
-  for (const [p, tip] of CLASSICS) classics.push({ site: s.slug, emoji: '🔥', name: p[1], clue: tip.replace(/\*\*/g, ''), lc: p.slice(0, 4) });
+  const PAGES = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn CLASSIC_PAGES`)();
+  for (const [p, tip] of CLASSICS) { const X = PAGES[p[0]]; if (!X) throw Error(`${s.slug}: no page for ${p[0]}`); if (!LESSONS.some(L => L.id === (X.under || X))) throw Error(`${s.slug}: ${p[0]} is under an unknown trick`);
+    classics.push({ site: s.slug, emoji: '🔥', name: p[1], clue: tip.replace(/\*\*/g, ''), lc: p.slice(0, 4), id: X.under ? `lc-${p[0]}` : X }); }
   for (const L of LESSONS)
     tricks.push({ site: s.slug, id: L.id, emoji: L.emoji, name: L.name, clue: L.signal, lc: L.lc.slice(0, 4), quiz: L.quiz.length, more: L.practice.map(p => [p[0], p[1]]) });
 }

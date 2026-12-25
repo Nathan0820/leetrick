@@ -109,3 +109,22 @@ code,pre,.cell,.op,.eq,.chip,.hill,.big b{font-variant-ligatures:none!important}
 @media(max-width:380px){.run .w{display:none}}
 @media(max-width:350px){.run{gap:8px;font-size:15.5px}.cell{letter-spacing:-.6px}.ptrs i{font-size:17px;letter-spacing:-.4px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* the NeetCode 150 pages, drawn by kit.js */
+#mem:empty{display:none}
+.kr{display:grid;gap:4px;justify-content:center}.kr .cell{min-height:40px}.kr small{font-size:13.5px;line-height:1.3;color:var(--soft);text-align:center;white-space:nowrap}.kg .kl{align-self:center;text-align:right;padding-right:6px}
+.kp{display:flex;flex-direction:column;align-items:center;min-height:20px}.kp i{font:700 21px/19px var(--pen);color:var(--blue);white-space:nowrap}.kp i.p1{color:#96283f}
+.kn{gap:3px 0}.kar{font:700 15px/40px var(--mono);text-align:center;color:var(--red);font-style:normal}
+.kc .lab{text-align:left}.chip.k-now b{background:var(--mid)}.chip.k-hit b{background:var(--t)}.chip.k-a b{background:var(--lo)}.chip.k-bad b{background:var(--f)}.chip.k-nb b{background:var(--hi)}.chip.k-dim{opacity:.5}
+.kt{position:relative;margin:0 auto;width:100%}.kt svg{position:absolute;inset:0;width:100%;height:100%}.kt path{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}.kt path.hot,.ks .hot{stroke:var(--red);stroke-width:3}.kt path.soft,.ks path.soft{stroke:var(--line2);stroke-dasharray:4 4;stroke-width:1.2}
+.kt .cell{position:absolute;translate:-50% -50%;min-height:36px;min-width:36px;padding:0 3px;border-radius:18px}.kt small{position:absolute;translate:-50% 0;font-size:14px;line-height:1.3;color:var(--soft);white-space:nowrap}
+.ks{display:block;margin:0 auto;max-width:100%}.ks path{stroke:var(--ink);stroke-width:1.6;fill:none}.ks .good{stroke:var(--green);stroke-width:3.4}.ks .kh{fill:var(--ink);stroke-width:1}.ks .kh.hot{fill:var(--red)}.ks .kh.good{fill:var(--green)}.ks .kh.soft{fill:var(--line2)}.ks rect{fill:var(--pap)}
+.ks circle{fill:var(--up);stroke:var(--ink);stroke-width:1.5}.ks circle:is(.now,.a,.nb,.hit,.bad){fill:var(--c)}.ks circle.dim{fill:var(--dim);stroke:var(--line2)}.ks text{font:700 15px var(--mono);fill:var(--ink);text-anchor:middle}.ks .kb{fill:var(--soft);font-size:14px}
+.ku{gap:0;align-items:end}.kv{display:flex;flex-direction:column}.kv .cell{min-height:0;border-radius:0;margin-left:-1px;align-content:end;padding-bottom:2px}.kwater{background:#8fb6d3;border:1px solid #5e8db2;border-bottom:0;margin-left:-1px}
+.ki{display:grid;gap:5px;max-width:420px;margin:0 auto;padding-right:74px}.ki>div{position:relative;height:24px;border-bottom:1px dotted var(--line2)}.ki i{display:block;height:20px;background:var(--up);border:1.25px solid var(--ink);border-radius:2px}.ki small{position:absolute;left:calc(100% + 8px);top:0;font-size:14px;line-height:22px;color:var(--soft);white-space:nowrap}
+.ki .k-now{background:var(--mid)}.ki .k-hit{background:var(--t)}.ki .k-a{background:var(--lo)}.ki .k-bad{background:var(--f)}.ki .k-nb{background:var(--hi)}.ki .k-dim{background:var(--dim);border-color:var(--line2)}
+.facts b,.fig code{overflow-wrap:anywhere}.fig code{white-space:normal}
+/* the problems listed under a trick */
+.under{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 6px 98px}.group li .under a{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0;font-size:16px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.under .tick{font-size:24px}
+@media(max-width:640px){.under{margin-left:78px}.group li .under a{min-height:44px;line-height:1.25}}
+.classics .tick{font-size:26px;margin-left:5px}.classics a{display:inline-block;padding:3px 0}.ask{font-size:17.4px;border-left:2px solid var(--line2);padding-left:16px}.ask code,.trick code{white-space:normal;overflow-wrap:anywhere}
+.more{border-top:1px solid var(--line2);padding-top:14px}.more a{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink)}.more a span{font-size:26px}.more a b{font:700 19.5px/1.25 var(--head)}
