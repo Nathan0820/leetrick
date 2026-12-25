@@ -14,19 +14,20 @@ const LINES = ['arrays-hashing two-pointers', 'arrays-hashing stack', 'two-point
   'trees tries', 'trees heap', 'trees backtracking', 'backtracking graphs', 'backtracking dp-1', 'heap intervals', 'heap greedy', 'heap advanced-graphs', 'graphs advanced-graphs', 'graphs dp-2', 'dp-1 dp-2', 'dp-1 bits', 'dp-2 math', 'bits math'];
 const CH = Object.fromEntries(CHAPTERS.map(([slug, , emoji, color], i) => [slug, { emoji, color, no: i + 1 }]));
 const $ = id => document.getElementById(id), at = Object.fromEntries(TOPICS.map(t => [t[0], t]));
-const solved = {};
-const read = () => { for (const s in KEYS) try { solved[s] = JSON.parse(localStorage.getItem(KEYS[s])) || {}; } catch { solved[s] = {}; } };
+const solved = {}; let mine = {};
+const read = () => { mine = known(); for (const s in KEYS) try { solved[s] = JSON.parse(localStorage.getItem(KEYS[s])) || {}; } catch { solved[s] = {}; } };
 const isDone = t => Array.from({ length: t.quiz }, (_, i) => solved[t.site][t.id + i]).every(Boolean);
 const link = t => `${t.site}/#${t.id}`;
 // A NeetCode 150 problem has its own page (lc-123), or it’s the main problem of a trick.
 const seen = c => c.id.startsWith('lc-') ? !!solved[c.site][c.id] : isDone(TRICKS.find(t => t.site === c.site && t.id === c.id));
+const strong = c => !!mine[`${c.site}/${c.id}`], marks = c => (seen(c) ? WATCHED : '') + (strong(c) ? KNOWN : '');
 const TICK = '<span class="tick"><span class="sr">done</span><span aria-hidden="true">✓</span></span>', FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' };
 function checklist() {
-  const total = CLASSICS.filter(seen).length, first = CLASSICS.find(c => !seen(c)), open = new Set([...document.querySelectorAll('#nc details[open]')].map(d => d.dataset.s));
+  const total = CLASSICS.filter(seen).length, sure = CLASSICS.filter(strong).length, first = CLASSICS.find(c => !seen(c)), open = new Set([...document.querySelectorAll('#nc details[open]')].map(d => d.dataset.s));
   if (!open.size && first) open.add(first.site);
-  $('nctext').textContent = total === CLASSICS.length ? 'All 150 are done. What a season! 🎉' : `Every problem has its own page, with a short idea, an animation and the Python code. Watch the animation to the end to get a tick.${total ? ` You have ${total} of ${CLASSICS.length}.` : ''}`;
-  $('nc').innerHTML = CHAPTERS.map(([slug, name, emoji, color], i) => { const L = CLASSICS.filter(c => c.site === slug), n = L.filter(seen).length;
-    return `<details data-s="${slug}" style="--k:${color}" ${open.has(slug) ? 'open' : ''}><summary><span class="n">${roman(i + 1)}.</span><span class="e">${emoji}</span><b>${name}</b>${n === L.length ? TICK : `<small>${n}/${L.length}</small>`}</summary><ul>${L.map(c => `<li><a href="${link(c)}"><span>${FACE[c.lc[3]]} ${c.lc[0]}. ${c.name}</span>${seen(c) ? TICK : ''}</a></li>`).join('')}</ul></details>`; }).join('');
+  $('nctext').textContent = sure === CLASSICS.length ? 'You recognize all 150. What a season! 🎉' : `Every problem has its own page, with a short idea, an animation and the Python code. Watch it to the end to get 👀. Recognize it in practice, without its title, to get 💪.${total || sure ? ` So far: ${total} watched, ${sure} recognized.` : ''}`;
+  $('nc').innerHTML = CHAPTERS.map(([slug, name, emoji, color], i) => { const L = CLASSICS.filter(c => c.site === slug), n = L.filter(seen).length, m = L.filter(strong).length;
+    return `<details data-s="${slug}" style="--k:${color}" ${open.has(slug) ? 'open' : ''}><summary><span class="n">${roman(i + 1)}.</span><span class="e">${emoji}</span><b>${name}</b>${m === L.length ? TICK : `<small><span class="sr">watched </span><span aria-hidden="true">👀</span> ${n}/${L.length}${m ? ` &nbsp;<span class="sr">recognized </span><span aria-hidden="true">💪</span> ${m}` : ''}</small>`}</summary><ul>${L.map(c => `<li><a href="${link(c)}"><span>${FACE[c.lc[3]]} ${c.lc[0]}. ${c.name}</span><span class="mks">${marks(c)}</span></a></li>`).join('')}</ul></details>`; }).join('');
 }
 
 // "You're here!" next to the current topic, where the map has room for it. The others only get the pin.
@@ -67,11 +68,18 @@ function find() {
   const n = list.length + basics.length;
   $('count').textContent = n ? `${n} ${n === 1 ? 'match' : 'matches'}` : 'Nothing matches. Try a shorter word, like “sum” or “longest”.';
   const item = (t, href, name, small) => `<li><a href="${href}" style="--k:${CH[t.site].color}"><span class="e">${t.emoji}</span><span><b>${name}</b><small>${small}</small></span><span class="clue">${t.clue.replace(/`/g, '').replace(/</g, '&lt;')}</span><span class="tag">${roman(CH[t.site].no)}. ${at[t.site][1]}</span></a></li>`;
-  $('found').innerHTML = basics.map(c => item(c, link(c), c.name + (seen(c) ? TICK : ''), `LC ${c.lc[0]}, NeetCode 150`)).join('') + list.map(([r, t]) => { const m = r && t.more.find(m => words.some(w => hits(m.join(' ').toLowerCase(), w)));
+  $('found').innerHTML = basics.map(c => item(c, link(c), c.name + marks(c), `LC ${c.lc[0]}, NeetCode 150`)).join('') + list.map(([r, t]) => { const m = r && t.more.find(m => words.some(w => hits(m.join(' ').toLowerCase(), w)));
     return item(t, link(t), t.name + (isDone(t) ? '<span class="tick">✓</span>' : ''), m ? `Practice: LC ${m[0]}, ${m[1]}` : `LC ${t.lc[0]}, ${t.lc[1]}`); }).join('');
 }
-map(); checklist(); find();
+// The practice page's own notes: five a day, and what's due again.
+function practice() {
+  let s = {}; try { s = JSON.parse(localStorage.getItem('leetrick-practice')) || {}; } catch {}
+  const d = new Date(), day = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), due = Object.values(s.due || {}).filter(x => x.d <= day).length, done = s.last === day, open = s.now?.d === day && s.now.kind === 'day' && s.now.at > 0 && !done;
+  $('five').textContent = done ? 'Practice more →' : open ? 'Go on with today’s five →' : 'Start today’s five →';
+  $('fivetext').textContent = `In an interview, nobody tells you the chapter. So here you get five mixed problems a day, without their titles. Which pattern is it, and which words give it away?${done ? ' You’ve finished today’s five. 🎉' : due ? ` ${due} ${due === 1 ? 'problem that you missed is' : 'problems that you missed are'} back today.` : ''}`;
+}
+map(); practice(); checklist(); find();
 $('q').oninput = find;
 document.querySelectorAll('.try button').forEach(b => b.onclick = () => { $('q').value = b.textContent; find(); });
-addEventListener('pageshow', e => { if (e.persisted) { map(); checklist(); find(); } }); // coming back with the browser's Back button
+addEventListener('pageshow', e => { if (e.persisted) { map(); practice(); checklist(); find(); } }); // coming back with the browser's Back button
 }

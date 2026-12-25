@@ -1,0 +1,479 @@
+# One question per line: page, pattern, three wrong patterns | the words that give it away | (optional) why, if the page's own clue isn't enough
+## arrays-hashing
+217 hash win bs heap | appear at least twice
+242 hash twostr win stack | exactly the same letters
+1 hash win knap mono | two numbers that add up to the target
+49 hash trie uf twostr | anagrams of each other
+347 hash win mono bsa | appear most often
+271 sim stack trie hash | may contain any characters
+238 prefix win mono kad | all the other numbers
+36 hash back dfs grid | It doesn’t have to be solvable
+128 hash win bs mono | you need O(n)
+prefix-map prefix win ends kad | sum to exactly k
+first-sighting prefix win ends kad | as many 0s as 1s
+remainders prefix win kad ends | divisible by k
+switches prefix win trie ends | an even number of times
+same-key hash bfs knap back | all 0s or all 1s
+rearrange hash ends win num | Count the pairs
+meet-in-middle hash win greedy stack | pick one number from each
+buckets hash stack mono prefix | differ by at most
+rolling-hash roll twostr mono prefix | appears more than once
+loop hash bs double mono | the repeating part
+stock greedy win xor prefix | the double of every number
+own-order order knap trie digit | Arrange the numbers
+difference diff heap uf win | on every flight from first to last
+rectangles prefix dfs win mono | the sum of this rectangle
+ring kad win mono fast | largest sum of a non-empty stretch
+shares contrib knap heap trie | For every substring
+seats inplace xor hash heap | O(1) extra space
+swap-delete hash heap stack bst | each O(1) on average
+piles stack monoq bs prefix | the one pushed most recently goes first
+## two-pointers
+125 ends twostr ivdp win | the same from both sides
+167 ends win prefix knap | The list is sorted
+15 ends win prefix mono | triples of numbers with the sum 0
+11 ends mono win prefix | Choose two of them
+42 ends win kad bfs | How much water stays between them
+fix-and-squeeze ends win prefix mono | sets of four numbers
+whole-batch ends win prefix knap | Count the triples
+heaviest-first ends knap win bsa | at most two people
+horse-race greedy knap twostr win | win at as many positions as possible
+one-pardon ends win hash stack | delete at most one letter
+fill-from-back lanes stack bs win | free cells at its end
+grow-outward center kad prefix heap | contain index k
+read-backward stack twostr trie win | is a backspace
+read-and-write lanes ends heap prefix | in place, and return the new length
+chase hash stack knap prefix | whose difference is exactly k
+two-calendars lanes uf heap stack | sorted and without overlaps
+subsequence lanes win trie back | deleting letters from s
+skip-blanks lanes bfs twostr win | can only slide left
+run-by-run lanes trie win ends | repeating letters
+tortoise fast topo stack bs | where the loop begins
+fold-in-half fast win twostr heap | the same from both ends
+## stack
+20 stack ends hash ivdp | closed by the right one, in the right order
+155 stack heap bs monoq | smallest value at any time, in O(1)
+150 stack ivdp ends lanes | comes after its two numbers
+22 back stack greedy bfs | all the valid ways
+739 mono win kad bs | until it gets warmer
+853 mono heap win bsa | Nobody can overtake
+84 mono ends win kad | largest rectangle that fits inside
+store-positions stack heap win trie | Remove as few brackets as possible
+wall-at-the-bottom stack prefix heap trie | longest valid stretch
+save-your-place stack trie win twostr | 3[b] means that b is written three times
+wait-with-the-plus stack ivdp lanes heap | Calculate the formula
+who-is-running stack topo diff heap | functions that call each other
+count-the-run stack win ends trie | until you can’t any more
+let-them-fight stack ends bfs heap | the smaller one explodes
+just-play-it stack lanes twostr hash | come from the same stack
+throw-out-the-bigger mono heap win digit | becomes as small as possible
+only-if-it-returns mono win heap trie | the smallest in alphabetical order
+go-around-twice mono fast win heap | the next larger one
+swallow-the-smaller mono win heap prefix | how many days in a row
+last-one-thrown-out mono ends win twostr | three numbers, in this order
+count-the-kingdom mono win prefix heap | the smallest number of every subarray
+widest-pair mono ends win kad | the largest j - i
+row-by-row mono dfs uf win | the largest rectangle
+jump-to-the-smaller mono bsa win heap | rise to a peak and then fall
+pour-it-over stack heap monoq fast | using only stacks
+## sliding-window
+121 win bs heap ends | sell once on a later day
+3 win prefix trie stack | no letter appears twice
+424 win knap state mono | You may change k letters
+567 win back twostr trie | contain a piece
+76 win twostr heap prefix | the shortest piece
+239 monoq mono prefix bs | the largest number in each window
+one-in-one-out win kad knap heap | a subarray of length k
+whats-left win greedy ends heap | from either end of the row
+around-the-corner win order fast uf | bring all 1s together
+word-by-word win trie back twostr | back to back, in any order
+rolling-code roll euler digit twostr | every binary code of length k
+two-baskets win knap greedy stack | only two baskets
+never-shrink win kad knap mono | Flip at most k zeros
+look-outside win greedy knap back | the shortest part you must replace
+sort-then-slide win knap heap mono | at most k steps
+light-switches win xor trie knap | no two of its numbers share a bit
+fix-the-kinds win prefix stack bs | longest substring
+count-by-end win kad mono knap | product is less than k
+count-by-start win twostr trie back | contain all three
+exactly-k win heap knap kad | exactly k different numbers
+last-seen win heap knap kad | whose smallest number is minK
+two-queues monoq prefix kad knap | any two numbers differ by at most limit
+negatives monoq win kad ends | [2,-1,4,-3,5,2]
+feed-a-dp monoq greedy win bfs | at most k steps at a time
+sorted-window heap prefix monoq kad | the median of every window
+## binary-search
+704 bs win heap bsa | The list is sorted
+74 bs dfs grid heap | Each row is sorted
+875 bsa heap knap greedy | the smallest speed
+153 bs fast mono heap | turned like a wheel
+33 bs ends win prefix | turned like a wheel
+981 bs win monoq fast | latest time that’s at most t
+first-true bs win prefix heap | Given a sorted array
+minimize-max bsa greedy heap win | as small as possible
+maximize-min bsa heap win knap | the smallest gap between any two is as large as possible
+kth-count bsa dfs grid mono | Rows and columns are each sorted
+slope bs kad win heap | any element larger than its neighbors
+parity bs heap win prefix | in O(log n) time
+duplicates bs fast mono win | was rotated
+window bs knap prefix mono | closest to x
+partition bs win mono prefix | in logarithmic time
+prefix prefix heap win mono | with probability
+dp-lookup dp1 greedy win mono | the most total profit | The best choice can skip a job that looks good. So build the best profit up to each end time, and find the last job that fits.
+guess-average bsa win greedy mono | with length at least k
+## linked-list
+206 link fast ends topo | the last node comes first
+21 lanes ends stack fast | two sorted lists
+143 fast heap win dfs | first, last, second, second to last
+19 fast bs mono ends | counted from the end
+138 hash fast uf topo | a second arrow that points to any node
+2 lanes stack ends fast | last digit first
+141 fast bs stack ends | walk forever
+287 fast hash inplace xor | without changing the list, and with O(1) memory
+146 hash heap stack bst | hasn’t been used for the longest time
+23 heap topo bs stack | Merge k sorted lists
+25 link win fast topo | in groups of k nodes
+dummy-in-front link fast bs heap | Remove every number that appears more than once
+pull-to-the-front link fast bs heap | from position left to position right
+count-then-flip link win fast heap | Reverse every group
+two-ropes link heap bs ends | keep the order inside both parts
+close-the-ring link win bs mono | Rotate the list
+become-your-neighbor link fast bs hash | only the node to delete, not the head
+stop-one-early fast bs mono ends | Delete the middle node
+keep-the-distance fast bs mono heap | the k-th node from the end
+build-from-the-back stack fast win bs | first digit first
+reverse-solve-reverse mono fast win bs | a larger value somewhere to its right
+same-total prefix win kad stack | stretches that add up to 0
+list-without-nodes heap stack win mono | the neighbors with the smallest sum
+list-for-every-count hash stack monoq trie | throw out the least used key
+## trees
+226 tree bst ends topo | Mirror a binary tree
+104 tree bst heap trie | How many floors
+543 tree bst dij ivdp | between any two nodes
+110 tree bst bfs heap | the heights of the two sides
+100 tree bst topo trie | the same shape and the same values
+572 tree bst win bfs | with everything below it
+235 bst topo bfs heap | In a binary search tree
+102 bfs bst topo heap | floor by floor
+199 bfs bst greedy heap | from top to bottom
+1448 tree bst heap topo | on the way from the root
+98 bst bfs heap topo | a valid search tree
+230 bst bfs trie bsa | in a search tree
+105 tree bst topo bfs | two walks through the same tree
+124 tree kad dij bst | begin and end anywhere
+297 tree bst topo trie | build exactly the same tree
+return-two-answers tree greedy bfs bst | never a node together with its parent
+count-the-crossings tree bfs bst heap | One move takes one coin to a neighbor
+leaves-first tree bfs bst uf | sees its node, the parent and the children
+full-report tree bfs heap kad | the largest sum of any subtree
+pass-it-down tree heap bst mono | one of its ancestors
+undo-on-the-way-out prefix bfs win bst | start and end anywhere
+who-hears-both tree bst heap topo | in its subtree
+walk-in-all-directions bfs bst heap topo | exactly k edges away
+peel-the-leaves topo dij mst bst | as flat as possible
+jump-in-powers double bfs heap uf | Build the table, then answer
+number-the-seats bfs bst heap topo | The width of a level
+use-the-finished-level bfs bst topo heap | in the same level
+compare-the-slopes bs bfs heap topo | without visiting all of them
+spot-the-dips bst heap bfs topo | two values of a search tree were swapped
+borrow-the-next bst heap topo bfs | keep it a search tree
+press-pause bst heap bfs topo | the values of a search tree in order
+let-the-limits-decide bst heap topo bfs | Build the search tree
+name-every-subtree hash bst topo bfs | appear more than once
+## heap
+703 heap monoq win prefix | Numbers keep arriving
+1046 heap knap mono stack | Take the two heaviest stones
+973 heap dij bfs ends | k points are closest
+215 heap mono win prefix | the k-th largest number
+621 heap topo back win | Between two equal tasks
+355 heap topo monoq trie | the 10 newest tweets
+295 heap win monoq prefix | Tell the median at any time
+worst-on-top heap mono win prefix | the k most frequent words
+ignore-the-ghosts heap stack monoq mono | can change at any time
+move-the-border heap monoq win mono | New places can arrive in between
+locked-and-ready heap knap topo bsa | Each needs some capital
+free-and-busy heap diff topo uf | the free room with the lowest number
+sweep-from-both-sides heap win ends kad | Remove n of the 3n numbers
+pay-when-you-must heap dij bfs bs | with as few stops as possible
+swap-out-the-worst heap topo bfs uf | a length and a last day
+best-tool-for-the-worst heap knap bfs dij | costs a ladder, or one brick per meter
+fix-the-weakest heap knap win ends | times the smallest
+biggest-gain-next heap win prefix uf | Put e extra students
+most-urgent-first heap topo knap win | visit one event per day
+invite-the-neighbors heap win prefix ends | the k pairs with the smallest sums
+one-from-each heap prefix kad stack | at least one number from each list
+add-or-swap heap win prefix kad | the k-th largest sum
+lowest-wall-first heap mono ends grid | How much water stays after the rain
+bench-the-last-one heap stack mono win | no two neighbors are equal
+glue-the-smallest heap ivdp mst knap | you pay the length of the new piece
+one-way-only heap knap mono ends | the largest and the smallest
+play-it-backward heap bfs knap prefix | the sum of the whole array
+draw-the-skyline heap mono win prefix | where the outline changes
+## backtracking
+78 back knap greedy win | Write down all the subsets
+39 back knap win greedy | Find all the combinations
+40 back ends win greedy | Find all the combinations
+46 back topo greedy win | Write down all the possible orders
+90 back knap win ends | No subset may appear twice
+79 back bfs grid trie | You can’t use a cell twice
+131 back ivdp greedy win | Find all the ways
+17 back trie topo win | Which texts can a row of digits mean
+51 back greedy grid bfs | no two of them attack each other
+leave-no-trace back bfs grid dij | without using a cell twice
+twins-stand-in-line back topo greedy win | Return all different orders
+a-list-per-floor back mono win bs | Return all different subsequences
+pick-a-kind back trie win greedy | How many different words
+know-the-damage back stack ends greedy | Return all results
+can-it-still-work back ends win greedy | Find all sets
+one-empty-bucket back greedy heap win | k groups with the same sum
+big-ones-first back greedy heap win | with all the matchsticks
+beat-the-best back greedy heap win | should have as few as possible
+tightest-spot-first back greedy bfs grid | Fill in the board
+fill-the-first-hole back greedy grid num | with as few squares as possible
+first-hit-wins back greedy stack win | Return the largest sequence
+two-decide-everything back win bs digit | Cut the digits
+skip-whole-branches digit back heap topo | Return number k
+carry-the-last-term back stack knap ivdp | between the digits, or nothing
+three-rows-of-lamps back grid greedy bfs | no queen attacks another
+a-word-is-a-number back win trie greedy | Join some of the words
+every-step-counts back grid bfs euler | step on every free cell exactly once
+make-them-lose bitdp greedy heap ends | each card can be used once
+remember-the-endings back win greedy twostr | Return all sentences
+## tries
+208 trie bst heap twostr | begins with a prefix
+211 trie bs twostr roll | a dot can stand for any letter
+count-at-every-door trie win heap stack | the number of words that start with it
+stop-at-the-first-flag trie win twostr mono | the shortest root that it starts with
+send-the-difference trie heap stack win | the total of all keys with this prefix
+keep-the-best-three trie win monoq twostr | After each typed letter
+write-it-backward trie twostr stack win | hide at the end of another one
+glue-end-to-front trie twostr win heap | this beginning and this ending
+a-name-is-a-letter trie uf topo win | inside another folder
+carry-your-mistakes trie bfs win stack | change exactly one letter
+the-rest-is-a-mirror trie win stack heap | word i + word j is a palindrome
+newest-letter-first trie win stack heap | the last few letters form a word
+one-walk-all-words dp1 greedy win stack | How few extra letters are possible | Taking the first word that fits can cost you a better one later. So keep the fewest extra letters for each place.
+saw-off-the-branch trie bfs twostr grid | Which of the words
+opposites-attract trie ends prefix win | the largest a ^ b
+answer-in-another-order trie win prefix mono | the largest XOR of x
+take-the-whole-side trie ends win mono | low <= a ^ b <= high
+come-in-go-out trie bst win heap | the largest XOR of x
+the-trie-of-all-numbers digit heap win topo | like words
+## graphs
+200 dfs dij grid topo | belongs together
+695 dfs dij grid kad | the largest island
+133 dfs topo mst dij | Copy a graph completely
+286 bfs dfs topo uf | the nearest gate
+994 bfs dfs topo heap | every minute
+417 dfs grid topo dij | reach both oceans
+130 dfs grid topo dij | completely surrounded
+207 topo uf dij mst | you must first take another one
+210 topo uf dij euler | In which order
+261 uf topo dij euler | there’s no ring
+323 uf topo dij mst | How many separate groups
+684 uf topo dij euler | Now there’s a ring
+127 bfs twostr dfs trie | change exactly one letter
+name-the-islands dfs grid dij topo | How big can the largest island be
+zoom-in uf dij grid mono | cut the square into regions
+grow-until-you-touch bfs grid topo mst | How many water cells
+the-place-isnt-enough bfs grid greedy dfs | the smallest number of steps
+keys-in-your-pocket bfs dfs topo grid | How many steps
+free-rides-first dij grid topo mst | Turning the arrow of a cell costs 1
+dig-from-both-sides bfs dfs back bs | How many moves
+the-bus-is-a-node bfs mst euler dfs | How many buses
+use-the-shortcut-once bfs greedy dfs topo | How many moves
+walk-the-arrows-backward topo uf mst dij | from which every path ends
+the-last-one-decides topo mst uf greedy | as many as you like at the same time
+sort-the-boxes-too topo uf mst heap | so that all rules are kept
+what-lies-on-top topo grid uf mono | painted at most once
+carry-the-ratio uf topo mst num | You get equations
+rows-meet-columns uf grid mst topo | in the same row or column
+rewind-time uf grid topo dij | connected to the top row
+forget-the-meeting uf topo diff mst | Who knows it at the end
+count-the-rings uf mst topo heap | How many swaps
+the-opposite-side dfs topo mst dij | into two teams
+two-suspects uf topo mst dij | got one extra arrow
+## dp-1
+70 dp1 greedy bs win | In how many ways
+746 dp1 greedy win heap | What does it cost
+198 dp1 greedy win mono | if you rob two neighbors
+213 dp1 greedy win fast | stand in a circle
+5 center win twostr stack | reads the same forward and backward
+647 center win twostr stack | are palindromes
+91 dp1 greedy trie stack | In how many ways
+322 knap greedy win bs | for exactly this amount
+152 kad win mono greedy | without gaps, has the largest product
+139 dp1 greedy win twostr | cut the text into pieces
+300 dp1 win mono greedy | You may leave out numbers | The best list that ends here is built from a shorter one before it. With binary search on top, it even runs in O(n log n).
+416 knap ends greedy win | two groups with the same sum
+turn-it-into-houses dp1 greedy heap win | all x − 1 and x + 1 disappear
+one-joker kad win heap mono | You may delete one number
+hold-or-not state win mono bs | hold only one stock at a time
+swapped-or-not state greedy lanes win | swap the two numbers at the same place
+only-the-remainder knap win prefix kad | Choose some of the numbers
+start-at-the-end dp1 greedy heap win | you must skip as many questions
+days-not-tickets dp1 greedy win bsa | the lowest price for all trips
+the-last-piece dp1 greedy win heap | Cut the array into pieces
+lowest-first dp1 dij greedy win | only onto lower hills
+only-the-lead dp1 greedy ends heap | one after the other
+order-or-no-order knap greedy win bs | In how many ways can you add up the numbers
+subtract-the-last-time dp1 win ends heap | How many different, non-empty subsequences
+the-ragged-edge dp1 greedy uf bfs | In how many ways can you fill
+best-and-how-many dp1 win mono greedy | How many longest
+what-does-the-new-one-add contrib knap trie heap | the appeal of all substrings
+ask-the-dictionary dp1 win ends mono | longest subsequence
+shift-the-whole-row knap heap greedy stack | the smallest last stone
+jump-in-powers-of-two dp1 greedy trie stack | Count the strings of length n | The number of strings only depends on the last letter. So carry five counts, and update them for each new letter.
+leave-a-trail dp1 win uf greedy | one divides the other
+grow-from-the-middle dp1 greedy win stack | with as few cuts as possible
+digit-by-digit digit back knap bits | How many numbers from 1 to n
+## intervals
+57 ivs win heap topo | merge it with everything that it touches
+56 ivs win mono dp1 | Merge all the intervals
+435 ivs heap win knap | so that none of them overlap
+252 ivs win topo bs | no two of them overlap
+253 diff topo win uf | How many rooms do you need
+1851 heap win monoq prefix | the shortest interval that contains q
+the-tie-decides ivs win uf topo | completely inside another one
+two-nails greedy win heap knap | the smallest set of numbers
+cover-the-line greedy win uf topo | How many clips do you need at least
+grow-until-it-closes greedy win stack trie | as many pieces as possible
+everything-is-an-interval ivs win knap mono | equal numbers are always in the same part
+the-furthest-end ivs win mono heap | How many days are free
+start-at-an-edge win heap uf topo | one carpet of length 6
+plus-one-minus-one diff uf topo win | the largest number of meetings at the same time
+cut-at-every-edge diff win uf mono | the sum of its colors
+begun-minus-ended diff win uf monoq | How many flowers does each person see
+ask-each-target diff greedy knap win | any number from 1 to limit
+around-the-corner diff win fast mono | Which k gives the most points
+only-when-you-need-it diff heap knap win | lower every number from a to b
+keep-the-overlaps diff uf topo win | never three at the same time
+jump-over-the-paint uf win heap prefix | How many new cells
+look-from-one-side ivs grid mono dfs | no rectangle is cut
+sweep-the-plane diff mono dfs uf | covered by at least one rectangle
+## greedy
+53 kad win mono heap | without gaps, has the largest sum
+55 greedy win mono ends | how far you may jump
+45 greedy bs mono win | the smallest number of jumps
+134 greedy fast dij bs | to get around once
+846 greedy win uf ends | groups of k cards
+1899 greedy knap uf win | the larger number wins
+763 greedy win heap trie | each letter appears in only one piece
+678 greedy hash ends win | Each star can be an open bracket
+swap-two-neighbors order knap topo win | only begin it if you have a certain minimum
+sort-by-the-difference order ends win mst | Exactly half of them
+tallest-first order topo mono stack | Put them in the right order
+only-the-cuts-count order win mono ivdp | its first plus its last marble
+as-long-as-it-helps greedy win mono topo | You may leave out dishes and choose the order
+what-must-pass-through greedy bfs win heap | hand one piece to a neighbor
+collect-them-all greedy win back trie | the shortest sequence that isn’t in there
+once-from-each-side greedy win knap bfs | more than the neighbor
+go-backward greedy bs win mst | double the number or subtract 1
+as-equal-as-possible greedy heap win bsa | replace a number by two numbers
+the-first-one-decides greedy back bfs knap | flip three neighbors
+close-the-first-gap greedy knap back bsa | every amount from 1 to n
+extend-before-you-start greedy win uf stack | runs of neighboring numbers
+the-next-free-place greedy win knap mst | until all numbers are different
+fill-it-up greedy grid back bfs | the given row sums and column sums
+one-big-beats-all-small greedy back grid bfs | flip rows and columns
+swap-with-the-last-one greedy knap win bfs | the largest number that you can get
+remove-as-little-as-possible greedy back win prefix | the largest number that’s divisible by three
+## dp-2
+62 grid dij uf back | only move right or down
+1143 twostr win trie lanes | leave out letters in both texts
+309 state win kad greedy | you must rest for one day
+518 knap greedy win bs | The order doesn’t matter
+494 knap win ends greedy | a + or a −
+97 twostr lanes win stack | weave two texts into each other
+329 grid greedy dij uf | always to a larger number
+115 twostr win lanes trie | delete letters from the first text
+72 twostr lanes greedy win | turn one word into the other
+312 ivdp greedy heap stack | Then its neighbors move together
+10 twostr lanes trie win | zero times or more
+walk-back-through-the-table twostr win greedy trie | contains both words as subsequences
+the-star-stays twostr win trie stack | any number of letters
+at-least-one-pair twostr ends win lanes | Choose a subsequence from each list
+count-the-columns-first twostr trie win lanes | always from a column further right
+ask-from-the-end grid greedy bfs uf | walks only right or down
+two-walk-at-once grid greedy dij bfs | only right or down
+the-best-and-the-runner-up grid greedy win ends | Choose one number from each row
+lose-one-per-step grid greedy win ends | Choose one number from each row
+the-smallest-of-three grid dfs uf win | all the squares that contain only ones
+short-pieces-first ivdp win center stack | How many letters do you have to insert
+who-is-the-third ivdp greedy mst mono | Cut the polygon into triangles
+share-the-first-stroke ivdp stack greedy win | also over other letters
+wait-for-your-friends ivdp stack greedy heap | until nothing is left
+expect-the-worst ivdp bs greedy heap | to win in any case
+make-a-price-list-first dp1 greedy heap win | Put up k mailboxes | The last mailbox serves the last few houses. So build on the best answer for the houses before them, with one mailbox less.
+enough-is-enough knap greedy heap win | How many ways are there to choose jobs
+only-the-difference knap greedy ends heap | two poles of the same height
+turn-the-question-around dp1 bs greedy heap | How many throws do you need at least | Binary search breaks too many eggs. Ask instead: how many floors can I check with t throws and k eggs? That builds on t − 1 throws.
+only-the-rank-counts dp1 mono stack greedy | How many orders | Only the rank of the last number among the ones left counts. So each place builds on the counts of the place before.
+which-ones-and-whos-last bitdp greedy trie topo | contains all the words
+a-column-is-one-state bitdp greedy bfs uf | must have different colors
+## advanced-graphs
+743 dij bfs mst uf | different amounts of time
+332 euler topo dij mst | Use every ticket exactly once
+1584 mst dij bfs topo | Connect all the points
+778 dij bfs grid topo | at time t, you can swim
+269 topo trie uf twostr | In which order are the letters
+787 rounds mst topo greedy | at most k stops
+it-only-gets-worse dij bfs mst uf | the probability of the best way
+count-the-ways-too dij bfs mst uf | in the shortest time
+step-back-and-forth dij bfs grid topo | only if the time is at least its number
+cheap-or-fast dij mst uf topo | in at most maxTime, as cheaply as possible
+how-far-from-each-side dij mst topo uf | How many nodes can you reach
+is-this-road-on-the-way dij mst topo euler | at least one shortest way
+they-meet-somewhere dij mst uf euler | get from both starts to the goal
+the-alphabet-is-a-map rounds mst topo twostr | you may do several in a row
+what-does-a-new-road-change rounds mst topo euler | shortestPath returns the shortest length
+the-well-is-a-house-too mst dij bfs topo | the lowest price for water in every house
+with-you-and-without-you mst dij topo euler | in every cheapest net
+shared-roads-first uf topo dij euler | How many roads can you remove
+sort-the-questions-too uf topo euler diff | each road is shorter than the limit
+the-largest-comes-last uf topo dij heap | nothing in between is larger
+primes-are-meeting-places uf topo ends dij | get from each number to every other one
+is-there-another-way-back dfs topo mst dij | Which connections are critical
+stuck-means-the-end euler topo mst dij | begins with the number that the previous one ended with
+the-overlap-is-the-node euler knap trie digit | the shortest string that contains every code
+## bits
+136 xor hash ends num | with O(1) memory
+191 bits knap digit num | in binary
+338 bits prefix num xor | how many ones do they have in binary
+190 bits xor num digit | Turn the 32 bits of a number around
+268 xor bs mono win | Which one is missing
+371 bits double num digit | without + and −
+7 sim bits digit double | Turn the digits of a number around
+split-them-by-one-bit xor ends win prefix | two numbers are there only once
+count-to-three bits xor ends win | there three times
+equal-means-zero xor win ends kad | equal to the XOR
+one-column-at-a-time bits win heap ends | places where their bits are different
+only-the-common-front bits prefix diff ends | the AND of all the numbers
+when-was-it-last-here bits prefix kad heap | the largest possible OR
+they-only-ever-grow bits prefix kad heap | the OR of each piece
+dare-the-highest-bit-first bits heap knap ends | How small can the OR
+pour-it-into-the-gaps bits win knap heap | the AND of all of them is x
+double-and-double-again double knap prefix digit | without multiplying, dividing or mod
+jump-over-the-ones bits knap bsa prefix | any power of two
+the-columns-have-a-rhythm digit back heap win | all the numbers from 1 to n
+let-the-hats-choose bitdp greedy topo mst | everybody wear a different hat
+## math
+48 inplace dfs grid bfs | without a second grid
+54 sim dfs bfs grid | Read the grid in a spiral
+73 inplace hash dfs prefix | without extra memory
+202 fast num digit double | run in circles forever
+66 sim digit double bits | a list of its digits
+50 double knap prefix num | much faster than with n multiplications
+43 sim twostr digit double | may not simply turn them into numbers
+2013 hash dfs back uf | some of them several times
+a-direction-without-fractions hash ends mono dfs | on one straight line
+the-diagonals-know hash dfs ends mono | It may be tilted
+cross-out-from-the-square num digit bs knap | How many primes
+ask-the-multiples num knap win trie | calculate its gcd
+only-the-gcd-with-k num ends win prefix | is divisible by k
+what-the-gcd-can-build num knap win greedy | multiply each by any whole number
+count-the-fives bsa knap prefix greedy | end with exactly k zeros
+there-is-only-one-way-back num bfs dfs knap | with the sum of both
+who-has-no-partner num xor knap digit | every i-th lamp is switched
+skip-whole-blocks digit bs heap prefix | the endless sequence
+peel-off-the-exponent double knap prefix digit | Calculate aᵇ

@@ -21,7 +21,9 @@ a.node{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 8
 @media(min-width:621px){a.long{column-gap:6px;padding-inline:10px}.long .name{font-size:16.5px}.long .e{font-size:18px}}
 @media(max-width:1270px){.map{height:auto;display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;padding:22px 18px}.map>svg:first-child,.map .aside{display:none}.map>.pen{position:static}.node{position:relative;left:auto;top:auto;transform:none;flex:0 1 auto}a.node{flex:0 1 calc(50% - 8px);width:auto;min-height:72px}.dragon{flex:1 1 100%;margin:8px 0 2px}.dragon span{display:inline-block;font-size:34px;vertical-align:-6px;margin-right:8px}.road{margin-top:10px;flex:1 1 100%;justify-content:center}.road span{font-size:44px}}
 @media(max-width:620px){a.node{flex-basis:100%}.node{padding:7px 10px}.map .pen{white-space:normal}}
+.prac5{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 /* NeetCode 150 checklist */
+#nc .mks{flex:none}#nc small{white-space:nowrap}
 #nc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px;align-items:start;grid-auto-flow:dense}#nc details[open]{grid-column:1/-1}#nc details{border-top:2px solid var(--k)}
 #nc summary{display:flex;gap:9px;align-items:center;min-height:48px;cursor:pointer;list-style:none}#nc summary::-webkit-details-marker{display:none}#nc summary::after{content:"+";font:700 24px/1 var(--head);color:var(--k);width:16px;text-align:center}#nc details[open] summary::after{content:"–"}
 #nc summary b{font:700 19px/1.2 var(--head);flex:1;min-width:0}#nc .n{color:var(--red)}#nc .e{font-size:20px}#nc small{font-size:16px;color:var(--soft)}#nc .tick{font-size:26px;line-height:.8}
@@ -41,6 +43,8 @@ input[type=search]{width:min(100%,620px);min-height:52px;border:1.5px solid var(
 <section class="band"><div class="head title"><div class="mini" aria-hidden="true">🗺️</div><h1>Leetrick</h1></div>
 <div class="lead"><p id="intro">LeetCode tricks, each explained first and then solved step by step.</p><a class="go" id="go" href="#"></a></div>
 <p class="kick">Contents</p><div class="map" id="map"></div></section>
+<section class="band"><p class="kick">Practice</p><h2>Which pattern is it? 🎯</h2><p id="fivetext"></p>
+<div class="prac5"><a class="go" id="five" href="practice/">Start today’s five →</a><a class="btn" href="practice/#pairs">Look-alikes 👯</a><a class="btn" href="practice/#guide">Clue guide 🧭</a><a class="btn" href="practice/#weak">Weak spots 🗺️</a></div></section>
 <section class="band"><p class="kick">Checklist</p><h2>NeetCode 150 ✅</h2><p id="nctext"></p><div id="nc"></div></section>
 <section class="band"><p class="kick">Index</p><h2>Stuck on a problem? 🔎</h2>
 <label for="q">Search by clue, trick, or LeetCode number</label><input id="q" type="search" autocomplete="off" placeholder="e.g. exactly k, palindrome, 992">

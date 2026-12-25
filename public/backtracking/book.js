@@ -7,6 +7,10 @@ const tally = n => { let d = ''; const w = i => 6 + i * 8 + Math.floor(i / 5) * 
 const loopSvg = (x, y, w, h) => `<svg class="penloop" aria-hidden="true" width="${w}" height="${h}" style="left:${x}px;top:${y}px"><path pathLength="1" d="M${w * .12} ${h * .25}C${w * .35} ${-h * .12} ${w * 1.02} ${-h * .05} ${w} ${h * .52}C${w * .97} ${h * 1.12} ${w * .05} ${h * 1.12} 0 ${h * .55}C${-w * .02} ${h * .2} ${w * .3} ${-h * .05} ${w * .62} ${h * .02}"/></svg>`;
 const thumbs = (hub, me) => `<div class="thumbs">${CHAPTERS.map(([slug, name, e, k]) => `<a href="${hub}${slug}/" title="${name}" aria-label="Chapter: ${name}" class="${slug === me ? 'me' : ''}" style="--k:${k}">${e}</a>`).join('')}</div>`;
 
+// What you recognized on the practice page, without help: { 'heap/lc-215': 1, … }
+const known = () => { try { return JSON.parse(localStorage.getItem('leetrick-practice')).known || {}; } catch { return {}; } };
+const mark = (e, say) => `<span class="mk"><span class="sr">${say}</span><span aria-hidden="true">${e}</span></span>`, WATCHED = mark('👀', 'watched'), KNOWN = mark('💪', 'recognized in practice');
+
 function BOOK(site) {
 const app = document.getElementById('app'), $ = s => app.querySelector(s), HUB = window.LEETRICK_HUB || '';
 const face = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, KEY = site.key, no = CHAPTERS.findIndex(c => c[0] === site.slug) + 1, [, NAME, EMOJI] = CHAPTERS[no - 1];
@@ -18,7 +22,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } 
 const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
 // The NeetCode 150 problems of this chapter: [problem, tip] from lessons.js, and the page with its animation from classics.js, or the trick that already solves it.
 const NC = CLASSICS.map(([p, tip]) => { const X = CLASSIC_PAGES[p[0]], own = typeof X === 'string'; return { p, tip, own, X, under: own ? X : X.under, href: own ? X : `lc-${p[0]}`, done: () => own ? isDone(LESSONS.find(L => L.id === X)) : solved[`lc-${p[0]}`] }; });
-const tickOf = on => on ? '<span class="tick"><span class="sr">done</span><span aria-hidden="true">✓</span></span>' : '';
+let mine = {}; const strong = href => !!mine[`${site.slug}/${href}`], tickOf = c => (c.done() ? WATCHED : '') + (strong(c.href) ? KNOWN : '');
+let guess = false; try { guess = !!localStorage.getItem('leetrick-guess'); } catch {}
 let timer = null, keys = null, sizer = null, speed = 5;
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
 const url = s => `https://leetcode.com/problems/${s}/`;
@@ -26,13 +31,13 @@ const run = `<div class="run"><a href="${HUB || '#home'}"${HUB ? ' aria-label="L
 
 // ---------- the chapter's first page ----------
 function home() {
-  const groups = [...new Set(LESSONS.map(L => L.group))], done = LESSONS.filter(isDone).length;
+  mine = known(); const groups = [...new Set(LESSONS.map(L => L.group))], done = LESSONS.filter(isDone).length;
   app.innerHTML = `${run}<section class="band"><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${roman(no).toUpperCase()}: ${NAME.replace('&', '&amp;')}</p><h1>${site.title}</h1></div></div>
     <p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
   <section class="band"><h2>Which trick does your problem need?</h2><p class="pen tally">${done ? done === LESSONS.length ? `All ${done} learned. The abbot is impressed! 🎉` : `${done} of ${LESSONS.length} so far ${tally(done)}` : 'Match your problem to a clue. Pass both exercises to earn a ✓'}</p>
-    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.map((L, i) => L.group !== g ? '' : `<li><a href="#${L.id}"><span class="num">${roman(i + 1)}.</span><span class="em">${L.emoji}</span><span><b>${L.name}</b><small>${face[L.lc[3]]} LC ${L.lc[0]}</small></span><em>${md(L.signal)}</em><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}</span></a>${NC.some(c => c.under === L.id) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c.done())}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
+    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.map((L, i) => L.group !== g ? '' : `<li><a href="#${L.id}"><span class="num">${roman(i + 1)}.</span><span class="em">${L.emoji}</span><span><b>${L.name}</b><small>${face[L.lc[3]]} LC ${L.lc[0]}</small></span><em>${md(L.signal)}</em><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.some(c => c.under === L.id) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
   ${site.warmup ? `<section class="band"><h2>${site.warmup}</h2><p>These are the NeetCode 150 problems for this topic. Each one has its own explanation and animation, and the tricks above build on them.</p>
-    <div class="classics">${NC.map(c => `<div><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c.done())}<p>${face[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
+    <div class="classics">${NC.map(c => `<div><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c)}<p>${face[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
   <section class="band"><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section>`;
   site.play();
 }
@@ -79,7 +84,7 @@ function classic(c) {
       <div class="ctl"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key">Next →</button><button id="play">▶ Play</button><button id="jump">To the end ⏭</button></div>
       <div class="scrub"><input id="scrub" type="range" min="0" value="0" aria-label="Step"><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label></div></div>
     <div class="side"><div class="codebox"><header><p class="fig">The spell <i>in Python</i></p><button id="copy">Copy</button></header><pre tabindex="0">${lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('')}</pre></div>
-      ${X.trap ? `<div class="trap"><h3>Watch out!</h3><p>${md(X.trap)}</p></div>` : ''}<div class="more"><p class="kick">Ready for more? The closest trick in this chapter:</p><a href="#${T.id}"><span aria-hidden="true">${T.emoji}</span><b>${T.name}</b></a></div></div></div></section>
+      ${X.trap ? `<div class="trap"><h3>Watch out!</h3><p>${md(X.trap)}</p></div>` : ''}<div class="more"><p class="kick">Ready for more? The closest trick in this chapter:</p><a href="#${T.id}"><span aria-hidden="true">${T.emoji}</span><b>${T.name}</b></a>${HUB ? `<a href="${HUB}practice/"><span aria-hidden="true">🎯</span><b>Would you recognize it without the title?</b></a>` : ''}</div></div></div></section>
   <section class="ends">${prev ? `<a href="#${prev.href}">← ${prev.X.emoji} ${prev.p[1]}</a>` : '<a href="#home">← Contents</a>'}<span class="pg">${k + 1}</span>${next ? `<a href="#${next.href}">${next.X.emoji} ${next.p[1]} →</a>` : '<a href="#home">🎓 Back to all tricks</a>'}</section>`;
   const steps = KIT.steps(X); $('#scrub').max = steps.length - 1;
   play({ id: c.href, nc: 1, quiz: [] }, k, steps, lines, keyLine);
@@ -87,11 +92,30 @@ function classic(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, k, steps, lines, keyLine, mark) {
-  let at = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage');
+  let at = 0, asked = -1, tries = 0, right = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage');
   const parts = [[$('#view'), s => s.view], [$('#mem'), (s, i) => L.nc ? '' : site.mem ? site.mem(s, i, steps) : s.mem], [$('#note'), s => md(s.note)]];
+  // Guess mode: wherever this line was followed by different lines, ask which one comes next.
+  const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
+  steps.forEach((s, i) => { const n = steps[i + 1]; if (n && lineOf(n.tag)) (after[s.tag] ||= new Set()).add(n.tag); });
+  const fork = i => { const n = steps[i + 1], o = n && lineOf(n.tag) ? [...after[steps[i].tag]] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
+  const forks = steps.filter((_, i) => fork(i)).length;
+  $('.scrub').insertAdjacentHTML('afterend', forks ? '<div class="guess"><button id="guess"></button><div id="quiz" aria-live="polite"></div></div>' : '');
+  const label = () => { const b = $('#guess'); if (b) { b.setAttribute('aria-pressed', guess); b.textContent = guess ? '🔮 Guess mode is on' : '🔮 Guess the next step'; } };
+  const score = () => tries ? ` ${right} of ${tries} so far.` : '';
+  // Returns true if there's a question now. A second "Next" skips it.
+  function quiz() {
+    const o = guess && asked !== at && fork(at); if (!o) return false;
+    asked = at; stop(); const n = steps[at + 1].tag, seen = new Set([n]); for (const t of o) if (seen.size < 4) seen.add(t);
+    const opts = lines.map(l => l[1]).filter((t, i, a) => seen.has(t) && a.indexOf(t) === i); // in the order of the code
+    $('#quiz').innerHTML = `<p><b>Which line comes next?</b> Look at the picture first.</p>${opts.map(t => `<button data-t="${t}"><code>${paint(lineOf(t))}</code></button>`).join('')}`;
+    $('#quiz').querySelectorAll('button').forEach(b => b.onclick = () => { const ok = b.dataset.t === n; tries++; if (ok) right++; show(at + 1); $('#quiz').innerHTML = `<p class="pen${ok ? '' : ' no'}">${ok ? '✓ Right!' : 'Not this time. The yellow line was next.'}${score()}</p>`; $('#fwd').focus({ preventScroll: true }); });
+    const r = $('#quiz').getBoundingClientRect(); if (r.bottom > innerHeight) $('#quiz').scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+  const ahead = () => { if (!quiz()) show(at + 1); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
   function show(i) {
-    at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at]; here = { id: L.id, at };
+    at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at]; here = { id: L.id, at }; asked = -1; if ($('#quiz')) $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($); for (const [el, html] of parts) el.innerHTML = html(s, at); settle?.(s);
     rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight) pre.scrollTop = on.offsetTop - pre.offsetTop - pre.clientHeight / 2;
@@ -131,15 +155,16 @@ function play(L, k, steps, lines, keyLine, mark) {
   function reserve() {
     for (const [el, html] of parts) { el.style.minHeight = ''; let h = 0; steps.forEach((s, i) => { el.innerHTML = html(s, i); h = Math.max(h, el.getBoundingClientRect().height); }); el.style.minHeight = Math.ceil(h) + 'px'; }
   }
-  const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = setInterval(() => show(at + 1), 3600 / (1 + speed * .5)); };
+  const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = setInterval(ahead, 3600 / (1 + speed * .5)); };
   const go = i => { stop(); show(i); };
-  $('#back').onclick = () => go(at - 1); $('#fwd').onclick = () => go(at + 1);
+  $('#back').onclick = () => go(at - 1); $('#fwd').onclick = () => { stop(); ahead(); }; label();
+  if (forks) $('#guess').onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => go(steps.findIndex((x, j) => j > at && (x.g || x.win)));
   $('#play').onclick = () => { if (timer) return stop(); if (at === steps.length - 1) show(0); start(); };
   $('#speed').oninput = e => { speed = +e.target.value; if (timer) start(); };
   $('#scrub').oninput = e => go(+e.target.value);
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
-  keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); };
+  keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { stop(); ahead(); } if (e.key === 'ArrowLeft') go(at - 1); };
   app.querySelectorAll('.q').forEach(box => {
     const i = +box.dataset.q, q = L.quiz[i], bs = [...box.querySelectorAll('button')], why = box.querySelector('.why');
     const win = () => { bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', j === q[2]); }); why.innerHTML = '✓ ' + md(q[3]); };

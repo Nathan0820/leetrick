@@ -130,3 +130,6 @@ code,pre,.cell,.op,.eq,.chip,.hill,.big b{font-variant-ligatures:none!important}
 @media(max-width:640px){.under{margin-left:78px}.group li .under a{min-height:44px;line-height:1.25}}
 .classics .tick{font-size:26px;margin-left:5px}.classics a{display:inline-block;padding:3px 0}.ask{font-size:17.4px;border-left:2px solid var(--line2);padding-left:16px}.ask code,.trick code{white-space:normal;overflow-wrap:anywhere}
 .more{border-top:1px solid var(--line2);padding-top:14px}.more a{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink)}.more a span{font-size:26px}.more a b{font:700 19.5px/1.25 var(--head)}
+/* guess mode, and the marks for watched and recognized */
+.guess{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}.guess [aria-pressed=true]{background:var(--plate);border-color:var(--ink)}#quiz{display:grid;gap:8px;justify-items:start}#quiz:not(:empty){margin-top:10px}#quiz p{margin:0}#quiz .pen{font-size:25px;line-height:1.15;color:var(--blue)}#quiz .no{color:var(--red)}#quiz button{text-align:left;justify-content:flex-start;max-width:100%;font-weight:400}#quiz code{background:none;padding:0;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}#quiz .kw{color:#8f2513}#quiz .nu{color:#1f5a3c}#quiz .st{color:var(--blue)}
+.mk{font-size:17px;margin-left:6px;line-height:1}
