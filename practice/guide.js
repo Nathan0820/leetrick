@@ -17,6 +17,6 @@ const GUIDE = {
 };
 // How large is n? [size, what's fast enough, patterns that fit]
 const SIZES = [
-  ['n ≤ 12', 'You can even try all the orders.', ['back']], ['n ≤ 20', 'All the subsets: 2ⁿ', ['back', 'bitdp']], ['n ≤ 400', 'Three loops: n³', ['ivdp', 'rounds']],
+  ['n ≤ 10', 'You can even try all the orders.', ['back']], ['n ≤ 20', 'All the subsets: 2ⁿ', ['back', 'bitdp']], ['n ≤ 400', 'Three loops: n³', ['ivdp', 'rounds']],
   ['n ≤ 5,000', 'Two loops: n²', ['twostr', 'knap', 'dp1']], ['n ≤ 100,000', 'Sort, or a heap: n log n', ['heap', 'bsa', 'ivs']], ['n ≤ 1,000,000', 'One walk: n', ['win', 'hash', 'mono', 'greedy']], ['n is a billion or more', 'Halve it: log n', ['bs', 'double', 'num', 'digit']],
 ];

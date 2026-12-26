@@ -12,7 +12,7 @@ const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on L
 
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
-// star: 0 to 3 per pattern, for how little help you need. now: today's five. run: a drill. best: the speed round.
+// star: 0 to 3 per pattern, for how little help you need. now: today's five. run: a drill. best: the speed round. slow: how slow may it be?
 let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, code: {}, mocks: [], mock: null });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -62,7 +62,7 @@ function paint(box, words) {
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
 // Each part of the page has its own picture, and a pattern has its own emoji.
-const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', code: '⌨️', mock: '🎤', patterns: '⭐', weak: '⭐', guide: '🧭' }, NAMES = { today: 'Today’s five', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide' };
+const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '⭐', weak: '⭐', guide: '🧭' }, NAMES = { today: 'Today’s five', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide' };
 const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦' }[S.run?.kind] || FACES[tab] || '🎯'; };
 const head = (kick, title, pen, more = '') => `<div class="head"><div class="mini" aria-hidden="true">${face()}</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p>${more}</div></div>`;
 // A small bar: which questions are done, and which one is open.
@@ -193,10 +193,10 @@ function drills() {
   const told = PAIRS.filter((_, i) => S.known[`pair:${i}`]).length, kept = TWISTS.filter((_, i) => S.known[`what:${i}`]).length, W = Object.keys(PATTERNS).filter(canSpot).sort((a, b) => missed(b) - missed(a) || stars(a) - stars(b)).slice(0, 6), first = L => (i => i < 0 ? 0 : i)(L.findIndex(x => !x));
   const card = (to, e, t, text, state) => `<li><a class="line panel big" href="${to}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b>${text}<small>${state}</small></span></a></li>`;
   view.innerHTML = `<section>${head('Drills', 'Train one thing at a time', 'Each drill takes about three minutes.')}</section>
-  <section><ul class="rows cards">${card('#what', '🔀', 'What if?', 'One word of the problem changes. Does your pattern survive?', `${kept} of ${TWISTS.length} seen through`)}${card('#pairs', '👯', 'Look-alikes', 'Two problems that sound the same. Which pattern belongs to which?', `${told} of ${PAIRS.length} told apart`)}${card('#speed', '⚡', 'Speed round', 'Ten short clues. Name the pattern before you start to think.', S.best ? `Your best: ${S.best.ok} of 10 in ${secs(S.best.ms)}` : 'Not tried yet')}</ul></section>
+  <section><ul class="rows cards four">${card('#what', '🔀', 'What if?', 'One word of the problem changes. Does your pattern survive?', `${kept} of ${TWISTS.length} seen through`)}${card('#pairs', '👯', 'Look-alikes', 'Two problems that sound the same. Which pattern belongs to which?', `${told} of ${PAIRS.length} told apart`)}${card('#speed', '⚡', 'Speed round', 'Ten short clues. Name the pattern before you start to think.', S.best ? `Your best: ${S.best.ok} of 10 in ${secs(S.best.ms)}` : 'Not tried yet')}${card('#slow', '🐢', 'How slow may it be?', 'n ≤ 100,000. Is your idea fast enough? Often that rules out half of the patterns.', S.slow?.ok !== undefined ? `Your best: ${S.slow.ok} of 10 in ${secs(S.slow.ms)}` : 'Not tried yet')}</ul></section>
   <section><h2>Yes or no? 🚦</h2><p style="margin-top:10px">Eight problems, and one pattern. Does it fit, or does it only look like it? These would help you most:</p><div class="next">${W.map(k => `<a class="btn" href="#spot/${k}">${name(k)}</a>`).join('')}</div><p style="margin-top:14px">You’ll find the others on the page of each pattern, in <a href="#patterns">Patterns</a>.</p></section>`;
 }
-const missed = k => Object.entries(S.mix).reduce((n, [m, c]) => n + (m.split('>').includes(k) ? c : 0), 0), secs = ms => `${Math.round(ms / 1000)} seconds`;
+const missed = k => Object.entries(S.mix).reduce((n, [m, c]) => n + (m.split('>').includes(k) ? c : 0), 0), secs = ms => { const n = Math.max(1, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; };
 
 // ---------- what if ----------
 function whats(i) {
@@ -239,7 +239,7 @@ function guide(path) {
   const top = `<section>${head('Clue guide', G ? G[0] : name(last), G ? 'Answer a few questions, and get a pattern to try.' : 'Try this one first.')}</section>`;
   const trail = crumbs.length ? `<div class="crumbs"><span class="sep">You said:</span>${crumbs.join('<span aria-hidden="true" class="sep">→</span>')}</div>` : '';
   if (G) { view.innerHTML = `${top}<section>${trail}<div class="choices">${G[1].map(([t, to, e]) => `<a href="#guide/${[...path, to].join('/')}">${e ? `<span class="e" aria-hidden="true">${e}</span>` : ''}<span>${t}</span></a>`).join('')}</div></section>
-    ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#patterns/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
+    ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be. <a href="#slow">Practice this 🐢</a></p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#patterns/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
   pattern(last, top, trail, `<p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p>`, '<a class="btn" href="#guide">Start again</a>');
 }
 
@@ -259,16 +259,16 @@ function patterns(k) {
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
-const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() });
+const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs });
 function route(stay) {
   coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
   document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || NAMES[tab] || 'Practice'} | Leetrick`;
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === (tab === 'guide' ? 'guide' : 'practice') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null;
+  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
   document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   view.className = 'pv ' + tab;
   if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
-  else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed();
+  else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
   else if (tab === 'run' && S.run) session(S.run);
   else { if (!S.now || S.now.d !== today() || !TITLE[S.now.kind] || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : 't' in x ? TWISTS[x.t] : Q[x.q])) deal('day'); session(S.now); }

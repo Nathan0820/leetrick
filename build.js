@@ -78,6 +78,16 @@ for (const line of rows('twists.txt')) {
 }
 for (const line of rows('clues.txt')) { const [say, pats] = line.split(' | '), o = pats.split(' '); if (new Set(o).size !== 4 || !o.every(k => PATTERNS[k])) wrong.push('clues.txt: ' + line); clues.push([say, ...o]); }
 for (const k in PATTERNS) if (!clues.some(c => c[1] === k)) wrong.push('clues.txt: no card for ' + k);
+// slow.txt: problems with limits, and code. The first idea must be fast enough, the others must be clearly too slow.
+const STEPS = new Function(fs.readFileSync(path.join(from, 'slow.js'), 'utf8') + '\nreturn STEPS')(), ideas = [], snips = [], [slowIdeas, slowCode] = fs.readFileSync(path.join(from, 'slow.txt'), 'utf8').split('\n## code\n');
+for (const line of slowIdeas.split('\n').filter(l => l && l[0] !== '#')) {
+  const [pat, ask, lim, a, b, c, why, ...more] = line.split(' | '), three = [a, b, c].map(x => x.split(' ~ ')), v = STEPS.limits(lim), [x, ...y] = three.map(t => STEPS.count(t[1], v));
+  if (!PATTERNS[pat] || !why || more.length || three.some(t => t.length !== 2) || !STEPS.fits(x) || !y.every(STEPS.late)) wrong.push(`slow.txt: ${[x, ...y].map(STEPS.say).join(', ')}: ${line}`); ideas.push({ pat, ask, lim, ideas: three, why });
+}
+for (const part of slowCode.trim().split('\n\n')) {
+  const [top, ...code] = part.split('\n'), [ok, lim, cost, why, fix, ...more] = top.split(' | '), x = STEPS.count(cost, STEPS.limits(lim));
+  if (!why || more.length || !['yes', 'no'].includes(ok) || !(ok === 'yes' ? STEPS.fits(x) && !fix : STEPS.late(x) && fix)) wrong.push(`slow.txt: ${STEPS.say(x)}: ${top}`); snips.push({ ok: +(ok === 'yes'), lim, cost, why, ...fix && { fix }, code });
+}
 if (wrong.length) throw Error(wrong.join('\n'));
 PAIRS.forEach(p => p.slice(0, 2).forEach((x, i, two) => { const pat = x => typeof x === 'string' ? questions.find(q => q.id === x.replace(/\/(?=\d+$)/, '/lc-'))?.pat : x.pat; if (!PATTERNS[pat(x)] || pat(two[0]) === pat(two[1])) throw Error('pairs.js: ' + JSON.stringify(two)); }));
 // skeletons.txt: the code of each pattern, with ‹gaps›.
@@ -102,13 +112,13 @@ const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d
   const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--t>+--=') throw Error('mock.txt: ' + n);
   return { n: +n, id, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(5, 8).map(l => l.slice(2)), why: get('=')[0] };
 });
-fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
-fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\n`);
+fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
+fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\nconst IDEAS = ${JSON.stringify(ideas)};\nconst SNIPS = ${JSON.stringify(snips)};\n`);
 fs.writeFileSync(path.join(to, 'code.js'), `// Made by build.js: the code exercises and the mock interviews.\nconst CODE = ${JSON.stringify(CODE)};\nconst MOCK = ${JSON.stringify(MOCK)};\n`);
 // Every lesson links to its pattern: is it easy to mix up with others (then there's a yes-or-no drill), or not?
 for (const s of SITES) {
   const of = {}; for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
   for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\n`);
 }
-console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
+console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 console.log('public/ ready:', tricks.length, 'tricks');

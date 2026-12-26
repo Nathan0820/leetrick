@@ -212,7 +212,7 @@ function report(m) {
 }
 const leave = () => { clearInterval(tick); if (S()?.mock) save(); };
 addEventListener('pagehide', () => { if (S()?.mock) save(); });
-return {
+return { pre,
   code: path => withData(() => { const id = path.slice(0, 2).join('/'); CODE[id] ? problem(id, +path[2]) : hub(); }),
   mock: () => withData(mock), leave, skeleton,
 };

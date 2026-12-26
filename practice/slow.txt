@@ -1,0 +1,199 @@
+# The drill "How slow may it be?" build.js puts the limits into every cost and checks: the first idea is fast enough, the others aren't.
+# pattern | problem | limits | the idea that's fast enough ~ its cost | two others that also work, but take too long ~ cost | why
+hash | Is any number in the list twice? | n ≤ 100,000 | Put each number into a set, and look there first ~ n | Compare every pair ~ n² | For each number, count how often it’s in the list ~ n² | A set answers “have I seen you?” in one step. A list has to look through everything.
+hash | Two numbers in an unsorted list have the sum t. Where are they? | n ≤ 100,000 | Remember the numbers you’ve seen in a map ~ n | Check every pair ~ n² | For each number, search the rest of the list ~ n² | Searching the rest sounds quick, but it’s a second loop. The map does it in one step.
+ends | How many pairs in the list have a sum below t? | n ≤ 100,000 | Sort, then move one pointer in from each end ~ n log n | Two loops, one inside of the other ~ n² | For each number, count the partners that are small enough ~ n² | Sorting is cheap: only about 17 steps per number.
+ends | Find all groups of three numbers with the sum 0. | n ≤ 3,000 | Sort, fix one number, and move two pointers ~ n² | Three loops ~ n³ | Try every subset, and keep those with three numbers ~ 2ⁿ | With 3,000, two loops are fine: 9 million steps. A third loop isn’t.
+win | How long is the longest stretch with at most three different values? | n ≤ 100,000 | Let a window grow on the right and shrink on the left ~ n | Start at each place, and walk right ~ n² | Take each start and each end, and count what’s between them ~ n³ | Both edges only move forward, so together they take at most 2n steps.
+monoq | What’s the largest number in each window of size k? | n ≤ 100,000, k ≤ 50,000 | Keep only the numbers that can still win ~ n | Look through each window ~ n·k | Sort each window ~ n·k log k | k is a limit, too. If k were always 3, looking through each window would be fine.
+mono | For each day, how many days until it gets warmer? | n ≤ 100,000 | Keep the days that still wait on a stack ~ n | From each day, walk right until it’s warmer ~ n² | For each day, collect all the warmer days, then take the closest ~ n² | If it gets colder every day, each walk goes to the very end. Always think of the worst case.
+prefix | There are q questions like this: what’s the sum from place i to place j? | n ≤ 100,000, q ≤ 100,000 | Prepare the sums from the start, then subtract two of them ~ n + q | Add up the numbers for each question ~ n·q | Prepare a table with the sum of every stretch ~ n² | One question is cheap. But 100,000 questions, with 100,000 steps each, are 10 billion.
+diff | Each of n bookings covers many days in a row. How many are there on each of the D days? | n ≤ 100,000, D ≤ 100,000 | Write +1 at the start and −1 after the end, then walk once ~ n + D | Add 1 to every day of every booking ~ n·D | For each day, go through all the bookings ~ n·D | With + the limits stay small. With · they multiply.
+kad | What’s the largest sum of a stretch without gaps? | n ≤ 100,000 | At each number: go on, or start again ~ n | Try every start and every end ~ n² | Add up every stretch from the beginning ~ n³ | There are 5 billion stretches. If you only look at each one once, that’s already too much.
+bs | Versions 1 to n: from some version on, all of them are broken. Which one is the first? | n ≤ 2,000,000,000 | Test the middle, and throw half away ~ log n | Test one version after the other ~ n | Test from the last one backward ~ n | Halving needs 31 tests for 2 billion versions.
+bsa | There are n piles, with up to P bananas each. How fast must you eat to finish in time? | n ≤ 10,000, P ≤ 1,000,000,000 | Guess a speed, check it, and halve the range ~ n log P | Try the speeds 1, 2, 3, … until one works ~ n·P | Begin with the highest speed, and go down ~ n·P | P isn’t the length of the list, it’s how large the values are. If that’s a billion, halve it.
+heap | After each new number: what’s the k-th largest so far? | n ≤ 100,000, k ≤ 10,000 | Keep the k largest in a heap ~ n log k | Sort everything again after each number ~ n² log n | Keep the k largest in a list, and look for the smallest each time ~ n·k | Sorting once is cheap. Sorting 100,000 times isn’t.
+heap | What’s the median after each new number? | n ≤ 100,000 | Two heaps, one for each half ~ n log n | Sort everything again after each number ~ n² log n | Count for each number how many are smaller, again and again ~ n³ | A heap repairs itself in about 17 steps, and a sort begins again.
+back | Place n queens so that none of them attacks another one. | n ≤ 9 | One queen per row, and take back what doesn’t work ~ n! | Each of the n² cells: queen or no queen ~ 2^(n²) | Choose n of the n² cells in every possible way ~ n^(2n) | n is tiny, so the problem allows n!. That’s 362,880 steps. But 2 to the power of 81 is still far too much.
+back | Can you split the list into two groups with the same sum? The numbers go up to a billion. | n ≤ 20, S ≤ 1,000,000,000 | Try all the subsets ~ 2ⁿ | A table with a column for each possible sum ~ n·S | Try all the orders ~ n! | Exponential isn’t always bad: 2 to the power of 20 is only a million. Here the table is the slow one.
+knap | Can you split the list into two groups with the same sum? Everything together is at most S. | n ≤ 200, S ≤ 20,000 | A table with a column for each possible sum ~ n·S | Try all the subsets ~ 2ⁿ | Try all the orders ~ n! | The same question as with 20 huge numbers, but other limits. So it needs another idea.
+back | Can some of the numbers reach exactly the sum t? They go up to a billion. | n ≤ 36, S ≤ 1,000,000,000 | Split the list in half, and try all the subsets of each half ~ n·2^(n/2) | Try all the subsets ~ 2ⁿ | A table with a column for each possible sum ~ n·S | A limit around 40 is a strong clue: 2ⁿ is too slow, but half of n in the exponent works.
+bitdp | Visit n cities once each. How short can the trip be? | n ≤ 16 | Remember only the set of visited cities and the last one ~ n²·2ⁿ | Try all the orders ~ n! | Try all the orders, but stop when a trip gets too long ~ n! | Stopping early helps sometimes, but not in the worst case. A limit between 12 and 20 often means a set as a bitmask.
+twostr | How many letters must you change to turn one word into the other? | n ≤ 1,000, m ≤ 1,000 | A table with one cell for each pair of beginnings ~ n·m | Try all three changes at each letter ~ 3ⁿ | Compare every part of one word with every part of the other ~ n²·m² | One million cells are nothing. If two lengths are around 1,000, a table is likely.
+ivdp | Pop n balloons in the best order. The points depend on the neighbors. | n ≤ 300 | For each stretch, try each balloon as the last one ~ n³ | Try all the orders ~ n! | Remember every set of balloons that are left ~ n·2ⁿ | A limit of a few hundred allows three loops: 27 million steps.
+dp1 | Take the most money, but never from two houses next to each other. | n ≤ 100,000 | Walk along, and remember the best of the last two houses ~ n | Take it or leave it, try everything ~ 2ⁿ | For each house, look at all the houses before it ~ n² | You only need the last two results. So looking at all of them wastes time.
+dp1 | How long is the longest rising sequence, if you may skip numbers? | n ≤ 2,500 | For each number, look at all the numbers before it ~ n² | Try every selection of numbers ~ 2ⁿ | For each start and each end, count again ~ n³ | With 2,500, n² is only 6 million. You don’t need the clever version.
+bs | How long is the longest rising sequence, if you may skip numbers? | n ≤ 100,000 | Keep the smallest end for each length, and search it by halving ~ n log n | For each number, look at all the numbers before it ~ n² | Try every selection of numbers ~ 2ⁿ | The same question as with 2,500 numbers. Only the limit tells you that n² isn’t enough here.
+bfs | In a grid with n rows and n columns: how far is each cell from the closest 0? | n ≤ 1,000 | Start from all the zeros at once, ring by ring ~ n² | From each cell, search for the closest 0 ~ n⁴ | Compare each cell with each 0 ~ n⁴ | The grid has a million cells. You may visit each one once or a few times, but not a million times.
+uf | n friendships are made, one by one. How many groups are there after each one? | n ≤ 100,000 | Join two groups, and count one down ~ n log n | After each one, find all the groups again ~ n² | For each one, compare everybody with everybody ~ n³ | One search through the network is cheap. The trap is the word “each”.
+dij | What’s the cheapest way from A to B? There are n places and m roads. | n ≤ 10,000, m ≤ 50,000 | Always go on from the cheapest place, with a heap ~ m log n | Improve all the roads, n times ~ n·m | Try all the ways ~ 2ⁿ | Improving everything n times works for 500 places. Here it’s 500 million steps.
+rounds | What’s the cheapest way between every two cities? | n ≤ 200 | For each city: does a stop there help any pair? ~ n³ | From each city, try all the ways ~ n·2ⁿ | Try all the orders of the cities ~ n! | A limit of 200 says: three loops are allowed. That’s 8 million steps.
+trie | For each of n words: how many words begin with it? Each word has up to L letters. | n ≤ 30,000, L ≤ 50 | One tree of letters, with a counter at each node ~ n·L | Compare each word with each other word ~ n² | Collect all the words that fit, for every beginning of every word ~ n²·L | 30,000 looks harmless, but 30,000 · 30,000 is 900 million.
+ivs | There are n meetings, and one room. How many of them fit in? | n ≤ 100,000 | Sort by the end, and take the next one that fits ~ n log n | Try every selection of meetings ~ 2ⁿ | For each meeting, look at all the meetings before it ~ n² | At 100,000, the slowest thing that you can afford is a sort.
+double | What’s x to the power of n? | n ≤ 2,000,000,000 | Square x again and again, and halve n ~ log n | Multiply by x, n times ~ n | Multiply all the beginnings, and keep them in a list ~ n | If n is in the billions, one plain loop is already too slow.
+num | Is n a prime number? | n ≤ 1,000,000,000 | Try the divisors up to the square root ~ √n | Try all the numbers below n ~ n | Cross out the multiples of every number up to n ~ n log n | The square root of a billion is only 31,623.
+roll | Is a word with m letters somewhere in a text with n letters? | n ≤ 100,000, m ≤ 50,000 | Turn the window into a number, and update it ~ n + m | Compare the word at each place, letter by letter ~ n·m | Write down every part of the text ~ n² | In the worst case, only the last letter is different, like “aaaaab” in “aaaaaaaa”.
+
+## code
+no | n ≤ 100,000 | n² | `x in seen` looks like one step. But `seen` is a list, so Python walks through it each time. | Use a set: `seen = set()`.
+def has_twin(nums):
+    seen = []
+    for x in nums:
+        if x in seen: return True
+        seen.append(x)
+    return False
+
+yes | n ≤ 100,000 | n | `seen` is a set, so `x in seen` is one step, no matter how many numbers are in it.
+def has_twin(nums):
+    seen = set()
+    for x in nums:
+        if x in seen: return True
+        seen.add(x)
+    return False
+
+yes | n ≤ 100,000 | n | There’s a loop inside of a loop, but `left` never goes back. Each number comes in once and leaves once, so that’s 2n steps.
+def longest(nums, limit):
+    left = total = best = 0
+    for right, x in enumerate(nums):
+        total += x
+        while total > limit:
+            total -= nums[left]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+no | n ≤ 100,000 | n² | That’s every pair, so about 5 billion of them. | Remember the lowest price so far. Then one walk is enough.
+def best_trade(prices):
+    best = 0
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            best = max(best, prices[j] - prices[i])
+    return best
+
+yes | n ≤ 2,000 | n² | It’s every pair, but there are only 2 million of them. With this limit, the simple way is good enough.
+def best_trade(prices):
+    best = 0
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            best = max(best, prices[j] - prices[i])
+    return best
+
+yes | n ≤ 100,000, k ≤ 1,000 | n log k | The heap never holds more than k + 1 numbers, so each push and pop takes about 10 steps.
+def k_largest(nums, k):
+    heap = []
+    for x in nums:
+        heappush(heap, x)
+        if len(heap) > k:
+            heappop(heap)
+    return heap
+
+no | n ≤ 100,000, k ≤ 50,000 | n·k | `sum` is a loop, too. It hides in a short word, and here it adds up to 50,000 numbers each time. | Slide the window: add the new number, and subtract the old one.
+def best_window(nums, k):
+    best = 0
+    for i in range(len(nums) - k + 1):
+        best = max(best, sum(nums[i:i + k]))
+    return best
+
+yes | n ≤ 1,000,000,000,000,000,000 | log n | `n` loses half of itself in each round. So even this huge number needs only 60 rounds.
+def count_ones(n):
+    ones = 0
+    while n > 0:
+        ones += n & 1
+        n >>= 1
+    return ones
+
+no | n ≤ 1,000,000,000 | n | It’s only one loop, but it has a billion rounds. | Divisors come in pairs, so stop at the square root.
+def count_divisors(n):
+    count = 0
+    for d in range(1, n + 1):
+        if n % d == 0:
+            count += 1
+    return count
+
+yes | n ≤ 1,000,000,000 | √n | The loop stops as soon as d · d is larger than n. That’s after 31,623 rounds.
+def is_prime(n):
+    d = 2
+    while d * d <= n:
+        if n % d == 0: return False
+        d += 1
+    return n > 1
+
+no | n ≤ 100 | 2ⁿ | Each call starts two new ones, and the same numbers are calculated again and again. | Remember the results: write `@cache` above the function.
+def climb(n):
+    if n <= 2: return n
+    return climb(n - 1) + climb(n - 2)
+
+yes | n ≤ 100 | n | `@cache` remembers each result. So there are only 100 different calls that do any work.
+@cache
+def climb(n):
+    if n <= 2: return n
+    return climb(n - 1) + climb(n - 2)
+
+no | n ≤ 100,000 | n² | `min` and `remove` both walk through the whole list, and that happens n times. | Use a heap, or just sort the list once.
+def in_order(nums):
+    out = []
+    while nums:
+        low = min(nums)
+        nums.remove(low)
+        out.append(low)
+    return out
+
+yes | n ≤ 100,000 | n | The `while` can run many times in one round. But each day is only pushed once, so it can only be popped once.
+def warmer(temps):
+    wait, out = [], [0] * len(temps)
+    for i, t in enumerate(temps):
+        while wait and temps[wait[-1]] < t:
+            j = wait.pop()
+            out[j] = i - j
+        wait.append(i)
+    return out
+
+yes | n ≤ 200 | n³ | Three loops are fine with a small limit: that’s at most 8 million steps.
+def cheapest(dist):
+    n = len(dist)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                way = dist[i][k] + dist[k][j]
+                dist[i][j] = min(dist[i][j], way)
+    return dist
+
+no | n ≤ 2,000 | n³ | Three loops with 2,000 rounds each: that’s 8 billion steps. | With so many cities and one start, use Dijkstra from the start.
+def cheapest(dist):
+    n = len(dist)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                way = dist[i][k] + dist[k][j]
+                dist[i][j] = min(dist[i][j], way)
+    return dist
+
+no | n ≤ 100,000, q ≤ 100,000 | n·q | One sum is quick. But there are up to 100,000 questions, and each one can go through the whole list. | Prepare prefix sums once. Then each answer is one subtraction.
+def answer(nums, questions):
+    out = []
+    for i, j in questions:
+        out.append(sum(nums[i:j + 1]))
+    return out
+
+yes | n ≤ 100,000 | n log n | The sort is the slowest part, and it’s fine at this limit. The loop after it is just one walk.
+def merge(spans):
+    spans.sort()
+    out = [spans[0]]
+    for a, b in spans[1:]:
+        if a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+no | n ≤ 40 | 2ⁿ | Each number is either in or out, and that doubles the work each time. With 40 numbers, that’s about a trillion ways. | Split the list in half, or use a table if the sums are small.
+def reach(nums, t, i=0):
+    if t == 0: return True
+    if i == len(nums): return False
+    return reach(nums, t - nums[i], i + 1) or reach(nums, t, i + 1)
+
+yes | n ≤ 20 | 2ⁿ | Each number is either in or out. With only 20 numbers, that’s about a million ways.
+def reach(nums, t, i=0):
+    if t == 0: return True
+    if i == len(nums): return False
+    return reach(nums, t - nums[i], i + 1) or reach(nums, t, i + 1)
