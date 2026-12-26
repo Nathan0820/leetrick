@@ -19,10 +19,16 @@ const STEPS = (() => {
 function SLOW({ $, view, head, bar, esc, md, mix, near, name, pre, state, save, secs }) {
 const { count, fits, late, say, time, plain, CLASSES, SIZE } = STEPS, N = 10, O = c => `O(${c})`, WORDS = { 'log n': 'halve it', '√n': 'up to the square root', n: 'one walk', 'n log n': 'a sort, or a heap', 'n²': 'two loops', 'n³': 'three loops', '2ⁿ': 'all the subsets', 'n!': 'all the orders' };
 const DOES = { 'log n': 'halves n in each round', '√n': 'stops at the square root of n', n: 'walks through everything once', 'n log n': 'is about one sort', 'n²': 'has one loop inside of another', 'n³': 'has three loops inside of each other', '2ⁿ': 'tries all the subsets', 'n!': 'tries all the orders' };
-let run = null, size = 100000;
+let run = null, size = 100000, dice = Math.random;
+// The same seed gives the same choices in the same order, so a reload doesn't change the question.
+const roll = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const card = (id, seed) => { const [k, x] = [id[0], id.slice(2)]; dice = roll(seed); return { id, ...KINDS[k].card(k === 'R' ? x : +x) }; }, seed = () => Math.floor(Math.random() * 2 ** 31);
+const all = kinds => [...kinds].flatMap(k => KINDS[k].ids.map(i => `${k}:${i}`)), has = id => all('LRIC').includes(id);
+const mark = (id, ok) => { const M = mine(); (M.seen ||= {})[id] = 1; M.back ||= {}; if (ok) delete M.back[id]; else M.back[id] = 1; };
 const mine = () => state().slow ||= {}, order = (list, key) => list.sort((a, b) => key(a) - key(b));
 // Four choices, and the right one can be at any place: all the others too slow, all of them fine, or anything between.
-const around = (list, i) => { const at = mix([0, 1, 2, 3].filter(k => k <= i && 3 - k <= list.length - 1 - i))[0]; return at === undefined ? list.slice(-4) : [...mix(list.slice(0, i)).slice(0, at), list[i], ...mix(list.slice(i + 1)).slice(0, 3 - at)]; };
+const around = (list, i) => { const at = shuffle([0, 1, 2, 3].filter(k => k <= i && 3 - k <= list.length - 1 - i))[0]; return at === undefined ? list.slice(-4) : [...shuffle(list.slice(0, i)).slice(0, at), list[i], ...shuffle(list.slice(i + 1)).slice(0, 3 - at)]; };
 
 // ---------- the four kinds of questions ----------
 // Each card: id, ask, extra, options [text, right?, what it means], why, link
@@ -39,17 +45,17 @@ const KINDS = {
       why: `${O(c)} ${DOES[c]}. ${c === 'log n' ? 'It’s so fast that n hardly matters.' : `With n = ${plain(list[i])}, that’s ${about(S(list[i]))} ${steps(S(list[i]))}. With ${plain(list[i + 1])}, it’s ${about(S(list[i + 1]))}.`}` }; } },
   // three ideas, and only one is fast enough
   I: { ids: IDEAS.map((_, i) => i), card(i) {
-    const X = IDEAS[i], v = STEPS.limits(X.lim); return { kind: 'Three ideas', ask: md(X.ask), long: 1, lim: X.lim, sub: 'All three are correct. Which one is fast enough?', options: mix(X.ideas).map(([t, c]) => [esc(t), c === X.ideas[0][1] && t === X.ideas[0][0], `${O(c)}: ${fact(count(c, v))}`]), short: X.ask, right: X.ideas[0][0], why: md(X.why), pat: X.pat }; } },
+    const X = IDEAS[i], v = STEPS.limits(X.lim); return { kind: 'Three ideas', ask: md(X.ask), long: 1, lim: X.lim, sub: 'All three are correct. Which one is fast enough?', options: shuffle(X.ideas).map(([t, c]) => [esc(t), c === X.ideas[0][1] && t === X.ideas[0][0], `${O(c)}: ${fact(count(c, v))}`]), short: X.ask, right: X.ideas[0][0], why: md(X.why), pat: X.pat }; } },
   // code with hidden loops
   C: { ids: SNIPS.map((_, i) => i), card(i) {
     const X = SNIPS[i], x = count(X.cost, STEPS.limits(X.lim)); return { kind: 'You see the code', ask: 'Is this fast enough?', lim: X.lim, code: X.code, sub: '', options: [['🐇 Yes, it’s fast enough', X.ok === 1, ''], ['🐢 No, it’s too slow', X.ok === 0, '']], short: `<code>${esc(X.code.find(l => l.startsWith('def')).match(/def (\w+)/)[1])}</code> with ${nice(X.lim)}`, html: 1, right: `${X.ok ? 'fast enough' : 'too slow'}, ${O(X.cost)}`, why: md(X.why), fix: X.fix && md(X.fix), cost: `${O(X.cost)}: ${fact(x).replace('about', 'up to')}` }; } } };
 const nice = lim => lim.replace('1,000,000,000,000,000,000', '10¹⁸');
 const steps = x => Math.round(x) === 1 ? 'step' : 'steps', about = x => x < 1e6 || x >= 1e300 ? say(x) : `about ${say(x)}`, fact = x => `${about(x)} ${steps(x)}, ${time(x)}`;
 function deal() {
-  const M = mine(), back = M.back || {}, seen = M.seen || {}, take = (k, n) => { const ids = mix(KINDS[k].ids.map(i => `${k}:${i}`)), old = ids.filter(id => id in back).slice(0, Math.ceil(n / 2)); // at most half of them were missed before, so there's always something new
+  const M = mine(), back = M.back || {}, seen = M.seen || {}, take = (k, n) => { const ids = mix(all(k)), old = ids.filter(id => id in back).slice(0, Math.ceil(n / 2)); // at most half of them were missed before, so there's always something new
     return mix([...old, ...order(ids.filter(id => !(id in back)), id => +(id in seen)), ...ids.filter(id => id in back && !old.includes(id))].slice(0, n)); };
   const L = take('L', 3), R = take('R', 2), ids = [...mix([L[0], L[1], R[0]]), ...mix([...take('I', 3), ...take('C', 2), L[2], R[1]])]; // it begins with the easy kinds
-  return { cards: ids.map(id => { const [k, x] = [id[0], id.slice(2)]; return { id, ...KINDS[k].card(k === 'R' ? x : +x) }; }), at: 0, res: [], ms: 0 };
+  return { cards: ids.map(id => card(id, seed())), at: 0, res: [], ms: 0 };
 }
 
 // ---------- the ladder ----------
@@ -66,19 +72,28 @@ function result(s) {
   const M = mine(), ok = s.res.filter(Boolean).length, had = M.ok !== undefined, top = !had || ok > M.ok || ok === M.ok && s.ms < M.ms; if (top) Object.assign(M, { ok, ms: s.ms }); save(); run = null;
   intro(`<section>${head('Speed drill', `${ok} of ${N} in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${M.ok} of ${N} in ${secs(M.ms)}`)}<ul class="rows">${s.cards.map((c, i) => `<li><div class="line panel"><span class="e">${s.res[i] ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small></span></div></li>`).join('')}</ul>${ok < N ? '<p style="margin:14px 0 0">🔁 The ones that you missed will come back in one of your next rounds.</p>' : ''}<div class="next"><button class="main" id="next">Ten more 🐢</button><a class="btn" href="#drills">All drills</a></div></section>`);
 }
-function show() {
-  const s = run, c = s.cards[s.at]; if (!c) { result(s); return top(); }
-  view.innerHTML = `<section>${head(`${c.kind}, question ${s.at + 1} of ${N}`, c.long ? 'Which idea is fast enough?' : c.ask, c.long ? 'All three are correct, but only one is fast.' : c.sub, bar(N, s.at, i => s.res[i]))}</section>
+// One question. i: the answer that was given before a reload.
+function draw(c, kick, prog, i, note, next, go, given) {
+  view.innerHTML = `<section>${head(kick, c.long ? 'Which idea is fast enough?' : c.ask, c.long ? 'All three are correct, but only one is fast.' : c.sub, prog)}</section>
   <section class="narrow">${c.long ? `<div class="prob2 panel">${c.ask}<p class="lim">${esc(nice(c.lim))}</p></div>` : c.code ? `<p class="lim">${esc(nice(c.lim))}</p><div class="panel codebox open">${pre(c.code)}</div>` : ''}<div class="q costs" role="group" aria-label="Answers">${c.options.map(([t], i) => `<button data-i="${i}"><span>${t}</span></button>`).join('')}</div><div id="why" aria-live="polite"></div><div class="next" id="go"></div></section>`;
-  const t0 = performance.now();
-  view.querySelectorAll('.q button').forEach((b, i) => b.onclick = () => {
-    const ok = !!c.options[i][1], M = mine(); s.ms += performance.now() - t0; s.res[s.at] = ok; (M.seen ||= {})[c.id] = 1; M.back ||= {}; if (ok) delete M.back[c.id]; else M.back[c.id] = 1; save();
-    view.querySelectorAll('.q button').forEach((x, j) => { const [, right, means] = c.options[j]; x.disabled = true; x.classList.toggle('r', right); x.classList.toggle('w', x === b && !ok); if (means) x.querySelector('span').insertAdjacentHTML('beforeend', `<em>${means}</em>`); });
-    $('.prog')?.remove(); $('.head>div:last-child').insertAdjacentHTML('beforeend', bar(N, s.at, i => s.res[i]));
-    $('#why').innerHTML = `<div class="recipe"><p class="verdict ${ok ? '' : 'no'}">${ok ? '✓ Right!' : 'Not this time.'}</p><dl>${c.cost ? `<dt>What does it cost?</dt><dd>${c.cost}</dd>` : ''}<dt>Why?</dt><dd>${c.why}</dd>${c.fix ? `<dt>How to fix it</dt><dd>${c.fix}</dd>` : ''}${c.pat ? `<dt>The pattern</dt><dd><a href="#patterns/${c.pat}">${name(c.pat)}</a></dd>` : ''}</dl></div>`;
-    $('#go').innerHTML = `<button class="main" id="next">${s.at + 1 < N ? 'Go on →' : 'See the result →'}</button>`; $('#next').onclick = () => { if (run !== s) return; s.at++; show(); if (run) top(); }; $('#next').focus({ preventScroll: true }); near($('#go'));
-  });
+  view.querySelector('.mini').textContent = '🐢'; const B = [...view.querySelectorAll('.q button')];
+  const reveal = i => { const ok = !!c.options[i][1];
+    B.forEach((x, j) => { const [, right, means] = c.options[j]; x.disabled = true; x.classList.toggle('r', right); x.classList.toggle('w', j === i && !ok); if (means) x.querySelector('span').insertAdjacentHTML('beforeend', `<em>${means}</em>`); });
+    $('#why').innerHTML = `<div class="recipe"><p class="verdict ${ok ? '' : 'no'}">${ok ? '✓ Right!' : 'Not this time.'}</p><dl>${c.cost ? `<dt>What does it cost?</dt><dd>${c.cost}</dd>` : ''}<dt>Why?</dt><dd>${c.why}</dd>${c.fix ? `<dt>How to fix it</dt><dd>${c.fix}</dd>` : ''}${c.pat ? `<dt>The pattern</dt><dd><a href="#patterns/${c.pat}">${name(c.pat)}</a></dd>` : ''}</dl>${ok ? '' : note()}</div>`;
+    $('#go').innerHTML = next; $('#next').onclick = go; };
+  if (i !== undefined) reveal(i); else B.forEach((b, i) => b.onclick = () => { given(!!c.options[i][1], i); reveal(i); $('#next').focus({ preventScroll: true }); near($('#go')); });
+}
+function show() {
+  const s = run, c = s.cards[s.at], t0 = performance.now(); if (!c) { result(s); return top(); }
+  draw(c, `${c.kind}, question ${s.at + 1} of ${N}`, bar(N, s.at, i => s.res[i]), undefined, () => '', `<button class="main" id="next">${s.at + 1 < N ? 'Go on →' : 'See the result →'}</button>`, () => { if (run !== s) return; s.at++; show(); if (run) top(); },
+    ok => { s.ms += performance.now() - t0; s.res[s.at] = ok; mark(c.id, ok); save(); $('.prog').remove(); $('.head>div:last-child').insertAdjacentHTML('beforeend', bar(N, s.at, i => s.res[i])); });
+}
+// Two for each day: one about a limit, and one about ideas or code. First the ones that are due, then missed ones from the drill, then new ones.
+function pick(due) {
+  const M = mine(), waits = state().due, out = due.slice(0, 2), rank = id => id in (M.back || {}) ? 0 : id in (M.seen || {}) ? 2 : 1;
+  for (const g of mix(['LR', 'IC'])) if (out.length < 2 && !out.some(id => g.includes(id[0]))) { const ids = mix(all(g)), free = ids.filter(id => !(`slow:${id}` in waits)); out.push(order(free.length ? free : ids, rank)[0]); }
+  return out.map(s => ({ s, seed: seed() }));
 }
 const top = () => { scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); };
-return { open: () => run ? show() : intro(), leave: () => { run = null; } };
+return { open: () => run ? show() : intro(), leave: () => { run = null; }, pick, has, card, mark, draw };
 }

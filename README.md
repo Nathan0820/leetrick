@@ -31,12 +31,12 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 
 Knowing a trick is one thing, and seeing that you need it is another. The practice page trains the second one:
 
-- **Today's five:** mixed problems without titles. The help fades for each pattern: first you get four choices, then you tap the words that give it away, and then there are no choices at all. Missed ones come back after 1, 3, 7 and 21 days.
+- **Today's practice:** five mixed problems without titles, and two quick questions about speed. The help fades for each pattern: first you get four choices, then you tap the words that give it away, and then there are no choices at all. Missed ones come back after 1, 3, 7 and 21 days.
 - **What if?** 51 problems in which one small thing changes. Does the pattern survive?
 - **Look-alikes:** 32 pairs of problems that look almost the same, but need different patterns.
 - **Yes or no?** One pattern, and eight problems. Does it fit, or does it only look like it?
 - **Speed round:** ten short clues, and the clock is running.
-- **How slow may it be?** You see a limit like n ≤ 100,000, and decide which idea is fast enough. 33 problems with three ideas each, 20 pieces of code with hidden loops, and a table that shows how many steps each speed takes.
+- **How slow may it be?** The drill for the speed questions. You see a limit like n ≤ 100,000, and decide which idea is fast enough. 33 problems with three ideas each, 20 pieces of code with hidden loops, and a table that shows how many steps each speed takes.
 - **Patterns:** all 47 patterns with stars, when each one fits, when it breaks, its code skeleton, and which ones you take for each other.
 - **Code:** all of the NeetCode 150 in three levels. First you fill in the most important line, then you put the lines in order, and then you write the solution yourself. Real Python runs your code in the browser and tells you what went wrong.
 - **Mock interview:** 45 problems in five steps: ask a question, name the pattern, say how fast it is, write the code, and answer a follow-up. At the end, you see which step you should train.
