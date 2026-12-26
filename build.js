@@ -26,7 +26,7 @@ if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(code
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js'], CHAPTER_ONLY = ['kit.js'];
+const BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'rounds.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {
@@ -58,7 +58,7 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'lessons.js', 'notes.js', 'classics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
   const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));

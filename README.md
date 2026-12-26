@@ -86,8 +86,8 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the game) |
-| `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the free round of the game), `game.js` (the guided round, and the idea in code) |
+| `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`), the three rounds of a game (`rounds.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines), `cases.json` (test inputs), `calls.txt` (the examples of the animations), `steps.py` (which lines run in each step, in `steps.json`), `slowways.py` (records the slow ways) and `races.py` (counts the steps for the races, in `races.json`) |
 | `home/` | The home page with the map |
 | `neetcode/` | The list of the NeetCode 150, with what you've watched, recognized and written |

@@ -16,7 +16,7 @@ function drawGame() {
   $('#say').innerHTML = win ? `<b>Found it: door ${t}, in ${n} ${n === 1 ? 'guess' : 'guesses'}.</b> ${n <= 5 ? 'As good as binary search. 🎉' : 'Halving never needs more than 5. Try again? 😄'}`
     : n === 1 ? `We opened door 12 for you: it’s <b class="${open[12] ? 'T' : 'F'}">${open[12] ? 'true' : 'false'}</b>, so every door ${open[12] ? 'after' : 'before'} it is too. ${left} doors could still be the first true one. Your turn!`
     : `${n} guesses used, ${left} doors left. You never need more than 5 if you halve every time.`;
-  $('#hint').disabled = win;
+  $('#hint').disabled = win; $('#again').classList.toggle('main', win);
 }
 
 // ---------- the true/false strip under each figure ----------
