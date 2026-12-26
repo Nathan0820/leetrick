@@ -109,6 +109,9 @@ const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LES
 
 // The list on the left: every trick of this chapter, and the NeetCode problems under them.
 const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[1]}</a>`).join('')}`).join('')}`).join('');
+// The whole list from top to bottom: each trick, then the NeetCode problems under it. "Next" always goes one line down.
+const LIST = groups.flatMap(g => LESSONS.filter(L => L.group === g).flatMap(L => [[L.id, L.emoji, L.name], ...NC.filter(c => c.under === L.id && !c.own).map(c => [c.href, '🔥', c.p[1], c])]));
+const nextOf = id => { const n = LIST[LIST.findIndex(x => x[0] === id) + 1]; return n ? [`#${n[0]}`, `Next: ${n[1]} ${n[2]}`] : ['#home', 'Back to all tricks']; };
 function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
   app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: open ? inside(open) : '', alone: !HUB }); if (look && $('#look')) $('#look').value = look;
@@ -165,20 +168,20 @@ function simple(n, idea, id) {
 }
 function lesson(L, k) {
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
-  const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
+  const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && PATTERN_OF[L.id] ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
-  play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: next ? [`#${next.id}`, `Next: ${next.emoji} ${next.name}`] : ['#home', 'Back to all tricks'], done: isDone }, steps, lines, glow);
+  play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: nextOf(L.id), done: isDone }, steps, lines, glow);
 }
 function classic(c) {
-  const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), next = pages[k + 1], T = LESSONS.find(L => L.id === X.under);
+  const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
     learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
-  play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: next ? [`#${next.href}`, `Next: ${next.X.emoji} ${next.p[1]}`] : ['#home', 'Back to all tricks'] }, steps, lines);
+  play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
 
 // The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
