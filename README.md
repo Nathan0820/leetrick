@@ -31,10 +31,13 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 
 Knowing a trick is one thing, and seeing that you need it is another. The practice page trains the second one:
 
-- **Today's five:** mixed problems without titles. Pick the pattern, and see which words give it away. Missed ones come back after 1, 3, 7 and 21 days.
+- **Today's five:** mixed problems without titles. The help fades for each pattern: first you get four choices, then you tap the words that give it away, and then there are no choices at all. Missed ones come back after 1, 3, 7 and 21 days.
+- **What if?** 51 problems in which one small thing changes. Does the pattern survive?
 - **Look-alikes:** 32 pairs of problems that look almost the same, but need different patterns.
+- **Yes or no?** One pattern, and eight problems. Does it fit, or does it only look like it?
+- **Speed round:** ten short clues, and the clock is running.
+- **Patterns:** all 47 patterns with stars, when each one fits, when it breaks, and which ones you take for each other.
 - **Clue guide:** a few questions that lead you to a pattern to try.
-- **Weak spots:** which patterns you take for each other.
 
 Every animation also has a guess mode: it stops and asks which line of code comes next.
 
@@ -60,7 +63,7 @@ and go to http://localhost:8000.
 | --- | --- |
 | `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `app.js` (the game) |
 | `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
-| `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes) and `guide.js` (clue guide) |
+| `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round) and `guide.js` (clue guide) |
 | `home/` | The home page with the map and search |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 

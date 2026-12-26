@@ -1,0 +1,98 @@
+# The speed round: a short clue | the pattern, three wrong ones
+Have I seen this number before? | hash bs win topo
+Put words with the same letters into one group | hash trie twostr stack
+Count the stretches with a sum of exactly k, negative numbers included | prefix win kad ends
+Many questions: what’s the sum from place i to place j? | prefix heap mono bs
+100,000 bookings, and each one covers a whole range of days | diff win stack uf
+How many people are in the room at the same time, at most? | diff kad dp1 bs
+Numbers from 1 to n, O(1) memory, and you may change the list | inplace hash heap trie
+Turn the picture by 90 degrees, without a copy | inplace dfs grid hash
+You choose the order. What happens if two neighbors swap? | order win prefix bfs
+Add something up over all the substrings | contrib back trie bs
+A sorted list, and two numbers with a sum | ends win knap mono
+Is the word the same from both sides? Check it with O(1) memory | ends trie bs mono
+Compare the first and the last one, and drop the worse one | ends stack uf dp1
+Merge two sorted lists | lanes ends uf back
+Remove the zeros, and use no second list | lanes heap bs hash
+Is there a loop in the linked list? O(1) memory | fast stack uf bst
+Find the middle of a linked list in one walk | fast bs heap stack
+The longest palindrome without gaps | center win bs kad
+The longest stretch with at most two different letters | win knap mono center
+Positive numbers, and the shortest stretch with a sum of at least k | win kad ends knap
+Does the text contain an anagram of this word? | win twostr trie back
+The largest number of each window | monoq bsa kad prefix
+The shortest stretch with a sum of at least k, negative numbers included | monoq win ends kad
+Brackets inside of brackets | stack mono ends fast
+Undo the last step, again and again | stack heap monoq hash
+Read a formula with brackets, from left to right | stack knap bs greedy
+How many days until a warmer one? | mono heap win dp1
+The largest rectangle under the bars | mono ends win grid
+Where does this number stand in the sorted list? | bs hash heap ends
+One look tells you which half to throw away | bs win stack greedy
+The lowest speed that’s still fast enough | bsa bs greedy knap
+Make the largest part as small as possible, without changing the order | bsa kad ends hash
+Turn every second pair of nodes around | link fast stack heap
+Take a node out of a linked list, without a copy | link inplace hash heap
+How high is the tree? | tree bst trie topo
+A node can only answer when its children have answered | tree bfs bst uf
+Smaller ones on the left, larger ones on the right | bst heap trie ends
+Is this value in the search tree? | bst trie topo heap
+The k largest numbers, while new ones keep coming | heap stack mono win
+Always the most urgent job next, and new jobs keep coming | heap topo monoq dp1
+The median, after each new number | heap stack prefix win
+Return all the ways to put 8 queens on the board | back grid greedy bfs
+Return every combination with the sum 7 | back knap ends prefix
+n is at most 10, and you need all the orders | back greedy win heap
+Which words begin with “lee”? | trie hash twostr win
+Find 10,000 words in one grid of letters | trie bs grid win
+Compare all the pieces with 10 letters, and each comparison must be fast | roll mono twostr stack
+How many islands are on the map? | dfs topo dij mst
+Paint this area, and everything that’s connected with it | dfs dij topo grid
+The fewest moves from here to there | bfs dfs topo back
+Visit the tree floor by floor | bfs dfs bst trie
+Change one letter per step. How many steps at least? | bfs trie twostr back
+Task A must be finished before task B | topo uf mst dij
+Is there an order that breaks no rule? | topo dij mst heap
+Connections arrive one by one. Are x and y in the same group now? | uf topo dij bs
+Friends of friends belong to the same circle, and new friendships keep coming | uf topo euler heap
+The fastest way, and each road has its own length | dij bfs dfs mst
+Each step costs something different, and never less than 0 | dij bfs topo dfs
+The cheapest flight with at most k stops | rounds dij topo mst
+The distances between all pairs of 100 cities | rounds mst topo uf
+Give water to all the houses, with as little pipe as possible in total | mst dij topo bfs
+Use every ticket exactly once | euler mst uf dij
+Draw the picture without lifting the pen, each line once | euler dfs mst topo
+Take the best one right now, and never regret it | greedy knap back twostr
+How far can I get so far? Can I still reach the end? | greedy win mono heap
+Melt the time slots that overlap | ivs diff uf stack
+Remove as few intervals as possible, so that none overlap | ivs heap mono uf
+The old sum is negative, so throw it away | kad prefix win knap
+The largest sum of a stretch, with any length | kad win ends mono
+In how many ways can you climb the stairs? | dp1 back win greedy
+Take this one, or skip it. Neighbors are not allowed | dp1 greedy win mono
+How long is the longest increasing part, if you may leave numbers out? | dp1 win mono ends
+Can some of the numbers add up to exactly half? | knap ends win prefix
+The fewest coins for an amount | knap greedy ends bs
+How many ways to reach a sum, and the sum is at most 1,000? | knap back prefix win
+Today I hold a stock, or I don’t | state greedy mono win
+After each sale, you must rest for one day | state greedy heap win
+Only right and down. How many ways to the corner? | grid bfs dij back
+The cheapest way through a grid, and you never go up or left | grid bfs mst greedy
+The fewest changes to turn one word into another | twostr trie win lanes
+The longest thing that two texts have in common, with gaps | twostr win lanes trie
+Which balloon bursts last between i and j? | ivdp greedy stack win
+Cut the stick at given places. In which order is it cheapest? | ivdp greedy order bs
+At most 15 things, and it only matters which ones are used | bitdp heap win greedy
+Give 10 people 10 different hats, and count the ways | bitdp greedy uf win
+How many numbers up to one billion have no digit twice? | digit xor bs prefix
+Which digit is at place one billion, if you write 1, 2, 3, … in a row? | digit bs heap sim
+All of them are there twice, except one. O(1) memory | xor bits heap win
+Which number from 0 to n is missing? O(1) memory | xor mono heap trie
+How many bits differ, added up over all the pairs? | bits xor back heap
+The AND of a whole range | bits prefix heap win
+x to the power of one billion | double num digit dp1
+The same step, 10¹⁸ times | double bfs digit greedy
+Every common divisor of two numbers | num bits digit xor
+All the primes up to one million | num digit bits double
+Walk through the grid in a spiral | sim grid dfs bfs
+Multiply two long numbers, just like on paper | sim double num digit

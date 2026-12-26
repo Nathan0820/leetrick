@@ -38,7 +38,7 @@ function find() {
 function practice() {
   const s = stored('leetrick-practice'), d = new Date(), day = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), due = Object.values(s.due || {}).filter(x => x.d <= day).length, done = s.last === day, open = s.now?.d === day && s.now.kind === 'day' && s.now.at > 0 && !done;
   $('five').textContent = done ? 'Practice more →' : open ? 'Go on with today’s five →' : 'Start today’s five →';
-  $('fivetext').textContent = `In an interview, nobody tells you the chapter. So here you get five mixed problems a day, without their titles. Which pattern is it, and which words give it away?${done ? ' You’ve finished today’s five. 🎉' : due ? ` ${due} ${due === 1 ? 'problem that you missed is' : 'problems that you missed are'} back today.` : ''}`;
+  $('fivetext').textContent = `In an interview, nobody tells you the chapter. So here you get five mixed problems a day, without their titles. Which words give the pattern away? The better you get, the less help there is.${done ? ' You’ve finished today’s five. 🎉' : due ? ` ${due} ${due === 1 ? 'problem that you missed is' : 'problems that you missed are'} back today.` : ''}`;
 }
 // The small animation at the top: the longest part of “abcbade” without a repeated letter.
 function demo() {

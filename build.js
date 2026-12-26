@@ -50,7 +50,8 @@ for (const s of SITES) {
 fs.writeFileSync(path.join(out, 'tricks.js'), `// Made by build.js from the chapters.\nconst INDEX = ${JSON.stringify({ tricks, classics })};\n`);
 // The practice page asks for the pattern of a problem. bank.txt has the answers, the texts come from the chapters.
 const from = path.join(__dirname, 'practice'), to = path.join(out, 'practice'), { PATTERNS, PAIRS } = new Function(['patterns', 'pairs'].map(f => fs.readFileSync(path.join(from, f + '.js'), 'utf8')).join('\n') + '\nreturn { PATTERNS, PAIRS }')();
-const questions = [], wrong = []; let slug = '';
+const questions = [], twists = [], clues = [], wrong = []; let slug = '';
+const rows = f => fs.readFileSync(path.join(from, f), 'utf8').split('\n').filter(l => l && l[0] !== '#');
 for (const line of fs.readFileSync(path.join(from, 'bank.txt'), 'utf8').split('\n')) {
   if (line.startsWith('## ')) slug = line.slice(3); if (!line || line[0] === '#') continue;
   const [left, hit, why] = line.split(' | '), [page, pat, ...no] = left.split(' '), id = `${slug}/${/^\d+$/.test(page) ? 'lc-' : ''}${page}`, T = texts[id], bad = m => wrong.push(`bank.txt: ${m}: ${line}`);
@@ -59,9 +60,23 @@ for (const line of fs.readFileSync(path.join(from, 'bank.txt'), 'utf8').split('\
   if (!ask.replace(/\*\*|`/g, '').includes(hit)) bad('these words are not in the text');
   questions.push({ id, ...T, ask, pat, no, hit, why: why || T.why });
 }
+// twists.txt: the same problem with one small change. clues.txt: the cards of the speed round.
+for (const line of rows('twists.txt')) {
+  const [title, text, pats, why, pages = ''] = line.split(' | '), [was, now, ...no] = pats.split(' '), see = pages.split(' ').filter(Boolean), lc = title.match(/^(\d+)\. (.+)$/);
+  if (!lc || !/\[.+? → .+?\]/.test(text) || no.length !== 2 || ![was, now, ...no].every(k => PATTERNS[k]) || no.includes(was) || no.includes(now)) wrong.push('twists.txt: ' + line);
+  for (const id of see) { const q = questions.find(q => q.id === id); if (!q || ![was, now].includes(q.pat)) wrong.push(`twists.txt: ${id} has another pattern: ${line}`); }
+  twists.push({ n: +lc[1], text, was, now, no, why, see });
+}
+for (const line of rows('clues.txt')) { const [say, pats] = line.split(' | '), o = pats.split(' '); if (new Set(o).size !== 4 || !o.every(k => PATTERNS[k])) wrong.push('clues.txt: ' + line); clues.push([say, ...o]); }
+for (const k in PATTERNS) if (!clues.some(c => c[1] === k)) wrong.push('clues.txt: no card for ' + k);
 if (wrong.length) throw Error(wrong.join('\n'));
 PAIRS.forEach(p => p.slice(0, 2).forEach((x, i, two) => { const pat = x => typeof x === 'string' ? questions.find(q => q.id === x.replace(/\/(?=\d+$)/, '/lc-'))?.pat : x.pat; if (!PATTERNS[pat(x)] || pat(two[0]) === pat(two[1])) throw Error('pairs.js: ' + JSON.stringify(two)); }));
 fs.mkdirSync(to); for (const f of ['index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
-fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\n`);
-console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs');
+fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\n`);
+// Every lesson links to its pattern: is it easy to mix up with others (then there's a yes-or-no drill), or not?
+for (const s of SITES) {
+  const of = {}; for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
+  for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\n`);
+}
+console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues');
 console.log('public/ ready:', tricks.length, 'tricks');

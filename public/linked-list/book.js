@@ -115,6 +115,8 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
 }
+// The link from a lesson to its page in the pattern book.
+const toPattern = id => { const p = HUB && PATTERN_OF[id]; return p ? `<a class="jumpto" href="${HUB}practice/#patterns/${p[0]}"><span aria-hidden="true">${p[1]}</span>${p[2]}: when does it fit, and when does it break?</a>` : ''; };
 const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('');
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
@@ -123,7 +125,7 @@ function lesson(L, k) {
   const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id];
   page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc, true) + bigO(L.cost), prob: `<b>The problem:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p><div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl><p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p>`],
-    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
+    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}${toPattern(L.id)}
       <h2 style="margin-top:28px">More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul><p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: next ? [`#${next.id}`, `Next: ${next.emoji} ${next.name}`] : ['#home', 'Back to all tricks'], done: isDone }, steps, lines, glow);
 }
@@ -132,7 +134,7 @@ function classic(c) {
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭',
     learn: ['💡 The idea', `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>The closest trick</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a></dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
-    more: ['🚀 What’s next', `<h2>Go one step further</h2><p>This trick in the same chapter is the closest one to this problem. Use it when you see this clue: ${md(T.signal)}</p><a class="jumpto" href="#${T.id}"><span aria-hidden="true">${T.emoji}</span>${T.name}</a>${HUB ? `<a class="jumpto" href="${HUB}practice/"><span aria-hidden="true">🎯</span>Would you recognize it without the title?</a>` : ''}<a class="jumpto" href="${url(c.p[2])}"><span aria-hidden="true">✍️</span>Write it yourself on LeetCode</a>`] });
+    more: ['🚀 What’s next', `<h2>Go one step further</h2><p>This trick in the same chapter is the closest one to this problem. Use it when you see this clue: ${md(T.signal)}</p><a class="jumpto" href="#${T.id}"><span aria-hidden="true">${T.emoji}</span>${T.name}</a>${toPattern(`lc-${c.p[0]}`)}<a class="jumpto" href="${url(c.p[2])}"><span aria-hidden="true">✍️</span>Write it yourself on LeetCode</a>`] });
   play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: next ? [`#${next.href}`, `Next: ${next.X.emoji} ${next.p[1]}`] : ['#home', 'Back to all tricks'] }, steps, lines);
 }
 

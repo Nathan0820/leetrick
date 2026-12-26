@@ -1,4 +1,4 @@
-// The practice page: five mixed problems a day, look-alikes, the clue guide and weak spots.
+// The practice page: five mixed problems a day, drills, the pattern book and the clue guide.
 {
 document.getElementById('app').innerHTML = frame('../', 'practice', document.getElementById('app').innerHTML); wire('../');
 const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', WAIT = [1, 3, 7, 21];
@@ -11,33 +11,47 @@ const side = x => typeof x === 'string' ? Q[x] : { ...x, lc: x.lc, away: `https:
 const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on LeetCode</a>` : `<a href="../${q.id.replace('/', '/#')}">${q.trick ? `${q.trick} (LC ${q.lc[0]})` : `LC ${q.lc[0]}. ${q.lc[1]}`}</a>`;
 
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, days: 0, last: 0, only: 0, now: null });
+// star: 0 to 3 per pattern, for how little help you need. now: today's five. run: a drill. best: the speed round.
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : Q[k]));
+const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : Q[k]));
 function learn(id, ok, right, wrong) {
   S.seen[id] = 1; const d = S.due[id];
   if (!ok) { S.due[id] = { b: 0, d: today() + 1 }; delete S.known[id]; const m = `${right}>${wrong}`; S.mix[m] = (S.mix[m] || 0) + 1; }
   else { S.known[id] = 1; if (d && d.d <= today()) { if (d.b === 3) delete S.due[id]; else S.due[id] = { b: d.b + 1, d: today() + WAIT[d.b + 1] }; } }
   const s = S.stat[right] ||= [0, 0]; s[1]++; if (ok) s[0]++;
 }
+// The help fades: four choices, then find the clue first, then no choices.
+const stars = k => S.star[k] ?? (S.stat[k]?.[0] ? 1 : 0), mode = k => S.easy ? 0 : Math.min(2, stars(k)), starry = n => `<span class="stars"><span class="sr">${n} of 3 stars</span><span aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span></span>`;
+function rate(k, ok, lv) { const n = stars(k); S.star[k] = ok ? Math.max(n, lv + 1) : Math.max(0, n - 1); return S.star[k] > n ? S.star[k] : 0; }
 const back = id => { const d = S.due[id]; if (!d) return ''; const n = d.d - today(); return n === 1 ? 'It comes back tomorrow.' : `It comes back in ${n} days.`; };
 
 // ---------- sessions ----------
-const item = q => ({ q: q.id, o: mix([q.pat, ...q.no]) }), pool = () => QUESTIONS.filter(q => !S.only || q.nc);
-const pairOk = i => !S.only || PAIRS[i].slice(0, 2).every(x => side(x).nc);
+const item = q => ({ q: q.id, o: mix([q.pat, ...q.no]), lv: mode(q.pat) }), pool = () => QUESTIONS.filter(q => !S.only || q.nc);
+const pairOk = i => !S.only || PAIRS[i].slice(0, 2).every(x => side(x).nc), whatOk = i => !S.only || TWISTS[i].see.some(id => Q[id].nc);
+const idOf = x => 'p' in x ? `pair:${x.p}` : 't' in x ? `what:${x.t}` : x.q;
 function deal(kind) {
-  const due = mix(dueNow()), items = due.slice(0, 3).map(k => k.startsWith('pair:') ? { p: +k.slice(5) } : item(Q[k]));
-  if (!items.some(x => 'p' in x)) { const all = PAIRS.map((_, i) => i).filter(pairOk), open = all.filter(i => !S.seen[`pair:${i}`]); const i = mix(open.length ? open : all)[0]; if (i !== undefined) items.push({ p: i }); }
+  const items = mix(dueNow()).slice(0, 3).map(k => k.startsWith('pair:') ? { p: +k.slice(5) } : k.startsWith('what:') ? { t: +k.slice(5) } : item(Q[k]));
+  // One of the five puts two problems next to each other: look-alikes, or a small change.
+  if (items.every(x => x.q)) { const all = [...PAIRS.map((_, p) => ({ p })).filter(x => pairOk(x.p)), ...TWISTS.map((_, t) => ({ t })).filter(x => whatOk(x.t))], open = all.filter(x => !S.seen[idOf(x)]), from = open.length ? open : all, kinds = mix(['p', 't'].filter(k => from.some(x => k in x))); const x = mix(from.filter(x => kinds[0] in x))[0]; if (x) items.push(x); }
   const used = new Set(items.flatMap(x => 'p' in x ? PAIRS[x.p].slice(0, 2) : [x.q])), pats = new Set(items.map(x => x.q && Q[x.q].pat)), P = mix(pool());
-  // New problems first, and half of them from the NeetCode 150, never the same pattern twice.
-  for (const rule of [q => !S.seen[q.id] && !pats.has(q.pat) && (q.nc || items.length % 2), q => !S.seen[q.id] && !pats.has(q.pat), q => !pats.has(q.pat), () => true])
+  // One of them is about a pattern that you've mixed up. Then new problems, half of them from the NeetCode 150, never the same pattern twice.
+  const mixed = new Set(Object.keys(S.mix).flatMap(k => k.split('>')).filter(k => stars(k) < 3)); let extra = 1;
+  for (const rule of [q => extra && mixed.has(q.pat) && !S.seen[q.id] && !pats.has(q.pat) && !(extra = 0), q => !S.seen[q.id] && !pats.has(q.pat) && (q.nc || items.length % 2), q => !S.seen[q.id] && !pats.has(q.pat), q => !pats.has(q.pat), () => true])
     for (const q of P) { if (items.length >= 5) break; if (!used.has(q.id) && rule(q)) { items.push(item(q)); used.add(q.id); pats.add(q.pat); } }
   S.now = { kind, d: today(), items: mix(items), at: 0, res: [] }; save();
 }
+const drill = (kind, items, k) => { S.run = { kind, k, items, at: 0, res: [] }; save(); };
 function duel(a, b) {
   const has = q => (q.pat === a && q.no.includes(b)) || (q.pat === b && q.no.includes(a)), near = QUESTIONS.filter(has), more = QUESTIONS.filter(q => (q.pat === a || q.pat === b) && !has(q));
-  S.now = { kind: 'duel', d: today(), items: mix([...mix(near), ...mix(more)].slice(0, 5)).map(item), at: 0, res: [] }; save();
+  drill('duel', mix([...mix(near), ...mix(more)].slice(0, 5)).map(q => ({ ...item(q), lv: 0, duel: 1 })));
+}
+// Yes or no: one pattern against the problems that look like it.
+const yes = k => QUESTIONS.filter(q => q.pat === k), looks = k => QUESTIONS.filter(q => q.no.includes(k)), canSpot = k => yes(k).length > 2 && looks(k).length > 2;
+function spot(k) {
+  const y = mix(yes(k)).slice(0, 3 + Math.floor(Math.random() * 3)), n = mix(looks(k)).sort((a, b) => (S.mix[`${b.pat}>${k}`] || 0) - (S.mix[`${a.pat}>${k}`] || 0));
+  drill('spot', mix([...y, ...n.slice(0, 8 - y.length)]).map(q => ({ q: q.id })), k);
 }
 // Colors the words that give it away, even if they run through bold text or code.
 function paint(box, words) {
@@ -47,27 +61,93 @@ function paint(box, words) {
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
 const head = (kick, title, pen) => `<div class="head"><div class="mini" aria-hidden="true">🎯</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p></div></div>`;
-const TITLE = { day: 'Today’s five', more: 'Five more', duel: 'Your mix-ups' };
-function session() {
-  const s = S.now; if (s.at >= s.items.length) return finish();
+const TITLE = { day: 'Today’s five', more: 'Five more', duel: 'Your mix-ups', spot: 'Yes or no?' }, isDone = r => r && 'ok' in r;
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', near = e => e.scrollIntoView({ block: 'nearest', behavior: calm() });
+function session(s) {
+  if (s.at >= s.items.length) return finish(s);
   const it = s.items[s.at], kick = `${TITLE[s.kind]}, question ${s.at + 1} of ${s.items.length}`;
   const next = `<button class="main" id="next">${s.at + 1 < s.items.length ? 'Next problem →' : 'See the result →'}</button>`;
   const go = () => { s.at++; save(); route(); };
-  if ('p' in it) pair(it.p, kick, s.res[s.at], next, go, r => { s.res[s.at] = r; save(); });
-  else question(it, kick, s.res[s.at], next, go, r => { s.res[s.at] = r; save(); });
+  const keep = r => { s.res[s.at] = r; save(); }, args = [kick, s.res[s.at], next, go, keep];
+  if ('p' in it) pair(it.p, ...args); else if ('t' in it) what(it.t, ...args); else if (s.kind === 'spot') yesNo(s.k, it, ...args); else question(it, ...args);
 }
-function question(it, kick, res, next, go, keep) {
-  const q = Q[it.q];
-  view.innerHTML = `<section>${head(kick, 'Which pattern is it?', 'No title, no chapter. Just like in an interview.')}</section>
-  <section class="two"><div><p class="prob2 panel" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}</p><div class="q">${it.o.map(k => `<button data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2>Before you tap</h2><dl><dt>1. What do I get?</dt><dd>Sorted or not? Positive numbers? How large is it?</dd><dt>2. What should come out?</dt><dd>One number, yes or no, or all the solutions?</dd><dt>3. Which words give it away?</dt><dd>Finish the sentence: “It must be X, because the problem says Y.”</dd></dl></div></section>${from()}`;
-  const bs = [...view.querySelectorAll('.q button')];
+// Cuts a text into pieces that you can tap. The words that give it away stay in one piece.
+function cut(q) {
+  const plain = s => s.replace(/\*\*|`/g, ''), at = q.ask.search(/ Here(:|,| are| is)/), text = at < 0 ? q.ask : q.ask.slice(0, at), rest = at < 0 ? '' : q.ask.slice(at), from = plain(text).indexOf(q.hit), to = from + q.hit.length; if (from < 0) return null;
+  const JOIN = /^(and|or|so|with|without|in|where|which|if|when|from|to|by|at|that|but|as|until)$/, words = text.split(' '), out = []; let now = '', pos = 0;
+  words.forEach((w, i) => {
+    now += (now ? ' ' : '') + w; const n = plain(now).length, end = pos + n, even = (now.match(/\*\*/g) || []).length % 2 === 0 && (now.match(/`/g) || []).length % 2 === 0 && (now.match(/[([]/g) || []).length === (now.match(/[)\]]/g) || []).length, left = words.slice(i + 1).join(' ').split(/[.?!:;,]( |$)/)[0].length;
+    if (i === words.length - 1 || even && (end <= from || end >= to) && (/[.?!:;]\**$/.test(w) && n > 9 || /,\**$/.test(w) && n > 15 && left > 11 && !/^\W*[\d(]/.test(w) && !/^\W*\d/.test(words[i + 1]) || JOIN.test(words[i + 1]) && !JOIN.test(w) && !/^\W*\d+$/.test(w) && n > 17 && left > 12 || end === from - 1 && n > 17 || end === to && end - Math.max(pos, 0) >= q.hit.length && left > 12)) { out.push([now, pos <= from && end >= to]); pos = end + 1; now = ''; }
+  });
+  for (let i = out.length - 1; i > 0; i--) if (out[i][0].length < 12 && !out[i][1]) out[i - 1][0] += ' ' + out.splice(i, 1)[0][0]; // no crumbs
+  return out.length > 2 ? { parts: out.map(x => x[0]), right: out.findIndex(x => x[1]), rest } : null;
+}
+const bare = s => esc(s.replace(/\*\*|`/g, '').replace(/[.,:;]+$/, ''));
+const HOW = [['Which pattern is it?', 'No title, no chapter. Just like in an interview.'], ['Which words give it away?', 'Tap them first. Then name the pattern.'], ['No choices this time', 'Find the clue, and then name the pattern yourself.']];
+const TIPS = '<h2>Before you tap</h2><dl><dt>1. What do I get?</dt><dd>Sorted or not? Positive numbers? How large is it?</dd><dt>2. What should come out?</dt><dd>One number, yes or no, or all the solutions?</dd><dt>3. Which words give it away?</dt><dd>Finish the sentence: “It must be X, because the problem says Y.”</dd></dl>';
+function question(it, kick, r, next, go, keep) {
+  const q = Q[it.q], lv = it.lv || 0, C = lv ? cut(q) : null, [title, pen] = HOW[lv === 1 && !C ? 0 : lv]; r = { ...r };
+  view.innerHTML = `<section>${head(kick, title, lv === 2 && !C ? 'You know this pattern well. Can you name it yourself?' : pen)}</section>
+  <section class="two"><div><div class="prob2 panel" id="ask"></div><div id="tap"></div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite">${TIPS}</div></section>${it.duel ? '' : from()}`;
+  const ask = $('#ask'), tap = $('#tap'), why = $('#why');
+  const answer = k => {
+    if (k !== q.pat && lv === 2 && !r.h) { r.h = k; const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; keep(r); return draw(1); } // one more try, with the clue and four choices
+    r.k = k; r.ok = k === q.pat ? 1 : 0;
+    if (r.ok && r.h) { S.seen[q.id] = 1; S.due[q.id] = { b: 0, d: today() + 1 }; } else { learn(q.id, r.ok, q.pat, k); r.up = rate(q.pat, r.ok, lv); }
+    keep(r); draw(1);
+  };
+  const choices = o => `<div class="q" role="group" aria-label="Pattern">${o.map(k => `<button data-k="${k}"${k === r.h ? ' disabled class="w"' : ''}><span>${name(k)}</span></button>`).join('')}</div>`;
+  function draw(moved) {
+    const done = 'ok' in r, clue = C && r.c === undefined && !done, found = C && r.c === C.right;
+    ask.innerHTML = `${FACE[q.lc[3]]} ${clue ? C.parts.map((p, i) => `<button class="bit" data-c="${i}">${md(p)}</button>`).join(' ') + md(C.rest) : md(q.ask)}`; ask.classList.toggle('bits', !!clue);
+    if (done || r.h || lv === 1 && !clue) paint(ask, q.hit);
+    if (clue) { tap.innerHTML = '<div class="next"><button id="dunno">I don’t see it</button></div>'; ask.querySelectorAll('.bit').forEach(b => b.onclick = () => { r.c = +b.dataset.c; keep(r); draw(1); }); $('#dunno').onclick = () => { r.c = -1; keep(r); draw(1); }; return; }
+    if (!done) {
+      const say = r.h ? `<p class="verdict no">Not that one.</p><dl><dt>${name(r.h)}</dt><dd>It fits when ${when(r.h)}.</dd><dt>Try again</dt><dd>Now the words that give it away are marked, and there are only ${it.o.includes(r.h) ? 'three' : 'four'} left.</dd></dl>`
+        : C ? `<p class="verdict${lv === 1 && !found ? ' mid' : ''}">${lv === 2 ? 'Good. Keep it in mind.' : found ? '✓ That’s the clue!' : r.c < 0 ? 'Look at the marked words.' : 'Almost. The strongest clue is marked.'}</p><dl><dt>Your sentence</dt><dd>“It must be … , because the problem says <b>${bare(lv === 1 ? q.hit : r.c < 0 ? '…' : C.parts[r.c])}</b>.”</dd></dl>` : TIPS;
+      why.innerHTML = say;
+      if (lv < 2 || r.h) tap.innerHTML = (C || r.h ? '<h2 class="ask2" tabindex="-1">So which pattern is it?</h2>' : '') + choices(it.o);
+      else tap.innerHTML = `<h2 class="ask2" tabindex="-1">So which pattern is it?</h2><p class="hint2">First the family, then the pattern.</p><div class="fams">${FAMILIES.map((f, i) => `<div><button class="fam" aria-expanded="false" data-f="${i}">${f}</button><div hidden></div></div>`).join('')}</div>`;
+      tap.querySelectorAll('.fam').forEach(b => b.onclick = () => { const open = b.getAttribute('aria-expanded') === 'true'; tap.querySelectorAll('.fam').forEach(x => { const on = x === b && !open; x.setAttribute('aria-expanded', on); x.nextElementSibling.hidden = !on; x.nextElementSibling.innerHTML = on ? choices(Object.keys(PATTERNS).filter(k => PATTERNS[k][4] === +x.dataset.f)) : ''; }); });
+      tap.onclick = e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) answer(b.dataset.k); };
+      if (moved) { $('.ask2')?.focus({ preventScroll: true }); near(innerWidth < 860 && r.h ? ask : tap); }
+      return;
+    }
+    tap.onclick = null; tap.innerHTML = lv < 2 || r.h ? choices(it.o) : choices([...new Set([q.pat, r.k])]);
+    tap.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('r', b.dataset.k === q.pat); b.classList.toggle('w', b.dataset.k !== q.pat && (b.dataset.k === r.k || b.dataset.k === r.h)); });
+    const up = ['', 'Next time with this pattern, you’ll find the clue first.', 'Next time with this pattern, there are no choices.', 'You name this pattern without any help!'][r.up || 0];
+    why.innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? r.h ? '✓ Yes, with a hint.' : '✓ Yes, you’ve got it!' : 'Not this time.'}</p>${r.up && !S.easy ? `<p class="up">${starry(r.up)} ${up}</p>` : ''}<dl><dt>${name(q.pat)}</dt><dd>It fits when ${when(q.pat)}.</dd><dt>What gives it away</dt><dd>“${esc(q.hit)}”${C ? found ? ' <b class="tick">✓ You found it.</b>' : r.c >= 0 ? `<br>You chose “${bare(C.parts[r.c])}”.` : '' : ''}</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${r.ok ? '' : `<dt>Why not “${PATTERNS[r.k][1]}”?</dt><dd>That one fits when ${when(r.k)}.</dd>`}<dt>See the animation</dt><dd>${linkTo(q)}${r.ok && !r.h ? '' : `<br>${back(q.id)}`}</dd></dl>`;
+    $('#go').innerHTML = next; $('#next').onclick = go;
+    if (moved) { $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near(why); }
+  }
+  draw();
+}
+// One pattern, yes or no.
+function yesNo(k, it, kick, res, next, go, keep) {
+  const q = Q[it.q], is = q.pat === k;
+  view.innerHTML = `<section>${head(kick, `Is it “${PATTERNS[k][1]}”?`, `It fits when ${when(k)}.`)}</section>
+  <section class="two"><div><div class="prob2 panel" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}</div><div class="q yn" role="group" aria-label="${PATTERNS[k][1]}?"><button data-y="1"><span>Yes, it fits</span></button><button data-y="0"><span>No, something else</span></button></div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2>Try to break it</h2><dl><dt>${name(k)} breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div></section>`;
   const show = r => {
-    bs.forEach(b => { b.disabled = true; b.classList.toggle('r', b.dataset.k === q.pat); b.classList.toggle('w', b.dataset.k === r.k && !r.ok); });
-    paint($('#ask'), q.hit);
-    $('#why').innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? '✓ Yes, you’ve got it!' : 'Not this time.'}</p><dl><dt>${name(q.pat)}</dt><dd>It fits when ${when(q.pat)}.</dd><dt>What gives it away</dt><dd>“${esc(q.hit)}”</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${r.ok ? '' : `<dt>Why not “${PATTERNS[r.k][1]}”?</dt><dd>That one fits when ${when(r.k)}.</dd>`}<dt>See the animation</dt><dd>${linkTo(q)}${r.ok ? '' : `<br>${back(q.id)}`}</dd></dl>`;
+    view.querySelectorAll('.q button').forEach(b => { b.disabled = true; b.classList.toggle('r', !!+b.dataset.y === is); b.classList.toggle('w', !r.ok && !!+b.dataset.y !== is); }); paint($('#ask'), q.hit);
+    $('#why').innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? '✓ Right!' : is ? 'It does fit.' : 'It doesn’t fit.'}</p><dl><dt>${is ? 'Yes' : 'No, it’s'} ${name(q.pat)}</dt><dd>${is ? '' : `It fits when ${when(q.pat)}. `}The words are “${esc(q.hit)}”.</dd><dt>The idea here</dt><dd>${md(q.why)}</dd><dt>See the animation</dt><dd>${linkTo(q)}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go;
   };
-  if (res) show(res); else bs.forEach(b => b.onclick = () => { const k = b.dataset.k, r = { k, ok: k === q.pat ? 1 : 0 }; learn(q.id, r.ok, q.pat, k); keep(r); show(r); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) $('#why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+  if (res) show(res); else view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const ok = !!+b.dataset.y === is ? 1 : 0, r = { ok }; if (!ok && !is) { const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; } keep(r); show(r); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
+}
+// The same problem with one small change.
+const CHANGE = /\[(.+?) → (.+?)\]/g, before = t => md(t.text.replace(CHANGE, (_, a) => a === 'nothing' ? '' : `⟦${a}⟧`)).replace(/⟦(.*?)⟧/g, '<u class="old">$1</u>'), after = t => md(t.text.replace(CHANGE, (_, a, b) => `⟦${b}⟧`)).replace(/⟦(.*?)⟧/g, '<mark>$1</mark>');
+function what(i, kick, res, next, go, keep) {
+  const t = TWISTS[i], keys = Object.keys(PATTERNS), opts = [...new Set([t.was, t.now, ...t.no])].sort((a, b) => keys.indexOf(a) - keys.indexOf(b)), same = t.was === t.now;
+  view.innerHTML = `<section>${head(kick, 'What if one thing changes?', 'You know how to solve the first one. Does the pattern survive?')}</section>
+  <section class="two"><div class="panel ask"><p class="kick">Before</p><p class="prob2">${before(t)}</p><p class="was">Solved with <b>${name(t.was)}</b></p></div>
+  <div class="panel ask"><p class="kick">After the change</p><p class="prob2">${after(t)}</p><div class="q" role="group" aria-label="Pattern after the change">${opts.map(k => `<button data-k="${k}"><span>${k === t.was ? `Still ${name(k)}` : name(k)}</span></button>`).join('')}</div></div></section>
+  <section><div id="why" aria-live="polite"></div><div class="next" id="go"></div></section>`;
+  const show = r => {
+    view.querySelectorAll('.q button').forEach(b => { b.disabled = true; b.classList.toggle('r', b.dataset.k === t.now); b.classList.toggle('w', !r.ok && b.dataset.k === r.k); });
+    $('#why').innerHTML = `<div class="recipe"><p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? same ? '✓ Yes, it survives!' : '✓ Yes, that changes everything!' : same ? 'Not this time. The pattern survives.' : 'Not this time.'}</p><dl><dt>${same ? 'Why it still works' : `Now it’s ${name(t.now)}`}</dt><dd>${md(t.why)}</dd>${same ? '' : `<dt>${name(t.was)} breaks when</dt><dd>${md(PATTERNS[t.was][5])}.</dd>`}${t.see.length ? `<dt>See ${t.see.length > 1 ? 'the animations' : 'an animation'}</dt><dd>${t.see.map(id => linkTo(Q[id])).join('<br>')}</dd>` : ''}</dl>${r.ok ? '' : `<p style="margin:10px 0 0">${back(`what:${i}`)}</p>`}</div>`;
+    $('#go').innerHTML = next; $('#next').onclick = go;
+  };
+  if (res) show(res); else view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const k = b.dataset.k, r = { k, ok: k === t.now ? 1 : 0 }; learn(`what:${i}`, r.ok, t.now, k); keep(r); show(r); $('#next').focus({ preventScroll: true }); near($('#why')); });
 }
 function pair(i, kick, res, next, go, keep) {
   const [x, y, border] = PAIRS[i], two = [side(x), side(y)], opts = [two[0].pat, two[1].pat].sort();
@@ -82,19 +162,58 @@ function pair(i, kick, res, next, go, keep) {
   };
   if (res) show(res); else bs.forEach(b => b.onclick = () => { const q = two[b.dataset.n], ok = b.dataset.k === q.pat ? 1 : 0; learn(`pair:${i}`, ok, q.pat, b.dataset.k); const r = { ok }; keep(r); show(r); $('#next').focus({ preventScroll: true }); $('#why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 }
-const from = () => `<section><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></section>`;
+const from = () => `<section><div class="from"><span>Help:</span><button data-easy="0" aria-pressed="${!S.easy}">Fades as you learn</button><button data-easy="1" aria-pressed="${!!S.easy}">Always four choices</button></div><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></section>`;
+view.addEventListener('click', e => { const b = e.target.closest('[data-easy]'); if (!b || +b.dataset.easy === S.easy) return; S.easy = +b.dataset.easy; const s = S.now; s?.items.forEach((x, i) => { if (x.q && !isDone(s.res[i])) { x.lv = mode(Q[x.q].pat); delete s.res[i]; } }); save(); route(true); });
 view.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b || +b.dataset.only === S.only) return; S.only = +b.dataset.only;
   // Keep what's already answered, and deal the rest again.
-  const old = S.now, n = old ? old.res.filter(Boolean).length : 0; if (old && n < old.items.length && old.kind !== 'duel') { deal(old.kind); const done = old.items.slice(0, n), ids = new Set(done.map(x => x.q ?? `p${x.p}`)); S.now = { ...old, at: Math.min(old.at, n), items: [...done, ...S.now.items.filter(x => !ids.has(x.q ?? `p${x.p}`))].slice(0, 5) }; } save(); route(true); });
-function finish() {
-  const s = S.now, ok = s.res.filter(r => r.ok).length, n = s.items.length;
+  const old = S.now, n = old ? old.res.filter(isDone).length : 0; if (old && n < old.items.length) { deal(old.kind); const done = old.items.slice(0, n), ids = new Set(done.map(idOf)); S.now = { ...old, res: old.res.slice(0, n), at: Math.min(old.at, n), items: [...done, ...S.now.items.filter(x => !ids.has(idOf(x)))].slice(0, 5) }; } save(); route(true); });
+function finish(s) {
+  const ok = s.res.filter(r => r.ok && !r.h).length, n = s.items.length, daily = s.kind === 'day' || s.kind === 'more';
   if (s.kind === 'day' && S.last !== s.d) { S.last = s.d; S.days++; save(); }
-  const say = ok === n ? 'All of them! That’s a perfect round. 🔔' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard round. That’s where you learn the most.';
-  view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} recognized`, say)}</section>
-  <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const two = 'p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]];
-    return `<li><div class="line panel"><span class="e">${s.res[i].ok ? '💪' : '🔁'}<span class="sr">${s.res[i].ok ? 'recognized' : 'missed'}</span></span><span>${two.map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('')}</span></div></li>`; }).join('')}</ul></div>
-  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.kind === 'day' ? 'Watch the animation of each one that you missed. Tomorrow, there are five new ones.' : 'Watch the animation of each one that you missed.'}</p>${S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">Five more →</button><a class="btn" href="#pairs">Look-alikes 👯</a><a class="btn" href="#weak">Weak spots</a></div></div></section>${s.kind === 'duel' ? '' : from()}`;
-  $('#more').onclick = () => { deal('more'); route(); };
+  const say = ok === n ? 'All of them! That’s a perfect round. 🔔' : s.kind === 'spot' ? 'Look at the missed ones again. What made them look alike?' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard round. That’s where you learn the most.';
+  const C = s.items.map((x, i) => x.lv && s.res[i].c !== undefined ? s.res[i].c === cut(Q[x.q])?.right : null).filter(x => x !== null), line = (icon, sr, html) => `<li><div class="line panel"><span class="e">${icon}<span class="sr">${sr}</span></span><span>${html}</span></div></li>`;
+  view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} ${s.kind === 'spot' ? 'right' : 'recognized'}`, say)}</section>
+  <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const r = s.res[i], t = TWISTS[it.t], html = t ? `${t.see.length ? linkTo(Q[t.see.at(-1)]) : `LC ${t.n}`}<small>${t.was === t.now ? `Still ${name(t.now)}` : `${name(t.was)} → ${name(t.now)}`}</small>` : ('p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]]).map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('');
+    return line(...(r.ok ? r.h ? ['🙂', 'with a hint'] : ['💪', 'recognized'] : ['🔁', 'missed']), html); }).join('')}</ul></div>
+  <div><h2>What’s next?</h2><p style="margin-top:14px">${ok === n ? '' : 'Watch the animation of each one that you missed. '}${s.kind === 'day' ? 'Tomorrow, there are five new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' ? 'Another round' : 'Five more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns ⭐</a></div></div></section>${daily ? from() : ''}`;
+  $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
+}
+
+// ---------- drills ----------
+function drills() {
+  const told = PAIRS.filter((_, i) => S.known[`pair:${i}`]).length, kept = TWISTS.filter((_, i) => S.known[`what:${i}`]).length, W = Object.keys(PATTERNS).filter(canSpot).sort((a, b) => missed(b) - missed(a) || stars(a) - stars(b)).slice(0, 6), first = L => (i => i < 0 ? 0 : i)(L.findIndex(x => !x));
+  const card = (to, e, t, text, state) => `<li><a class="line panel big" href="${to}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b>${text}<small>${state}</small></span></a></li>`;
+  view.innerHTML = `<section>${head('Drills', 'Train one thing at a time', 'Each drill takes about three minutes.')}</section>
+  <section><ul class="rows cards">${card('#what', '🔀', 'What if?', 'One word of the problem changes. Does your pattern survive?', `${kept} of ${TWISTS.length} seen through`)}${card('#pairs', '👯', 'Look-alikes', 'Two problems that sound the same. Which pattern belongs to which?', `${told} of ${PAIRS.length} told apart`)}${card('#speed', '⚡', 'Speed round', 'Ten short clues. Name the pattern before you start to think.', S.best ? `Your best: ${S.best.ok} of 10 in ${secs(S.best.ms)}` : 'Not tried yet')}</ul></section>
+  <section><h2>Yes or no? 🚦</h2><p style="margin-top:10px">Eight problems, and one pattern. Does it fit, or does it only look like it? These would help you most:</p><div class="next">${W.map(k => `<a class="btn" href="#spot/${k}">${name(k)}</a>`).join('')}</div><p style="margin-top:14px">You’ll find the others on the page of each pattern, in <a href="#patterns">Patterns</a>.</p></section>`;
+}
+const missed = k => Object.entries(S.mix).reduce((n, [m, c]) => n + (m.split('>').includes(k) ? c : 0), 0), secs = ms => `${Math.round(ms / 1000)} seconds`;
+
+// ---------- what if ----------
+function whats(i) {
+  const n = TWISTS.length;
+  if (TWISTS[i]) return what(i, `What if? ${i + 1} of ${n}`, undefined, `<button class="main" id="next">${i + 1 < n ? 'Next one →' : 'Back to the list'}</button><a class="btn" href="#what">All of them</a>`, () => location.hash = i + 1 < n ? `what/${i + 1}` : 'what', () => save());
+  const kept = TWISTS.filter((_, i) => S.known[`what:${i}`]).length, short = s => { s = s.trim().replace(/^, /, ''); return s.length > 70 ? s.slice(0, 66).replace(/ \S*$/, '') + ' …' : s; };
+  view.innerHTML = `<section>${head(`${n} small changes`, 'What if?', kept ? `${kept} of ${n} seen through` : 'If you know why a pattern breaks, you know the pattern.')}</section>
+  <section><ul class="rows">${TWISTS.map((t, i) => { const [, a, b] = [...t.text.matchAll(CHANGE)][0]; return `<li><a class="line panel" href="#what/${i}"><span class="e">${S.known[`what:${i}`] ? '💪<span class="sr">seen through</span>' : S.due[`what:${i}`] ? '🔁<span class="sr">missed</span>' : '🔀'}</span><span>${a === 'nothing' ? 'A new rule: ' : `${md(short(a))} → `}<b>${md(short(b))}</b><small>LC ${t.n}</small></span></a></li>`; }).join('')}</ul></section>`;
+}
+
+// ---------- the speed round ----------
+let quick = null;
+function speed() {
+  const B = S.best;
+  if (!quick) { view.innerHTML = `<section>${head('Speed round', 'Ten short clues', B ? `Your best: ${B.ok} of 10 in ${secs(B.ms)}` : 'In an interview, the first idea should come fast.')}</section><section><p>You’ll see one clue at a time. Tap the pattern that comes to your mind. Only your thinking time counts, so read the answers as long as you like.</p><div class="next"><button class="main" id="next">Start ⚡</button><a class="btn" href="#drills">All drills</a></div></section>`;
+    $('#next').onclick = () => { const seen = new Set(); quick = { cards: mix(CLUES).filter(c => !seen.has(c[1]) && seen.add(c[1])).slice(0, 10), at: 0, res: [], ms: 0 }; speed(); }; return; }
+  const s = quick, c = s.cards[s.at];
+  if (!c) { const ok = s.res.filter(k => k === 1).length, top = !B || ok > B.ok || ok === B.ok && s.ms < B.ms; if (top) { S.best = { ok, ms: s.ms }; save(); }
+    view.innerHTML = `<section>${head('Speed round', `${ok} of 10 in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${B.ok} of 10 in ${secs(B.ms)}`)}</section><section><h2>The clues again</h2><ul class="rows">${s.cards.map((c, i) => `<li><a class="line panel" href="#patterns/${c[1]}"><span class="e">${s.res[i] === 1 ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${esc(c[0])}<small>${name(c[1])}${s.res[i] === 1 ? '' : `, and you said ${name(s.res[i])}`}</small></span></a></li>`).join('')}</ul><div class="next"><button class="main" id="next">Ten more ⚡</button><a class="btn" href="#drills">All drills</a></div></section>`;
+    quick = null; $('#next').onclick = () => { speed(); $('#next').click(); }; return; }
+  view.innerHTML = `<section>${head(`Speed round, clue ${s.at + 1} of 10`, esc(c[0]), 'Which pattern is it?')}</section><section class="narrow"><div class="q" role="group" aria-label="Pattern">${mix(c.slice(1)).map(k => `<button data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div><div id="why" aria-live="polite"></div><div class="next" id="go"></div></section>`;
+  const t0 = performance.now(), go = () => { if (quick !== s || !location.hash.startsWith('#speed')) return; s.at++; speed(); $('h1').focus({ preventScroll: true }); };
+  view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = k === c[1]; s.ms += performance.now() - t0; s.res[s.at] = ok ? 1 : k;
+    view.querySelectorAll('.q button').forEach(x => { x.disabled = true; x.classList.toggle('r', x.dataset.k === c[1]); x.classList.toggle('w', x === b && !ok); });
+    if (ok) return void setTimeout(go, 550);
+    const m = `${c[1]}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; save(); $('#why').innerHTML = `<div class="recipe" style="margin-top:16px"><dl><dt>${name(c[1])}</dt><dd>It fits when ${when(c[1])}.</dd><dt>Why not “${PATTERNS[k][1]}”?</dt><dd>That one fits when ${when(k)}.</dd></dl></div>`; $('#go').innerHTML = '<button class="main" id="next">Go on →</button>'; $('#next').onclick = go; $('#next').focus({ preventScroll: true }); near($('#go')); });
 }
 
 // ---------- look-alikes ----------
@@ -111,30 +230,40 @@ function guide(path) {
   const top = `<section>${head('Clue guide', G ? G[0] : name(last), G ? 'Answer a few questions, and get a pattern to try.' : 'Try this one first.')}</section>`;
   const trail = crumbs.length ? `<div class="crumbs"><span class="sep">You said:</span>${crumbs.join('<span aria-hidden="true" class="sep">→</span>')}</div>` : '';
   if (G) { view.innerHTML = `${top}<section>${trail}<div class="choices">${G[1].map(([t, to]) => `<a href="#guide/${[...path, to].join('/')}">${t}</a>`).join('')}</div></section>
-    ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#guide/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
-  const ex = [...QUESTIONS.filter(q => q.pat === last && q.nc), ...QUESTIONS.filter(q => q.pat === last && !q.nc)].slice(0, 6), look = PAIRS.map((p, i) => [p, i]).filter(([p]) => p.slice(0, 2).some(x => side(x).pat === last)), ch = CHAPTERS.find(c => c[0] === PATTERNS[last][3]);
-  view.innerHTML = `${top}<section>${trail}<div class="two"><div><h2>When does it fit?</h2><p style="margin-top:14px">It fits when ${when(last)}.</p><p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p><div class="next"><a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a><a class="btn" href="#guide">Start again</a></div>${look.length ? `<h2 style="margin-top:26px">Easily mixed up</h2><ul class="rows">${look.map(([p, i]) => `<li><a class="line panel" href="#pairs/${i}"><span class="e">👯</span><span><b>${side(p[0]).lc[1]}</b> or <b>${side(p[1]).lc[1]}</b></span></a></li>`).join('')}</ul>` : ''}</div>
-    <div><h2>Problems like this</h2><ul class="rows">${ex.map(q => `<li><a class="line panel" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span><b>${q.trick || q.lc[1]}</b><small>LC ${q.lc[0]}${q.trick ? `, ${q.lc[1]}` : ''}</small></span></a></li>`).join('')}</ul></div></div></section>`;
+    ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#patterns/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
+  pattern(last, top, trail, `<p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p>`, '<a class="btn" href="#guide">Start again</a>');
 }
 
-// ---------- weak spots ----------
-function weak() {
-  const M = Object.entries(S.mix).map(([k, n]) => [...k.split('>'), n]).filter(m => PATTERNS[m[0]] && PATTERNS[m[1]]).sort((a, b) => b[2] - a[2]).slice(0, 6), T = Object.entries(S.stat).filter(([k]) => PATTERNS[k]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1] || b[1][1] - a[1][1]), n = Object.keys(S.due).length, now = dueNow().length;
-  view.innerHTML = `<section>${head('Weak spots', 'What do you mix up?', T.length ? `${T.length} of ${Object.keys(PATTERNS).length} patterns met so far` : 'Nothing here yet.')}</section>
-  ${!T.length ? '<section><p>Answer today’s five problems first. Then this page shows you which patterns you know, and which ones you take for each other.</p><div class="next"><a class="go" href="#today">Start today’s five →</a></div></section>' : `<section class="two"><div><h2>You take one for the other</h2>${M.length ? M.map(([a, b, c], i) => `<div class="vs panel"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('') : '<p style="margin-top:14px">No mistakes so far. 🎉</p>'}
-    ${n ? `<h2 style="margin-top:26px">Coming back</h2><p style="margin-top:14px">${now ? `<b>${now}</b> ${now === 1 ? 'is' : 'are'} due today, and you’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now} more will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</div>
-    <div><h2>Pattern by pattern</h2><ul class="rows">${T.map(([k, [r, a]]) => `<li><a class="line panel" href="#guide/${k}"><span class="e">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${r} of ${a} recognized</small><span class="meter" aria-hidden="true"><i style="width:${r / a * 100}%"></i></span></span></a></li>`).join('')}</ul></div></section>`}`;
-  view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'today'; });
+// ---------- the pattern book ----------
+function pattern(k, top, trail, note, more) {
+  const ex = [...QUESTIONS.filter(q => q.pat === k && q.nc), ...QUESTIONS.filter(q => q.pat === k && !q.nc)].slice(0, 6), ch = CHAPTERS.find(c => c[0] === PATTERNS[k][3]);
+  const look = [...PAIRS.map((p, i) => [`pairs/${i}`, '👯', p.slice(0, 2).map(x => side(x).pat), `<b>${side(p[0]).lc[1]}</b> or <b>${side(p[1]).lc[1]}</b>`]), ...TWISTS.map((t, i) => [`what/${i}`, '🔀', [t.was, t.now], (([, a, b]) => `What if “<b>${esc(b.trim().replace(/^, |\.$/g, ''))}</b>”?`)([...t.text.matchAll(CHANGE)][0])])].filter(x => x[2].includes(k)).slice(0, 7);
+  view.innerHTML = `${top}<section>${trail}<div class="two"><div><div class="recipe"><dl><dt>It fits when</dt><dd>${when(k)}.</dd><dt>It breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div>${note}<div class="next">${canSpot(k) ? `<a class="go" href="#spot/${k}">Yes or no? Eight problems →</a>` : ''}<a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a>${more}</div>${look.length ? `<h2 style="margin-top:26px">Where it ends</h2><ul class="rows">${look.map(([to, e, , t]) => `<li><a class="line panel" href="#${to}"><span class="e" aria-hidden="true">${e}</span><span>${t}</span></a></li>`).join('')}</ul>` : ''}</div>
+    <div><h2>Words that gave it away</h2><ul class="rows">${ex.map(q => `<li><a class="line panel" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span>“<b>${esc(q.hit)}</b>”<small>LC ${q.lc[0]}, ${q.trick || q.lc[1]}</small></span></a></li>`).join('')}</ul></div></div></section>`;
+}
+function patterns(k) {
+  if (PATTERNS[k]) return pattern(k, `<section>${head(starry(stars(k)), name(k), S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'You haven’t met this one in practice yet.')}</section>`, '<div class="crumbs"><a href="#patterns">← All patterns</a></div>', '', '');
+  const M = Object.entries(S.mix).map(([k, n]) => [...k.split('>'), n]).filter(m => PATTERNS[m[0]] && PATTERNS[m[1]]).sort((a, b) => b[2] - a[2]).slice(0, 4), n = Object.keys(S.due).length, now = dueNow().length, keys = Object.keys(PATTERNS), got = keys.filter(stars).length, full = keys.filter(k => stars(k) === 3).length;
+  view.innerHTML = `<section>${head('Patterns', 'Your pattern book', got ? `${got} of ${keys.length} recognized, and ${full} without any help` : `${keys.length} patterns solve almost everything.`)}</section>
+  ${M.length || n ? `<section id="mix">${M.length ? `<h2>You take one for the other</h2><div class="cards" style="margin-top:12px">${M.map(([a, b, c], i) => `<div class="vs panel"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('')}</div>` : ''}${n ? `<p style="margin-top:16px">🔁 ${now ? `<b>${now}</b> ${now === 1 ? 'problem that you missed is' : 'problems that you missed are'} due today. You’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now}${now ? ' more' : n === 1 ? ' problem that you missed' : ' problems that you missed'} will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</section>` : ''}
+  <section><div class="legend"><span>${starry(1)} with four choices</span><span>${starry(2)} after finding the clue</span><span>${starry(3)} without any choices</span></div>${FAMILIES.map((f, i) => `<div class="group2"><h2>${f}</h2><ul class="rows cards">${keys.filter(k => PATTERNS[k][4] === i).map(k => `<li><a class="line panel" href="#patterns/${k}"><span class="e" aria-hidden="true">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'not met yet'}</small></span>${starry(stars(k))}</a></li>`).join('')}</ul></div>`).join('')}</section>`;
+  view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
 function route(stay) {
   load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
   document.querySelectorAll('#bar>nav a').forEach((a, i) => (tab === 'guide' ? i === 3 : i === 1) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'weak') weak();
-  else { if (!S.now || S.now.d !== today() || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : Q[x.q])) deal('day'); session(); }
+  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null;
+  document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
+  else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed();
+  else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
+  else if (tab === 'run' && S.run) session(S.run);
+  else { if (!S.now || S.now.d !== today() || !TITLE[S.now.kind] || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : 't' in x ? TWISTS[x.t] : Q[x.q])) deal('day'); session(S.now); }
   if (stay !== true) scrollTo({ top: 0, behavior: 'instant' });
 }
-addEventListener('hashchange', route); addEventListener('pageshow', e => { if (e.persisted) route(true); });
+// A, B, C, D or 1, 2, 3, 4 on the keyboard.
+addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return; const i = e.key.length === 1 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : +e.key - 1 : -1, Q = view.querySelectorAll('.q'); if (i >= 0 && Q.length === 1) { const b = Q[0].querySelectorAll('button')[i]; if (b && !b.disabled) { e.preventDefault(); b.click(); } } });
+addEventListener('hashchange', () => route()); addEventListener('pageshow', e => { if (e.persisted) route(true); });
 route();
 }
