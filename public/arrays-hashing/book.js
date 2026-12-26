@@ -41,7 +41,7 @@ const night = () => matchMedia('(prefers-color-scheme:dark)'), themeNow = () => 
 // ---------- the frame ----------
 // Controls have line icons that take the color of the text. Emojis are for the content.
 const ICONS = { learn: 'M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zm0 0v13', practice: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-4 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', nc: 'M3.5 6 5 7.5 8 4.5M3.5 12.5 5 14l3-3M3.5 19 5 20.5l3-3M12 6h8.5M12 12.5h8.5M12 19h8.5',
-  patterns: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM20 16.75a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0z', close: 'M6 6l12 12M18 6 6 18', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
+  patterns: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM20 16.75a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0z', close: 'M6 6l12 12M18 6 6 18', fold: 'M9 5l7 7-7 7', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
 const icon = k => `<svg class="ico i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 // hub: the way to the home page. tab: which tab of the top bar is open. me: the open chapter, inside: its lessons.
 function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
@@ -107,10 +107,16 @@ let timer = null, keys = null, sizer = null, speed = 5;
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
 const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
 
-// The list on the left: every trick of this chapter, and the NeetCode problems under them.
-const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[1]}</a>`).join('')}`).join('')}`).join('');
+// The list on the left: the sections of this chapter, with their tricks, and the NeetCode problems on a line below their trick.
+// Only the section you're in is open, and the ones that you opened yourself.
+const opened = new Set(), part = g => LESSONS.filter(L => L.group === g), under = L => NC.filter(c => c.under === L.id && !c.own);
+const tally = g => { const all = part(g), done = all.filter(isDone).length; return done === all.length ? '✓' : `${done}/${all.length}`; };
+const inside = open => { const row = (href, ok, text) => `<a href="#${href}" class="${ok ? 'ok' : ''}" ${href === open ? 'aria-current="page"' : ''}>${text}</a>`;
+  return groups.map((g, i) => { const mine = part(g).some(L => L.id === open || under(L).some(c => c.href === open));
+    return `<details data-part="${i}" ${mine || opened.has(i) ? 'open' : ''}><summary>${icon('fold')}<span>${g}</span><small title="Tricks learned">${tally(g)}</small></summary>${part(g).map(L => { const nc = under(L); return row(L.id, isDone(L), `<span aria-hidden="true">${L.emoji}</span>${L.name}`) + (nc.length ? `<div class="subs">${nc.map(c => row(c.href, c.done(), c.p[1])).join('')}</div>` : ''); }).join('')}</details>`; }).join(''); };
+app.addEventListener('click', e => { const d = e.target.closest('#side summary')?.parentElement; if (d) opened[d.open ? 'delete' : 'add'](+d.dataset.part); });
 // The whole list from top to bottom: each trick, then the NeetCode problems under it. "Next" always goes one line down.
-const LIST = groups.flatMap(g => LESSONS.filter(L => L.group === g).flatMap(L => [[L.id, L.emoji, L.name], ...NC.filter(c => c.under === L.id && !c.own).map(c => [c.href, '🔥', c.p[1], c])]));
+const LIST = groups.flatMap(g => part(g).flatMap(L => [[L.id, L.emoji, L.name], ...under(L).map(c => [c.href, '🔥', c.p[1], c])]));
 const nextOf = id => { const n = LIST[LIST.findIndex(x => x[0] === id) + 1]; return n ? [`#${n[0]}`, `Next: ${n[1]} ${n[2]}`] : ['#home', 'Back to all tricks']; };
 function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
@@ -118,7 +124,7 @@ function put(main, open) {
   const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (top !== undefined) side.scrollTop = top;
   const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
 }
-const ticked = () => $('#side .in [aria-current]')?.classList.add('ok');
+const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('details'), n = LESSONS.filter(isDone).length; if (!a) return; a.classList.add('ok'); d.querySelector('small').textContent = tally(groups[d.dataset.part]); $('#side .me small').textContent = n === LESSONS.length ? '✓' : `${n}/${LESSONS.length}`; };
 
 // ---------- the chapter's first page ----------
 function home() {
@@ -189,7 +195,7 @@ let slowSteps;
 const slowData = () => slowSteps ||= new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'slow.js'; s.onload = () => yes(SLOW); s.onerror = () => { slowSteps = null; s.remove(); no(); }; document.head.append(s); });
 function slowly(c) {
   const id = `${c.href}/slow`, n = c.p[0], L = c.own && LESSONS.find(L => L.id === c.href), ask = L ? L.problem : c.X.ask, name = c.p[1];
-  put(`<main class="wide"><section><h1>${name}</h1><p class="lead" role="status">Loading the slow way …</p></section></main>`);
+  put(`<main class="wide"><section><h1>${name}</h1><p class="lead" role="status">Loading the slow way …</p></section></main>`, c.href);
   slowData().then(all => { if (location.hash.slice(1) !== id) return;
     const X = all[n], [way, waste, cost] = SIMPLE[n], steps = X.steps.map(([tag, head, note, view]) => ({ tag, head, note, view: view.map(KIT.draw).join('') })), end = steps.at(-1); end.win = 1; end.view += KIT.facts({ [X.bad ? 'Result ❌' : 'Answer']: KIT.show(X.answer) });
     const better = jumpto(`#${c.href}`, '🐇', 'Now the better way', L ? `The trick: ${L.emoji} ${L.name}` : 'The same problem, but faster or simpler');
