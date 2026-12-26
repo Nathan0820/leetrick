@@ -41,7 +41,6 @@ BOOK({
   intro: 'The scribe has to write down six names, but there’s hardly any ink left. So he writes only the <b>beginning</b> of each name, as short as possible. But no other name on the page may start the same way! You have three candles, so three tries.',
   table: '<div class="table"><div class="names"></div><p class="well"></p></div>',
   buttons: '<button id="send">Show the abbot</button>',
-  warmup: 'Warm up with the three classics 🔥',
   recipe: [['What’s on the edges?', 'edge'], ['What does a node remember?', 'node'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['No flag at the end', '“car” is in the trie because of “cart”, but it may not be a word. A path alone isn’t enough: mark the **end**.'],

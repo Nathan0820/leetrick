@@ -1,4 +1,4 @@
-// Builds public/ from home/, book/ and topics/. Run after any change: node build.js
+// Builds public/ from home/, neetcode/, book/, topics/ and practice/. Run after any change: node build.js
 const fs = require('fs'), path = require('path');
 // The chapters, in the suggested order. book.js has the list.
 const SITES = new Function(fs.readFileSync(path.join(__dirname, 'book/book.js'), 'utf8') + '\nreturn CHAPTERS')().map(([slug, , icon, , key, count]) => ({ slug, key, icon, count }));
@@ -14,7 +14,7 @@ for (const { slug } of SITES) {
 }
 if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
 const out = path.join(__dirname, 'public');
-fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true });
+fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
 const BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js'], CHAPTER_ONLY = ['kit.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));

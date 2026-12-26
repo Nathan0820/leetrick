@@ -27,7 +27,6 @@ BOOK({
   intro: `You and your dog are in a dark tunnel. A diamond lies in the <b id="goal"></b>. The dog barks when it runs out at the far end, and right then you must be standing on the diamond. <b>There’s no way back.</b>`,
   table: '<div class="table"><div class="tunnel"></div></div>',
   buttons: `<button id="dog" style="background:var(--hi)">Only the dog 🐕</button><button id="both" style="background:var(--lo)">Both walk 🧑🐕</button>`,
-  warmup: 'Warm up with the eleven classics 🔥',
   recipe: [['What do you hold on to?', 'hold'], ['Which arrows change?', 'arrows'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Losing the rest', 'If you change `node.next` before saving the old one, everything behind it is gone. Save first, then turn.'],

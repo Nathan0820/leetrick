@@ -43,7 +43,6 @@ BOOK({
   intro: 'It’s midnight, and there are ten jars in the cellar. The number is how many <b>spoons of jam</b> you get. But each jar makes a noise. Then the cook comes down, and you must <b>hide</b> while you pass the next few jars. Can you get as much as possible?',
   table: '<div class="table"><div class="shelf"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Back to the first jar</button>',
-  warmup: 'Warm up with the twelve classics 🔥',
   recipe: [['What do we store?', 'state'], ['How do we get it?', 'step'], ['Why is that enough?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['No sentence for dp[i]', 'Before you write any code, say in **one sentence** what `dp[i]` means. “Ends at i” and “up to i” are two different things.'],

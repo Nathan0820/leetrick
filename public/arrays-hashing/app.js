@@ -35,7 +35,6 @@ BOOK({
   intro: `Open the drawers in order. Each one <b>shuts again</b> when you open the next. As soon as the open number and an earlier one add up to <b>${SUM}</b>, call <b>Pair!</b>`,
   table: '<div class="table cabinet"></div>',
   buttons: `<button id="open" class="main">Open the next drawer</button><button id="call">Pair! 🙋</button>`,
-  warmup: 'Warm up with the nine classics 🔥',
   recipe: [['What do you remember?', 'store'], ['What do you look up?', 'look'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['A number finds itself', 'Look up first and store second. Otherwise the current number can match itself.'],

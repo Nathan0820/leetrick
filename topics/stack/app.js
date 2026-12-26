@@ -38,7 +38,6 @@ BOOK({
   intro: `Eight digits arrive one by one. Put each one on your stack, but you may <b>throw out the top</b> first, three times in all. Five digits stay in the end. Make the <b>smallest number</b> you can.`,
   table: '<div class="table"></div>',
   buttons: `<button id="toss" style="background:var(--lo)">Throw out top</button><button id="keep" style="background:var(--hi)">Add next digit</button>`,
-  warmup: 'Warm up with the seven classics 🔥',
   recipe: [['What goes on the stack?', 'push'], ['When do you pop?', 'pop'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Popping from nothing', 'Always check `while stack and …` before you look at `stack[-1]`. The order matters.'],

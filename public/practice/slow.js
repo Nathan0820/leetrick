@@ -77,7 +77,7 @@ function intro(top) {
 }
 function result(s) {
   const M = mine(), ok = s.res.filter(Boolean).length, had = M.ok !== undefined, top = !had || ok > M.ok || ok === M.ok && s.ms < M.ms; if (top) Object.assign(M, { ok, ms: s.ms }); save(); run = null;
-  intro(`<section>${head('Speed drill', `${ok} of ${N} in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${M.ok} of ${N} in ${secs(M.ms)}`)}<ul class="rows">${s.cards.map((c, i) => `<li><div class="line panel"><span class="e">${s.res[i] ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small></span></div></li>`).join('')}</ul>${ok < N ? '<p style="margin:14px 0 0">🔁 The ones that you missed will come back in one of your next rounds.</p>' : ''}<div class="next"><button class="main" id="next">Ten more 🐢</button><a class="btn" href="#drills">All drills</a></div></section>`);
+  intro(`<section>${head('Speed drill', `${ok} of ${N} in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${M.ok} of ${N} in ${secs(M.ms)}`)}<ul class="rows">${s.cards.map((c, i) => `<li><div class="line"><span class="e">${s.res[i] ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small></span></div></li>`).join('')}</ul>${ok < N ? '<p style="margin:14px 0 0">🔁 The ones that you missed will come back in one of your next rounds.</p>' : ''}<div class="next"><button class="main" id="next">Ten more 🐢</button><a class="btn" href="#drills">All drills</a></div></section>`);
 }
 // One question. i: the answer that was given before a reload.
 function draw(c, kick, prog, i, note, next, go, given) {

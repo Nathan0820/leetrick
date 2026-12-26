@@ -42,7 +42,6 @@ BOOK({
   intro: 'The bell rings for Mass, but the wood is full of <b>mushrooms</b>. You walk from the gate to the church, and there’s only time to go <b>right or down</b>. Each number is how many mushrooms you find there. Can you bring as many as possible?',
   table: '<div class="table"><div class="wood"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Back to the gate</button>',
-  warmup: 'Warm up with the eleven classics 🔥',
   recipe: [['What do we store?', 'state'], ['How do we get it?', 'step'], ['Why is that enough?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['[[0] * n] * m', 'That’s m times **the same row**! If you change one, all of them change. Write `[[0] * n for _ in range(m)]`.'],

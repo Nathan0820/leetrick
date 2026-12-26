@@ -43,7 +43,6 @@ BOOK({
   intro: `You have <b id="goal"></b> coins. What’s the <b>longest row of plates</b> you can afford, with no gaps? Take plates on the right, and put them back on the left.`,
   table: '<div class="table belt"></div>',
   buttons: `<button id="back" style="background:var(--lo)">Put first back</button><button id="take" style="background:var(--hi)">Take next →</button>`,
-  warmup: 'Warm up with the six classics 🔥',
   recipe: [['When is a window good?', 'good'], ['When does the left edge move?', 'move'], ['Why is nothing missed?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Negative numbers', 'If a number can lower the sum, a normal window breaks. Use prefix sums with a hash map or a deque.'],

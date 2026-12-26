@@ -13,6 +13,12 @@ const stored = key => { try { return JSON.parse(localStorage.getItem(key)) || {}
 // What you recognized on the practice page, without help: { 'heap/lc-215': 1, … }
 const known = () => stored('leetrick-practice').known || {};
 const mark = (e, say) => `<span class="mk"><span class="sr">${say}</span><span aria-hidden="true">${e}</span></span>`, WATCHED = mark('👀', 'watched'), KNOWN = mark('💪', 'recognized in practice');
+// What you've done so far, for the pages that have INDEX: tricks learned, and NeetCode 150 problems watched, recognized and written.
+function progress() {
+  const solved = Object.fromEntries(CHAPTERS.map(c => [c[0], stored(c[4])])), P = stored('leetrick-practice'), done = t => Array.from({ length: t.quiz }, (_, i) => solved[t.site][t.id + i]).every(Boolean);
+  // A NeetCode 150 problem has its own page (lc-123), or it’s the main problem of a trick.
+  return { P, done, seen: c => c.id.startsWith('lc-') ? !!solved[c.site][c.id] : done(INDEX.tricks.find(t => t.site === c.site && t.id === c.id)), strong: c => !!P.known?.[`${c.site}/${c.id}`], level: c => P.code?.[`${c.site}/${c.id}`] || 0 };
+}
 // A trick is done when both of its exercises are solved. They're kept as id0 and id1.
 const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
 
@@ -29,19 +35,20 @@ const night = () => matchMedia('(prefers-color-scheme:dark)'), themeNow = () => 
 // ---------- the frame ----------
 // Controls have line icons that take the color of the text. Emojis are for the content.
 const ICONS = { learn: 'M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zm0 0v13', practice: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-4 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', nc: 'M3.5 6 5 7.5 8 4.5M3.5 12.5 5 14l3-3M3.5 19 5 20.5l3-3M12 6h8.5M12 12.5h8.5M12 19h8.5',
-  guide: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-5.5-3.5-2 5-5 2 2-5z', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
+  patterns: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM20 16.75a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0z', close: 'M6 6l12 12M18 6 6 18', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
 const icon = k => `<svg class="ico i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 // hub: the way to the home page. tab: which tab of the top bar is open. me: the open chapter, inside: its lessons.
 function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
-  const links = [['learn', 'Learn', hub || './'], ['practice', 'Practice', hub + 'practice/'], ['nc', 'NeetCode 150', hub + '#nc'], ['guide', 'Clue guide', hub + 'practice/#guide']].map(([k, t, to]) => `<a href="${to}" data-nav="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}${t}</a>`).join('');
-  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><a class="look" href="${hub}#stuck" aria-label="Search">${icon('search')}</a>`}${themeButton()}</header>
-  <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>`}${CHAPTERS.filter(c => !alone || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
-    return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
+  const links = [['learn', 'Learn', hub || './'], ['practice', 'Practice', hub + 'practice/'], ['nc', 'NeetCode 150', hub + 'neetcode/'], ['patterns', 'Patterns', hub + 'practice/#patterns']].map(([k, t, to]) => `<a href="${to}" data-nav="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}${t}</a>`).join('');
+  // One level at a time: a lesson shows the list of its own chapter, every other page shows the chapters.
+  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><button class="look" id="find" aria-label="Search" aria-expanded="false">${icon('search')}${icon('close')}</button>`}${themeButton()}</header>
+  <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>${inside ? `<a class="all" href="${hub}"><span aria-hidden="true">←</span>All chapters</a>` : ''}`}${CHAPTERS.filter(c => !(alone || inside) || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
+    return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on && inside ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
 }
 const menu = open => { document.body.classList.toggle('menu', open); document.getElementById('menu')?.setAttribute('aria-expanded', open); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
 
 // ---------- search ----------
-// INDEX comes from tricks.js, which only loads when someone searches (the home page always has it).
+// INDEX comes from tricks.js, which only loads when someone searches (the home page and the NeetCode page always have it).
 let loading; const withIndex = hub => typeof INDEX !== 'undefined' ? Promise.resolve() : loading ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = hub + 'tricks.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 // Whole numbers match problem numbers exactly; words match the start of any word.
 const matches = (text, w) => /^\d+$/.test(w) ? new RegExp(`(^|\\D)${w}(\\D|$)`).test(text) : text.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w));
@@ -58,12 +65,16 @@ function search(text) {
 function wire(hub) {
   night().addEventListener('change', themeNow); addEventListener('storage', e => { if (e.key === THEME) themeNow(); }); addEventListener('pageshow', e => { if (e.persisted) themeNow(); });
   document.addEventListener('click', e => { if (!e.target.closest?.('#theme')) return; const dark = !isDark(); try { dark === night().matches ? localStorage.removeItem(THEME) : localStorage.setItem(THEME, dark ? 'dark' : 'light'); } catch {} setTheme(dark); });
-  const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; };
-  document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); return; } if (e.target.closest('#menu')) return menu(!document.body.classList.contains('menu')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) close(); });
+  const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; }, TRY = '<p>Try a clue, like “exactly k” or “palindrome”, or a LeetCode number.</p>';
+  // On a phone, the search is behind a button, and it takes the whole top bar.
+  const finding = open => { document.body.classList.toggle('finding', open); const b = document.getElementById('find'); if (!b) return; b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close the search' : 'Search'); if (open) document.getElementById('look').focus(); else close(); };
+  document.addEventListener('focusin', e => { if (e.target.id === 'look' && !e.target.value) { hits().hidden = false; hits().innerHTML = TRY; } });
+  if (location.hash === '#stuck') document.getElementById('find').offsetParent ? finding(true) : document.getElementById('look').focus(); // the search used to be a part of the home page
+  document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); return; } if (e.target.closest('#menu')) return menu(!document.body.classList.contains('menu')); if (e.target.closest('#find')) return finding(!document.body.classList.contains('finding')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) finding(false); });
   document.addEventListener('input', async e => { if (e.target.id !== 'look') return; const box = e.target; try { await withIndex(hub); } catch { hits().hidden = false; hits().innerHTML = '<p>The search didn’t load. Check your connection.</p>'; loading = null; return; }
-    const list = search(box.value), h = hits(); h.hidden = !list; if (list) h.innerHTML = list.slice(0, 12).map(x => `<a href="${hub}${x.href}"><span aria-hidden="true">${x.nc ? '✅' : x.t.emoji}</span><b>${safe(x.name)}</b><small>${safe(x.small)}</small></a>`).join('') || '<p>Nothing matches. Try a shorter word, like “sum” or “longest”.</p>'; });
+    const list = search(box.value), h = hits(); h.hidden = false; h.innerHTML = !list ? TRY : list.slice(0, 40).map(x => `<a href="${hub}${x.href}"><span aria-hidden="true">${x.nc ? '✅' : x.t.emoji}</span><b>${safe(x.name)}</b><small>${safe(x.small)}</small></a>`).join('') || '<p>Nothing matches. Try a shorter word, like “sum” or “longest”.</p>'; });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (document.body.classList.contains('menu')) { menu(false); document.getElementById('menu').focus(); } close(); }
+    if (e.key === 'Escape') { if (e.target.id === 'look') { e.preventDefault(); e.target.value = ''; } if (document.body.classList.contains('menu')) { menu(false); document.getElementById('menu').focus(); } if (document.body.classList.contains('finding')) { finding(false); document.getElementById('find').focus(); } close(); }
     const box = document.getElementById('look'); if (!box?.offsetParent) return;
     if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.matches('input,textarea'))) { e.preventDefault(); box.focus(); box.select(); }
     if (!e.target.closest('.search')) return; const all = [...hits().querySelectorAll('a')], i = all.indexOf(e.target);
@@ -94,7 +105,7 @@ const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LES
 const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[0]}. ${c.p[1]}</a>`).join('')}`).join('')}`).join('');
 function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
-  app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: inside(open), alone: !HUB }); if (look && $('#look')) $('#look').value = look;
+  app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: open ? inside(open) : '', alone: !HUB }); if (look && $('#look')) $('#look').value = look;
   const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (top !== undefined) side.scrollTop = top;
   const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
 }
@@ -105,13 +116,13 @@ function home() {
   mine = known(); const done = LESSONS.filter(isDone).length, next = LESSONS.find(L => !isDone(L));
   document.title = `${NAME} | Leetrick`;
   put(`<main class="wide" style="--k:${COLOR}"><section><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${no}</p><h1>${safe(NAME)}</h1><p class="pen">${done ? done === LESSONS.length ? `All ${done} tricks learned. Well done! 🎉` : `${done} of ${LESSONS.length} tricks learned` : `${LESSONS.length} tricks, and the NeetCode 150 problems that go with them`}</p></div></div>
-    <p style="margin:18px 0 0"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a></p></section>
-  <section class="panel game"><p class="kick">Warm-up game 🎲</p><h2>${site.title}</h2><p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
-  <section><h2>Which trick does your problem need?</h2><p style="margin:6px 0 0;color:var(--soft)">Match your problem to a clue. Solve both exercises of a trick to earn a ✓.</p>
-    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.filter(L => L.group === g).map(L => `<li class="panel"><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span><small>${FACE[L.lc[3]]} LC ${L.lc[0]}. ${L.lc[1]}</small></a><p class="clue">${md(L.signal)}</p>${NC.some(c => c.under === L.id && !c.own) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
-  ${site.warmup ? `<section><h2>${site.warmup}</h2><p style="margin:6px 0 0;color:var(--soft)">These are the NeetCode 150 problems for this topic. Each one has its own explanation and animation, and the tricks above build on them.</p>
-    <div class="classics">${NC.map(c => `<div class="panel"><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c)}<p>${FACE[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
+    <div class="starts"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a><button id="togame">Play the game 🎲</button></div></section>
+  <section><h2>Which trick does your problem need?</h2><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem.</p>
+    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul class="panel">${LESSONS.filter(L => L.group === g).map(L => { const own = NC.some(c => c.own && c.href === L.id);
+      return `<li><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></div>`).join('')}</section>
+  <section class="panel game" id="game"><p class="kick">A small game 🎲</p><h2>${site.title}</h2><p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
   <section><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div class="panel"><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section></main>`);
+  $('#togame').onclick = () => $('#game').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   site.play();
 }
 

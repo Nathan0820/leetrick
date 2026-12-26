@@ -47,7 +47,6 @@ BOOK({
   intro: 'A letter must get to the castle before the gate closes, and there are only just enough steps. The messenger has <b>one hammer</b>, and it breaks after one wall. If the way is too long, he may start again. But each time, a <b>candle</b> burns down.',
   table: '<div class="table"><div class="maze"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Back to the start</button>',
-  warmup: 'Warm up with the thirteen classics 🔥',
   recipe: [['What’s a node?', 'node'], ['What’s an edge?', 'edge'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Marked too late', 'In a normal BFS, mark a node when you put it **into** the queue. If you wait until it comes out, it’s in there many times.'],

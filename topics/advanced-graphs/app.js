@@ -43,7 +43,6 @@ BOOK({
   intro: 'You’re the night watch. Every evening, you must light the lamps on <b>all the bridges</b>. But they’re old, and each one holds you only <b>once</b> per night. Where do you start, and which way do you go?',
   table: '<div class="table"><div class="town"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Start again</button>',
-  warmup: 'Warm up with the six classics 🔥',
   recipe: [['What do we store?', 'track'], ['What’s one step?', 'step'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Old entries in the heap', 'A node can be in the heap several times. Skip it if its value is **out of date**, or it gets slow.'],

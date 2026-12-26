@@ -40,7 +40,6 @@ BOOK({
   intro: 'Brother Odo has five errands today and only a few loaves of bread. Each place lets him in only if he can <b>show</b> enough loaves, and then the visit <b>costs</b> some of them. All five are possible, but only in the right order!',
   table: '<div class="table"><p class="bag"></p><div class="trip"></div></div>',
   buttons: '<button id="undo">Go home</button>',
-  warmup: 'Warm up with the eight classics 🔥',
   recipe: [['What do we take?', 'take'], ['Why is that safe?', 'safe'], ['When does it fail?', 'fail'], ['What does it cost?', 'cost']],
   bugs: [
     ['It only feels right', 'Greedy is often wrong and still passes the examples. Look for a **small counterexample** first: three numbers are often enough.'],

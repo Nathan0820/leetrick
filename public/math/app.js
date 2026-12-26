@@ -42,7 +42,6 @@ BOOK({
   intro: 'On the table are bags with 1, 2, 3, … coins. Take a bag, and it’s yours. But the abbot gets <b>all of its divisors</b> that are still there. If there’s none left for him, you <b>can’t take the bag</b>. At the end, he gets the rest. Try to get <b>more than the abbot</b>!',
   table: '<div class="table"><div class="coins"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Start over</button>',
-  warmup: 'Warm up with the eight classics 🔥',
   recipe: [['What do we keep?', 'track'], ['What’s the calculation?', 'step'], ['Why is it right?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Roots are rounded', '`int(sqrt(n))` can be wrong for large n. Use `isqrt(n)`, or test `p * p <= n`.'],

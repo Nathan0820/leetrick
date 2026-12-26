@@ -39,7 +39,6 @@ BOOK({
   intro: 'Three plates of cookies, and Brother Otto. You take turns, and each time, you take <b>as many as you like from one plate</b>, but at least one. Whoever gets the <b>last cookie</b> wins. Otto hardly ever makes a mistake. But you begin!',
   table: '<div class="table"><div class="plates"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Set them again</button>',
-  warmup: 'Warm up with the seven classics 🔥',
   recipe: [['What do we keep?', 'track'], ['What’s the bit trick?', 'step'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Python has no 32 bits', 'Numbers can grow without limit, and `~x` is negative. Cut them off with `& 0xFFFFFFFF`.'],

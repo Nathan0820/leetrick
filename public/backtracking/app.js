@@ -37,7 +37,6 @@ BOOK({
   intro: 'Eight cheeses must go to the market, and all three mules carry <b>exactly the same weight</b>. If you get stuck, you may take the last cheese back. But each time, a <b>candle</b> burns down, and you have only three.',
   table: '<div class="table"><div class="market"><div class="crate"></div><div class="herd"></div></div></div>',
   buttons: '<button id="undo">Take one back</button>',
-  warmup: 'Warm up with the nine classics 🔥',
   recipe: [['What do you choose?', 'choice'], ['When do you stop?', 'stop'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['The same list, again and again', '`out.append(path)` stores the list itself, and it’s empty in the end. Store a copy: `path[:]`.'],

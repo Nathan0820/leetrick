@@ -34,7 +34,6 @@ BOOK({
   intro: `Two frogs sit on sorted lily pads. Get them onto the two numbers that add up to <b id="goal"></b>. They can only hop <b>toward each other</b>, so think before you hop.`,
   table: '<div class="table pond"></div>',
   buttons: `<button id="hopl" style="background:var(--lo)">Left hops →</button><button id="hopr" style="background:var(--hi)">← Right hops</button>`,
-  warmup: 'Warm up with the five classics 🔥',
   recipe: [['Where do they start?', 'start'], ['Who moves, and when?', 'move'], ['Why is nothing missed?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Nobody moves', 'Every branch of the loop must move at least one pointer. Otherwise it runs forever.'],

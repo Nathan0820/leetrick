@@ -31,7 +31,6 @@ BOOK({
   intro: 'The monastery kitchen bakes six pies, and you may eat <b>one per day</b>. The bars show when each pie is good. After its last day, it goes bad. Eat <b>as many as you can</b>.',
   table: '<div class="table"><div class="shelf"></div></div>',
   buttons: '',
-  warmup: 'Warm up with the seven classics 🔥',
   recipe: [['What’s in the heap?', 'heap'], ['Who’s on top?', 'top'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Python has only a min-heap', 'For the largest on top, push `-x`. And don’t forget the minus again when you pop.'],

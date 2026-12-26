@@ -26,7 +26,6 @@ BOOK({
   intro: 'The abbot sells his apples, and the numbers are the prices. Fill your basket with the <b>most valuable</b> ones. But if you take two that are <b>joined by a branch</b>, it shakes and wakes him up.',
   table: '<div class="table"><div class="orchard"></div></div>',
   buttons: '<button id="done" style="background:var(--t)">That’s my basket 🧺</button>',
-  warmup: 'Warm up with the fifteen classics 🔥',
   recipe: [['What does each call send up?', 'up'], ['What does it pass down?', 'down'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['The empty tree', 'Decide first what `None` should return: 0, −1, ∞, or something else. Half of all tree bugs are a wrong answer for nothing.'],

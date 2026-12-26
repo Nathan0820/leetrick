@@ -42,7 +42,6 @@ BOOK({
   intro: 'Eight guests are at the door, but the monastery has only <b>one bed</b>. Each bar shows from which night to which night a guest wants to stay. Two of them never share the bed. Let in as many as possible!',
   table: '<div class="table"><div class="inn"></div><p class="left"></p></div>',
   buttons: '<button id="undo">Empty the bed</button>',
-  warmup: 'Warm up with the six classics 🔥',
   recipe: [['What do we sort by?', 'sort'], ['What do we remember?', 'keep'], ['Why does it work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['Does the end belong to it?', 'Ask this first! For days, [1, 3] and [3, 5] **overlap**. For times, usually not. It decides between `<` and `<=`.'],
