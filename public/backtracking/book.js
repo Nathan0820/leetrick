@@ -127,16 +127,21 @@ function put(main, open) {
 const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('details'), n = LESSONS.filter(isDone).length; if (!a) return; a.classList.add('ok'); d.querySelector('small').textContent = tally(groups[d.dataset.part]); $('#side .me small').textContent = n === LESSONS.length ? '✓' : `${n}/${LESSONS.length}`; };
 
 // ---------- the chapter's first page ----------
+const shown = new Map(); // the sections that you opened or folded yourself
 function home() {
   mine = known(); const done = LESSONS.filter(isDone).length, next = LESSONS.find(L => !isDone(L));
   document.title = `${NAME} | Leetrick`;
   put(`<main class="wide" style="--k:${COLOR}"><section><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${no}</p><h1>${safe(NAME)}</h1><p class="pen">${done ? done === LESSONS.length ? `All ${done} tricks learned. Well done! 🎉` : `${done} of ${LESSONS.length} tricks learned` : `${LESSONS.length} tricks, and the NeetCode 150 problems that go with them`}</p></div></div>
     <div class="starts"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a><button id="togame">Play the game 🎲</button></div></section>
-  <section><h2>Which trick does your problem need?</h2><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem.</p>
-    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul class="panel">${LESSONS.filter(L => L.group === g).map(L => { const own = NC.some(c => c.own && c.href === L.id);
-      return `<li><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></div>`).join('')}</section>
+  <section><div class="over"><h2>Which trick does your problem need?</h2><button id="openall"></button></div><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem.</p>
+    ${groups.map((g, i) => `<details class="group panel" data-part="${i}" ${shown.get(i) ?? g === (next || LESSONS[0]).group ? 'open' : ''}><summary>${icon('fold')}<h3>${g}</h3><span class="peek" aria-hidden="true">${part(g).map(L => L.emoji).join(' ')}</span><small title="Tricks learned">${tally(g)}</small></summary><ul>${part(g).map(L => { const own = NC.some(c => c.own && c.href === L.id);
+      return `<li><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></details>`).join('')}</section>
   <section class="panel game" id="game"><p class="kick">A small game 🎲</p><h2>${site.title}</h2><p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
   <section><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div class="panel"><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section></main>`);
+  // The section with your next trick is open. To compare all the clues, open all of them.
+  const folds = [...app.querySelectorAll('.group')], every = () => folds.every(d => d.open), label = () => { $('#openall').textContent = every() ? 'Fold all' : 'Open all'; };
+  $('#openall').onclick = () => { const to = !every(); folds.forEach((d, i) => { d.open = to; shown.set(i, to); }); label(); }; label();
+  folds.forEach((d, i) => d.firstElementChild.onclick = () => { shown.set(i, !d.open); setTimeout(label); });
   $('#togame').onclick = () => $('#game').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   site.play();
 }
