@@ -102,7 +102,7 @@ let here = null, resume = null; // which lesson and step is open, so a page upda
 const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
 
 // The list on the left: every trick of this chapter, and the NeetCode problems under them.
-const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[0]}. ${c.p[1]}</a>`).join('')}`).join('')}`).join('');
+const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[1]}</a>`).join('')}`).join('')}`).join('');
 function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
   app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: open ? inside(open) : '', alone: !HUB }); if (look && $('#look')) $('#look').value = look;
@@ -128,41 +128,42 @@ function home() {
 
 // ---------- a page with an animation: a trick, or a NeetCode 150 problem ----------
 const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
-const problem = ([n, title, slug, diff, prem], name) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${name ? ` ${title}` : ''}${prem ? ' 🔒' : ''} ↗</a>`;
+const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
 function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
-  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div><p class="prob">${prob}</p>
-    <div class="panel stage"><div class="tools"><p class="fig">${fig}</p><button id="play">▶ Play</button><button id="guess" hidden></button></div><div id="view"></div><div id="mem"></div></div>
-    <div class="panel track"><div><b>Steps</b><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
+  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div><p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>
+    <div class="panel stage"><div class="tools"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
+    <div class="panel track"><div><button id="play">▶ Play</button><output id="count" class="sr" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
   <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
     <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div><p class="keyidea">💡 <b>Remember:</b> ${tip}</p><div id="quiz" aria-live="polite"></div></div>
-      <div class="panel codebox"><header>The code<button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">The <u>underlined</u> line does the trick.</p></div></section>
+      <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">The <u>underlined</u> line does the trick.</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
 }
+const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
-const toPattern = id => { const p = HUB && PATTERN_OF[id]; return p ? `<a class="jumpto" href="${HUB}practice/#patterns/${p[0]}"><span aria-hidden="true">${p[1]}</span>${p[2]}: when does it fit, and when does it break?</a>${id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id) ? `<a class="jumpto" href="${HUB}practice/#code/${site.slug}/${id}"><span aria-hidden="true">⌨️</span>Now write the code yourself</a>` : ''}` : ''; };
+const toPattern = id => { const p = HUB && PATTERN_OF[id], nc = id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id); return p ? (nc ? jumpto(`${HUB}practice/#code/${site.slug}/${id}`, '⌨️', 'Write the code yourself', 'In three levels, with tests') : '') + jumpto(`${HUB}practice/#patterns/${p[0]}`, p[1], p[2], 'The pattern: when it fits, and when it breaks') : ''; };
 const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l) || ' '}</div>`).join('');
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 function lesson(L, k) {
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
   const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id];
-  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc, true) + bigO(L.cost), prob: `<b>The problem:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
-    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p><div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl><p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p>`],
-    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}${toPattern(L.id)}
-      <h2 style="margin-top:28px">More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul><p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
+  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
+    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p><div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
+    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
+      <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && PATTERN_OF[L.id] ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: next ? [`#${next.id}`, `Next: ${next.emoji} ${next.name}`] : ['#home', 'Back to all tricks'], done: isDone }, steps, lines, glow);
 }
 function classic(c) {
   const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), next = pages[k + 1], T = LESSONS.find(L => L.id === X.under);
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭',
-    learn: ['💡 The idea', `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>The closest trick</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a></dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
-    more: ['🚀 What’s next', `<h2>Go one step further</h2><p>This trick in the same chapter is the closest one to this problem. Use it when you see this clue: ${md(T.signal)}</p><a class="jumpto" href="#${T.id}"><span aria-hidden="true">${T.emoji}</span>${T.name}</a>${toPattern(`lc-${c.p[0]}`)}<a class="jumpto" href="${url(c.p[2])}"><span aria-hidden="true">✍️</span>Write it yourself on LeetCode</a>`] });
+    learn: ['💡 The idea', `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
+    more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
   play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: next ? [`#${next.href}`, `Next: ${next.X.emoji} ${next.p[1]}`] : ['#home', 'Back to all tricks'] }, steps, lines);
 }
 
