@@ -820,7 +820,7 @@ class Solution:
 {
   id: 'list-without-nodes', emoji: '🗃️', name: 'A list without nodes', group: 'Lists in bigger machines',
   signal: 'Neighbors in an array keep merging', lc: [3510, 'Minimum Pair Removal to Sort Array II', 'minimum-pair-removal-to-sort-array-ii', 'Hard'],
-  idea: ['Removing from the middle of an array is slow, because everything after it has to move. A linked list does it in O(1). But then you can’t jump to an index any more. Can you have both?',
+  idea: ['Removing from the middle of an array is slow, because everything after it has to move. A linked list does it in O(1). But then you can’t jump to an index anymore. Can you have both?',
     'Yes. Leave the array as it is, and keep two more arrays: `next_of[first]` and `prev_of[first]`, the **indexes of the neighbors** that are still there. That’s a doubly linked list without a single node object.',
     'Here, a heap tells us which pair to merge next. It can’t delete old entries, so when we pop one, we first check if it’s **still true**. If the numbers have changed since, we throw it away.'],
   hold: '`next_of` and `prev_of`, a heap of pairs, and a count of bad neighbors.', arrows: 'Two per merge: around the removed index, in both directions.', why: 'Only the two pairs next to a merge change. All the others stay valid.', cost: 'O(n log n) time and O(n) space.',
@@ -874,7 +874,7 @@ def minimumPairRemoval(nums):
     return steps;
   }, expect: 2,
   quiz: [['Why not delete the old pairs from the heap right away?', ['The heap would lose its order for good', 'It would make the answer wrong', 'Finding them there takes O(n)'], 2, 'So we leave them in and check when they come out. This is called lazy deletion.'],
-    ['Index 3 has been removed. What must still be correct?', ['`next_of` and `prev_of` of its old neighbors', '`nums[3]`, because the heap still needs it', 'The positions of all later indexes'], 0, 'Nobody points at index 3 any more, so nobody will ever visit it.']],
+    ['Index 3 has been removed. What must still be correct?', ['`next_of` and `prev_of` of its old neighbors', '`nums[3]`, because the heap still needs it', 'The positions of all later indexes'], 0, 'Nobody points at index 3 anymore, so nobody will ever visit it.']],
   practice: [[3507, 'Minimum Pair Removal to Sort Array I', 'minimum-pair-removal-to-sort-array-i', 'Easy'], [2349, 'Design a Number Container System', 'design-a-number-container-system', 'Medium'], [2289, 'Steps to Make Array Non-decreasing', 'steps-to-make-array-non-decreasing', 'Medium']],
 },
 {
@@ -942,7 +942,7 @@ class LFUCache:
     'Who gets to be on the upper lanes? **Toss a coin.** Every new node is on the ground lane. With heads, it’s also on the next one up, and so on until tails. No rebalancing, no rotations. Luck keeps it in shape.'],
   hold: 'For each lane, the last node before your number.', arrows: 'One per lane the node is on, both to add and to erase.', why: 'About half the nodes reach each next lane, so there are about log n useful lanes.', cost: 'O(log n) per operation on average, and O(n) space.',
   problem: 'Build a sorted collection with `search`, `add` and `erase`, without a library. Here: search for 14, then add 12.',
-  trap: 'Go down when the next node is **not smaller** than your number, not when it’s equal. You need the node **before** it, on every lane.',
+  trap: 'Go down when the next node **isn’t smaller** than your number, even if it’s equal. You need the node **before** it, on every lane.',
   code: `from random import random
 
 class Node:

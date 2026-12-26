@@ -138,5 +138,5 @@ def largestRectangleArea(heights):
 left Go to the left | The bar on the left has {heights[left - 1]}, so it isn’t lower than {heights[i]}. The rectangle grows. @@ hills(heights, now=i, a=range(left - 1, right + 1), unit=16) && facts({'Best': best, 'Steps to the side': N.left + N.right})
 right Go to the right | The bar on the right has {heights[right + 1]}, so it isn’t lower than {heights[i]}. The rectangle grows. @@ hills(heights, now=i, a=range(left, right + 2), unit=16) && facts({'Best': best, 'Steps to the side': N.left + N.right})
 !bar ?area > best? A new best rectangle | It’s {heights[i]} high and {right - left + 1} wide: **{area}**. @@ hills(heights, hit=range(left, right + 1), unit=16) && facts({'Best': area, 'Steps to the side': N.left + N.right})
-bar It can’t grow any more | It’s {heights[i]} high and {right - left + 1} wide: **{area}**. The best one has {best}.
+bar It can’t grow anymore | It’s {heights[i]} high and {right - left + 1} wide: **{area}**. The best one has {best}.
 end Every bar is done | The largest rectangle has {best}. If all the bars are high, each one walks over all the others. @@ hills(heights, unit=16, hit=next(range(a, b + 1) for a in range(len(heights)) for b in range(a, len(heights)) if min(heights[a:b + 1]) * (b - a + 1) == best)) && facts({'Steps to the side': N.left + N.right})

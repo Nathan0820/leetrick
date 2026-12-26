@@ -25,7 +25,7 @@ function drawGame(focus) {
   const { jars, need, got, candles } = game, st = state(), at = next(), show = st === 'lost' ? best(jars, from(jars)) : [];
   $('.shelf').innerHTML = jars.map(([p, r], i) => {
     const has = got.includes(i), sleep = !has && i < at && got.some(j => i > j && i <= j + jars[j][1]), can = !st && i >= at;
-    return `<button class="jar ${show.includes(i) || st === 'win' && has ? 'won' : has ? 'got' : sleep ? 'asleep' : i < at ? 'past' : ''} ${can ? 'can' : ''}" data-i="${i}" ${can ? '' : 'disabled'} aria-label="Jar ${i + 1}: ${p} spoons, then hide for ${r}${has ? ', taken' : ''}"><span>${has ? '😋' : sleep ? '🫣' : '🍯'}</span><b>${p}</b><small>${r ? `hide ${r}` : 'quiet'}</small></button>`;
+    return `<button class="jar ${show.includes(i) || st === 'win' && has ? 'won' : has ? 'got' : sleep ? 'asleep' : i < at ? 'past' : ''} ${can ? 'can' : ''}" data-i="${i}" ${can ? '' : 'disabled'} aria-label="Jar ${i + 1}: ${p} ${p === 1 ? 'spoon' : 'spoons'}, then hide for ${r}${has ? ', taken' : ''}"><span>${has ? '😋' : sleep ? '🫣' : '🍯'}</span><b>${p}</b><small>${r ? `hide ${r}` : 'quiet'}</small></button>`;
   }).join('');
   $('.left').innerHTML = `Spoons of jam: <b>${sum()}</b> of ${need}`;
   $('#say').innerHTML = st === 'win' ? `<b>Every possible spoon! 🍯🎉</b> ${candles === CANDLES ? 'And on the very first night.' : 'It’s good that nobody counts the candles.'}`

@@ -838,7 +838,7 @@ const LESSONS = [
 {
   id: 'rewind-time', emoji: '⏪', name: 'Rewind time', group: 'Who belongs together?',
   signal: 'Things are taken away, one after the other', lc: [803, 'Bricks Falling When Hit', 'bricks-falling-when-hit', 'Hard'],
-  idea: ['Union-find can put groups **together**, but it can’t take them apart. And in this problem, a brick is shot out of the wall, and everything that isn’t connected to the roof any more falls down. That’s exactly the wrong direction!',
+  idea: ['Union-find can put groups **together**, but it can’t take them apart. And in this problem, a brick is shot out of the wall, and everything that isn’t connected to the roof anymore falls down. That’s exactly the wrong direction!',
     'So let the film run **backward**. First shoot all the bricks, and look only at what’s left at the end. Then put the bricks back in, one after the other, from the last one to the first.',
     'When a brick comes back, it connects groups with the roof. How many bricks does the roof hold now, and how many before? The difference is what **fell down** when this brick was shot, except for the brick itself.'],
   node: 'A brick, and one extra node for the roof.', edge: 'Two bricks next to each other, or a brick in the top row and the roof.', why: 'Taking away, seen backward, is adding. And adding is what union-find can do.', cost: 'Nearly O(cells + shots).',
@@ -931,14 +931,14 @@ const LESSONS = [
   run(add) {
     const P = { 0: [40, 45], 1: [132, 45], 2: [224, 45], 3: [224, 140], 4: [132, 140], 5: [40, 140] }, M = { 1: [[3, 4]], 2: [[1, 2], [2, 3]], 3: [[4, 5]] }, know = new Set([0, 1]); let keep = [[0, 1]];
     const view = (now = [], gone = [], end) => net(P, [...keep.map(e => [...e, 'good']), ...now.map(e => [...e, 'hot']), ...gone.map(e => [...e, 'soft'])], { h: 185, cls: n => know.has(+n) ? end ? 'hit' : 'a' : '', sub: n => know.has(+n) ? '🤫' : '' }) + facts(end ? { 'Know it': [...know].sort().join(', ') } : { 'Know it': know.size });
-    add('init', 'The persons **0** and **1** know the secret from the beginning.', view(), '');
+    add('init', 'People **0** and **1** know the secret from the beginning.', view(), '');
     add('join', 'Time **1**: 3 and 4 meet. So they’re one group for the moment.', view(M[1]), '', { g: 1 }); add('forget', 'Is this group connected with person 0? No. So **forget the meeting**: both of them stand alone again.', view([], M[1]), '', { g: 1 });
     add('join', 'Time **2**: 1 meets 2, and at the same moment, 2 meets 3.', view(M[2]), '', { g: 1 }); keep.push(...M[2]); know.add(2); know.add(3); add('forget', 'All of them are connected with person 0 now. So 2 **and** 3 know the secret, and these unions stay.', view(), '');
     add('join', 'Time **3**: 4 meets 5. Did 4 hear the secret from 3? No, they met at time 1, and back then, 3 didn’t know it yet.', view(M[3]), '', { g: 1 }); add('forget', 'Not connected with 0. **Forget** this meeting, too. With a normal union-find, 4 and 5 would be wrong here.', view([], M[3]), '');
     const r = [...know].sort(); add('done', `The secret is known by **${r.join(', ')}**. 🎉`, view([], [], 1), '', { win: 1 });
     return r;
   }, expect: [0, 1, 2, 3],
-  quiz: [['Can this trick also take back **one** union in the middle of a large group?', ['Yes, set `parent[person] = person` for one of the two', 'Yes, but only if the group has a secret', 'No, only a whole group at once'], 2, 'Others may point to x. Here it’s fine, because everybody in the group is reset.'],
+  quiz: [['Can this trick also take back **one** union in the middle of a large group?', ['Yes, set `parent[person] = person` for one of the two', 'Yes, but only if the group has a secret', 'No, only a whole group at once'], 2, 'Others may point to this person. Here it’s fine, because everybody in the group is reset.'],
     ['Two meetings are at the same time, 5–6 and 6–0. Does person 5 learn the secret?', ['Yes', 'No, only person 6', 'Only if 6–0 comes first in the list'], 0, 'At the same moment, it runs through all of them. That’s why you unite first, and check later.']],
   practice: [[1101, 'The Earliest Moment When Everyone Become Friends', 'the-earliest-moment-when-everyone-become-friends', 'Medium', 1], [1697, 'Checking Existence of Edge Length Limited Paths', 'checking-existence-of-edge-length-limited-paths', 'Hard'], [2421, 'Number of Good Paths', 'number-of-good-paths', 'Hard'], [1998, 'GCD Sort of an Array', 'gcd-sort-of-an-array', 'Hard']],
 },
@@ -1008,7 +1008,7 @@ const LESSONS = [
     const view = bad => net(P, D.slice(0, k).map((e, i) => [...e, i === k - 1 ? bad ? 'bad' : 'hot' : '']), { h: 165, cls: n => k === 0 ? '' : bad && D[k - 1].includes(+n) ? 'bad' : k === 1 && +n > 2 ? '' : side[n] }) + (bad ? facts({ 'Two teams possible': 'no' }) : '');
     const m = () => panel('👥', 'On the same side', chips(groups().map(x => [x.join(', ')]), 'Nobody yet'));
     add('init', 'Four people. Everybody also has an **opposite**, like “not 1”. The lines will show who can’t stand each other.', view(), m());
-    const T = ['**1 and 2** don’t like each other. So 1 goes with “not 2”, and 2 goes with “not 1”. The two colors are the two teams.', '**3 and 4**: the same again. They get two new colors, because we don’t know yet how this pair fits to the first one.', '**2 and 4**: now the pairs come together. 2 goes with “not 4”, and that’s where 3 is. So **2 and 3** are on the same side. Union-find found that out all by itself.'];
+    const T = ['**1 and 2** don’t like each other. So 1 goes with “not 2”, and 2 goes with “not 1”. The two colors are the two teams.', '**3 and 4**: the same again. They get two new colors, because we don’t know yet how this pair fits with the first one.', '**2 and 4**: now the pairs come together. 2 goes with “not 4”, and that’s where 3 is. So **2 and 3** are on the same side. Union-find found that out all by itself.'];
     for (const [a, b] of D) { k++; if (find(a) === find(b)) { add('clash', '**2 and 3** don’t like each other? But they’re in the **same group**! So two teams are impossible: False. 🎉', view(1), m(), { win: 1, g: 1 }); return false; } up[find(a)] = find(b + 4); up[find(b)] = find(a + 4); side[a] = 'a'; if (k === 1) { side[1] = 'a'; side[2] = 'nb'; } if (k === 2) { side[3] = 'now'; side[4] = 'hit'; } if (k === 3) { side[3] = 'nb'; side[2] = 'nb'; side[1] = 'a'; side[4] = 'a'; } add('join', T[k - 1], view(), m(), { g: 1 }); }
   }, expect: false,
   quiz: [['Five people sit in a circle, and nobody likes the person next to them. Are two teams possible?', ['Yes, with 2 and 3 people', 'No, the circle is odd', 'Yes, if one of them changes seats'], 1, 'Go around: left, right, left, right, left. The last one and the first one are neighbors.'],
@@ -1056,7 +1056,7 @@ const LESSONS = [
     st[0] = 'soft'; st[1] = st[2] = st[3] = 'good'; S[0][2] = 'got'; add('cycle', 'It was the first one: **2 → 1**. Without it, 3 is the root, and everything is a tree. 🎉', view({ 1: 'a', 2: 'a', 4: 'a', 3: 'hit' }, 1), m(), { win: 1 });
     return [2, 1];
   }, expect: [2, 1],
-  quiz: [['No node has two parents. What’s wrong with the graph?', ['It has two roots', 'It has a cycle that contains the root', 'Nothing at all'], 1, 'The extra arrow leads to the root. So nobody has two parents, but there’s no root any more.'],
+  quiz: [['No node has two parents. What’s wrong with the graph?', ['It has two roots', 'It has a cycle that contains the root', 'Nothing at all'], 1, 'The extra arrow leads to the root. So nobody has two parents, but there’s no root anymore.'],
     ['What’s the general idea of this lesson?', ['Try every edge, and test the whole graph each time', 'Always take the last edge in the list', 'First list all the cases, then find a test that decides'], 2, 'Trying every edge costs O(n²). Two suspects and one test cost O(n).']],
   practice: [[684, 'Redundant Connection', 'redundant-connection', 'Medium'], [1361, 'Validate Binary Tree Nodes', 'validate-binary-tree-nodes', 'Medium'], [261, 'Graph Valid Tree', 'graph-valid-tree', 'Medium', 1], [1319, 'Number of Operations to Make Network Connected', 'number-of-operations-to-make-network-connected', 'Medium']],
 },

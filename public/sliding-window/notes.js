@@ -14,7 +14,7 @@ const NOTES = {
   'count-by-end': [9, 'All the good windows that end here', 'window length = number of good starts', '🧮', 'Each monk counts only himself. We were all counted.'],
   'count-by-start': [8, 'The starts that still work', 'at least? add left, not the length', '🚀', 'One step too far, and exactly there is the answer.'],
   'exactly-k': [13, 'Two easy windows, one hard answer', 'exactly k = at most k − at most k − 1', '➖', 'Exactly three beers = at most three, minus at most two.'],
-  'last-seen': [10, 'Three positions worth remembering', 'min(last low, last high) − last bad', '📌', 'Last seen: my spectacles, on my own nose.'],
+  'last-seen': [10, 'Three positions worth remembering', 'min(last_min, last_max) − last_bad', '📌', 'Last seen: my spectacles, on my own nose.'],
   'two-queues': [11, 'The window, and its two lines of successors', 'the front rules, the back gives up', '👑', 'The heir is younger and stronger. The uncles went home.'],
   'negatives': [7, 'The prefix sums, and the starts still in line', 'a lower and later start beats an old high one', '🌊', 'The tide takes numbers away too. Hence the negatives.'],
   'feed-a-dp': [7, 'The scores, and the best of the last k', 'the window slides over answers, not over input', '🦘', 'The strange beast jumps k steps. No bestiary mentions it.'],

@@ -27,7 +27,7 @@ def minCostClimbingStairs(cost):
     return min(cheapest(0), cheapest(1))
 ---
 @ row([*top.cost, 'top'], now=min(i, len(top.cost)), names=[*range(len(top.cost)), ''], label='The price of each stair', max=52) && facts({'Questions': N.ask}) && asks('cheapest')
-ask ?i >= len(cost)? You’re at the top | From here, nothing costs anything any more.
+ask ?i >= len(cost)? You’re at the top | From here, nothing costs anything anymore.
 ask ?times('cheapest', i) > 1? Stair {i} again | You already know the cheapest way up from stair {i}. But you search for it again. That’s time number **{times('cheapest', i)}**.
 ask You’re on stair {i} | This stair costs {cost[i]}. What’s cheaper after that: one stair, or two?
 end Every way is tried | {N.ask} questions for {len(cost)} stairs. Each new stair makes it about 1.6 times as many. @@ row([*cost, 'top'], hit=len(cost), names=[*range(len(cost)), ''], label='The price of each stair', max=52) && facts({'Questions': N.ask}) && asks('cheapest')

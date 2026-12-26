@@ -334,7 +334,7 @@ def maxSumBST(root):
   id: 'walk-in-all-directions', emoji: '💧', name: 'Forget about the root', group: 'Find your way around',
   signal: 'Distance from some node, not from the root', lc: [863, 'All Nodes Distance K in Binary Tree', 'all-nodes-distance-k-in-binary-tree', 'Medium'],
   idea: ['Tree nodes know their children, but not their parent. So from a node in the middle, you can’t go up, and half of the neighbors are out of reach.',
-    'Fix that first. Walk through the tree once and note for every node **all its neighbors**: parent and children. Now it isn’t a tree any more. It’s a graph, and no node is special.',
+    'Fix that first. Walk through the tree once and note for every node **all its neighbors**: parent and children. Now it isn’t a tree anymore. It’s a graph, and no node is special.',
     'Then drop a stone into the water. Ring by ring, visit all the neighbors that are new. After `k` rings, you’re done. The ring doesn’t care what’s up or down.'],
   up: 'Nothing. The first pass only writes down neighbors.', down: 'The parent, so the child can note it.', why: 'In a tree, there’s just one path between two nodes, so the first visit is the shortest.', cost: 'O(n) time and space.',
   problem: 'Return all nodes that are exactly `k` edges away from `target`. Here: `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]` with `target = 5` and `k = 3`.',
@@ -369,7 +369,7 @@ def maxSumBST(root):
     const out = rg.map(i => T[i].v); add('done', `Exactly 3 edges away: **${out.join(' and ')}**. 🎉`, view(1), m(), { win: 1 });
     return out;
   }, expect: [0, 8],
-  quiz: [['A leaf catches fire, and it spreads to all neighbors each minute (LC 2385). When is everything burned?', ['When the ring reaches the root', 'When there’s no new ring any more', 'After as many minutes as there are leaves'], 1, 'Count the rings until one is empty. The last one is the farthest node.'],
+  quiz: [['A leaf catches fire, and it spreads to all neighbors each minute (LC 2385). When is everything burned?', ['When the ring reaches the root', 'When there’s no new ring anymore', 'After as many minutes as there are leaves'], 1, 'Count the rings until one is empty. The last one is the farthest node.'],
     ['Why can’t the same node show up twice in one ring?', ['The list removes doubles by itself', 'Because `k` is smaller than the height', 'There’s only one path to every node'], 2, 'In a general graph it could, and then you’d have to add to `seen` right away.']],
   practice: [[2385, 'Amount of Time for Binary Tree to Be Infected', 'amount-of-time-for-binary-tree-to-be-infected', 'Medium'], [1530, 'Number of Good Leaf Nodes Pairs', 'number-of-good-leaf-nodes-pairs', 'Medium'], [742, 'Closest Leaf in a Binary Tree', 'closest-leaf-in-a-binary-tree', 'Medium', 1]],
 },
@@ -662,7 +662,7 @@ def maxSumBST(root):
     add('init', 'The first level has just one node, so it’s already finished.', view(0), m(0));
     let L = [0];
     while (L.length) {
-      let tail = -1; const down = []; add('dummy', `Walk along the level **${L.map(V).join(', ')}**, with a new dummy for the level below.`, view(L[0]), m(L[0], -1));
+      let tail = -1; const down = []; add('dummy', `Walk along level **${L.map(V).join(', ')}**, with a new dummy for the level below.`, view(L[0]), m(L[0], -1));
       for (const h of L) {
         for (const c of [T[h].l, T[h].r]) if (c >= 0) { if (tail >= 0) nx.push([tail, c]); down.push(c); add('tie', tail < 0 ? `The ${V(h)} has the child **${V(c)}**. It’s the first one, so the dummy points at it.` : `Next child: the **${V(c)}**. Tie the ${V(tail)} to it${T[tail].p !== T[c].p ? '. They have different parents, and we don’t even notice' : ''}.`, view(h, c, tail >= 0 ? nx.length - 1 : -1), m(h, c), { g: 1 }); tail = c; }
         if (T[h].l < 0 && T[h].r < 0) add('walk', `The ${V(h)} has no children. Follow its \`next\` arrow.`, view(h, tail), m(h, tail));
@@ -679,7 +679,7 @@ def maxSumBST(root):
 {
   id: 'compare-the-slopes', emoji: '⛷️', name: 'Compare two slopes', group: 'Level by level',
   signal: 'A complete tree, faster than O(n)', lc: [222, 'Count Complete Tree Nodes', 'count-complete-tree-nodes', 'Medium'],
-  idea: ['In a complete tree, every level is full, except maybe the last, and that one is filled from the left. So most of the tree is **perfectly regular**, and regular things don’t need to be counted. A perfect tree with h `levels` has 2ʰ − 1 nodes.',
+  idea: ['In a complete tree, every level is full, except maybe the last, and that one is filled from the left. So most of the tree is **perfectly regular**, and regular things don’t need to be counted. A perfect tree with h levels has 2ʰ − 1 nodes.',
     'Slide down the **left edge** of both children and compare the heights. If they’re equal, the last level reaches into the right part, so the **left part is perfect**. If not, the **right part is perfect**, just one level shorter.',
     'Either way, you know half of the tree without looking at it. Add it, and go on in the other half. That’s binary search on a tree.'],
   up: 'Nothing. It’s a loop.', down: 'The half that isn’t perfect.', why: 'The last level has just one place where it stops, and it’s in one of the halves.', cost: 'O(log² n) time: log n rounds with a slide of log n each. O(1) space.',

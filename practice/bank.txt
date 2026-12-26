@@ -63,7 +63,7 @@ wall-at-the-bottom stack prefix heap trie | longest valid stretch
 save-your-place stack trie win twostr | 3[b] means that b is written three times
 wait-with-the-plus stack ivdp lanes heap | Calculate the formula
 who-is-running stack topo diff heap | functions that call each other
-count-the-run stack win ends trie | until you can’t any more
+count-the-run stack win ends trie | until you can’t anymore
 let-them-fight stack ends bfs heap | the smaller one explodes
 just-play-it stack lanes twostr hash | come from the same stack
 throw-out-the-bigger mono heap win digit | becomes as small as possible

@@ -25,7 +25,7 @@ const state = () => game.path.at(-1) !== END ? '' : sum(game.field, game.path) =
 function drawGame(focus) {
   const { field, best, path, candles } = game, st = state(), got = sum(field, path), can = st ? [] : next(path.at(-1)), table = solve(field).best;
   const show = st === 'lost' ? follow(0, next, j => table[j]) : st === 'win' ? path : [];
-  $('.wood').innerHTML = field.map((v, i) => `<button class="spot ${show.includes(i) ? 'won' : path.includes(i) ? 'got' : can.includes(i) ? 'can' : ''}" data-i="${i}" ${can.includes(i) ? '' : 'disabled'} aria-label="Row ${Math.floor(i / N) + 1}, column ${i % N + 1}: ${i === END ? 'the church' : i ? `${v} mushrooms` : 'the gate'}${path.includes(i) ? ', visited' : ''}">${i === END ? '⛪' : i ? `<span>🍄</span><b>${v}</b>` : '🚪'}</button>`).join('');
+  $('.wood').innerHTML = field.map((v, i) => `<button class="spot ${show.includes(i) ? 'won' : path.includes(i) ? 'got' : can.includes(i) ? 'can' : ''}" data-i="${i}" ${can.includes(i) ? '' : 'disabled'} aria-label="Row ${Math.floor(i / N) + 1}, column ${i % N + 1}: ${i === END ? 'the church' : i ? `${v} ${v === 1 ? 'mushroom' : 'mushrooms'}` : 'the gate'}${path.includes(i) ? ', visited' : ''}">${i === END ? '⛪' : i ? `<span>🍄</span><b>${v}</b>` : '🚪'}</button>`).join('');
   $('.left').innerHTML = `Mushrooms: <b>${got}</b> of ${best}`;
   $('#say').innerHTML = st === 'win' ? `<b>Nobody could find more! 🍄🎉</b> ${candles === CANDLES ? 'And on the very first try.' : 'The soup is saved.'}`
     : st === 'lost' ? '<b>The candles are gone.</b> The green way is the best one. Start at the <b>church</b>: write into each field how much you can still get from there.'

@@ -34,7 +34,7 @@ def twoSum(nums, target):
 ---
 @ row(nums, now=i, a=j, names=True, ptr={'i': i, 'j': j}) && facts({'Sum': nums[i] + nums[j], 'Target': target, 'Pairs': N.cmp})
 !cmp ?nums[i] + nums[j] == target? That’s the pair | {nums[i]} + {nums[j]} = **{target}**. That’s what you need!
-cmp Try a pair | {nums[i]} + {nums[j]} = **{nums[i] + nums[j]}**, but you need {target}. {'The next partner, please.' if j + 1 < len(nums) else f'Nobody fits to {nums[i]}, so begin again with the next number.'}
+cmp Try a pair | {nums[i]} + {nums[j]} = **{nums[i] + nums[j]}**, but you need {target}. {'The next partner, please.' if j + 1 < len(nums) else f'No other number goes with {nums[i]}, so begin again with the next number.'}
 end+ Found it | You tried {P(N.cmp, 'pair')} for {len(nums)} numbers. With twice as many numbers, it can be four times as many pairs.
 ## 49
 def groupAnagrams(strs):

@@ -169,7 +169,7 @@ post: Tweets with a time
 follow ~ doesn’t: Unfollow
 follow: Follow someone
 heap: The newest of each person
-take ~ The feed: Only the own tweets
+take ~ The feed: Only their own tweets
 take: Take the newest one
 #lc-295
 init: Two heaps, face to face

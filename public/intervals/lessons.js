@@ -346,11 +346,11 @@ const LESSONS = [
   id: 'plus-one-minus-one', emoji: '🚪', name: 'In at the front, out at the back', group: 'Plus one, minus one',
   signal: 'How many overlap at the same time?', lc: [732, 'My Calendar III', 'my-calendar-iii', 'Hard'],
   idea: ['How many meetings are running at the same time? Don’t compare them with each other. Stand at the **door** instead, and count: someone comes in, plus one. Someone goes out, minus one. The largest number that you ever get is the answer.',
-    'So an interval isn’t one thing any more, but **two events**: +1 at the start, and −1 at the end. Sort all the events by time, and add them up. Who belongs to whom? That’s not important at all!',
+    'So an interval isn’t one thing anymore, but **two events**: +1 at the start, and −1 at the end. Sort all the events by time, and add them up. Who belongs to whom? That’s not important at all!',
     'Here, new bookings come in all the time, so keep the events in a **dictionary**. Two at the same place simply cancel each other out: if one ends at 4 and another one begins at 4, then nothing changes there. The tie solves itself.'],
   sort: 'The events, by time.', keep: 'The change at each time, and the running sum.', why: 'Between two events, the number stays the same.', cost: 'O(n log n) for each booking.',
   problem: 'Meetings are booked one after the other. After each booking, return the largest number of meetings at the same time. Here: `[2,4), [10,12), [2,8), [1,3), [1,2), [5,11)`.',
-  trap: 'The end doesn’t belong to it any more: **[2, 4)** is over at 4. If the end counts, put the −1 at `end + 1`.',
+  trap: 'The end doesn’t belong to it anymore: **[2, 4)** is over at 4. If the end counts, put the −1 at `end + 1`.',
   code: `class MyCalendarThree:
     def __init__(self):
         self.change = defaultdict(int)¤init
@@ -627,7 +627,7 @@ const LESSONS = [
     for (const o of O) { const [w, a, b] = o; if (w === 'ask') { const i = E.filter(x => x <= a).length, j = E.filter(x => x < b).length, r = i === j && i % 2 === 1; out.push(r); add('ask', `Is [${a}, ${b}) completely inside? Left of ${a}, there ${i === 1 ? 'is **1** edge' : `are **${i}** edges`}, so ${i % 2 ? 'we’re inside' : 'we’re **outside**'} there. ${r ? 'And there’s no other edge up to the end: **yes**!' : i % 2 ? 'But there’s another edge on the way: **no**.' : 'So: **no**.'}`, view(o, r), '', { g: 1 }); continue; }
       const ins = w === 'remove' ? 1 : 0, i = E.filter(x => x < a).length, j = E.filter(x => x <= b).length, gone = E.slice(i, j); const neu = [...(i % 2 === ins ? [a] : []), ...(j % 2 === ins ? [b] : [])]; E = [...E.slice(0, i), ...neu, ...E.slice(j)];
       add('change', `**${w === 'add' ? 'Add' : 'Remove'}** [${a}, ${b}). ${gone.length ? `The edges ${list(gone)} lie in it, so they go. ` : 'There’s no edge in it. '}${neu.length ? `New edges: **${list(neu)}**.` : 'On both sides, we’re inside already. So **no new edge**: everything grows together.'}`, view(o), '', { g: 1 }); }
-    add('ask', 'Both questions are answered: 5 isn’t inside any more. 🎉', view(), '', { win: 1 });
+    add('ask', 'Both questions are answered: 5 isn’t inside anymore. 🎉', view(), '', { win: 1 });
     return out;
   }, expect: [true, false],
   quiz: [['The edges are [1, 4, 6, 9]. Is place 5 inside?', ['Yes, it’s between 4 and 6', 'You can’t know that from the edges', 'No, two edges are on its left'], 2, 'Two is even, so we’re outside. Inside are 1 to 4, and 6 to 9.'],
@@ -667,7 +667,7 @@ const LESSONS = [
     const m = () => panel('👉', 'Each left end knows the right one', chips(Object.entries(R))) + panel('👈', 'Each right end knows the left one', chips(Object.entries(L)));
     add('init', 'No numbers yet, and two empty dictionaries.', view(), m());
     for (const x of [1, 3, 7, 2, 6, 2]) { if (seen.has(x)) { add('twice', `Another **${x}**. We’ve seen it before, so there’s nothing to do.`, view(x), m(), { g: 1 }); continue; } seen.add(x); let a = x, b = x; const l = L[x - 1] !== undefined, r = R[x + 1] !== undefined; if (l) { a = L[x - 1]; delete L[x - 1]; } if (r) { b = R[x + 1]; delete R[x + 1]; } R[a] = b; L[b] = a;
-      add('add', `The number **${x}**. ${l && r ? `One interval ends at ${x - 1}, and another one begins at ${x + 1}. So x **joins both** of them: ${a} to ${b}.` : l ? `One ends at ${x - 1}, so it grows: ${a} to ${b}.` : r ? `One begins at ${x + 1}, so it grows to the left: **${a} to ${b}**.` : 'No neighbor is there yet. So it’s an **interval of its own**.'}`, view(x, a), m(), { g: 1 }); }
+      add('add', `The number **${x}**. ${l && r ? `One interval ends at ${x - 1}, and another one begins at ${x + 1}. So the ${x} **joins both** of them: ${a} to ${b}.` : l ? `One ends at ${x - 1}, so it grows: ${a} to ${b}.` : r ? `One begins at ${x + 1}, so it grows to the left: **${a} to ${b}**.` : 'No neighbor is there yet. So it’s an **interval of its own**.'}`, view(x, a), m(), { g: 1 }); }
     const o = ivs().sort((p, q) => p[0] - q[0]); add('done', `Sorted by the left end: ${list(o.map(iv))}. 🎉`, view() + facts({ Intervals: o.length }), m(), { win: 1 });
     return o;
   }, expect: [[1, 3], [6, 7]],

@@ -123,7 +123,7 @@ const LESSONS = [
     add('done', `The new sentence is **${out.join(' ')}**. 🎉`, view('', -1, [0]) + facts({ Sentence: out.join(' ') }), m(), { win: 1 });
     return out.join(' ');
   }, expect: 'ca be barking',
-  quiz: [['What if you want the **longest** root that fits?', ['Go on after a flag, and remember the last one', 'Turn all the words around before you put them in', 'Sort the roots by length, and start with the longest'], 0, 'You stop only when there’s no path any more. The last flag was the longest.'],
+  quiz: [['What if you want the **longest** root that fits?', ['Go on after a flag, and remember the last one', 'Turn all the words around before you put them in', 'Sort the roots by length, and start with the longest'], 0, 'You stop only when there’s no path anymore. The last flag was the longest.'],
     ['Is `cat` ever used if `ca` is in the list, too?', ['Yes, for every word that starts with cat', 'Only if cat comes first in the list', 'No, never'], 2, 'Every word that starts with cat also starts with ca. You could leave cat out completely.']],
   practice: [[208, 'Implement Trie (Prefix Tree)', 'implement-trie-prefix-tree', 'Medium'], [1455, 'Check If a Word Occurs As a Prefix of Any Word in a Sentence', 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence', 'Easy'], [720, 'Longest Word in Dictionary', 'longest-word-in-dictionary', 'Medium']],
 },
@@ -178,7 +178,7 @@ const LESSONS = [
     'And how do you find the best three? Here, best means first in the alphabet. So **sort the words first**, and put them in one by one. The first three that pass a node are its best three, and all the later ones find the list full.'],
   edge: 'The letters of the products.', node: 'A list with up to three words.', why: 'If words arrive from best to worst, the first three are the best three.', cost: 'O(n log n) to sort, O(all letters) to build, and O(1) for each typed letter.',
   problem: 'After each typed letter, suggest up to three products with this beginning, first in the alphabet. Here: `box, bat, bus, bag, bed`, and somebody types `bat`.',
-  trap: 'After a letter that doesn’t fit, there are no suggestions any more. Even if the **next** letter exists somewhere, you mustn’t start again at the root.',
+  trap: 'After a letter that doesn’t fit, there are no suggestions anymore. Even if the **next** letter exists somewhere, you mustn’t start again at the root.',
   code: `def suggestedProducts(products, searchWord):
     products.sort()¤sort
     root = {}
@@ -416,7 +416,7 @@ const LESSONS = [
   id: 'carry-your-mistakes', emoji: '🎭', name: 'Carry your mistakes', group: 'Walk it cleverly',
   signal: 'Almost the same word, with k mistakes', lc: [676, 'Implement Magic Dictionary', 'implement-magic-dictionary', 'Medium'],
   idea: ['Is there a word in the list that differs from mine in **exactly one** letter? You could change each letter into 25 others and look all of them up. That works for one mistake. For two or three, it explodes.',
-    'With a trie, you simply walk down more than one path. At every node, look at **all the children**. The right letter is free. A wrong letter costs one mistake. If you can’t pay any more, that path is over.',
+    'With a trie, you simply walk down more than one path. At every node, look at **all the children**. The right letter is free. A wrong letter costs one mistake. If you can’t pay anymore, that path is over.',
     'So the walk carries a small number: how many mistakes are left. Words with the same beginning are checked **together**, and a bad beginning ends a thousand words at once.'],
   edge: 'The letters of the words.', node: 'A flag if a word ends here.', why: 'Every word in the list is one path, and its mistakes are counted on the way.', cost: 'With one mistake, about 26 · length² steps at worst. With more mistakes, the walk gets wider.',
   problem: '`search` returns true if you can change exactly one letter of the text to get a word from the list. Here: the list `cat, car, dog`, and the texts `cat` and `cow`.',
@@ -622,7 +622,7 @@ const LESSONS = [
   signal: 'Look for many words in a grid', lc: [212, 'Word Search II', 'word-search-ii', 'Hard'],
   idea: ['You know the classic: put all words into a trie, and walk through the grid and the trie **at the same time**. If there’s no node for the next letter, turn around. That’s correct, and still it can be too slow.',
     'Why? Once you’ve found a word, its path is still there. So you walk down the same path again and again, from every other corner of the grid, and find **nothing new**.',
-    'So clean up! When you find a word, take its flag away. And if a node has **no children and no flag** any more, saw it off. The trie gets smaller and smaller, and when it’s empty, the rest of the search costs nothing.'],
+    'So clean up! When you find a word, take its flag away. And if a node has **no children and no flag** anymore, saw it off. The trie gets smaller and smaller, and when it’s empty, the rest of the search costs nothing.'],
   edge: 'The letters of the words.', node: 'The whole word where it ends, until we find it.', why: 'A branch without any flag can’t give a new word.', cost: 'O(cells · 3^length) in theory. With the saw, usually a small part of that.',
   problem: 'Which of the words can you find in the grid? Go up, down, left or right, and use no cell twice in one word. Here: `cat, cars, rat, sea` in a 2 × 3 grid.',
   trap: 'Saw **after** the four neighbors, on the way back. Before that, you’re still standing on the branch!',
@@ -661,7 +661,7 @@ const LESSONS = [
     const view = (on, hot) => grid(B, (r, c) => { const k = path.indexOf(r * 3 + c); return k < 0 ? '' : k === path.length - 1 ? hot || 'now' : 'a'; }) + P.draw({ on, hot, H: 52, mark: i => gone.has(i) ? 'off' : flag[i] ? 'end' : '' });
     const m = () => panel('📜', 'Found', chips(out.map(o => [o])));
     add('add', 'The grid above, and the four words in a trie below. The double rings are the flags.', view([0]), m());
-    const say = () => { if (!cut.length) return; const v = cut.map(i => P.T[i].v); add('saw', `${cut.length > 1 ? `The nodes ${list(v.map(x => `**${x}**`))} have` : `The **${v[0]}** has`} no children and no flag any more. **Saw** ${cut.length > 1 ? 'them' : 'it'} off.`, view([0]), m(), { g: 0 }); cut = []; };
+    const say = () => { if (!cut.length) return; const v = cut.map(i => P.T[i].v); add('saw', `${cut.length > 1 ? `The nodes ${list(v.map(x => `**${x}**`))} have` : `The **${v[0]}** has`} no children and no flag anymore. **Saw** ${cut.length > 1 ? 'them' : 'it'} off.`, view([0]), m(), { g: 0 }); cut = []; };
     const walk = (r, c, n, on) => {
       if (!B[r]?.[c] || path.includes(r * 3 + c)) return; const k = kids(n).find(j => P.T[j].v === B[r][c]); if (k === undefined) return;
       say(); path.push(r * 3 + c); const p = [...on, k];

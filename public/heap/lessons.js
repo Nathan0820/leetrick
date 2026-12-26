@@ -136,7 +136,7 @@ def topKFrequent(words, k):
   id: 'ignore-the-ghosts', emoji: '👻', name: 'Ignore the ghosts', group: 'Know your heap',
   signal: 'Values change while they’re on the heap', lc: [2353, 'Design a Food Rating System', 'design-a-food-rating-system', 'Medium'],
   idea: ['A heap can’t do one thing: find something in the middle and change it. So what if a rating changes? **Don’t touch the old entry.** Just push a new one, and leave the old one where it is.',
-    'Now there are ghosts in your heap: entries that aren’t true any more. But a ghost is harmless as long as it’s buried. It only matters **when it comes to the top**.',
+    'Now there are ghosts in your heap: entries that aren’t true anymore. But a ghost is harmless as long as it’s buried. It only matters **when it comes to the top**.',
     'So keep the truth somewhere else, in a normal dictionary. Before you trust the top, compare it with the truth. If they don’t match, it’s a ghost: pop it, and look at the next one. This is called lazy deletion.'],
   heap: 'Every rating a food ever had: true ones and ghosts.', top: 'The best entry. It has to prove that it’s still true.', why: 'The true entry of every food is always somewhere in the heap.', cost: 'O(log n) per change. Each ghost is popped only once.',
   problem: 'Ratings of foods can change at any time. Return the best food of a kitchen, and on ties the first in the alphabet. Here: one kitchen with ramen (8), sushi (9) and udon (5).',
@@ -230,7 +230,7 @@ class SORTracker:
     'Each round has two moves. First, move everything you can afford now from locked to ready. Then take the best one that’s ready. Your money only grows, so nothing ever has to be locked again.'],
   heap: 'The profits of all projects you can afford.', top: 'The largest profit.', why: 'Taking the best one now unlocks at least as much as any other choice.', cost: 'O(n log n) time. Every project is moved only once.',
   problem: 'You start with `w` coins and can finish up to `k` projects. Each needs some capital, which you keep, and brings a profit. How much can you have in the end? Here: `k = 3`, `w = 0`.',
-  trap: 'If nothing is ready, **stop**. Your money won’t change any more, so nothing will ever unlock.',
+  trap: 'If nothing is ready, **stop**. Your money won’t change anymore, so nothing will ever unlock.',
   code: `def findMaximizedCapital(k, w, profits, capital):
     locked = sorted(zip(capital, profits), reverse=True)¤init
     ready = []¤init
@@ -726,7 +726,7 @@ class SORTracker:
       add('low', `${skipped ? `Pop ${skipped === 1 ? 'one point' : `${skipped} points`} with nothing new behind ${skipped === 1 ? 'it' : 'them'}. ` : ''}The lowest point of the wall is now **${v}**. Look behind it.`, view(k), m(), { g: 1 }); skipped = 0;
       for (const [y, x] of N) { const q = K(y, x), g = G[y][x], w = Math.max(0, v - g); seen[q] = 1; if (w) { W[q] = w; water += w; } push(h, [Math.max(v, g), y, x]); add('fill', w ? `This cell has height ${g}. Water can stand up to ${v}, so that’s **+${w}**. Now it’s a wall of height ${v}.` : `This cell has height ${g}, and that’s not below ${v}. **No water**, but a new wall of height ${g}.`, view(k, q), m()); }
     }
-    add('done', `No cell is unknown any more. **${water}** units of water stay. 🎉`, view('', '', 1), m(), { win: 1 });
+    add('done', `No cell is unknown anymore. **${water}** units of water stay. 🎉`, view('', '', 1), m(), { win: 1 });
     return water;
   }, expect: 4,
   quiz: [['The lowest wall is 5, and behind it is a cell of height 7. What happens?', ['The cell gets 2 units of water', 'The wall there becomes 7, with no water', 'The cell is skipped until the wall is higher'], 1, 'It’s higher than the wall, so it stays dry and makes the wall higher.'],
@@ -816,7 +816,7 @@ class SORTracker:
   signal: 'Numbers can go up and down', lc: [1675, 'Minimize Deviation in Array', 'minimize-deviation-in-array', 'Hard'],
   idea: ['Every number can change: even ones can be halved, and odd ones can be doubled. So you have two directions, and that makes it confusing. Could you get rid of one?',
     'Yes. An odd number can be doubled just once, because then it’s even. So **double all odd numbers first**. Now every number is at its maximum, and there’s only one move left: halving.',
-    'With one direction, it’s easy. To bring them closer together, only the **largest** one can help by shrinking. Halve it, again and again. As soon as the largest is odd, it can’t shrink any more, and you’re done.'],
+    'With one direction, it’s easy. To bring them closer together, only the **largest** one can help by shrinking. Halve it, again and again. As soon as the largest is odd, it can’t shrink anymore, and you’re done.'],
   heap: 'All numbers, at the highest value they still can have.', top: 'The largest one.', why: 'The largest must shrink, or the gap can’t get smaller.', cost: 'O(n · log m · log n) time, where `m` is the largest number.',
   problem: 'Halve even numbers and double odd ones, as often as you like. How small can the difference between the largest and the smallest get? Here: `[4, 1, 5, 20, 3]`.',
   trap: 'Halving can create a **new smallest** number. Update `lowest` with every move, and check the gap each time.',

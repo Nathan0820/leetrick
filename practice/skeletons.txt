@@ -29,7 +29,7 @@ for i in range(n):
 for i in range(n):
     if ‹the wrong number sits here›:
         return i + 1
-## order | Ask for two neighbors: a before b, or b before a? That gives the key.
+## order | Look at two neighbors: a before b, or b before a? That gives the key.
 items.sort(key=lambda item: ‹the rule›)
 result = ‹start›
 for item in items:
@@ -261,7 +261,7 @@ return route[::-1]
 ## greedy | One number is enough to remember. But say why you never regret it.
 best = ‹start›
 for i, num in enumerate(nums):
-    if ‹it can’t work any more›:
+    if ‹it can’t work anymore›:
         return False
     best = ‹the better one of best and num›
 return True

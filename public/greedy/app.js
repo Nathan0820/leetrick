@@ -27,7 +27,7 @@ function drawGame(focus) {
   $('.bag').innerHTML = `<span aria-hidden="true">${'🍞'.repeat(have)}${'<i>🍞</i>'.repeat(bread - have)}</span>Loaves: <b>${have}</b> of ${bread}`;
   $('#say').innerHTML = st === 'win' ? `<b>All five errands are done! 🍞🎉</b> ${candles === CANDLES ? 'And on the very first try.' : 'Not one loaf more than necessary.'}`
     : st === 'lost' ? '<b>The candles are gone.</b> The numbers show an order that works. Subtract “costs” from “show”: the <b>largest rest</b> goes first.'
-    : st ? `<b>Nobody lets you in any more.</b> You have ${have} ${have === 1 ? 'loaf' : 'loaves'} left. Go home, burn a candle, and try another order.`
+    : st ? `<b>Nobody lets you in anymore.</b> You have ${have} ${have === 1 ? 'loaf' : 'loaves'} left. Go home, burn a candle, and try another order.`
     : trip.length ? 'Where do you go next?' : `You have <b>${bread}</b> loaves, and that’s just enough. Where do you go first?`;
   $('#undo').innerHTML = `Go home <span class="candles">${'🕯️'.repeat(candles) || '💨'}</span>`; $('#undo').disabled = st === 'win' || st === 'lost' || !trip.length || !candles;
   $('#undo').classList.toggle('main', st === 'short'); $('#again').classList.toggle('main', st === 'win' || st === 'lost');

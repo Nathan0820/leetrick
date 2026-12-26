@@ -35,7 +35,7 @@ def merge(intervals):
 !cmp ?one[0] <= other[1] and other[0] <= one[1]? They touch | {one[0]} to {one[1]} and {other[0]} to {other[1]} overlap. Make one interval from {min(one[0], other[0])} to {max(one[1], other[1])}, and compare it with **all the others** again.
 cmp Far apart | {one[0]} to {one[1]} and {other[0]} to {other[1]} don’t touch.
 next This one is ready | Nobody else touches {intervals[i][0]} to {intervals[i][1]}. @@ spans(intervals, 0, 14, hit=range(i + 1)) && facts({'Comparisons': N.cmp})
-end Nothing overlaps any more | {N.cmp} comparisons for 4 intervals. With twice as many, it can be four times as much work. @@ spans(sorted(intervals), 0, 14, hit=range(len(intervals))) && facts({'Comparisons': N.cmp})
+end Nothing overlaps anymore | {N.cmp} comparisons for 4 intervals. With twice as many, it can be four times as much work. @@ spans(sorted(intervals), 0, 14, hit=range(len(intervals))) && facts({'Comparisons': N.cmp})
 ## 435
 def eraseOverlapIntervals(intervals):
     intervals = sorted(intervals)

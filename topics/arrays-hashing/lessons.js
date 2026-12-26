@@ -71,7 +71,7 @@ const LESSONS = [
   id: 'first-sighting', emoji: '📏', name: 'Keep the first sighting', group: 'Prefix sums + a hash map',
   signal: 'Longest subarray that balances out, or has an exact sum', lc: [525, 'Contiguous Array', 'contiguous-array', 'Medium'],
   idea: ['Turn balance into a sum. Count every 1 as +1 and every 0 as −1. A stretch with equally many of each now sums to 0.',
-    'If the running total is the same at two places, everything between them cancelled out. So when a total comes up again, measure the distance back to where you had it before.',
+    'If the running total is the same at two places, everything between them canceled out. So when a total comes up again, measure the distance back to where you had it before.',
     'You want the **longest** stretch, so remember only the **first** index of each total and never overwrite it. Counting asks “how many times?”, but longest asks “how early?”.'],
   store: 'The first index where each running total appeared.', look: 'The current running total.', why: 'Equal totals at two places mean everything in between sums to 0.', cost: 'O(n) time and O(n) space.',
   problem: 'Return the length of the longest contiguous subarray with as many 0s as 1s. Here: `nums = [0,1,1,1,1,0,0]`.',
@@ -97,7 +97,7 @@ const LESSONS = [
       add('add', `A ${x} counts as ${x ? '+1' : '−1'}. The running total is now **${num(total)}**.`, view(i), m(), { g: 1 });
       if (first.has(total)) {
         const f = first.get(total), len = i - f, more = len > best; if (more) { best = len; at = [f + 1, i]; }
-        add('hit', `We’ve had ${num(total)} before, first at index ${num(f)}. Everything since then cancelled out: ${i} − ${f < 0 ? '(−1)' : f} = **${len}**${more ? ', a new best' : ''}.`, view(i, [f + 1, i]), m({ hit: total }));
+        add('hit', `We’ve had ${num(total)} before, first at index ${num(f)}. Everything since then canceled out: ${i} − ${f < 0 ? '(−1)' : f} = **${len}**${more ? ', a new best' : ''}.`, view(i, [f + 1, i]), m({ hit: total }));
       } else { first.set(total, i); add('put', `A total of ${num(total)} is new. Remember where it first appeared: index ${i}.`, view(i), m({ put: total })); }
     });
     add('done', `The longest balanced stretch is **${best}** long, from index ${at[0]} to ${at[1]}. 🎉`, view(9, at), m(), { win: 1 });
@@ -610,10 +610,10 @@ def largestNumber(nums):
     const inT = (i, j) => i > 0 && i < 3 && j > 0 && j < 3; let res;
     add('ask', 'Now the question: what do the four outlined cells add up to? We won’t touch the grid at all, only `prefix`.', view((i, j) => inT(i, j) ? 'edge' : 'dim'), m(), { g: 1 });
     const cover = (top, left, back) => (i, j) => { let n = i < 3 && j < 3 ? 1 : 0; if (top && i < 1 && j < 3) n--; if (left && i < 3 && j < 1) n--; if (back && !i && !j) n++; return n > 0 ? 'hit' : n < 0 ? 'bad' : 'dim'; };
-    res = P[3][3]; add('big', `Start with the big corner: P[3][3] = **${res}**. That covers too much.`, view(cover(), res), m({ 33: 'hit' }));
-    res -= P[1][3]; add('top', `Cut off the strip above: − P[1][3] = ${P[1][3]}. That leaves ${res}.`, view(cover(1), res), m({ 33: 'hit', 13: 'bad' }));
-    res -= P[3][1]; add('left', `Cut off the strip on the left: − P[3][1] = ${P[3][1]}. That leaves ${res}, but the red corner has now been cut **twice**.`, view(cover(1, 1), res), m({ 33: 'hit', 13: 'bad', 31: 'bad' }));
-    res += P[1][1]; add('back', `Add the corner back once: + P[1][1] = ${P[1][1]}. The answer is **${res}**. 🎉`, view(cover(1, 1, 1), res), m({ 33: 'hit', 13: 'bad', 31: 'bad', 11: 'hit' }), { win: 1 });
+    res = P[3][3]; add('big', `Start with the big corner: prefix[3][3] = **${res}**. That covers too much.`, view(cover(), res), m({ 33: 'hit' }));
+    res -= P[1][3]; add('top', `Cut off the strip above: − prefix[1][3] = ${P[1][3]}. That leaves ${res}.`, view(cover(1), res), m({ 33: 'hit', 13: 'bad' }));
+    res -= P[3][1]; add('left', `Cut off the strip on the left: − prefix[3][1] = ${P[3][1]}. That leaves ${res}, but the red corner has now been cut **twice**.`, view(cover(1, 1), res), m({ 33: 'hit', 13: 'bad', 31: 'bad' }));
+    res += P[1][1]; add('back', `Add the corner back once: + prefix[1][1] = ${P[1][1]}. The answer is **${res}**. 🎉`, view(cover(1, 1, 1), res), m({ 33: 'hit', 13: 'bad', 31: 'bad', 11: 'hit' }), { win: 1 });
     return res;
   }, expect: 11,
   quiz: [['What’s the best way to count submatrices that sum to a target (LC 1074)?', ['Go through every rectangle, with four lookups for each', 'Fix two rows and use the prefix map on what’s between', 'Sort the rows by their sum, then use binary search'], 1, 'Squash the rows in between into one array, and it’s the first lesson again. That costs O(rows² × columns) instead of O(rows² × columns²).'],
@@ -879,7 +879,7 @@ def largestNumber(nums):
       else if (v === 2) { [a[high], a[i]] = [a[i], a[high]]; high--; add('two', `Swap it to index ${hi}. We got **${a[i]}** back and haven’t looked at it yet, so \`i\` stays put.`, view(), m()); }
       else { i++; add('one', 'Step over it.', view(), m()); }
     }
-    add('look', '`i` has passed `two_start`, so nothing is unknown any more. Sorted in one pass. 🎉', view(), m(), { win: 1 });
+    add('look', '`i` has passed `two_start`, so nothing is unknown anymore. Sorted in one pass. 🎉', view(), m(), { win: 1 });
     return a;
   }, expect: [0, 0, 0, 1, 1, 1, 2, 2],
   quiz: [['After swapping a 0 to the left, why may `i` move on?', ['What came back has been checked already', 'What came back is always a 0', 'It may not, `i` has to stay put'], 0, 'Everything between `zero_end` and `i` is a 1. And if `zero_end` and `i` are the same cell, you just checked it.'],

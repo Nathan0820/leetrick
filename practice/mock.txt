@@ -91,7 +91,7 @@ t O(n) | O(n²) | O(n log n) | O(n · 100)
 > What if the days stand in a circle, so after the last day comes the first one?
 + Walk through the list twice, with the same stack
 - Sort the days first
-- It can’t be done in O(n) any more
+- It can’t be done in O(n) anymore
 = In the second round, the days that are still waiting can find an answer at the front. Two rounds are still O(n).
 84
 ? Can a bar have the height 0? ~ Yes, and then nothing can go through it.
@@ -116,7 +116,7 @@ x Stop at the first letter that comes back, and count up to there ~ The longest 
 t O(n) | O(n²) | O(n log n) | O(26ⁿ)
 > What if at most k different letters are allowed, and each one may repeat?
 + The same window, with a map that counts the letters
-- The window doesn’t work any more, so use DP
+- The window doesn’t work anymore, so use DP
 - Sort the letters first
 = A longer piece can only have more kinds of letters, never fewer. So growing and shrinking still works.
 76
@@ -144,7 +144,7 @@ t O(n) | O(n · k) | O(n log n) | O(k²)
 + Each number goes in once and out once, so there’s no log
 - A heap can’t find the largest number
 - A queue always needs O(1) memory
-= With a heap, old numbers stay inside, and each step costs a log. The queue throws out everybody who can’t win any more.
+= With a heap, old numbers stay inside, and each step costs a log. The queue throws out everybody who can’t win anymore.
 875
 ? Can h be smaller than the number of piles? ~ Good question. No, there are always enough hours.
 - What kind of bananas are they? ~ The tasty kind.
@@ -424,7 +424,7 @@ t O(n) | O(2ⁿ) | O(n²) | O(log n)
 - Can the amount be 0? ~ Yes, and then you need 0 coins.
 s = Exponential: too slow for an amount of 10,000 | O(c · a) | O(a)
 x Always take the largest coin that fits ~ With the coins 1, 3 and 4, the amount 6 becomes 4 + 1 + 1. But 3 + 3 is better.
-x Divide the amount by the largest coin ~ There can be a rest, and that needs other coins.
+x Divide the amount by the largest coin ~ Something can be left over, and that needs other coins.
 t O(amount · coins) | O(coins) | O(2ⁿ) | O(amount · log amount)
 > What if you want the number of ways to pay, and the order doesn’t matter?
 + The coins go into the outer loop, and you add up the ways
@@ -507,7 +507,7 @@ t O(m · n) | O(2ᵐ⁺ⁿ) | O(m + n) with the table | O((m · n)²)
 > Now some cells are blocked. What changes?
 + Only one thing: a blocked cell has 0 ways
 - You need BFS now
-- The table doesn’t work any more
+- The table doesn’t work anymore
 = The rest is the same: the ways from above plus the ways from the left.
 1143
 ? If there’s nothing in common, what should I return? ~ Then it’s 0.
@@ -520,7 +520,7 @@ t O(m · n) | O(m + n) | O(2ᵐ) | O(n log n)
 > What if the common part must be without gaps?
 + If the letters are different, the cell becomes 0
 - Nothing changes
-- The table doesn’t work any more
+- The table doesn’t work anymore
 = Without gaps, a different letter ends the run. And the answer is the largest cell, not the last one.
 743
 ? Can an arrow have a negative time? ~ No, never.

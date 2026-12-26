@@ -352,7 +352,7 @@ const LESSONS = [
     return g === 1;
   }, expect: true,
   quiz: [['You have jugs of 6 and 9 liters. Which amount can you measure?', ['3 liters', '4 liters', '1 liter'], 0, 'gcd(6, 9) = 3, so only 3, 6, 9, …'],
-    ['What’s the largest amount that you **can’t** build from 1 on if the gcd is 1, and negative counts are allowed?', ['The product of the numbers', 'The largest number', 'There’s none, you can build all of them'], 2, 'If you can build 1, you can also build 2 · 1, 3 · 1, and so on.']],
+    ['The gcd is 1, and negative counts are allowed. What’s the largest amount that you **can’t** build?', ['The product of the numbers', 'The largest number', 'There’s none, you can build all of them'], 2, 'If you can build 1, you can also build 2 · 1, 3 · 1, and so on.']],
   practice: [[365, 'Water and Jug Problem', 'water-and-jug-problem', 'Medium'], [2543, 'Check if Point Is Reachable', 'check-if-point-is-reachable', 'Hard'], [2607, 'Make K-Subarray Sums Equal', 'make-k-subarray-sums-equal', 'Medium'], [2654, 'Minimum Number of Operations to Make All Array Elements Equal to 1', 'minimum-number-of-operations-to-make-all-array-elements-equal-to-1', 'Medium']],
 },
 {
@@ -478,12 +478,12 @@ const LESSONS = [
     add('init', 'We’re looking for place **254**. The blocks have 9, 180 and 2,700 digits.', view(-1, 0, 254), '');
     add('skip', '254 is more than 9, so skip the whole first block: 254 − 9 = **245**.', view(0, 0, 245), '', { g: 1 });
     add('skip', '245 is more than 180, so skip the second one, too: 245 − 180 = **65**.', view(1, 1, 65), '', { g: 1 });
-    add('number', '65 fits into the third block. Each number has three digits: 64 : 3 = **21**, remainder 1. So it’s number 100 + 21 = **121**.', view(2, 2, 65, 1, 2), '', { g: 1 });
+    add('number', '65 fits into the third block. Each number has three digits: 64 ÷ 3 = **21**, remainder 1. So it’s number 100 + 21 = **121**.', view(2, 2, 65, 1, 2), '', { g: 1 });
     add('digit', 'The remainder is **1**. Counted from 0, that’s the second digit of 121, so a **2**. 🎉', view(2, 2, 65, 1, 2, 2) + facts({ Digit: 2 }), '', { win: 1, g: 1 });
     return 2;
   }, expect: 2,
   quiz: [['How many digits do all the numbers from 1 to 99 have together?', ['180', '189', '198'], 1, '9 with one digit, and 90 · 2 = 180.'],
-    ['You want the 500th **word** in a sorted list of all three-letter words from aaa to zzz. What do you do first?', ['500 : 676, that’s the first letter', 'Write down all of them', '500 : 3, that’s the word'], 0, 'Each first letter has a block of 26 · 26 = 676 words. So it’s an a.']],
+    ['You want the 500th **word** in a sorted list of all three-letter words from aaa to zzz. What do you do first?', ['500 ÷ 676, that’s the first letter', 'Write down all of them', '500 ÷ 3, that’s the word'], 0, 'Each first letter has a block of 26 · 26 = 676 words. So it’s an a.']],
   practice: [[168, 'Excel Sheet Column Title', 'excel-sheet-column-title', 'Easy'], [171, 'Excel Sheet Column Number', 'excel-sheet-column-number', 'Easy'], [233, 'Number of Digit One', 'number-of-digit-one', 'Hard'], [1154, 'Day of the Year', 'day-of-the-year', 'Easy']],
 },
 {
@@ -544,7 +544,7 @@ const LESSONS = [
     return t / b;
   }, expect: 18,
   quiz: [['What’s the inverse of 3 mod 7?', ['5', '4', '2'], 0, '3 · 5 = 15 = 2 · 7 + 1.'],
-    ['Why doesn’t the 2 have an inverse mod **10**?', ['10 is too small', '2 is smaller than 10', '2 times anything is even, and never 1 mod 10'], 2, '2 and 10 share the factor 2. That’s why one likes to calculate mod a prime.']],
+    ['Why doesn’t the 2 have an inverse mod **10**?', ['10 is too small', '2 is smaller than 10', '2 times anything is even, and never 1 mod 10'], 2, '2 and 10 share the factor 2. That’s why people like to calculate mod a prime.']],
   practice: [[1569, 'Number of Ways to Reorder Array to Get Same BST', 'number-of-ways-to-reorder-array-to-get-same-bst', 'Hard'], [1830, 'Minimum Number of Operations to Make String Sorted', 'minimum-number-of-operations-to-make-string-sorted', 'Hard'], [2954, 'Count the Number of Infection Sequences', 'count-the-number-of-infection-sequences', 'Hard'], [1359, 'Count All Valid Pickup and Delivery Options', 'count-all-valid-pickup-and-delivery-options', 'Hard']],
 },
 {

@@ -98,7 +98,7 @@ class Twitter:
 @ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [[t, f'at {i}'] for i, t in mine]) && facts({'Call': op, 'Looks': N.look})
 post A new tweet | Person {userId} writes “{tweetId}”. It goes to the end. @@ chips('All the tweets: person and text', [*[list(t) for t in self.tweets], [userId, tweetId]], now=len(self.tweets)) && facts({'Call': op})
 follow Somebody new to follow | From now on, person {followerId} wants to see the tweets of person {followeeId}, too. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
-leave Don’t follow any more | Person {followerId} doesn’t want to see the tweets of person {followeeId} any more. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
+leave Don’t follow anymore | Person {followerId} doesn’t want to see the tweets of person {followeeId} anymore. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
 look ?user in people? This one belongs in the feed | “{tweet}” is from person {user}, so take it. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [*[[t, f'at {i}'] for i, t in mine], [tweet, f'at {time}']], now=len(mine)) && facts({'Call': op, 'Looks': N.look})
 look Not for this feed | “{tweet}” is from person {user}. Person {userId} doesn’t want to see it.
 !sort Sort them by time | The newest ones come first. The feed only shows 10 of them, but you sort them all. @@ chips('For this feed', [[t, f'at {i}'] for i, t in sorted(mine, reverse=True)], hit=range(10)) && facts({'Call': op, 'Looks': N.look})

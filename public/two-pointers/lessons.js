@@ -70,7 +70,7 @@ const LESSONS = [
     return answer¤done`, jump: 'Next pair ⏭',
   run(add) {
     const a = [-2, -1, 0, 0, 1, 2], n = 6, out = [];
-    const m = t => panel('🧮', 'The total right now, and what we found', chips([['total', t ?? '–'], ...out.map(q => ['✓', q.join(' ')])]));
+    const m = t => panel('🧮', 'The total right now, and what we found', chips([['total', t ?? '–'], ...out.map(q => ['✓', q.map(num).join(' ')])]));
     const view = (i, j, l, r, c) => row(a.map(num), { label: 'Sorted. Yellow numbers are fixed', cls: x => x === i || x === j ? 'now' : x === l || x === r ? (c || (x === l ? 'a' : 'b')) : l !== undefined && (x < l || x > r) ? 'dim' : '', ptr: { left: l, right: r } });
     add('init', 'Sort first. Then fix two numbers and squeeze the other two.', view(), m());
     for (let i = 0; i < n - 3; i++) for (let j = i + 1; j < n - 2; j++) {
@@ -540,8 +540,8 @@ const LESSONS = [
     add('done', `One list is finished, so we’re done: **${out.length}** overlaps. 🎉`, view(), m(), { win: 1 });
     return out;
   }, expect: [[1, 2], [5, 5], [8, 10], [15, 23]],
-  quiz: [['Both current intervals end at the same time. Which one do you drop?', ['The one that started first', 'Either one', 'Neither, they both stay'], 1, 'Both are finished. The code drops B’s, and A’s goes in the next round without finding anything.'],
-    ['You want the numbers two sorted arrays have in common. The current ones are 4 and 9. What now?', ['Move past the 9, since it’s larger', 'Move both pointers one step forward', 'Move past the 4, since it’s smaller'], 2, 'Everything after the 9 is at least 9, so the 4 can’t find a partner any more.']],
+  quiz: [['Both current intervals end at the same time. Which one do you drop?', ['The one that started first', 'Either one', 'Neither, they both stay'], 1, 'Both are finished. The code drops the one from the second list. The other one goes in the next round, without finding anything.'],
+    ['You want the numbers two sorted arrays have in common. The current ones are 4 and 9. What now?', ['Move past the 9, since it’s larger', 'Move both pointers one step forward', 'Move past the 4, since it’s smaller'], 2, 'Everything after the 9 is at least 9, so the 4 can’t find a partner anymore.']],
   practice: [[2540, 'Minimum Common Value', 'minimum-common-value', 'Easy'], [2570, 'Merge Two 2D Arrays by Summing Values', 'merge-two-2d-arrays-by-summing-values', 'Easy'], [1229, 'Meeting Scheduler', 'meeting-scheduler', 'Medium', 1], [1537, 'Get the Maximum Score', 'get-the-maximum-score', 'Hard']],
 },
 {

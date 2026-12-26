@@ -18,7 +18,7 @@ again Round {N.again} | {'At first, you only know the time of the start: 0.' if 
 !look ?best[start] + time < best[end]? A better time for the {end} | {best[start]} + {time} = **{best[start] + time}**, and that’s less than {'∞' if best[end] == inf else best[end]}. @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, hit=end, a=start, dir=1, line={'hit': [times.index([start, end, time])]}, sub={x: best[start] + time if x == end else '∞' if t == inf else t for x, t in best.items()}) && facts({'Round': N.again, 'Arrows checked': N.look})
 look ?best[start] == inf? Too early | Nobody has reached the {start} yet, so this arrow can’t help. You looked at it for nothing.
 look No better | {best[start]} + {time} = {best[start] + time}, but the {end} already has {best[end]}.
-end Nothing changes any more | The last one gets the message at time **{r}**. You checked {N.look} arrows, although there are only {len(times)}. @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, hit=[x for x in best if best[x] == r], dir=1, sub=best) && facts({'Rounds': N.again, 'Arrows checked': N.look})
+end Nothing changes anymore | The last one gets the message at time **{r}**. You checked {N.look} arrows, although there are only {len(times)}. @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, hit=[x for x in best if best[x] == r], dir=1, sub=best) && facts({'Rounds': N.again, 'Arrows checked': N.look})
 ## 332
 from itertools import permutations
 

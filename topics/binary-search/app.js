@@ -40,7 +40,7 @@ BOOK({
   recipe: [['Where do you search?', 'space'], ['What do you ask?', 'ask'], ['Why does halving work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
     ['The loop never ends', 'If you write `low = mid`, round up: `(low + high + 1) // 2`.'],
-    ['The answer is outside the range', 'Check both ends by hand. If the answer may not exist, let `high` be one past the end and test it afterwards.'],
+    ['The answer is outside the range', 'Check both ends by hand. If the answer may not exist, let `high` be one past the end and test it afterward.'],
     ['Overflow in Java and C++', 'Use `low + (high - low) / 2`. Sums and counts often need `long` too.'],
     ['Off by one with bisect', '`bisect_left` is the first index ≥ x. `bisect_right` is the first index > x.']],
   jump: 'Next guess ⏭',

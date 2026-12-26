@@ -62,7 +62,7 @@
 128 | Take a number, and search the whole list for the next one. Then for the one after that, and so on. | Each time, you read the whole list, although you only ask: is this number there?
 130 | For each O, start a search, and see whether it reaches the border. | All the O’s of a group have the same answer, but you search for it again each time.
 131 | Try every way to cut the text, and check all the pieces at the end. | If the first piece isn’t a palindrome, everything that begins with it is lost. So check each piece before you go on.
-133 | Walk along the lines, and make a new node wherever you come. | That never ends! The graph has rings, so you copy the same nodes forever. You have to remember what you’ve already copied.
+133 | Walk along the lines, and make a new node at every stop. | That never ends! The graph has rings, so you copy the same nodes forever. You have to remember what you’ve already copied.
 134 | Start at every station, and drive around once. | If you run out of gas after ten stations, you begin again just one station further, and drive almost the same way.
 136 | For each number, search the list for its twin. | For each number, you read the whole list again. A set would be fast, too, but it needs memory.
 138 | Copy the list first. Then count for each random arrow how far it goes, and walk just as far in the copy. | You count the same nodes again for every arrow.

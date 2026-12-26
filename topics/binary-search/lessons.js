@@ -73,10 +73,10 @@ const LESSONS = [
       const ok = a[mid] >= t; S.hit(mid, ok);
       add('q1', `Is ${a[mid]} ≥ 8? **${ok ? 'Yes' : 'No'}**, so everything to the ${ok ? 'right' : 'left'} gives the same answer.`, view(mid), S.snap(lo, hi, mid));
       if (ok) { hi = mid; add('h1', `Index ${mid} might be the first true, so keep it: \`high = ${hi}\`.`, view(), S.snap(lo, hi)); }
-      else { lo = mid + 1; add('l1', `Index ${mid} is false, so it can't be the answer: \`low = ${lo}\`.`, view(), S.snap(lo, hi)); }
+      else { lo = mid + 1; add('l1', `Index ${mid} is false, so it can’t be the answer: \`low = ${lo}\`.`, view(), S.snap(lo, hi)); }
     }
     const start = lo; S.done(lo);
-    add('start', `\`low\` and \`high\` met at index ${lo}, and the value there is 8. That's our **start**.`, view(undefined, i => i === start), S.snap(lo, hi));
+    add('start', `\`low\` and \`high\` met at index ${lo}, and the value there is 8. That’s our **start**.`, view(undefined, i => i === start), S.snap(lo, hi));
     hi = n - 1; S = Strip(range(0, n - 1), 'last', '`nums[i] <= 8` ?'); S.hit(lo, true);
     add('init2', 'Search two: the **last** index where the value is at most 8. Now the strip reads true, then false.', view(), S.snap(lo, hi), { g: 1 });
     while (lo < hi) {
@@ -182,7 +182,7 @@ const LESSONS = [
     return low¤done`,
   run(add) {
     const a = [1, 2, 4, 8, 9], m = 3; let lo = 1, hi = 8;
-    const S = Strip(range(1, 8), 'last', '`can_place(gap)`: 3 balls with every gap ≥ d?'), sn = x => S.snap(lo - 1, hi - 1, x && x - 1);
+    const S = Strip(range(1, 8), 'last', '`can_place(gap)`: 3 balls, at least `gap` apart?'), sn = x => S.snap(lo - 1, hi - 1, x && x - 1);
     const view = (balls = [], at, bad) => `<div class="shelf">${range(1, 9).map(p => `<div class="${p === at ? 'at' : ''} ${bad && p === at ? 'bad' : ''}"><span>${balls.includes(p) ? '🔴' : ''}</span><span>${a.includes(p) ? '🧺' : ''}</span><small>${p}</small></div>`).join('')}</div>` +
       facts({ 'Balls placed': `${balls.length} of ${m}`, 'Gaps': balls.slice(1).map((b, i) => b - balls[i]).join(', ') || '–' });
     add('init', 'Five baskets, three balls. The smallest gap is somewhere from 1 to 8.', view(), sn());
@@ -245,7 +245,7 @@ const LESSONS = [
     add('init', 'The 8th smallest value is somewhere from 1 to 15.', view(), sn());
     while (lo < hi) {
       const mid = lo + hi >> 1; let r = 2, c = 0, t = 0, h = [];
-      add('mid', `Guess **x = ${mid}**. How many elements are ≤ ${mid}?`, view(), sn(mid), { g: 1 });
+      add('mid', `Guess the limit **${mid}**. How many elements are ≤ ${mid}?`, view(), sn(mid), { g: 1 });
       add('start', 'Start the staircase at the bottom-left.', view(h, r, c, t), sn(mid));
       while (r >= 0 && c < n) {
         if (M[r][c] <= mid) { t += r + 1; h = [...h]; h[c] = r; add('take', `${M[r][c]} ≤ ${mid}, so this whole column down to here counts: **+${r + 1}**. Step right.`, view(h, r, c, t), sn(mid)); c++; }
@@ -253,14 +253,14 @@ const LESSONS = [
       }
       const ok = t >= k; S.hit(mid - 1, ok);
       add('ret', `${t} elements are ≤ ${mid}. Is that at least ${k}? **${ok ? 'Yes' : 'No'}**.`, view(h, -1, -1, t), sn(mid));
-      if (ok) { hi = mid; add('hi', `Enough, so try a smaller x: \`high = ${hi}\`.`, view(h, -1, -1, t), sn()); }
-      else { lo = mid + 1; add('lo', `Too few, so x must be larger: \`low = ${lo}\`.`, view(h, -1, -1, t), sn()); }
+      if (ok) { hi = mid; add('hi', `Enough, so try a smaller limit: \`high = ${hi}\`.`, view(h, -1, -1, t), sn()); }
+      else { lo = mid + 1; add('lo', `Too few, so the limit must be larger: \`low = ${lo}\`.`, view(h, -1, -1, t), sn()); }
     }
-    S.done(lo - 1); add('done', `The first x with a count of at least 8 is **${lo}**, and it is in the matrix. 🎉`, grid(M, (i, j) => M[i][j] === lo ? 'win' : 'off'), sn(), { win: 1 });
+    S.done(lo - 1); add('done', `The first limit with a count of at least 8 is **${lo}**, and it is in the matrix. 🎉`, grid(M, (i, j) => M[i][j] === lo ? 'win' : 'off'), sn(), { win: 1 });
     return lo;
   }, expect: 13,
-  quiz: [['In this matrix `count_up_to(14) = 8` too. Why isn’t the answer 14?', ['14 is larger than every element', 'We want the first x that has enough', 'The count for 14 is wrong, it should be 9'], 1, '13 already has 8. Between elements the count stays flat, and taking the first x on that flat stretch lands on a real element.'],
-    ['How would you count entries ≤ x in an m × n multiplication table?', ['Sum `min(limit // i, n)` over rows i', 'Sort all m · n entries', 'Use `limit // (m · n)`'], 0, 'Row i holds i, 2i, 3i, …, so `limit // i` of them are ≤ `limit`, capped at n. That solves LC 668.']],
+  quiz: [['In this matrix `count_up_to(14) = 8` too. Why isn’t the answer 14?', ['14 is larger than every element', 'We want the first limit that has enough', 'The count for 14 is wrong, it should be 9'], 1, '13 already has 8. Between elements the count stays flat, and taking the first limit on that flat stretch lands on a real element.'],
+    ['How would you count the entries ≤ `limit` in an m × n multiplication table?', ['Sum `min(limit // i, n)` over rows i', 'Sort all m · n entries', 'Use `limit // (m · n)`'], 0, 'Row i holds i, 2i, 3i, …, so `limit // i` of them are ≤ `limit`, capped at n. That solves LC 668.']],
   practice: [[1201, 'Ugly Number III', 'ugly-number-iii', 'Medium'], [668, 'Kth Smallest Number in Multiplication Table', 'kth-smallest-number-in-multiplication-table', 'Hard'], [719, 'Find K-th Smallest Pair Distance', 'find-k-th-smallest-pair-distance', 'Hard'], [878, 'Nth Magical Number', 'nth-magical-number', 'Hard']],
 },
 // ------------------------------------------------------------------ 5
@@ -707,7 +707,7 @@ class Solution:
     'Here it teams up with counting. Guess a decimal `mid` and count the fractions ≤ `mid`. While counting, remember the **largest** of them. When the count is exactly `k`, that one is the answer.',
     'Counting is fast because of two pointers: as the top number grows, the bottom one must grow too, so `bottom` never moves back.'],
   cost: 'O(n) per guess. Two of these fractions differ by at least 1 / max², so about 2 log(max) guesses are enough.',
-  space: 'All decimals between 0 and 1.', ask: 'Are at least `k` fractions ≤ `x`?', why: 'A larger `x` can only let in more fractions.',
+  space: 'All decimals between 0 and 1.', ask: 'Are at least `k` fractions ≤ `mid`?', why: 'A larger `mid` can only let in more fractions.',
   problem: 'From a sorted array of 1 and primes, form every fraction `arr[i] / arr[j]` with `i < j`. Return the k-th smallest. Here: `arr = [1,2,3,5,7]`, `k = 5`.',
   trap: 'Never write `while low < high` with decimals. Rounding can keep them apart forever. Loop a fixed number of times, or stop at a tolerance.',
   code: `def kthSmallestPrimeFraction(arr, k):
@@ -731,17 +731,17 @@ class Solution:
         else:
             high = mid¤hi`,
   run(add) {
-    const a = [1, 2, 3, 5, 7], k = 5, n = 5; let lo = 0, hi = 1; const S = Line(0, 1, 'first', 'At least 5 fractions ≤ `x` ?');
+    const a = [1, 2, 3, 5, 7], k = 5, n = 5; let lo = 0, hi = 1; const S = Line(0, 1, 'first', 'At least 5 fractions ≤ `mid` ?');
     const view = (mid, upto, best, cnt) => `<div class="grid frac" style="grid-template-columns:repeat(4,minmax(0,84px))">${range(0, 3).map(i => range(1, 4).map(j => i < j ? `<div class="cell ${best && best[0] === a[i] && best[1] === a[j] ? 'win' : mid !== undefined && i <= upto && a[i] / a[j] <= mid ? 'yes' : ''} ${i === upto && mid !== undefined && cnt >= 0 ? 'rowhot' : ''}">${a[i]}/${a[j]}<small>${(a[i] / a[j]).toFixed(3)}</small></div>` : '<div></div>').join('')).join('')}</div>` + (mid === undefined ? '' : facts({ x: num(mid), Counted: cnt ?? 0, Need: k }));
     add('init', 'All ten fractions. Rows share a top number, and values shrink as you go right.', view(), S.snap(lo, hi));
     for (;;) {
-      const mid = (lo + hi) / 2; add('mid', `Guess **x = ${num(mid)}**, the exact halfway point.`, view(mid, -1), S.snap(lo, hi, mid), { g: 1 });
+      const mid = (lo + hi) / 2; add('mid', `Guess **${num(mid)}**, the exact halfway point.`, view(mid, -1), S.snap(lo, hi, mid), { g: 1 });
       let cnt = 0, best = [0, 1], j = 1;
       for (let i = 0; i < n - 1; i++) {
         while (j < n && a[i] > mid * a[j]) j++;
         if (j === n) { add('brk', `Even ${a[i]}/${a[n - 1]} is too big, so stop here.`, view(mid, i, best, cnt), S.snap(lo, hi, mid)); break; }
         cnt += n - j; if (a[i] * best[1] > best[0] * a[j]) best = [a[i], a[j]];
-        add('count', `With ${a[i]} on top, the first fraction ≤ x is ${a[i]}/${a[j]}, and the rest of the row is smaller: **+${n - j}**. Largest so far: ${best[0]}/${best[1]}.`, view(mid, i, best, cnt), S.snap(lo, hi, mid));
+        add('count', `With ${a[i]} on top, the first fraction that’s small enough is ${a[i]}/${a[j]}, and the rest of the row is smaller: **+${n - j}**. Largest so far: ${best[0]}/${best[1]}.`, view(mid, i, best, cnt), S.snap(lo, hi, mid));
       }
       if (cnt === k) { add('done', `Exactly **5** fractions are ≤ ${num(mid)}, and the largest is **${best[0]}/${best[1]}**. That’s the 5th smallest. 🎉`, view(mid, 3, best, cnt), S.snap(lo, hi, mid), { win: 1 }); return best; }
       if (cnt < k) { lo = mid; add('lo', `Only ${cnt}, too few. No +1 here: \`low = ${num(lo)}\`.`, view(mid, 3, best, cnt), S.snap(lo, hi)); }

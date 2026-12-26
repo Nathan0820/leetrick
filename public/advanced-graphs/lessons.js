@@ -80,10 +80,10 @@ const LESSONS = [
     for (;;) { H.sort((x, y) => y[0] - x[0]); const [p, a] = H.shift(); if (a === 3) { done.add(3); add('done', `The best one is node **3** with **${r3(p)}**. That’s the way 0, 1, 2, 3. 🎉`, view(3) + facts({ Probability: r3(p) }), mem(), { win: 1, g: 1 }); return r3(p); }
       if (done.has(a)) { add('old', `Node **${a}** comes again, with ${r3(p)}. It’s already finished, so throw it away.`, view(a), mem()); continue; }
       done.add(a); best[a] = r3(p); const f = [], say = []; for (const [x, y, q] of E) { const b = x === a ? y : y === a ? x : -1; if (b < 0 || done.has(b)) continue; H.push([p * q, b]); f.push(b); say.push(`${b} with ${r3(p)} · ${q} = **${r3(p * q)}**`); if (!(best[b] >= r3(p * q))) best[b] = r3(p * q); }
-      add('take', `Take the best one: node **${a}** with ${r3(p)}. Nobody can improve that any more. Its neighbors: ${list(say)}.`, view(a, f), mem(), { g: 1 }); }
+      add('take', `Take the best one: node **${a}** with ${r3(p)}. Nobody can improve that anymore. Its neighbors: ${list(say)}.`, view(a, f), mem(), { g: 1 }); }
   }, expect: .648,
   quiz: [['The height of a hike is its **steepest** step. Does Dijkstra work for the way with the smallest one?', ['No, only for sums', 'Yes, with max', 'Only without detours'], 1, 'A detour can only make the maximum larger, and never smaller. So the rule holds.'],
-    ['Why does Dijkstra fail with **negative** lengths?', ['A detour could make a finished node better', 'The heap can’t sort negative numbers', 'The graph would have too many edges'], 0, 'Then “it only gets worse” isn’t true any more.']],
+    ['Why does Dijkstra fail with **negative** lengths?', ['A detour could make a finished node better', 'The heap can’t sort negative numbers', 'The graph would have too many edges'], 0, 'Then “it only gets worse” isn’t true anymore.']],
   practice: [[1631, 'Path With Minimum Effort', 'path-with-minimum-effort', 'Medium'], [2812, 'Find the Safest Path in a Grid', 'find-the-safest-path-in-a-grid', 'Medium'], [1102, 'Path With Maximum Minimum Value', 'path-with-maximum-minimum-value', 'Medium', 1], [3341, 'Find Minimum Time to Reach Last Room I', 'find-minimum-time-to-reach-last-room-i', 'Medium']],
 },
 {
@@ -94,7 +94,7 @@ const LESSONS = [
     'This works because Dijkstra finishes the nodes from near to far. When a node hands on its number, it’s already complete. You can keep other things in the same way: the fewest stops, or the largest prize among all the shortest ways.'],
   track: 'For each node: the shortest length, and the number of ways with that length.', step: 'Shorter: take over the number. Equal: add it.', why: 'When a node comes out of the heap, all the shorter ones have already added theirs.', cost: 'O(edges · log nodes).',
   problem: 'In how many ways can you get from node 0 to the last node in the shortest time? The numbers on the roads are the times.',
-  trap: 'If a **shorter** way comes, set the number, and don’t add. The old ways don’t count any more.',
+  trap: 'If a **shorter** way comes, set the number, and don’t add. The old ways don’t count anymore.',
   code: `def countPaths(n, roads):
     graph = defaultdict(list)
     for node, neighbor, length in roads:
@@ -128,7 +128,7 @@ const LESSONS = [
     add('done', `There are **${W[4]}** shortest ways to node 4. 🎉`, view() + facts({ Ways: W[4] }), mem(), { win: 1 });
     return W[4];
   }, expect: 3,
-  quiz: [['Node b has the length 9 and 6 ways. Now a node with 2 ways offers the length 8. What does b have now?', ['Length 8, 2 ways', 'Length 8, 8 ways', 'Length 9, 8 ways'], 0, 'The six old ways are longer. So they don’t count any more.'],
+  quiz: [['Node b has the length 9 and 6 ways. Now a node with 2 ways offers the length 8. What does b have now?', ['Length 8, 2 ways', 'Length 8, 8 ways', 'Length 9, 8 ways'], 0, 'The six old ways are longer. So they don’t count anymore.'],
     ['Would counting also work if a road had the length **0**?', ['Yes, zero changes nothing', 'Only if there are no circles', 'Not safely: a node could hand on its number too early'], 2, 'Then two nodes can be equally far away, and one gets more ways after it has already handed on its number.']],
   practice: [[1786, 'Number of Restricted Paths From First to Last Node', 'number-of-restricted-paths-from-first-to-last-node', 'Medium'], [3123, 'Find Edges in Shortest Paths', 'find-edges-in-shortest-paths', 'Hard'], [3112, 'Minimum Time to Visit Disappearing Nodes', 'minimum-time-to-visit-disappearing-nodes', 'Medium'], [2662, 'Minimum Cost of a Path With Special Roads', 'minimum-cost-of-a-path-with-special-roads', 'Medium']],
 },
@@ -260,7 +260,7 @@ const LESSONS = [
     for (;;) { H.sort((x, y) => x[0] - y[0] || x[1] - y[1]); const [c, t, a] = H.shift(); if (a === 4) { F[4] = t; add('done', `City 4, for a cost of **${c}** and in ${t} minutes. The way over city 1 would be cheaper, but too slow. 🎉`, view(4) + facts({ Cost: c }), mem(), { win: 1, g: 1 }); return c; }
       if (t >= F[a]) { add('drop', `City **${a}** again: cost ${c}, time ${t}. That’s more expensive, and not faster than ${F[a]}. **Throw it away.**`, view(a), mem()); continue; }
       const again = F[a] < inf ? F[a] : 0; F[a] = t; const f = [], late = []; for (const [x, y, w] of E) { const b = x === a ? y : y === a ? x : -1; if (b < 0) continue; if (t + w <= M) { H.push([c + fee[b], t + w, b]); f.push(b); } else late.push(b); }
-      add('take', `City **${a}**: cost ${c}, time ${t}. ${again ? `It’s more expensive than the first time, but **faster**: ${t} and not ${again}. So it counts!` : `${late.length ? `From here, we wouldn’t get to ${late.includes(4) ? 'city 4' : `city ${list(late)}`} in time any more.` : 'Go on to its neighbors.'}`}`, view(a, f), mem(), { g: 1 }); }
+      add('take', `City **${a}**: cost ${c}, time ${t}. ${again ? `It’s more expensive than the first time, but **faster**: ${t} and not ${again}. So it counts!` : `${late.length ? `From here, we wouldn’t get to ${late.includes(4) ? 'city 4' : `city ${list(late)}`} in time anymore.` : 'Go on to its neighbors.'}`}`, view(a, f), mem(), { g: 1 }); }
   }, expect: 12,
   quiz: [['City 5 has already been visited with cost 8 and time 12. Which new visit is useful?', ['Cost 9, time 12', 'Cost 10, time 9', 'Cost 9, time 14'], 1, 'Only this one is better in something: it’s faster.'],
     ['What do you do if there’s a **limit on the stops**, and not on the time?', ['Normal Dijkstra is enough', 'A DP over all the subsets of the cities', 'The same: remember the fewest stops'], 2, 'Each road counts as 1 stop. A more expensive way is useful only if it has fewer stops.']],
@@ -271,11 +271,11 @@ const LESSONS = [
   id: 'how-far-from-each-side', emoji: '📏', name: 'How far from each side?', group: 'Calculate it once, use it often',
   signal: 'Points in the middle of the roads count, too', lc: [882, 'Reachable Nodes In Subdivided Graph', 'reachable-nodes-in-subdivided-graph', 'Hard'],
   idea: ['Each road is a chain with hundreds of small nodes on it. If you really build them all, the graph gets **huge**. But the small nodes are boring: you can only walk along them from one end to the other.',
-    'So calculate only the distances of the large nodes, with a road length of cnt + 1. After that, look at each road on its own: how many steps do I have **left** when I’m at its left end? And at its right end?',
+    'So calculate only the distances of the large nodes, where a road with `inside` small nodes has the length `inside + 1`. After that, look at each road on its own: how many steps do I have **left** when I’m at its left end? And at its right end?',
     'From both ends, you walk toward each other. Together, you reach left + right small nodes, but at most as many as there are. That’s the trick: solve the **small graph** first, and then fill in the details with a formula.'],
-  track: 'The distance of each large node.', step: 'For each road: min(cnt, rest at the left + rest at the right).', why: 'You can enter a road only at its two ends.', cost: 'O(edges · log nodes), however long the roads are.',
-  problem: 'On each road [a, b, cnt], there are cnt small nodes. You start at node 0 and have `maxMoves` steps. How many nodes can you reach at all, large and small? Here: maxMoves is 6.',
-  trap: 'The two parts can **overlap**. So don’t forget the min with cnt.',
+  track: 'The distance of each large node.', step: 'For each road: min(inside, rest at the left + rest at the right).', why: 'You can enter a road only at its two ends.', cost: 'O(edges · log nodes), however long the roads are.',
+  problem: 'A road [a, b, 10] has 10 small nodes on it. You start at node 0 and have `maxMoves` steps. How many nodes can you reach at all, large and small? Here: maxMoves is 6.',
+  trap: 'The two parts can **overlap**. So don’t forget the `min` with `inside`.',
   code: `def reachableNodes(edges, maxMoves, n):
     graph = defaultdict(list)
     for node, neighbor, inside in edges:
@@ -308,7 +308,7 @@ const LESSONS = [
     return t;
   }, expect: 13,
   quiz: [['A road has 8 small nodes. You have 5 steps left at one end, and 4 at the other. How many do you reach?', ['9', '5', '8'], 2, '5 + 4 = 9, but there are only 8.'],
-    ['Why is a road with cnt small nodes **cnt + 1** steps long?', ['The large node at the end needs a step, too', 'You have to count the start as well', 'So that it’s never 0'], 0, 'With no small nodes, it’s still one step from one end to the other.']],
+    ['Why is a road with 10 small nodes **11** steps long?', ['The large node at the end needs a step, too', 'You have to count the start as well', 'So that it’s never 0'], 0, 'With no small nodes, it’s still one step from one end to the other.']],
   practice: [[743, 'Network Delay Time', 'network-delay-time', 'Medium'], [1334, 'Find the City With the Smallest Number of Neighbors at a Threshold Distance', 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance', 'Medium'], [2737, 'Find the Closest Marked Node', 'find-the-closest-marked-node', 'Medium', 1], [2473, 'Minimum Cost to Buy Apples', 'minimum-cost-to-buy-apples', 'Medium', 1]],
 },
 {
@@ -438,7 +438,7 @@ const LESSONS = [
     return t;
   }, expect: 7,
   quiz: [['There are 200 cities, and you get 50,000 questions about the distance between two of them. What do you do?', ['One Dijkstra for each question', 'A BFS from each city', 'Floyd–Warshall once, and then look it up'], 2, '200³ is 8 million steps, and then each question is free.'],
-    ['You only want to know **if** j can be reached from i. What changes?', ['Take “or” and “and”, not min and +', 'Nothing works any more', 'You need the prices anyway'], 0, 'reach[i][j] or (reach[i][k] and reach[k][j]). The same three loops.']],
+    ['You only want to know **if** j can be reached from i. What changes?', ['Take “or” and “and”, not min and +', 'Nothing works anymore', 'You need the prices anyway'], 0, 'reach[i][j] or (reach[i][k] and reach[k][j]). The same three loops.']],
   practice: [[1334, 'Find the City With the Smallest Number of Neighbors at a Threshold Distance', 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance', 'Medium'], [1462, 'Course Schedule IV', 'course-schedule-iv', 'Medium'], [2977, 'Minimum Cost to Convert String II', 'minimum-cost-to-convert-string-ii', 'Hard'], [2959, 'Number of Possible Sets of Closing Branches', 'number-of-possible-sets-of-closing-branches', 'Hard']],
 },
 {
@@ -578,7 +578,7 @@ const LESSONS = [
   id: 'shared-roads-first', emoji: '👯', name: 'Shared roads first', group: 'The cheapest net',
   signal: 'Two people, and some roads are for both of them', lc: [1579, 'Remove Max Number of Edges to Keep Graph Fully Traversable', 'remove-max-number-of-edges-to-keep-graph-fully-traversable', 'Hard'],
   idea: ['Alice and Bob both want to get everywhere. Some roads are only for Alice, some only for Bob, and some are for **both**. You want to remove as many roads as possible. That means: keep as few as possible.',
-    'A shared road helps two people at once, and still counts only as one. So take the shared ones **first**, and only then the others. Take a road only if it connects something new, otherwise it’s superfluous. After the shared ones, Alice and Bob go their separate ways, each with a copy of the groups.',
+    'A shared road helps two people at once, and still counts only as one. So take the shared ones **first**, and only then the others. Take a road only if it connects something new, otherwise you don’t need it. After the shared ones, Alice and Bob go their separate ways, each with a copy of the groups.',
     'Here, no road has a price, but the order still decides. So Kruskal isn’t only for prices: it always works when you can say **which edges are more valuable**. Sort by that, and take whatever connects something new.'],
   track: 'The groups for both, then one copy for each person.', step: 'The shared roads first, then their own.', why: 'A shared road can always replace one of Alice’s and one of Bob’s.', cost: 'O(edges), nearly.',
   problem: 'Type 1 is only for Alice, type 2 only for Bob, and type 3 is for both. How many roads can you remove at most, so that both can still get everywhere? In the picture, the roads are marked with A, B, and AB.',
@@ -614,7 +614,7 @@ const LESSONS = [
     add('done', `We keep ${kept} of ${E.length} roads. So we can remove **${E.length - kept}**. 🎉`, view(), '', { win: 1 });
     return E.length - kept;
   }, expect: 3,
-  quiz: [['There are 6 towns, and the shared roads already connect them all. How many of their own roads do Alice and Bob need?', ['5 each', 'None', '1 each'], 1, 'Then all the others are superfluous.'],
+  quiz: [['There are 6 towns, and the shared roads already connect them all. How many of their own roads do Alice and Bob need?', ['5 each', 'None', '1 each'], 1, 'Then you can remove all the others.'],
     ['Why does each of them get a **copy** of the groups?', ['Alice’s own roads don’t help Bob', 'It’s faster to have two of them', 'So that the shared roads count twice'], 0, 'If they used the same groups, Bob would walk on roads that he isn’t allowed to use.']],
   practice: [[1135, 'Connecting Cities With Minimum Cost', 'connecting-cities-with-minimum-cost', 'Medium', 1], [2316, 'Count Unreachable Pairs of Nodes in an Undirected Graph', 'count-unreachable-pairs-of-nodes-in-an-undirected-graph', 'Medium'], [1319, 'Number of Operations to Make Network Connected', 'number-of-operations-to-make-network-connected', 'Medium'], [3493, 'Properties Graph', 'properties-graph', 'Medium']],
 },
@@ -756,7 +756,7 @@ def canTraverseAllPairs(nums):
     'Number the nodes in the order in which you find them. And each node also keeps a second number, `low`: the **oldest** node that you can get back to from here, without using the edge you came in on. If you see an old acquaintance, there’s a circle, and so there’s another way back.',
     'On the way back, look at the edge from a to b. If b can only get back to nodes that are **younger than a**, then this edge is the only connection: a bridge. If there’s another way back, the edge is on a circle, and nothing happens if it breaks.'],
   track: 'For each node: its number, and the oldest number it can get back to.', step: 'low[b] > number of a? Then a–b is a bridge.', why: 'An edge is a bridge exactly when it isn’t on any circle.', cost: 'O(nodes + edges), with one single DFS.',
-  problem: 'Servers are connected with each other. Which connections are critical, so that some servers can’t reach each other any more without them? The network is in the picture.',
+  problem: 'Servers are connected with each other. Which connections are critical, so that some servers can’t reach each other anymore without them? The network is in the picture.',
   trap: 'Leave out the edge to the **parent**. Otherwise, each node could “get back”, and you’d find no bridges.',
   code: `import sys
 sys.setrecursionlimit(200_000)

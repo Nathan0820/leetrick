@@ -608,7 +608,7 @@ def longestSubstring(s, k):
       if (x < 1 || x > 5) b = i; if (x === 1) lo = i; if (x === 5) hi = i;
       add('see', x > 5 ? `**${x}** is forbidden. No window may cross it.` : x === 1 ? `**1** is the minimum we need. Remember its position.` : x === 5 ? '**5** is the maximum we need. Remember its position.' : `**${x}** is allowed, but it isn’t special. Nothing to remember.`, view(i), m(), { g: 1 });
       const e = Math.min(lo, hi), n = Math.max(0, e - b); ans += n;
-      add('add', n ? `The start must come after ${b} and no later than ${e}. That’s ${s1(n, 'start')}: **+${n}**.` : e < 0 ? 'We haven’t seen both numbers yet: +0.' : `The last ${lo < hi ? 1 : 5} is at ${e}, and the forbidden number at ${b} is in the way: +0.`, view(i, 1), m());
+      add('add', n ? `The start must come after ${num(b)} and no later than ${e}. That’s ${s1(n, 'start')}: **+${n}**.` : e < 0 ? 'We haven’t seen both numbers yet: +0.' : `The last ${lo < hi ? 1 : 5} is at ${e}, and the forbidden number at ${b} is in the way: +0.`, view(i, 1), m());
     });
     add('done', `There are **${ans}** such subarrays. 🎉`, view(-1), m(), { win: 1 });
     return ans;

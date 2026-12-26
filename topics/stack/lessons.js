@@ -117,7 +117,7 @@ const LESSONS = [
 {
   id: 'two-counters', emoji: '🃏', name: 'Track a range, not a stack', group: 'Nested things',
   signal: 'Wildcards that can be one thing or another', lc: [678, 'Valid Parenthesis String', 'valid-parenthesis-string', 'Medium'],
-  idea: ['With only one kind of bracket, the stack is just a **number**: how many are open. But a `*` can be `(`, `)` or nothing, so that number isn’t certain any more.',
+  idea: ['With only one kind of bracket, the stack is just a **number**: how many are open. But a `*` can be `(`, `)` or nothing, so that number isn’t certain anymore.',
     'Trying all three each time explodes. So don’t choose. Track the **range** of what’s possible: the lowest and the highest number of open brackets. Every value in between can be reached as well.',
     'A `*` makes the range wider on both sides. If the highest drops below 0, there are too many `)` no matter what. And if 0 is possible at the end, you’ve won.'],
   push: 'Nothing. Two numbers replace the stack.', pop: 'A closing bracket lowers both numbers.', why: 'Each `*` changes the count by −1, 0 or +1, so no value in the range is ever skipped.', cost: 'O(n) time and O(1) space.',
@@ -287,7 +287,7 @@ const LESSONS = [
     'A stack does this on its own. When something is popped, the thing before it is back on top, right next to whatever comes. The chain reaction takes care of itself.',
     'And instead of counting back each time, store the **count along with the letter**. One look at the top tells you if the group is complete.'],
   push: 'A letter with its count, if it’s new.', pop: 'When the count reaches k.', why: 'Only the top group can grow, since everything new arrives next to it.', cost: 'O(n) time and space.',
-  problem: 'Keep deleting `k` equal letters in a row until you can’t any more. Here: `s = "abbcccbd"`, `k = 3`.',
+  problem: 'Keep deleting `k` equal letters in a row until you can’t anymore. Here: `s = "abbcccbd"`, `k = 3`.',
   trap: 'After a pop, don’t start the next letter from scratch. The group underneath still has its old count, and it goes on from there.',
   code: `def removeDuplicates(s, k):
     stack = []¤init
@@ -345,7 +345,7 @@ const LESSONS = [
       let alive = true, g = { g: 1 };
       while (alive && r < 0 && st.length && st.at(-1) > 0) { const t = st.at(-1); alive = t < -r; if (t <= -r) st.pop();
         add('fight', `**${-r} against ${t}**, head-on. ${t < -r ? `The ${t} explodes, and ${num(r)} flies on.` : t === -r ? 'They’re equal, so **both** explode.' : `The ${-r} explodes, and the ${t} doesn’t even notice.`}`, view(i, alive ? 'now' : 'bad'), m(), g); g = {}; }
-      if (alive) { const t = st.at(-1); st.push(r); add('stay', `${r > 0 ? `**${r}** flies right${t < 0 ? ', away from the top' : ''}.` : `Nobody is in the way any more. **${num(r)}** flies left.`} It goes on the stack.`, view(i), m(), g); }
+      if (alive) { const t = st.at(-1); st.push(r); add('stay', `${r > 0 ? `**${r}** flies right${t < 0 ? ', away from the top' : ''}.` : `Nobody is in the way anymore. **${num(r)}** flies left.`} It goes on the stack.`, view(i), m(), g); }
     });
     add('done', `The survivors are **${st.map(num).join(' and ')}**. They fly apart forever. 🎉`, view(6), m(), { win: 1 });
     return st;

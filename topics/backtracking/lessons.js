@@ -64,12 +64,12 @@ const LESSONS = [
         inside = 0 <= row < rows and 0 <= col < cols
         if not inside or not grid[row][col]:
             return 0
-        gold = grid[row][col]¤take
+        gold_here = grid[row][col]¤take
         grid[row][col] = 0¤take
         best = max(dig(row + 1, col), dig(row - 1, col),
                    dig(row, col + 1), dig(row, col - 1))
-        grid[row][col] = gold¤undo
-        return gold + best¤undo
+        grid[row][col] = gold_here¤undo
+        return gold_here + best¤undo
     return max(dig(row, col) for row in range(rows)
                for col in range(cols))¤start`, jump: 'Next path end ⏭',
   run(add) {
@@ -82,7 +82,7 @@ const LESSONS = [
       const gold = g[r][c]; g[r][c] = 0; path.push(r * 3 + c); let far = 0;
       const rec = sum() > best; if (loud) { best = Math.max(best, sum()); add('take', `Take the **${gold}** and leave a 0. The bag holds ${sum()}.${rec ? ' That’s the best so far.' : ''}`, view(), m(), { g: path.length === 3 }); }
       for (const [a, b] of D) far = Math.max(far, dig(r + a, c + b, loud));
-      path.pop(); g[r][c] = gold; if (loud) add('undo', `No gold around here any more. Put the **${gold}** back${path.length ? ', and take one step back' : '. The cave looks as if we’d never been here'}.`, view(), m());
+      path.pop(); g[r][c] = gold; if (loud) add('undo', `No gold around here anymore. Put the **${gold}** back${path.length ? ', and take one step back' : '. The cave looks as if we’d never been here'}.`, view(), m());
       return gold + far;
     };
     add('start', 'We try every cell as a start. The first one with gold is the 6.', view(), m());
@@ -143,7 +143,7 @@ const LESSONS = [
     return out;
   }, expect: [[1, 1, 2], [1, 2, 1], [2, 1, 1]],
   quiz: [['`[5, 5, 5, 5]`: how many full orders does this code build?', ['1', '4', '24'], 0, 'There’s only one line in which the four stand in their fixed order.'],
-    ['Why is a set of results at the end a bad idea?', ['Lists can’t be compared with each other in Python', 'The results wouldn’t be in the right order any more', 'You still build every copy first'], 2, 'With ten equal numbers, you’d build 3.6 million copies of one result.']],
+    ['Why is a set of results at the end a bad idea?', ['Lists can’t be compared with each other in Python', 'The results wouldn’t be in the right order anymore', 'You still build every copy first'], 2, 'With ten equal numbers, you’d build 3.6 million copies of one result.']],
   practice: [[90, 'Subsets II', 'subsets-ii', 'Medium'], [40, 'Combination Sum II', 'combination-sum-ii', 'Medium'], [996, 'Number of Squareful Arrays', 'number-of-squareful-arrays', 'Hard']],
 },
 {
@@ -275,7 +275,7 @@ const LESSONS = [
     add('budget', 'The last two are a pair again. So the budget is: remove **no ( and one )**.', view(() => 'a', 0, 1), m(), { g: 1 });
     for (let i = 0; i < 7; i++) {
       if (s[i] !== ')') continue;
-      if (i && s[i - 1] === ')') { add('twin', `Position ${i} is the second one in a row of ). Removing it gives the same string again. **Skip it**.`, view(j => j === i ? 'off' : '', 0, 1), m(), { g: 1 }); continue; }
+      if (i && s[i - 1] === ')') { add('twin', `Position ${i} is another ) right after the last one. Removing it gives the same string again. **Skip it**.`, view(j => j === i ? 'off' : '', 0, 1), m(), { g: 1 }); continue; }
       const rest = s.slice(0, i) + s.slice(i + 1), ok = valid(rest); add('cut', `Remove the ) at position **${i}**. The budget is used up.`, view(j => j === i ? 'off' : '', 0, 0), m()); if (ok) out.push(rest);
       add('check', ok ? 'Check it once: **valid**! Write it down.' : 'Check it once: the first ) that has no partner is still there. **Not valid**.', view(j => j === i ? 'off' : '', 0, 0, rest), m(), { g: 1 });
     }
@@ -332,7 +332,7 @@ const LESSONS = [
     build(1, 3, 22); add('done', `**${out.length}** results. There are 84 sets of three digits, and we finished only these two. 🎉`, view('end'), m(), { win: 1 });
     return out;
   }, expect: [[5, 8, 9], [6, 7, 9]],
-  quiz: [['You pick `k` of `n` items, `m` are chosen, and `r` items are left. When is the branch dead?', ['If m is larger than r', 'If r is an odd number', 'If m + r is smaller than k'], 2, 'You can’t fill the places any more, even if you take everything that’s left.'],
+  quiz: [['You pick `k` of `n` items, `m` are chosen, and `r` items are left. When is the branch dead?', ['If m is larger than r', 'If r is an odd number', 'If m + r is smaller than k'], 2, 'You can’t fill the places anymore, even if you take everything that’s left.'],
     ['Why `continue` for “too small” and not `break`?', ['The next number is bigger, so it may work', 'Both would give the same results in the end', 'A `break` would also stop all the outer loops'], 0, 'Here, 1 to 4 were too small, but 5 worked.']],
   practice: [[77, 'Combinations', 'combinations', 'Medium'], [40, 'Combination Sum II', 'combination-sum-ii', 'Medium'], [2178, 'Maximum Split of Positive Even Integers', 'maximum-split-of-positive-even-integers', 'Medium'], [254, 'Factor Combinations', 'factor-combinations', 'Medium', 1]],
 },
@@ -425,7 +425,7 @@ const LESSONS = [
     add('init', 'The total is 24, so each side is **6** long. The longest stick is a 5, so it fits.', view(S), '');
     add('sort', 'Now the important line: turn the order around, with the **longest first**.', view(N), '', { g: 1 });
     N.forEach((v, i) => { k = i; const s = B.map(b => b.reduce((a, j) => a + N[j], 0)), t = s.findIndex(x => x + v <= 6); B[t].push(i);
-      const say = { 0: 'The first 5 has no choice: all sides are equal.', 1: 'The second 5 doesn’t fit on the first side any more. There’s only one sort of place left.', 2: 'The 4 needs a fresh side again.', 3: 'The 3 takes the last fresh side. Now the frame is clear.', 4: 'This 3 fits on only **one** side: the one with the other 3.', 5: 'The 2 also has only one place: on top of the 4.', 6: 'And now the socks! A 1 fits next to the 5.', 7: 'The last 1 closes the square.' }; add('put', say[i], view(N), '', { g: 1 }); });
+      const say = { 0: 'The first 5 has no choice: all sides are equal.', 1: 'The second 5 doesn’t fit on the first side anymore. There’s only one sort of place left.', 2: 'The 4 needs a fresh side again.', 3: 'The 3 takes the last fresh side. Now the frame is clear.', 4: 'This 3 fits on only **one** side: the one with the other 3.', 5: 'The 2 also has only one place: on top of the 4.', 6: 'And now the socks! A 1 fits next to the 5.', 7: 'The last 1 closes the square.' }; add('put', say[i], view(N), '', { g: 1 }); });
     k = 9; add('done', `A square, and we never took a step back: **${big}** moves. With the small ones first, it’s ${small}. 🎉`, view(N, 1), '', { win: 1 });
     return ok;
   }, expect: true,
@@ -491,7 +491,7 @@ const LESSONS = [
   idea: ['How do you solve a sudoku on paper? You don’t start at the top left. You look for a cell where **only one number fits**. Your code should do that, too.',
     'Before each move, count the options of every empty cell, and take the one with the **fewest**. With one option, there’s nothing to guess. With zero, you know at once that something went wrong earlier.',
     'Counting takes time, and it’s still worth it. One guess less at the top saves you a whole tree below. The rule works for every puzzle with places and options: seats, schedules, maps to color.'],
-  choice: 'The empty cell with the fewest options, and then one of them.', stop: 'If a cell has no options left.', why: 'Every cell must be filled at some point, so you’re free to choose the order.', cost: 'More work per call, but far fewer calls. Real sudokus take a few hundred at most, usually.',
+  choice: 'The empty cell with the fewest options, and then one of them.', stop: 'If a cell has no options left.', why: 'Every cell must be filled at some point, so you’re free to choose the order.', cost: 'More work per call, but far fewer calls. Real sudokus usually take a few hundred at most.',
   problem: 'Fill in the board. Each row, each column and each 3 × 3 box holds the digits 1 to 9. Here, ten cells are still empty.',
   trap: 'LeetCode wants you to change the board in place. As soon as it’s solved, return `True` all the way up. If you don’t, the undo lines will wipe the solution.',
   code: `def solveSudoku(board):
@@ -543,7 +543,7 @@ const LESSONS = [
   id: 'fill-the-first-hole', emoji: '🧱', name: 'Fill the first hole', group: 'Let the puzzle choose',
   signal: 'Cover an area completely with pieces', lc: [1240, 'Tiling a Rectangle with the Fewest Squares', 'tiling-a-rectangle-with-the-fewest-squares', 'Hard'],
   idea: ['A floor must be covered with tiles. “Which tile, and where?” gives you far too many choices. But one thing is certain: **the first hole must be filled** by some tile, sooner or later. So do it now!',
-    'That takes away one whole question. You no longer choose *where*. You only choose **how big** the tile is, and it always goes into the lowest hole, as far left as possible.',
+    'That takes away one whole question. You no longer choose **where**. You only choose **how big** the tile is, and it always goes into the lowest hole, as far left as possible.',
     'The state gets simple, too. If you build from the bottom up, you only need the **height of each column**, like a skyline. And because we want the fewest tiles, we also use the last trick: stop when you can’t beat the best.'],
   choice: 'Only the size of the next square.', stop: 'If one more tile can’t beat the best answer.', why: 'Every complete floor can be laid in this order: always the lowest hole first.', cost: 'Exponential, but for sides up to 13 it’s done in a moment.',
   problem: 'Cover a rectangle with as few squares as possible. Here: 5 high and 6 wide.',
@@ -1012,7 +1012,7 @@ const LESSONS = [
       }
       g.say('lose', `${who[t]} ${t ? 'has' : 'have'} tried everything after ${cards(used)}, and it’s always the other one who wins. ${who[t]} **${t ? 'loses' : 'lose'}** here.`, p, { mem: m(), g: 1 }); return false;
     };
-    const r = wins('', 7, root, 0); g.st[root] = 'hit'; g.say('done', '**Yes**, you win if you start with the 1. The other first moves don’t matter any more. 🎉', root, { mem: m(), win: 1 }); g.end();
+    const r = wins('', 7, root, 0); g.st[root] = 'hit'; g.say('done', '**Yes**, you win if you start with the 1. The other first moves don’t matter anymore. 🎉', root, { mem: m(), win: 1 }); g.end();
     return r;
   }, expect: true,
   quiz: [['When does a player lose?', ['If at least one move is bad for them', 'If the number of cards that are left is even', 'If every move lets the other one win'], 2, 'One single way out is enough to win.'],
@@ -1023,7 +1023,7 @@ const LESSONS = [
   id: 'remember-the-endings', emoji: '📖', name: 'Remember the endings', group: 'When trying everything is too slow',
   signal: 'Return all sentences, not just a yes', lc: [140, 'Word Break II', 'word-break-ii', 'Hard'],
   idea: ['You must return **all** sentences, so there may be very many. Is remembering useless then? No. Many sentences have the same ending, and the endings only depend on **where you are** in the string.',
-    'So turn the function around. It doesn’t carry the beginning any more. It asks: “What are all the possible **endings from position i**?” That’s a list, and you can keep it.',
+    'So turn the function around. It doesn’t carry the beginning anymore. It asks: “What are all the possible **endings from position i**?” That’s a list, and you can keep it.',
     'To build it, take a word that fits here, and put it in front of every ending behind it. The best part: a dead end has an **empty list**. It’s remembered, too, and you never walk into it again.'],
   choice: 'A word that starts here.', stop: 'At the end of the string: one ending, the empty one.', why: 'What comes after position i doesn’t care about the words before it.', cost: 'O(n²) pieces to check, plus the size of all the sentences.',
   problem: 'Put spaces into the string so that every piece is in the dictionary. Return all sentences. Here: `catsanddog` with `cat, cats, and, sand, dog`.',

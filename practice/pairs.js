@@ -21,7 +21,7 @@ const PAIRS = [
   ['bits/lc-136', 'bits/count-to-three', 'XOR cancels pairs. With three copies, one of them stays, so count each bit, modulo 3.'],
   ['binary-search/minimize-max', 'backtracking/beat-the-best', 'If the pieces must stay next to each other, you can check a guess in one walk. If you may mix as you like, even the check is hard, and only a tiny input helps.'],
   ['binary-search/lc-704', 'binary-search/lc-875', 'Here, you look for a number **in** the list. There, the list isn’t even sorted, but the possible answers are: too slow, too slow, fast enough.'],
-  ['sliding-window/lc-3', 'dp-2/lc-1143', 'A piece without gaps is a window. As soon as you may leave out letters, a window doesn’t help any more.'],
+  ['sliding-window/lc-3', 'dp-2/lc-1143', 'A piece without gaps is a window. As soon as you may leave out letters, a window doesn’t help anymore.'],
   ['two-pointers/subsequence', 'dp-2/lc-1143', 'If the whole word must fit, take each letter as early as you can. If both texts may lose letters, you have a real choice.'],
   ['two-pointers/lc-11', 'stack/lc-84', 'With water, only the two walls at the ends count. In the rectangle, **every** bar in between counts, too.'],
   ['intervals/lc-435', 'binary-search/dp-lookup', 'If all of them are worth the same, take whoever ends first. If each one has its own profit, one long job can beat three short ones.'],

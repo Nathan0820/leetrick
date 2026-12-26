@@ -322,7 +322,7 @@ const LESSONS = [
     return r;
   }, expect: 15,
   quiz: [['The bucket holds 9, and you walk three cells. The cells have 4, 8 and 1. What’s in the bucket at the end?', ['6', '8', '7'], 2, '9 becomes 8, then 7. But there’s an 8, so take it. One step further, it’s 7.'],
-    ['Now each step costs **2**, and not 1. What changes?', ['Only the − 1 becomes − 2', 'You need a bucket for each distance', 'It doesn’t work any more'], 0, 'The loss per step may be anything, as long as it’s the same for everybody.']],
+    ['Now each step costs **2**, and not 1. What changes?', ['Only the − 1 becomes − 2', 'You need a bucket for each distance', 'It doesn’t work anymore'], 0, 'The loss per step may be anything, as long as it’s the same for everybody.']],
   practice: [[1014, 'Best Sightseeing Pair', 'best-sightseeing-pair', 'Medium'], [821, 'Shortest Distance to a Character', 'shortest-distance-to-a-character', 'Easy'], [3148, 'Maximum Difference Score in a Grid', 'maximum-difference-score-in-a-grid', 'Medium'], [2713, 'Maximum Strictly Increasing Cells in a Matrix', 'maximum-strictly-increasing-cells-in-a-matrix', 'Hard']],
 },
 {
@@ -539,7 +539,7 @@ const LESSONS = [
     return D[0][4];
   }, expect: 6,
   quiz: [['The numbers from 1 to 3 are left. What do you guess?', ['1', '3', '2'], 2, 'If the 2 is wrong, you know the answer. So 2 is enough in every case.'],
-    ['Now you want to pay as little as possible **on average**. What becomes of the max?', ['It becomes an average of the answers', 'It becomes a min as well', 'It stays the same'], 0, 'Then the answer isn’t your enemy any more, but chance. So each side counts as often as it happens.']],
+    ['Now you want to pay as little as possible **on average**. What becomes of the max?', ['It becomes an average of the answers', 'It becomes a min as well', 'It stays the same'], 0, 'Then the answer isn’t your enemy anymore, but chance. So each side counts as often as it happens.']],
   practice: [[486, 'Predict the Winner', 'predict-the-winner', 'Medium'], [877, 'Stone Game', 'stone-game', 'Medium'], [1140, 'Stone Game II', 'stone-game-ii', 'Medium'], [1510, 'Stone Game IV', 'stone-game-iv', 'Hard']],
 },
 // ------------------------------------------------------------------ the second number
@@ -589,7 +589,7 @@ const LESSONS = [
   signal: 'At least so much profit', lc: [879, 'Profitable Schemes', 'profitable-schemes', 'Hard'],
   idea: ['You choose jobs. Each one needs people and brings in profit, and in the end, it should be **at least** minProfit. So the state is a knapsack with two numbers: people used, and profit so far. But the profit can become as large as 10,000. Do you need a column for each value?',
     'No! If you need 3, then 3, 5 and 500 are all the same: **enough**. Nobody ever asks again how much it is exactly. So the last column means “3 or more”, and everything that would go further lands there.',
-    'In code, that’s one little `min(minProfit, …)`. Always look for values in your state that **don’t make a difference** any more: enough profit, all the letters found, or more steps than there are places. Put them together.'],
+    'In code, that’s one little `min(minProfit, …)`. Always look for values in your state that **don’t make a difference** anymore: enough profit, all the letters found, or more steps than there are places. Put them together.'],
   state: 'How many ways use exactly so many people and make so much profit, where the last column means “or more”?', step: 'Leave the job out, or take it: move on, but never past the last column.', why: 'From “enough”, everything goes on in the same way.', cost: 'O(jobs · people · minProfit).',
   problem: 'Each job needs a group of people and brings a profit. Nobody can do two jobs. How many ways are there to choose jobs with at most n people and at least minProfit? Here: n is 5, minProfit is 3, the groups are `[2, 2, 3]`, and the profits are `[2, 3, 1]`.',
   trap: 'Go through the people **from the back**, so that no job is taken twice.',

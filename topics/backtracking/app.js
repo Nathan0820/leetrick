@@ -23,7 +23,7 @@ function drawGame(focus) {
   $('.herd').innerHTML = [0, 1, 2].map(k => `<button class="mule ${load(k) === cap ? 'full' : ''}" data-k="${k}" ${pick >= 0 && !st && fits(pick, k) ? '' : 'disabled'} aria-label="Mule ${k + 1}, carries ${load(k)} of ${cap}"><div class="bin" style="height:${cap * 9 + 4}px">${order.filter(i => on[i] === k).map(i => `<i class="${st === 'win' ? 'hit' : ''}" style="height:${w[i] * 9}px">${w[i]}</i>`).join('')}</div><span class="em">🫏</span>${load(k)} of ${cap}</button>`).join('');
   $('#say').innerHTML = st === 'win' ? `<b>All the cheese is on the road! 🧀🎉</b> ${candles === CANDLES ? 'And without a single step back.' : 'The big ones first, and it’s even easier.'}`
     : st === 'lost' ? `<b>The candles are gone, and ${left === 1 ? 'one cheese stays' : `${left} cheeses stay`} here.</b> Big ones have few places to go. Did you leave them for the end?`
-    : st ? `<b>Stuck!</b> Nothing fits any more. Take the last cheese back, and burn a candle.`
+    : st ? `<b>Stuck!</b> Nothing fits anymore. Take the last cheese back, and burn a candle.`
     : pick >= 0 ? `Which mule should carry the <b>${w[pick]}</b>? ${[0, 1, 2].some(k => fits(pick, k)) ? 'It fits where you see a green frame.' : 'It doesn’t fit on any of them, so take another cheese.'}` : `Each mule must carry exactly <b>${cap}</b>. Tap a cheese, and then a mule.`;
   $('#undo').innerHTML = `Take one back <span class="candles">${'🕯️'.repeat(candles) || '💨'}</span>`; $('#undo').disabled = over || !order.length || !candles;
   $('#undo').classList.toggle('main', st === 'stuck'); $('#again').classList.toggle('main', over);

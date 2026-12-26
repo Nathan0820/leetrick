@@ -57,7 +57,7 @@ const LESSONS = [
     add('done', `The team leaves **${t}**. And the other one is ${both} ^ ${t} = **${both ^ t}**. 🎉`, view(2, 5, 1) + facts({ Numbers: `${t}, ${both ^ t}` }), '', { win: 1, g: 1 });
     return [t, both ^ t];
   }, expect: [3, 5],
-  quiz: [['The XOR of everything is 12, in binary 1100. What’s `num & -num`?', ['8', '4', '12'], 1, 'The lowest 1 of 1100 has the value 4.'],
+  quiz: [['The XOR of everything is 12, in binary 1100. What’s `12 & -12`?', ['8', '4', '12'], 1, 'The lowest 1 of 1100 has the value 4.'],
     ['Why do both copies of a pair always land in the **same** team?', ['They have the same bits', 'They’re next to each other', 'We sort them first'], 0, 'Equal numbers have the same bit in every place. So they cancel out in their team.']],
   practice: [[136, 'Single Number', 'single-number', 'Easy'], [268, 'Missing Number', 'missing-number', 'Easy'], [645, 'Set Mismatch', 'set-mismatch', 'Easy'], [1734, 'Decode XORed Permutation', 'decode-xored-permutation', 'Medium']],
 },
@@ -67,7 +67,7 @@ const LESSONS = [
   idea: ['XOR removes everything that’s there **twice**. But here, each number is there three times, and one only once. x ^ x ^ x is x again, so nothing cancels out. Do you need a new operation?',
     'Look at what XOR really does: it counts the ones in each column, and keeps the remainder **mod 2**. So simply count mod 3! In each column, the numbers that are there three times bring 0 or 3 ones each. What’s left over belongs to the lonely number.',
     'So go through all 32 places, count the ones, and take the count mod 3. If it’s 1, the lonely number has a 1 here. That works for any k: count mod k. **Bits don’t influence each other**, so you can solve each column on its own.'],
-  track: 'How many ones there are in the column.', step: '`num >> place & 1` reads the bit in place i.', why: 'Three equal numbers bring 0 or 3 ones to a column.', cost: 'O(32 · n) time, O(1) memory.',
+  track: 'How many ones there are in the column.', step: '`num >> place & 1` reads the bit in this place.', why: 'Three equal numbers bring 0 or 3 ones to a column.', cost: 'O(32 · n) time, O(1) memory.',
   problem: 'Each number is there three times, only one is there once. Find it. Here: `[6, 5, 6, 6]`.',
   trap: 'For negative numbers, place 31 is the **sign**. In Python, you must subtract 2³² at the end.',
   code: `def singleNumber(nums):
@@ -154,8 +154,8 @@ const LESSONS = [
 {
   id: 'keep-only-whats-new', emoji: '🧱', name: 'Keep only what’s new', group: 'XOR cancels out',
   signal: 'The best XOR of any selection of numbers', lc: [3681, 'Maximum XOR of Subsequences', 'maximum-xor-of-subsequences', 'Hard'],
-  idea: ['Choose some of the numbers so that their XOR is as large as possible. With n numbers, there are 2ⁿ selections. But the numbers only have about 30 bits! So most of the numbers must be **superfluous** somehow.',
-    'A number is superfluous if you can build it from the others: if you already have 5 and 6, you don’t need 3, because 5 ^ 6 = 3. So keep a small list of **building blocks**. For each new number, remove everything the blocks can already do. If 0 is left, throw it away. Otherwise, the rest is a new block.',
+  idea: ['Choose some of the numbers so that their XOR is as large as possible. With n numbers, there are 2ⁿ selections. But the numbers only have about 30 bits! So most of the numbers must be **unnecessary** somehow.',
+    'A number is unnecessary if you can build it from the others: if you already have 5 and 6, you don’t need 3, because 5 ^ 6 = 3. So keep a small list of **building blocks**. For each new number, remove everything the blocks can already do. If 0 is left, throw it away. Otherwise, the rest is a new block.',
     'Each block has its own highest bit, so there are at most 30. This is called an **XOR basis**. After that, it’s easy: go through the blocks from large to small, and take one if it makes the result larger. 100,000 numbers have become 30.'],
   track: 'A few blocks, each with its own highest bit.', step: '`min(num, num ^ block)` removes the highest bit of `block` from `num`.', why: 'Everything you can build from the numbers, you can also build from the blocks.', cost: 'O(30 · n).',
   problem: 'Choose two subsequences X and Y. The result is XOR(X) ^ XOR(Y). How large can it be? What’s in both cancels out, so you’re looking for the best XOR of **any selection**. Here: `[5, 6, 3, 2]`.',
@@ -175,7 +175,7 @@ const LESSONS = [
     const A = [5, 6, 3, 2], B = []; let best = 0;
     const view = (i, hot = -1, x) => row(A, { label: 'The numbers', max: 48, cls: k => k === i ? 'now' : k < i ? 'dim' : '' }) + lab('The blocks') + bt(range(0, 2).map(k => [B[k] ?? '', B[k] ?? null]), 3, r => r === hot ? 'hit' : '', { head: 0 }) + facts(x === undefined ? { Best: best } : { Rest: x });
     add('init', 'We have no blocks yet. Each number must show that it brings something **new**.', view(-1), '');
-    A.forEach((v, i) => { let x = v; const say = []; for (const b of B) { const y = Math.min(x, x ^ b); if (y !== x) say.push(`${x} ^ ${b} = ${y}`); x = y; } if (x) B.push(x); add('new', x ? `**${v}**${say.length ? `: remove what the blocks can do. ${say.join(', then ')}. ` : ' is the first one. '}The rest **${x}** is a new block.` : `**${v}**: ${say.join(', then ')}. Nothing is left, so it’s **superfluous**.`, view(i, x ? B.length - 1 : -1, x), '', { g: 1 }); });
+    A.forEach((v, i) => { let x = v; const say = []; for (const b of B) { const y = Math.min(x, x ^ b); if (y !== x) say.push(`${x} ^ ${b} = ${y}`); x = y; } if (x) B.push(x); add('new', x ? `**${v}**${say.length ? `: remove what the blocks can do. ${say.join(', then ')}. ` : ' is the first one. '}The rest **${x}** is a new block.` : `**${v}**: ${say.join(', then ')}. Nothing is left, so we **don’t need it**.`, view(i, x ? B.length - 1 : -1, x), '', { g: 1 }); });
     const S = [...B].sort((x, y) => y - x); for (const b of S) { const n = best ^ b, up = n > best; add('best', `The block **${b}**: ${best} ^ ${b} = ${n}. ${up ? '**Larger**, so take it.' : 'That’s smaller, so leave it.'}`, (up && (best = n), view(4, B.indexOf(b))), ''); }
     add('done', `More than **${best}** isn’t possible. We never looked at the 16 selections. 🎉`, view(4), '', { win: 1 });
     return best;
@@ -230,7 +230,7 @@ const LESSONS = [
     const view = (from, end) => bt([...range(18, 23).map(x => [x, x]), ['right', R]], 5, (r, b) => r === 6 ? from !== undefined && 1 << b === from ? 'now' : end ? 'hit' : 'a' : b === 4 && end ? 'hit' : '');
     add('cut', 'All six numbers in binary. Only in the **first** column is there a 1 everywhere.', view(), '');
     while (L < R) { const o = R, low = R & -R; R &= R - 1; add('cut', `${o} is larger than 18, so cut off its lowest 1: ${o} & ${o - 1} = **${R}**.`, view(low), '', { g: 1 }); }
-    add('done', `${R} isn’t larger than 18 any more. So the AND of all the numbers is **${R}**. 🎉`, view(undefined, 1) + facts({ Result: R }), '', { win: 1 });
+    add('done', `${R} isn’t larger than 18 anymore. So the AND of all the numbers is **${R}**. 🎉`, view(undefined, 1) + facts({ Result: R }), '', { win: 1 });
     return R;
   }, expect: 16,
   quiz: [['What does `x & (x - 1) == 0` tell you for x > 0?', ['x is even', 'x is a power of two', 'x is 1'], 1, 'After removing the lowest 1, nothing is left. So there was only one.'],
@@ -245,7 +245,7 @@ const LESSONS = [
     'Go from right to left, and remember for each of the 30 places where you last saw a 1. That’s 30 numbers instead of a window. If something can’t be taken back, don’t remember the result, but **where each part came from**.'],
   track: 'For each bit: the nearest position with a 1, seen from here.', step: 'If the bit is 1, then `last[place] = i`.', why: 'The piece must reach every bit, so the farthest one decides.', cost: 'O(30 · n).',
   problem: 'For each position i: how long is the shortest piece that begins at i and has the largest possible OR? Here: `[1, 0, 2, 1, 3]`.',
-  trap: 'Even if no bit comes any more, the piece has at least **length 1**. So take the max with i.',
+  trap: 'Even if no bit comes anymore, the piece has at least **length 1**. So take the max with i.',
   code: `def smallestSubarrays(nums):
     last = [0] * 30¤init
     answer = [0] * len(nums)¤init
@@ -369,11 +369,11 @@ const LESSONS = [
   id: 'double-and-double-again', emoji: '➗', name: 'Double, and double again', group: 'Everything is powers of two',
   signal: 'Divide or multiply without / and ·', lc: [29, 'Divide Two Integers', 'divide-two-integers', 'Medium'],
   idea: ['You have to divide without using division. You could subtract the divisor again and again, and count. But 2 billion divided by 1 would take 2 billion rounds.',
-    'So subtract **large chunks**. `size << power` is b · 2ⁱ (here `size` is b, and `power` is i), and it costs nothing. Try the largest chunk first: does b · 2ⁱ still fit? Then subtract it, and write a 1 in place i of the result. Otherwise, write a 0. So you find the result bit by bit.',
+    'So subtract **large chunks**. `size << power` is the divisor, doubled `power` times, and it costs nothing. Try the largest chunk first: does it still fit? Then subtract it, and write a 1 in this place of the result. Otherwise, write a 0. So you find the result bit by bit.',
     'That’s nothing but **long division** from school, only in binary. And it’s even easier, because each digit is only 0 or 1. The same idea gives you fast powers, and jumps in trees: build each number from 1, 2, 4, 8, and so on.'],
-  track: 'What’s left of the dividend, and the result.', step: '`size << power` is b · 2ⁱ.', why: 'Every number is a sum of different powers of two.', cost: 'O(32), and not O(result).',
-  problem: 'Divide two numbers without multiplying, dividing or mod. Cut off everything after the point. The result must fit into 32 bits. Here: 43 : 3.',
-  trap: '−2³¹ divided by −1 is 2³¹, and that doesn’t **fit** any more. So limit the result.',
+  track: 'What’s left of the dividend, and the result.', step: '`size << power` doubles the divisor `power` times.', why: 'Every number is a sum of different powers of two.', cost: 'O(32), and not O(result).',
+  problem: 'Divide two numbers without multiplying, dividing or mod. Cut off everything after the point. The result must fit into 32 bits. Here: 43 ÷ 3.',
+  trap: '−2³¹ divided by −1 is 2³¹, and that doesn’t **fit** anymore. So limit the result.',
   code: `def divide(dividend, divisor):
     minus = (dividend < 0) != (divisor < 0)¤init
     rest, size = abs(dividend), abs(divisor)¤init
@@ -390,7 +390,7 @@ const LESSONS = [
     const view = i => row(range(0, 4).map(k => B << 4 - k), { label: 'The chunks: 3 · 16, 3 · 8, and so on', max: 48, cls: k => 4 - k === i ? 'now' : D[k] === '1' ? 'hit' : D[k] === '0' ? 'dim' : '' }) + bt([['bits', [...D]]], 5, (_, b) => D[4 - b] === '' ? 'ghost' : D[4 - b] === '1' ? 'hit' : '') + facts({ Left: a, Result: r });
     add('init', 'We have **43**, and the divisor is 3. Which chunk is the largest one that fits?', view(-1), '');
     for (let i = 4; i >= 0; i--) { const c = B << i, o = a; if (c <= a) { a -= c; r |= 1 << i; D[4 - i] = '1'; add('take', `**${c}** fits into ${o}. ${a} is left, and the result gets a 1 with the value **${1 << i}**.`, view(i), '', { g: 1 }); } else { D[4 - i] = '0'; add('try', `**${c}** doesn’t fit into ${o}. So write a 0 here.`, view(i), '', { g: 1 }); } }
-    add('done', `8 + 4 + 2 = **${r}**, and ${a} is left over. 🎉`, view(-1) + facts({ '43 : 3': r }), '', { win: 1 });
+    add('done', `8 + 4 + 2 = **${r}**, and ${a} is left over. 🎉`, view(-1) + facts({ '43 ÷ 3': r }), '', { win: 1 });
     return r;
   }, expect: 14,
   quiz: [['How do you calculate `x · 10` with only shifts and plus?', ['(x << 3) + (x << 1)', '(x << 10)', '(x << 2) + (x << 5)'], 0, '10 = 8 + 2. So add 8x and 2x.'],

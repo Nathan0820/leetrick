@@ -178,7 +178,7 @@ const LESSONS = [
     add('done', `The best border is behind the 3, and the difference is **${best}**. 🎉`, view(1), '', { win: 1 });
     return best;
   }, expect: 4,
-  quiz: [['Why can’t the smallest number at the end simply be `first + k`?', ['The first one going down may be even smaller', 'The list isn’t sorted any more', 'The first one might have gone down'], 0, 'If b is only a little larger than the first one, then b − k is far below it.'],
+  quiz: [['Why can’t the smallest number at the end simply be `first + k`?', ['The first one going down may be even smaller', 'The list isn’t sorted anymore', 'The first one might have gone down'], 0, 'If b is only a little larger than the first one, then b − k is far below it.'],
     ['Now each number may move by **anything** from −k to k. What’s the answer?', ['Still try every border', 'max(0, largest − smallest − 2k)', 'Always 0'], 1, 'The two ends move toward each other as far as they can, and all the others fit in between.']],
   practice: [[908, 'Smallest Range I', 'smallest-range-i', 'Easy'], [1509, 'Minimum Difference Between Largest and Smallest Value in Three Moves', 'minimum-difference-between-largest-and-smallest-value-in-three-moves', 'Medium'], [2567, 'Minimum Score by Changing Two Elements', 'minimum-score-by-changing-two-elements', 'Medium'], [2616, 'Minimize the Maximum Difference of Pairs', 'minimize-the-maximum-difference-of-pairs', 'Medium']],
 },
@@ -392,7 +392,7 @@ const LESSONS = [
     const view = (i = -1, j = -1) => row(A, { label: 'The grades', max: 46, cls: k => k === i ? 'now' : k === j ? 'a' : '' }) + towers(S, { label: 'The candies', unit: 24, room: 3, cls: k => k === i ? 'now' : k === j ? 'a' : 'hit' });
     add('init', 'Everyone gets **one** candy. That’s the minimum.', view(), '');
     for (let i = 1; i < 6; i++) { const up = A[i] > A[i - 1]; if (up) S[i] = S[i - 1] + 1; add('left', up ? `${A[i]} is better than the **left** neighbor with ${A[i - 1]}. So one more than there: **${S[i]}**.` : `${A[i]} isn’t better than the left neighbor with ${A[i - 1]}. Nothing to do.`, view(i, i - 1), '', i === 1 ? { g: 1 } : {}); }
-    for (let i = 4; i >= 0; i--) { const up = A[i] > A[i + 1], o = S[i]; if (up) S[i] = Math.max(o, S[i + 1] + 1); add('right', up ? `Now from the right. ${A[i]} is better than the **right** neighbor with ${A[i + 1]}, so at least ${S[i + 1] + 1}. ${S[i] > o ? `There were only ${o}: **raise it to ${S[i]}**.` : `There are already ${o}, so that’s enough.`}` : `${A[i]} isn’t better than the right neighbor with ${A[i + 1]}. Nothing to do.`, view(i, i + 1), '', i === 4 ? { g: 1 } : {}); }
+    for (let i = 4; i >= 0; i--) { const up = A[i] > A[i + 1], o = S[i]; if (up) S[i] = Math.max(o, S[i + 1] + 1); add('right', up ? `Now from the right. ${A[i]} is better than the **right** neighbor with ${A[i + 1]}, so at least ${S[i + 1] + 1}. ${S[i] > o ? `There ${o === 1 ? "was" : "were"} only ${o}: **raise it to ${S[i]}**.` : `There are already ${o}, so that’s enough.`}` : `${A[i]} isn’t better than the right neighbor with ${A[i + 1]}. Nothing to do.`, view(i, i + 1), '', i === 4 ? { g: 1 } : {}); }
     const t = S.reduce((a, b) => a + b); add('done', `${S.join(' + ')} = **${t}** candies. 🎉`, view() + facts({ Candies: t }), '', { win: 1, g: 1 });
     return t;
   }, expect: 10,
@@ -408,7 +408,7 @@ const LESSONS = [
     'And if it’s even, halving at once is always better than adding 1 twice and halving later: that costs three steps, and the other way only two. So the choice has **disappeared**. If there are many ways from the front, look if there’s only one from the back.'],
   take: 'Halve it whenever you can.', safe: 'Plus 1, plus 1, halve gives the same as halve, plus 1, and costs one step more.', fail: 'If you may also divide by other numbers. Then use BFS.', cost: 'O(log target).',
   problem: 'In each step, you may double the number or subtract 1. How many steps do you need from the start to the target? Here: from 3 to 13.',
-  trap: 'As soon as you’re **not above** the start any more, only + 1 helps. So add the whole rest at once.',
+  trap: 'As soon as you’re **not above** the start anymore, only + 1 helps. So add the whole rest at once.',
   code: `def brokenCalc(startValue, target):
     steps = 0¤init
     while target > startValue:
@@ -428,7 +428,7 @@ const LESSONS = [
     return s;
   }, expect: 6,
   quiz: [['From 0 to 10, with “plus 1” and “double”. How many steps do you need?', ['10', '5', '7'], 1, 'Backward: 10, 5, 4, 2, 1, 0. For odd numbers, there’s only − 1.'],
-    ['When is it worth looking at a problem from the **back**?', ['When the end has fewer choices', 'When the numbers are very large', 'Whenever there’s a loop in the code'], 0, 'If the end tells you what the last step was, you don’t have to guess any more.']],
+    ['When is it worth looking at a problem from the **back**?', ['When the end has fewer choices', 'When the numbers are very large', 'Whenever there’s a loop in the code'], 0, 'If the end tells you what the last step was, you don’t have to guess anymore.']],
   practice: [[2139, 'Minimum Moves to Reach Target Score', 'minimum-moves-to-reach-target-score', 'Medium'], [1558, 'Minimum Numbers of Function Calls to Make Target Array', 'minimum-numbers-of-function-calls-to-make-target-array', 'Medium'], [936, 'Stamping The Sequence', 'stamping-the-sequence', 'Hard'], [780, 'Reaching Points', 'reaching-points', 'Hard']],
 },
 {
@@ -468,7 +468,7 @@ const LESSONS = [
     'So you walk along and do what you have to do. At the end, the last two numbers decide if it was possible. Look for a place in your problem where there’s **only one possibility**: a corner, an edge, the smallest number. Begin there.'],
   take: 'The first 0 from the left, and flip from there.', safe: 'All the moves further left are already decided. So only this one can change it.', fail: 'If the row is a circle. Then there’s no first one.', cost: 'O(n).',
   problem: 'In one move, you flip three neighbors: 0 becomes 1, and 1 becomes 0. How many moves do you need until all are 1? If it’s impossible, return −1. Here: `[0, 1, 1, 1, 0, 0]`.',
-  trap: 'The last two places can’t begin a move any more. So **check them** at the end.',
+  trap: 'The last two places can’t begin a move anymore. So **check them** at the end.',
   code: `def minOperations(nums):
     moves = 0¤init
     for i in range(len(nums) - 2):
@@ -651,7 +651,7 @@ const LESSONS = [
     const v = (a, b) => lab('At the top: how much each bit is worth') + view(a, b);
     add('first', 'Three binary numbers. The first bit is worth **8**, more than the other three together.', v(), '');
     G[0] = G[0].map(x => 1 - x); add('first', 'Row 1 begins with 0, so **flip it**. The other two already begin with 1.', v(0), '', { g: 1 });
-    t = 24; add('first', 'Three leading ones: 3 · 8 = **24**. We don’t touch them any more.', v(-1, 0), '', { g: 1 });
+    t = 24; add('first', 'Three leading ones: 3 · 8 = **24**. We don’t touch them anymore.', v(-1, 0), '', { g: 1 });
     for (let c = 1; c < 4; c++) { const o = G.map(r => r[c]).reduce((a, b) => a + b), f = 3 - o > o; if (f) G = G.map(r => r.map((x, k) => k === c ? 1 - x : x)); const b = Math.max(o, 3 - o); t += b * V[c]; add('column', `Column ${c + 1} has ${s1(o, 'one')}${f ? `, and that’s less than half. **Flip it**: now it has ${b}` : '. That’s more than half, so **leave it**'}. That gives ${b} · ${V[c]} = ${b * V[c]}.`, v(-1, c), '', { g: 1 }); }
     add('done', `The largest sum is **${t}**. 🎉`, v(), '', { win: 1 });
     return t;

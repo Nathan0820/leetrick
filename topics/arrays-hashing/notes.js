@@ -19,7 +19,7 @@ const NOTES = {
   'both-ends': [8, 'Largest from the left, smallest from the right', 'cut where max on the left ≤ min on the right', '🪞', 'I read this page from both ends. We met at the comma.'],
   'seats': [3, 'The numbers, looking for their seats', 'x sits at index x − 1', '💺', 'Brother Seven sat in my chair again. Swap!'],
   'voting': [17, 'The two candidates, and their votes', 'a survivor is a suspect: count again!', '🗳️', 'We voted on silence. The debate was very loud.'],
-  'three-zones': [10, 'Three zones and one unknown stretch', 'after a swap with high, don’t move i yet', '🚩', 'Red, white, blue. I sorted the flag, and now I want a country.'],
+  'three-zones': [10, 'Three zones and one unknown stretch', 'after a swap on the right, don’t move i yet', '🚩', 'Red, white, blue. I sorted the flag, and now I want a country.'],
   'next-order': [2, 'The tail that only goes down', 'find the dip, swap, reverse the tail', '🔄', 'Change as little as possible: my motto since the year 780.'],
   'two-in-one': [12, 'The board, old and new in each cell', 'old state in bit 0, new state in bit 1', '🧫', 'Vellum is costly, so I wrote two books on one page.'],
   'swap-delete': [17, 'The array, and the map of addresses', 'fill the hole with the last one', '🎲', 'The last one in line got my seat. Nobody shuffled along.'],

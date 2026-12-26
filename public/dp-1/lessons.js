@@ -119,7 +119,7 @@ const LESSONS = [
 {
   id: 'swapped-or-not', emoji: '🔀', name: 'Swapped or not', group: 'Find the right state',
   signal: 'A choice at each place, and neighbors must fit', lc: [801, 'Minimum Swaps To Make Sequences Increasing', 'minimum-swaps-to-make-sequences-increasing', 'Hard'],
-  idea: ['At each place, you can do one of two things: swap, or leave it. That’s 2ⁿ plans in total. But whether place i is fine depends only on its **neighbor** i − 1. What happened further back doesn’t matter any more.',
+  idea: ['At each place, you can do one of two things: swap, or leave it. That’s 2ⁿ plans in total. But whether place i is fine depends only on its **neighbor** i − 1. What happened further back doesn’t matter anymore.',
     'So for each place, keep two numbers: the smallest number of swaps if this place is **left alone**, and the smallest number if it’s **swapped**. For the next place, you look at both of them.',
     'There are only four combinations: old or swapped on the left, and old or swapped on the right. Check which ones **fit together**, and take the cheapest. This pattern is everywhere: paint houses, turn dominoes, or flip cards.'],
   state: 'The fewest swaps up to i, if i is left alone, or if it’s swapped.', step: 'From each choice on the left to each one that fits.', why: 'The next place only wants to know which two numbers stand here.', cost: 'O(n), with two numbers.',
@@ -243,7 +243,7 @@ const LESSONS = [
     return P[10];
   }, expect: 9,
   quiz: [['A taxi drives from 1 to n, and each passenger wants to go from a to b. What’s the index of the DP?', ['The number of the passenger', 'The money earned so far', 'The place on the street'], 2, 'At each place, look at who gets out here, and go back to where they got in.'],
-    ['The days go up to 10⁹, but there are only 100 trips. What now?', ['Use the trips as the index, with binary search', 'Make a list with 10⁹ prices, and hope for the best', 'It isn’t possible with DP any more'], 0, 'That’s the trick from the Binary Search chapter: look up the last trip before the ticket began.']],
+    ['The days go up to 10⁹, but there are only 100 trips. What now?', ['Use the trips as the index, with binary search', 'Make a list with 10⁹ prices, and hope for the best', 'It isn’t possible with DP anymore'], 0, 'That’s the trick from the Binary Search chapter: look up the last trip before the ticket began.']],
   practice: [[2008, 'Maximum Earnings From Taxi', 'maximum-earnings-from-taxi', 'Medium'], [1235, 'Maximum Profit in Job Scheduling', 'maximum-profit-in-job-scheduling', 'Hard'], [2830, 'Maximize the Profit as the Salesman', 'maximize-the-profit-as-the-salesman', 'Medium'], [1326, 'Minimum Number of Taps to Open to Water a Garden', 'minimum-number-of-taps-to-open-to-water-a-garden', 'Hard']],
 },
 {
@@ -332,7 +332,7 @@ const LESSONS = [
   run(add) {
     const A = [2, 4, -3, 5], L = [null, null, null, null, 0];
     const view = (i = -1, k = 0) => row([...A.map(num), 'end'], { label: 'The stones, and what the player takes', max: 52, cls: x => i >= 0 && x >= i && x < i + k ? 'now' : '' }) + line(L, 'The best lead for whoever has the turn', { cur: i, from: k ? [i + k] : [], max: 52 });
-    add('init', 'No stones left: nobody can get ahead any more. The lead is **0**.', view(4), '');
+    add('init', 'No stones left: nobody can get ahead anymore. The lead is **0**.', view(4), '');
     for (let i = 3; i >= 0; i--) { let p = 0, b = -Infinity, w = 0; const T = []; for (let j = i; j < Math.min(i + 3, 4); j++) { p += A[j]; const v = p - L[j + 1]; T.push(`${j - i + 1}: ${num(p)} − ${L[j + 1] < 0 ? `(${num(L[j + 1])})` : L[j + 1]} = ${num(v)}`); if (v > b) { b = v; w = j - i + 1; } } L[i] = b; add('take', `From place ${i}. Take how many? → ${T.join('; ')}. The best lead is **${num(b)}**, with **${s1(w, 'stone')}**.`, view(i, w), '', { g: 1 }); }
     add('done', `Alice can get **${L[0]}** points more than Bob: take 2 and 4, and leave −3 and 5 for Bob. 🎉`, view() + facts({ Winner: 'Alice' }), '', { win: 1 });
     return 'Alice';
@@ -364,7 +364,7 @@ const LESSONS = [
     const m = t => panel('🪙', t ? `The ways to ${t}` : 'The ways', chips(t ? L[t].map(x => [x]) : [], 'Only one: take nothing'));
     add('init', 'The sum 0 can be made in **1** way: take nothing at all.', view(0), m());
     for (let t = 1; t <= 4; t++) { W[t] = 0; L[t] = []; const f = N.filter(x => x <= t).map(x => { W[t] += W[t - x]; L[t].push(...L[t - x].map(s => s ? `${s}+${x}` : `${x}`)); return t - x; }); add('add', `Sum **${t}**. ${f.length > 1 ? `The last number is ${list(N.slice(0, f.length)).replace(' and ', ' or ')}` : 'The last number is 1'}: ${f.map(x => W[x]).join(' + ')}${f.length > 1 ? ` = **${W[t]}**` : ''}.`, view(t, f), m(t), { g: 1 }); }
-    add('add', 'And if we **swap the loops**? Then it’s only 4: 1+1+1+1, 1+1+2, 2+2 and 1+3. The order doesn’t count any more.', view(-1, [], 1), m(4), { g: 1 });
+    add('add', 'And if we **swap the loops**? Then it’s only 4: 1+1+1+1, 1+1+2, 2+2 and 1+3. The order doesn’t count anymore.', view(-1, [], 1), m(4), { g: 1 });
     add('done', `The order counts here, so it’s **${W[4]}** ways. 🎉`, view() + facts({ Ways: W[4] }), m(4), { win: 1 });
     return W[4];
   }, expect: 7,
@@ -407,7 +407,7 @@ const LESSONS = [
 {
   id: 'the-ragged-edge', emoji: '🧩', name: 'The ragged edge', group: 'Count without mistakes',
   signal: 'Tiles that don’t end in a straight line', lc: [790, 'Domino and Tromino Tiling', 'domino-and-tromino-tiling', 'Medium'],
-  idea: ['In how many ways can you fill a 2 × n board with dominoes? That’s Fibonacci. But now there are also pieces that look like an **L**. After an L, the edge isn’t straight any more, and one cell sticks out. So the old formula breaks.',
+  idea: ['In how many ways can you fill a 2 × n board with dominoes? That’s Fibonacci. But now there are also pieces that look like an **L**. After an L, the edge isn’t straight anymore, and one cell sticks out. So the old formula breaks.',
     'Don’t try to find one clever formula. Give the ragged edge its **own number**: in how many ways can you fill i columns, plus one single cell of the next one? Now there are two kinds of edges, straight and ragged.',
     'For each edge, ask only one question: what was the **last piece**? That gives you a few small pictures, and you add them up. If something doesn’t fit into your states, it isn’t a mistake. It’s a state that you’re still missing.'],
   state: 'The number of ways to a straight edge, and to a ragged one.', step: 'Which piece was the last one?', why: 'Every way has exactly one last piece, and only these few pictures are possible.', cost: 'O(n).',
@@ -470,7 +470,7 @@ const LESSONS = [
     const t = Math.max(...S), r = S.reduce((a, s, i) => a + (s === t ? C[i] : 0), 0); add('done', `The best length is ${t}, and there are **${r}** ways: 1, 4, 5, 6 and 1, 3, 5, 6. 🎉`, view(-1, [], t) + facts({ 'Longest ones': r }), '', { win: 1 });
     return r;
   }, expect: 2,
-  quiz: [['A place has the length 4 in 3 ways. Now you find a way of length 5 with the count 2. What do you write down?', ['5 and 2', '5 and 5', '4 and 5'], 0, 'Longer: the old ways don’t count any more.'],
+  quiz: [['A place has the length 4 in 3 ways. Now you find a way of length 5 with the count 2. What do you write down?', ['5 and 2', '5 and 5', '4 and 5'], 0, 'Longer: the old ways don’t count anymore.'],
     ['All the numbers are equal, like `[2, 2, 2]`. What’s the answer?', ['1', '3', '0'], 1, 'The best length is 1, and each of the three numbers is one.']],
   practice: [[300, 'Longest Increasing Subsequence', 'longest-increasing-subsequence', 'Medium'], [1301, 'Number of Paths with Max Score', 'number-of-paths-with-max-score', 'Hard'], [2370, 'Longest Ideal Subsequence', 'longest-ideal-subsequence', 'Medium'], [2407, 'Longest Increasing Subsequence II', 'longest-increasing-subsequence-ii', 'Hard']],
 },
@@ -544,7 +544,7 @@ const LESSONS = [
   idea: ['The usual subsequence DP has two loops: for each number, look at **all the earlier ones**. That’s O(n²), and with 100,000 numbers, it’s far too slow. But do you really need to look at all of them?',
     'Here the difference is fixed. If x is 5 and the difference is −2, then the number before it must be **exactly 7**. Nobody else is interesting. So don’t search. Ask directly!',
     'Use a dictionary, and the key isn’t the place, but the **value**: how long is the best subsequence that ends with 7? The newest answer for a value is always the best one, so you can simply write over it. Whenever you know what you’re looking for, a dictionary replaces the inner loop.'],
-  state: 'The longest one that ends with the value x.', step: 'Ask for x − difference, and add 1.', why: 'There’s only one value that may come before x.', cost: 'O(n).',
+  state: 'The longest one that ends with the value `num`.', step: 'Ask for `num − difference`, and add 1.', why: 'There’s only one value that may come before `num`.', cost: 'O(n).',
   problem: 'Find the longest subsequence in which the difference is always the same. Here: `[7, 1, 5, 8, 3, 5, 1]`, and the difference is −2.',
   trap: '**Subtract** the difference. With −2, the number before 5 is 5 − (−2) = 7.',
   code: `def longestSubsequence(arr, difference):
@@ -555,7 +555,7 @@ const LESSONS = [
   run(add) {
     const A = [7, 1, 5, 8, 3, 5, 1], B = {}, V = A.map(() => null);
     const view = i => row(A, { label: 'The numbers', max: 44, cls: k => k === i ? 'now' : k < i ? 'dim' : '' }) + line(V, 'The longest one that ends here', { cur: i, max: 44 }), m = (x, y) => panel('📒', 'The longest one for each last value', chips(Object.entries(B).map(([k, v]) => [k, v, +k === x ? 'got' : +k === y ? 'top' : ''])));
-    add('init', 'An empty dictionary. The number before x must always be **x + 2**.', view(-1), m());
+    add('init', 'An empty dictionary. The number before each one must always be **2 larger**.', view(-1), m());
     A.forEach((x, i) => { const o = B[x + 2], w = B[x]; B[x] = V[i] = (o || 0) + 1; add('ask', `The **${x}**. Is there a ${x + 2}? ${o ? `Yes, with the length ${o}. So it’s ${o} + 1 = **${B[x]}**.` : 'No. So a new one begins, with the length **1**.'}${w ? ` The old value for ${x} was ${w}, and we write over it.` : ''}`, view(i), m(x, x + 2), { g: 1 }); });
     const r = Math.max(...Object.values(B)); add('done', `The longest one has **${r}** numbers: 7, 5, 3, 1. 🎉`, view(-1) + facts({ Longest: r }), m(), { win: 1 });
     return r;
@@ -735,11 +735,11 @@ const LESSONS = [
     const view = (i = -1, sm = [], ok) => row(N, { label: 'n, digit by digit', max: 56, cls: k => k === i ? 'now' : k < i ? 'a' : '' }) + row(D, { label: 'Our digits', max: 56, cls: k => sm.includes(D[k]) ? 'hit' : i >= 0 && D[k] === N[i] ? 'a' : i >= 0 ? 'dim' : '' }) + lab('Free places behind it') + row(range(1, 2).map(k => i >= 0 && k <= 2 - i ? '3 ways' : ''), { max: 84, cls: k => i >= 0 && k < 2 - i ? 'hit' : 'ghost' }) + facts({ 'Counted so far': t || '0' });
     add('short', 'We count the numbers up to **352** that we can write with 1, 3 and 5.', view(), '');
     t = 12; add('short', 'All **shorter** numbers are small enough: 3 with one digit, and 3 · 3 = 9 with two. That’s 12.', view(), '', { g: 1 });
-    for (let i = 0; i < 3; i++) { const sm = D.filter(d => d < N[i]), f = 3 ** (2 - i), eq = D.includes(N[i]); t += sm.length * f; add('free', `Place ${i + 1}: n has a **${N[i]}**. Smaller ${sm.length > 1 ? `are ${list(sm)}` : `is only ${sm[0]}`}, and ${2 - i ? `the ${2 - i > 1 ? 'two places' : 'place'} behind ${2 - i > 1 ? 'are' : 'is'} free: ${sm.length} · ${f} = **${sm.length * f}** more` : `nothing comes behind it: **${sm.length}** more`}.`, view(i, sm), '', { g: 1 }); add('stop', eq ? `We also have the ${N[i]} itself. So stay **equal**, and go on to the next place.` : `But we don’t have a **${N[i]}** ourselves. So we can’t stay equal, and we’re done.`, view(i), ''); }
+    for (let i = 0; i < 3; i++) { const sm = D.filter(d => d < N[i]), f = 3 ** (2 - i), eq = D.includes(N[i]); t += sm.length * f; add('free', `Place ${i + 1}: n has a **${N[i]}**. ${sm.length > 1 ? `${list(sm)} are smaller` : `Only ${sm[0]} is smaller`}, and ${2 - i ? `the ${2 - i > 1 ? 'two places' : 'place'} behind ${2 - i > 1 ? 'are' : 'is'} free: ${sm.length} · ${f} = **${sm.length * f}** more` : `nothing comes behind it: **${sm.length}** more`}.`, view(i, sm), '', { g: 1 }); add('stop', eq ? `We also have the ${N[i]} itself. So stay **equal**, and go on to the next place.` : `But we don’t have a **${N[i]}** ourselves. So we can’t stay equal, and we’re done.`, view(i), ''); }
     add('done', `**${t}** numbers, from 1 to 351. 🎉`, view().replace('Counted so far', 'Numbers'), '', { win: 1 });
     return t;
   }, expect: 28,
-  quiz: [['How many numbers **between** 100 and 352 is that? How do you count from a to b?', ['Begin the loop at a, and end it at b', 'f(b) − f(a − 1)', 'f(b − a)'], 1, 'Everything up to b, minus everything below a. The same trick as with prefix sums.'],
+  quiz: [['Now you want only the numbers **from a to b**. If f(n) counts up to n, what’s the answer?', ['Begin the loop at a, and end it at b', 'f(b) − f(a − 1)', 'f(b − a)'], 1, 'Everything up to b, minus everything below a. The same trick as with prefix sums.'],
     ['Now each digit may be used **only once**. What else do you have to remember?', ['Which digits have already been used', 'The sum of all the digits', 'The number with its digits turned around'], 0, 'One bit for each digit. That’s Count Special Integers.']],
   practice: [[600, 'Non-negative Integers without Consecutive Ones', 'non-negative-integers-without-consecutive-ones', 'Hard'], [2376, 'Count Special Integers', 'count-special-integers', 'Hard'], [1012, 'Numbers With Repeated Digits', 'numbers-with-repeated-digits', 'Hard'], [2719, 'Count of Integers', 'count-of-integers', 'Hard']],
 },
