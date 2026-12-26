@@ -78,7 +78,7 @@
 191 | n ≤ 2,147,483,647 | = The number is large, but it has at most 31 bits. So there are at most 31 steps.
 198 | n ≤ 100 houses | n | Trying every choice ~ 2ⁿ
 199 | n ≤ 100 nodes | n
-200 | m, n ≤ 300 rows and columns | m · n
+200 | m, n ≤ 300 rows and columns | m · n | Exploring the whole island again from every cell ~ m² · n²
 202 | n ≤ 2,147,483,647 | = The number has at most 10 digits, so the next one is at most 730. After that, there are only 730 numbers that you can meet, and a circle must come soon.
 206 | n ≤ 5,000 nodes | n
 207 | n ≤ 2,000 courses, e ≤ 5,000 rules | n + e | Trying every order ~ n!

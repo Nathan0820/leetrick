@@ -79,7 +79,7 @@
 191 | Look at all the bits, one after the other. | That’s at most 31 steps, so it’s fast enough. But you also stop at every 0.
 198 | For each house, try both: take it, or skip it. | From each house, the best result for the rest of the street is always the same. But you calculate it again each time.
 199 | = The last node of a floor can be anywhere, so you have to look at every node once. That’s all this solution does.
-200 | = You have to look at every cell, and this solution does hardly anything else. The only danger is to count the same island twice.
+200 | From each land cell, explore its whole island. Count it only if no earlier cell belongs to it. | You explore a large island again from every single one of its cells.
 202 | Write down every number that you meet, and stop when one of them comes back. | That’s fast, because after the first step, no number is larger than 730. But you need memory, and it also works without any.
 206 | Put all the values on a stack, and build a new list from it. | That’s just as fast. But you need memory for all the nodes, although you only have to turn the arrows around.
 207 | Try every order of the courses until one of them works. | Most orders are already wrong at the first course, because it needs another one.

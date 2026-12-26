@@ -119,8 +119,12 @@ for (const { id, n, code, cost, nc } of codes) { if (!nc) continue;
 }
 // mock.txt: what the interviewer asks about 45 of the problems.
 const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d+\n)/).slice(1).map(part => {
-  const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--t>+--=') throw Error('mock.txt: ' + n);
-  return { n: +n, id, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(5, 8).map(l => l.slice(2)), why: get('=')[0] };
+  const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--sxxt>+--=') throw Error('mock.txt: ' + n);
+  // The simple way: how it works, what it wastes, two ideas that don't work, and what it costs next to two wrong costs.
+  const lim = LIMIT[n], [way, waste] = SIMPLE[n], v = STEPS.read(lim.t), said = get('s')[0], costs = said.startsWith('= ') ? said.slice(2).split(' | ') : said.split(' | ').map(c => { const y = STEPS.count(c, v); return `O(${c}): ${y >= 1e300 ? '' : 'up to '}${STEPS.say(y < 1000 ? y : +y.toPrecision(2))} steps, so ${STEPS.fits(y) ? 'fast enough' : y < 2e8 ? 'risky' : 'too slow'}`; });
+  if (!waste || costs.length !== 3 || get('x').some(l => l.split(' ~ ').length !== 2) || lim.w && said.split(' | ')[0] !== lim.w[1]) throw Error('mock.txt, the simple way: ' + n);
+  const easy = { way, waste, no: get('x').map(l => l.split(' ~ ')).map(([a, b]) => [a + '.', b]), costs: costs.map(c => c.split(': ')[0]), cost: costs[0], lim: lim.t, ...costs[0].endsWith('fast enough') && { fine: 1 } };
+  return { n: +n, id, easy, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(8, 11).map(l => l.slice(2)), why: get('=')[0] };
 });
 fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'recall.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
 fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst REST = ${JSON.stringify(Object.fromEntries(Object.entries(texts).filter(([id]) => !questions.some(q => q.id === id)).map(([id, T]) => [id, { id, trick: T.trick, lc: T.lc }])))};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\nconst IDEAS = ${JSON.stringify(ideas)};\nconst SNIPS = ${JSON.stringify(snips)};\n`);
