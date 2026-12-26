@@ -1,0 +1,138 @@
+## 20
+def isValid(s):
+    i = 0
+    while i + 1 < len(s):
+        if s[i] + s[i + 1] in ('()', '[]', '{}'):¤look!
+            s = s[:i] + s[i + 2:]
+            i = 0¤again
+        else:
+            i += 1
+    return s == ''
+---
+@ row(s or [''], now=[i, i + 1]) && facts({'Looks': N.look})
+look ?s[i] + s[i + 1] in ('()', '[]', '{}')? A pair! | “{s[i]}” and “{s[i + 1]}” stand side by side. Take them out. @@ row(s, hit=[i, i + 1]) && facts({'Looks': N.look})
+look Not a pair | “{s[i]}” and “{s[i + 1]}” don’t belong together. Go on.
+again ?s? Begin again at the front | {len(s)} brackets are left. You start from the front again, although you’ve just seen these brackets. @@ row(s) && facts({'Looks': N.look})
+again Nothing is left | Every bracket found its partner. @@ row(['']) && facts({'Looks': N.look})
+end Nothing is left | So the text is valid. But you looked at the brackets at the front again and again. @@ row(top.s or ['']) && facts({'Looks': N.look})
+## 155
+class MinStack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, val):
+        self.items.append(val)¤push
+
+    def pop(self):
+        self.items.pop()¤pop
+
+    def top(self):
+        return self.items[-1]
+
+    def getMin(self):
+        best = self.items[0]
+        for i in range(len(self.items)):
+            if self.items[i] < best:¤look!
+                best = self.items[i]
+        return best
+---
+@ row(self.items or [''], now=i, label='The stack, with its top on the right') && facts({'Call': op, 'Smallest': best, 'Looks': N.look})
+push Put it on top | The {val} goes on top. That’s quick. @@ row([*self.items, val], now=len(self.items), label='The stack, with its top on the right') && facts({'Call': op, 'Looks': N.look})
+pop Take the top away | The {self.items[-1]} goes away. That’s quick, too. @@ row(self.items, bad=len(self.items) - 1, label='The stack, with its top on the right') && facts({'Call': op, 'Looks': N.look})
+look ?self.items[i] < best? A smaller one | {self.items[i]} is smaller than {best}. Remember it.
+look Look for the minimum | {self.items[i]} isn’t smaller than {best}. Go on.
+end Every minimum is a search | For each getMin, you look at the whole stack again, even if it has hardly changed. @@ row(self.items, hit=self.items.index(min(self.items)), label='The stack, with its top on the right') && facts({'Looks': N.look})
+## 150
+def evalRPN(tokens):
+    line = list(tokens)
+    while len(line) > 1:
+        i = 0
+        while line[i] not in ('+', '-', '*', '/'):¤look!
+            i += 1
+        a, b = int(line[i - 2]), int(line[i - 1])
+        if line[i] == '+': value = a + b
+        if line[i] == '-': value = a - b
+        if line[i] == '*': value = a * b
+        if line[i] == '/': value = int(a / b)
+        line[i - 2:i + 1] = [value]¤put
+    return int(line[0])
+---
+@ row(line, now=i, ptr={'i': i}) && facts({'Looks': N.look})
+look ?line[i] in ('+', '-', '*', '/')? An operator | Here’s the first “{T(line[i]).strip('"').replace('-', '−')}”. It needs the two numbers before it.
+look Only a number | {line[i]} isn’t an operator. Go on.
+!put Calculate it | {a} {line[i].replace('-', '−').replace('*', '·')} {b} = **{T(value)}**. This result takes the place of all three. Then you begin again at the front. @@ row(line, hit=i, a=[i - 2, i - 1]) && facts({'Looks': N.look})
+end Only the result is left | {N.look} looks for {len(tokens)} parts, because you always started at the front. @@ row(line, hit=0) && facts({'Looks': N.look})
+## 22
+from itertools import product
+
+def generateParenthesis(n):
+    found = []
+    for text in product('()', repeat=2 * n):
+        depth = lowest = 0
+        for c in text:
+            depth += 1 if c == '(' else -1
+            lowest = min(lowest, depth)
+        if depth == 0 and lowest == 0:¤check!
+            found.append(''.join(text))
+    return found
+---
+@ row(text, bad=next((i for i in range(len(text)) if text[:i + 1].count(')') > text[:i + 1].count('(')), None)) && facts({'Texts': N.check}) && chips('Found', found)
+!check ?depth == 0 and lowest == 0? A valid one | Every bracket has its partner. Write it down. @@ row(text, hit=range(len(text))) && facts({'Texts': N.check}) && chips('Found', [*found, ''.join(text)])
+check ?text[0] == ')'? Wrong from the start | It begins with “)”, so nothing can save it. But you wrote it to the end, and checked it.
+check ?lowest < 0? Closed too early | At the red place, there’s a “)” without a partner.
+check Not all are closed | {text.count('(')} open, and {text.count(')')} closed. That doesn’t fit.
+end All the texts are checked | You checked {N.check} texts, and only {len(found)} of them are valid. @@ chips('Found', found, hit=range(len(found))) && facts({'Texts': N.check})
+## 739
+def dailyTemperatures(temperatures):
+    wait = [0] * len(temperatures)
+    for i in range(len(temperatures)):
+        for j in range(i + 1, len(temperatures)):
+            if temperatures[j] > temperatures[i]:¤look!
+                wait[i] = j - i
+                break
+    return wait
+---
+@ row(temperatures, now=i, a=j, ptr={'i': i, 'j': j}, label='Temperatures') && row(wait, hit=range(i), label='How long do you wait?') && facts({'Looks': N.look})
+look ?temperatures[j] > temperatures[i]? Warmer! | {temperatures[j]} is warmer than {temperatures[i]}. So on day {i}, you wait **{P(j - i, 'day')}**. @@ row(temperatures, now=i, hit=j, ptr={'i': i, 'j': j}, label='Temperatures') && row([*wait[:i], j - i, *wait[i + 1:]], hit=range(i + 1), label='How long do you wait?') && facts({'Looks': N.look})
+look Not warmer | {temperatures[j]} isn’t warmer than {temperatures[i]}. {'Look at the next day.' if j + 1 < len(temperatures) else 'And there are no more days.'}
+end Every day is done | {N.look} looks for {len(temperatures)} days. In a long, cold winter, every day would walk over all the cold days again. @@ row(temperatures, label='Temperatures') && row(wait, hit=range(len(wait)), label='How long do you wait?') && facts({'Looks': N.look})
+## 853
+def carFleet(target, position, speed):
+    fleets = 0
+    for i in range(len(position)):
+        leads = True
+        for j in range(len(position)):
+            if position[j] > position[i]:
+                mine = (target - position[i]) / speed[i]
+                other = (target - position[j]) / speed[j]
+                if mine <= other:¤cmp!
+                    leads = False
+        if leads:¤lead
+            fleets += 1
+    return fleets
+---
+@ row(position, now=i, a=j if position[j] > position[i] else None, label='Where the cars start') && row([(target - p) / s for p, s in zip(position, speed)], now=i, a=j if position[j] > position[i] else None, label=f'Hours to the goal at {target}') && facts({'Comparisons': N.cmp, 'Fleets': fleets})
+cmp ?mine <= other? It catches up | The car at {position[i]} needs {P(plain(mine), 'hour')}, and the one in front needs {P(plain(other), 'hour')}. So it ends up behind this one.
+cmp It stays behind | The car at {position[i]} needs {P(plain(mine), 'hour')}. The one in front only needs {P(plain(other), 'hour')}, so it’s gone long before.
+!lead ?leads? This car leads a fleet | It never catches up with anybody in front of it. So that’s **a new fleet**. @@ row(position, hit=i, label='Where the cars start') && row([(target - p) / s for p, s in zip(position, speed)], hit=i, label=f'Hours to the goal at {target}') && facts({'Comparisons': N.cmp, 'Fleets': fleets + 1})
+lead It doesn’t lead | It drives behind another car, so it isn’t a new fleet. @@ row(position, dim=i, label='Where the cars start') && row([(target - p) / s for p, s in zip(position, speed)], dim=i, label=f'Hours to the goal at {target}') && facts({'Comparisons': N.cmp, 'Fleets': fleets})
+end All the cars are checked | You compared each car with all the ones in front of it, although one of them would be enough. @@ row(position, label='Where the cars start') && row([(target - p) / s for p, s in zip(position, speed)], label=f'Hours to the goal at {target}') && facts({'Comparisons': N.cmp})
+## 84
+def largestRectangleArea(heights):
+    n, best = len(heights), 0
+    for i in range(n):
+        left = right = i
+        while left > 0 and heights[left - 1] >= heights[i]:
+            left -= 1¤left!
+        while right + 1 < n and heights[right + 1] >= heights[i]:
+            right += 1¤right
+        area = heights[i] * (right - left + 1)
+        best = max(best, area)¤bar
+    return best
+---
+@ hills(heights, now=i, a=range(left, right + 1), unit=16) && facts({'Best': best, 'Steps to the side': N.left + N.right})
+left Go to the left | The bar on the left has {heights[left - 1]}, so it isn’t lower than {heights[i]}. The rectangle grows. @@ hills(heights, now=i, a=range(left - 1, right + 1), unit=16) && facts({'Best': best, 'Steps to the side': N.left + N.right})
+right Go to the right | The bar on the right has {heights[right + 1]}, so it isn’t lower than {heights[i]}. The rectangle grows. @@ hills(heights, now=i, a=range(left, right + 2), unit=16) && facts({'Best': best, 'Steps to the side': N.left + N.right})
+!bar ?area > best? A new best rectangle | It’s {heights[i]} high and {right - left + 1} wide: **{area}**. @@ hills(heights, hit=range(left, right + 1), unit=16) && facts({'Best': area, 'Steps to the side': N.left + N.right})
+bar It can’t grow any more | It’s {heights[i]} high and {right - left + 1} wide: **{area}**. The best one has {best}.
+end Every bar is done | The largest rectangle has {best}. If all the bars are high, each one walks over all the others. @@ hills(heights, unit=16, hit=next(range(a, b + 1) for a in range(len(heights)) for b in range(a, len(heights)) if min(heights[a:b + 1]) * (b - a + 1) == best)) && facts({'Steps to the side': N.left + N.right})

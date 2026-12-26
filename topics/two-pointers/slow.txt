@@ -1,0 +1,75 @@
+## 125
+def isPalindrome(s):
+    clean = ''
+    for i in range(len(s)):
+        if s[i].isalnum():¤look!
+            clean += s[i].lower()
+    mirror = clean[::-1]¤turn
+    return clean == mirror¤cmp
+---
+@ row(s, now=i, label='The text', max=38) && row(clean or [''], label='Only letters and digits', max=38)
+look ?s[i].isalnum()? Keep it | “{s[i]}” is a letter, so “{s[i].lower()}” goes into the new text.
+look Throw it out | {'A space' if s[i] == ' ' else f'“{s[i]}”'} isn’t a letter or a digit.
+turn Turn it around | Now make a third text: the same letters, but from back to front. @@ row(s, label='The text', max=38) && row(clean, label='Only letters and digits', max=38)
+cmp Compare both texts | Is “{clean}” the same as “{mirror}”? @@ row(clean, now=range(len(clean)), label='Only letters and digits', max=38) && row(mirror, a=range(len(clean)), label='From back to front', max=38)
+end The same text | So it’s a palindrome. That’s fast, but you needed two more texts in the memory. @@ row(clean, hit=range(len(clean)), label='Only letters and digits', max=38) && row(mirror, hit=range(len(clean)), label='From back to front', max=38)
+## 167
+def twoSum(numbers, target):
+    for i in range(len(numbers)):
+        for j in range(i + 1, len(numbers)):
+            if numbers[i] + numbers[j] == target:¤cmp!
+                return [i + 1, j + 1]
+---
+@ row(numbers, now=i, a=j, names=range(1, len(numbers) + 1), ptr={'i': i, 'j': j}) && facts({'Sum': numbers[i] + numbers[j], 'Target': target, 'Pairs': N.cmp})
+!cmp ?numbers[i] + numbers[j] == target? That’s the pair | {numbers[i]} + {numbers[j]} = **{target}**. That’s what you need!
+cmp ?numbers[i] + numbers[j] > target? Too much already | {numbers[i]} + {numbers[j]} = **{numbers[i] + numbers[j]}**, and you need {target}. {'The list is sorted, so the next partners are even larger. But this code tries them anyway.' if j + 1 < len(numbers) else 'So begin again with the next number.'}
+cmp Try a pair | {numbers[i]} + {numbers[j]} = **{numbers[i] + numbers[j]}**, but you need {target}. {'The next partner, please.' if j + 1 < len(numbers) else f'That was the largest partner for {numbers[i]}, so begin again with the next number.'}
+end+ Found it | You tried {P(N.cmp, 'pair')} for {len(numbers)} numbers, and you never used that the list is sorted.
+## 15
+def threeSum(nums):
+    found = []
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            for k in range(j + 1, len(nums)):
+                if nums[i] + nums[j] + nums[k] == 0:¤cmp!
+                    three = sorted([nums[i], nums[j], nums[k]])
+                    if three not in found:¤new
+                        found.append(three)
+    return found
+---
+@ row(nums, now=i, a=j, nb=k, ptr={'i': i, 'j': j, 'k': k}) && facts({'Sum': nums[i] + nums[j] + nums[k], 'Triples tried': N.cmp}) && chips('Found', [L(x) for x in found])
+cmp Try three numbers | {T(nums[i])} + {T(nums[j])} + {T(nums[k])} = **{T(nums[i] + nums[j] + nums[k])}**{'. That’s it!' if nums[i] + nums[j] + nums[k] == 0 else '. You need 0.'}
+!new ?three not in found? A new triple | The sum is 0, and you don’t have this triple yet. Write it down.
+!new The same triple again | The sum is 0, but you’ve already found these three numbers. You can’t write them down twice.
+end All the triples are tried | {N.cmp} triples for {len(nums)} numbers. With twice as many numbers, it’s about ten times as much work. @@ chips('Found', [L(x) for x in found], hit=range(len(found)))
+## 11
+def maxArea(height):
+    best = 0
+    for i in range(len(height)):
+        for j in range(i + 1, len(height)):
+            water = min(height[i], height[j]) * (j - i)
+            best = max(best, water)¤cmp!
+    return best
+---
+@ hills(height, now=i, a=j, ptr={'i': i, 'j': j}, unit=13) && facts({'Water': water, 'Best': max(best, water), 'Pairs': N.cmp})
+!cmp ?water > best? A new best pair | The lower wall is {min(height[i], height[j])}, and the walls are {j - i} apart: {min(height[i], height[j])} · {j - i} = **{water}**. That’s the best one so far.
+cmp Less water | The lower wall is {min(height[i], height[j])}, and the walls are {j - i} apart: {min(height[i], height[j])} · {j - i} = **{water}**. The best pair has {best}.
+end All the pairs are tried | {N.cmp} pairs for {len(height)} walls. With twice as many walls, it’s about four times as much work. @@ hills(height, hit=next([a, b] for a in range(len(height)) for b in range(a, len(height)) if min(height[a], height[b]) * (b - a) == best), unit=13) && facts({'Pairs': N.cmp})
+## 42
+def trap(height):
+    water = 0
+    for i in range(len(height)):
+        left = right = height[i]
+        for j in range(i):
+            left = max(left, height[j])¤left!
+        for j in range(i + 1, len(height)):
+            right = max(right, height[j])¤right
+        water += min(left, right) - height[i]¤add
+    return water
+---
+@ hills(height, now=i, a=j, ptr={'i': i, 'j': j}, unit=18, water=[min(max(height[:x + 1]), max(height[x:])) - height[x] if x < i else 0 for x in range(len(height))]) && facts({'Highest left': left, 'Highest right': right, 'Water': water, 'Looks': N.left + N.right})
+left Look to the left | How high is the highest bar on the left? This one is {height[j]}, so it’s **{max(left, height[j])}** so far.
+right Look to the right | How high is the highest bar on the right? This one is {height[j]}, so it’s **{max(right, height[j])}** so far.
+!add ?min(left, right) > height[i]? Water stays here | The lower side is {min(left, right)} high, and this bar is {height[i]}. So **{min(left, right) - height[i]}** water stays here. @@ hills(height, now=i, unit=18, water=[min(max(height[:x + 1]), max(height[x:])) - height[x] if x <= i else 0 for x in range(len(height))]) && facts({'Highest left': left, 'Highest right': right, 'Water': water + min(left, right) - height[i], 'Looks': N.left + N.right})
+!add No water here | On one side, nothing is higher than this bar. So no water stays here. @@ hills(height, now=i, unit=18, water=[min(max(height[:x + 1]), max(height[x:])) - height[x] if x <= i else 0 for x in range(len(height))]) && facts({'Highest left': left, 'Highest right': right, 'Water': water, 'Looks': N.left + N.right})
+end All the water | {water} in total. But for {len(height)} bars, you looked {N.left + N.right} times, mostly at the same bars. @@ hills(height, unit=18, water=[min(max(height[:x + 1]), max(height[x:])) - height[x] for x in range(len(height))]) && facts({'Looks': N.left + N.right})

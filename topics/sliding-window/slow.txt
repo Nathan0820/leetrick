@@ -1,0 +1,100 @@
+## 121
+def maxProfit(prices):
+    best = 0
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            best = max(best, prices[j] - prices[i])¤cmp!
+    return best
+---
+@ row(prices, now=i, a=j, ptr={'buy': i, 'sell': j}) && facts({'Profit': prices[j] - prices[i], 'Best': max(best, prices[j] - prices[i]), 'Pairs': N.cmp})
+!cmp ?prices[j] - prices[i] > best? A new best profit | Buy for {prices[i]}, and sell for {prices[j]}. That’s **{prices[j] - prices[i]}**, the best so far.
+cmp ?prices[j] < prices[i]? You’d lose money | Buy for {prices[i]}, and sell for {prices[j]}? No, thanks.
+cmp Not better | Buy for {prices[i]}, and sell for {prices[j]}. That’s {prices[j] - prices[i]}, and the best is {best}.
+end All the pairs are tried | {N.cmp} pairs for {len(prices)} days. With twice as many days, it’s about four times as much work. @@ row(prices, hit=next([a, b] for a in range(len(prices)) for b in range(a, len(prices)) if prices[b] - prices[a] == best)) && facts({'Pairs': N.cmp})
+## 3
+def lengthOfLongestSubstring(s):
+    best = 0
+    for i in range(len(s)):
+        seen = set()
+        for j in range(i, len(s)):
+            if s[j] in seen:¤look!
+                break
+            seen.add(s[j])
+            best = max(best, j - i + 1)
+    return best
+---
+@ row(s, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Length': j - i + (s[j] not in seen), 'Best': max(best, j - i + (s[j] not in seen)), 'Letters read': N.look})
+look ?s[j] in seen? That one is there twice | “{s[j]}” is already in this piece, so this piece ends here. Begin again **one letter further**. @@ row(s, bad=[s.index(s[j], i), j], a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Length': j - i, 'Best': best, 'Letters read': N.look})
+!look ?j - i + 1 > best? A new best piece | “{s[j]}” is new, so the piece has **{P(j - i + 1, 'letter')}** now.
+look A new letter | “{s[j]}” is new, so the piece has {P(j - i + 1, 'letter')}. The best one has {best}.
+end Every start is tried | You read {N.look} letters, although the text only has {len(s)}. @@ row(s, hit=next(range(a, a + best) for a in range(len(s)) if len(set(s[a:a + best])) == best)) && facts({'Letters read': N.look})
+## 424
+def characterReplacement(s, k):
+    best = 0
+    for i in range(len(s)):
+        counts = {}
+        for j in range(i, len(s)):
+            counts[s[j]] = counts.get(s[j], 0) + 1
+            change = j - i + 1 - max(counts.values())
+            if change > k:¤look!
+                break
+            best = max(best, j - i + 1)
+    return best
+---
+@ row(s, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && chips('In this piece', [[c, f'{x}×'] for c, x in counts.items()]) && facts({'To change': change, 'Allowed': k, 'Best': max(best, j - i + 1) if change <= k else best, 'Letters read': N.look})
+look ?change > k? Too many changes | You’d have to change {P(change, 'letter')}, but only {k} is allowed. Begin again **one letter further**. @@ row(s, bad=j, a=range(i, j), ptr={'i': i, 'j': j}) && chips('In this piece', [[c, f'{x}×'] for c, x in counts.items()]) && facts({'To change': change, 'Allowed': k, 'Best': best, 'Letters read': N.look})
+!look ?j - i + 1 > best? A new best piece | **{P(j - i + 1, 'letter')}**, and you’d have to change {change or 'none'} of them. That’s allowed.
+look That’s allowed | {P(j - i + 1, 'letter')}, and you’d have to change {change or 'none'} of them. The best piece has {best}.
+end Every start is tried | You counted {N.look} letters, although the text only has {len(s)}. @@ row(s, hit=next(range(a, a + best) for a in range(len(s)) if best - max(map(s[a:a + best].count, s)) <= k)) && facts({'Letters read': N.look})
+## 567
+from collections import Counter
+
+def checkInclusion(s1, s2):
+    need = Counter(s1)
+    for i in range(len(s2) - len(s1) + 1):
+        have = Counter(s2[i:i + len(s1)])
+        if have == need:¤look!
+            return True
+    return False
+---
+@ row(s2, a=range(i, i + len(s1)), frame=[i, i + len(s1) - 1]) && chips('You need', [[c, f'{x}×'] for c, x in need.items()]) && chips('In this window', [[c, f'{x}×'] for c, x in have.items()]) && facts({'Letters counted': N.look * len(s1)})
+!look ?have == need? The same letters | This window has exactly the letters that you need!
+look Count this window | “{s2[i:i + len(s1)]}” doesn’t have the right letters. Move on by one, and count **all of them** again.
+end+ Found one | You counted {N.look * len(s1)} letters. If the first word had 1,000 letters, you’d count 1,000 of them for each window.
+## 76
+from collections import Counter
+
+def minWindow(s, t):
+    best = ''
+    for i in range(len(s)):
+        need, missing = Counter(t), len(t)
+        for j in range(i, len(s)):
+            if need[s[j]] > 0:¤look!
+                missing -= 1
+            need[s[j]] -= 1
+            if missing == 0:
+                if not best or j - i + 1 < len(best):¤full
+                    best = s[i:j + 1]
+                break
+    return best
+---
+@ row(s, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Missing': missing - (need[s[j]] > 0), 'Best': best or 'none', 'Letters read': N.look})
+look ?need[s[j]] > 0? You need this one | “{s[j]}” is one of the letters that you need. {'Now nothing is missing!' if missing == 1 else P(missing - 1, 'letter') + (' is' if missing == 2 else ' are') + ' still missing.'}
+look You don’t need it | “{s[j]}” doesn’t help. {P(missing, 'letter')} {'is' if missing == 1 else 'are'} still missing.
+!full ?not best or j - i + 1 < len(best)? A new best window | Everything is inside: “{s[i:j + 1]}” with **{j - i + 1} letters**. Now begin again one letter further. @@ row(s, hit=range(i, j + 1), ptr={'i': i, 'j': j}) && facts({'Missing': 0, 'Best': s[i:j + 1], 'Letters read': N.look})
+full Not shorter | Everything is inside, but “{s[i:j + 1]}” isn’t shorter than “{best}”. @@ row(s, a=range(i, j + 1), ptr={'i': i, 'j': j}) && facts({'Missing': 0, 'Best': best, 'Letters read': N.look})
+end Every start is tried | You read {N.look} letters, although the text only has {len(s)}. @@ row(s, hit=range(s.index(best), s.index(best) + len(best))) && facts({'Letters read': N.look})
+## 239
+def maxSlidingWindow(nums, k):
+    out = []
+    for i in range(len(nums) - k + 1):
+        best = nums[i]
+        for j in range(i, i + k):
+            best = max(best, nums[j])¤look!
+        out.append(best)¤write
+    return out
+---
+@ row(nums, now=j, a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', out) && facts({'Largest here': max(best, nums[j]), 'Looks': N.look})
+look Look at each number | This is {T(nums[j])}. The largest one in this window is **{T(max(best, nums[j]))}** so far.
+!write Write it down | The largest one is **{T(best)}**. The next window has {k - 1} of these numbers again, but you’ll read them all once more. @@ row(nums, hit=nums.index(best, i), a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', [*out, best]) && facts({'Looks': N.look})
+end Every window is done | {N.look} looks for {len(nums)} numbers. With a window of 1,000 numbers, it’s 1,000 looks for each step. @@ row(nums) && chips('The largest ones', out, hit=range(len(out))) && facts({'Looks': N.look})

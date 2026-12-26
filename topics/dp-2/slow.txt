@@ -1,0 +1,221 @@
+## 62
+def uniquePaths(m, n):
+    def ways(r, c):
+        if r == m or c == n:¤ask!
+            return 0
+        if r == m - 1 and c == n - 1:
+            return 1¤goal
+        return ways(r + 1, c) + ways(r, c + 1)
+
+    return ways(0, 0)
+---
+@ draw_grid([['🏁' if (y, x) == (top.m - 1, top.n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(top.n)] for y in range(top.m)], now=[(r, c)], bad=[(y, x) for y in range(top.m) for x in range(top.n) if times('ways', y, x) > 1 and (y, x) != (top.m - 1, top.n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
+ask ?r == m or c == n? Over the edge | There’s no cell here, so go back.
+ask ?r == m - 1 and c == n - 1? -
+ask ?times('ways', r, c) > 1? Here again | You’ve already counted all the ways from this cell. That’s time number **{times('ways', r, c)}**.
+ask A new cell | How many ways lead to the goal from here? First go down, and later go right.
+!goal At the goal | That’s way number **{N.goal}**. @@ draw_grid([['🏁' if (y, x) == (m - 1, n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(n)] for y in range(m)], hit=[(r, c)], bad=[(y, x) for y in range(m) for x in range(n) if times('ways', y, x) > 1 and (y, x) != (m - 1, n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
+end All the ways are walked | You asked {N.ask} questions for a grid with {m * n} cells. @@ draw_grid([['🏁' if (y, x) == (m - 1, n - 1) else f"{times('ways', y, x)}×" for x in range(n)] for y in range(m)], bad=[(y, x) for y in range(m) for x in range(n) if times('ways', y, x) > 1 and (y, x) != (m - 1, n - 1)], label='How often you’ve been in each cell') && facts({'Questions': N.ask})
+## 1143
+def longestCommonSubsequence(text1, text2):
+    def longest(i, j):
+        if i == len(text1):¤ask!
+            return 0
+        best = longest(i + 1, j)
+        place = text2.find(text1[i], j)
+        if place >= 0:
+            best = max(best, 1 + longest(i + 1, place + 1))
+        return best
+
+    return longest(0, 0)
+---
+case: "abcd", "acd"
+@ row(top.text1, now=i, dim=range(i), names=True, label='The first text') && row(top.text2, dim=range(j), names=True, label='What’s left of the second text') && facts({'Questions': N.ask}) && asks('longest', 'How often you ask: places in both texts')
+ask ?i == len(text1)? The end | The first text is over. Go back, and try the other choice.
+ask ?times('longest', i, j) > 1? The same question again | You’ve already compared “{text1[i:]}” with “{text2[j:] or 'nothing'}”. That’s time number **{times('longest', i, j)}**.
+ask ?text2.find(text1[i], j) >= 0? Leave it out, or use it? | “{text1[i]}” is also in the rest of the second text. First leave it out, and later use it.
+ask You can’t use it | “{text1[i]}” isn’t in the rest of the second text.
+end Every choice is tried | {N.ask} questions for texts with {len(text1)} and {len(text2)} letters. Each new letter can double them. @@ row(text1, hit=[0, 2, 3], label='The first text') && row(text2, hit=[0, 1, 2], label='The second text') && facts({'Questions': N.ask})
+## 309
+def maxProfit(prices):
+    def best(day, has):
+        if day >= len(prices):¤ask!
+            return 0
+        wait = best(day + 1, has)
+        if has:
+            return max(wait, prices[day] + best(day + 2, False))
+        return max(wait, best(day + 1, True) - prices[day])
+
+    return best(0, False)
+---
+case: [1, 2, 3, 0]
+@ row(top.prices, now=day if day < len(top.prices) else None, dim=range(day), names=True, label='The prices') && facts({'You have': 'a stock' if has else 'nothing', 'Questions': N.ask}) && asks('best', 'How often you ask: day, and do you have a stock?')
+ask ?day >= len(prices)? The days are over | {'You still have a stock, so that’s not a good plan.' if has else 'Go back, and try another plan.'}
+ask ?times('best', day, has) > 1? The same evening again | Day {day}, and you have {'a stock' if has else 'nothing'}. You’ve already been here. That’s time number **{times('best', day, has)}**.
+ask ?has? Wait, or sell for {prices[day]}? | Try **both**. After a sale, you have to rest for one day.
+ask Wait, or buy for {prices[day]}? | Try **both**, one after the other.
+end Every plan is tried | {N.ask} questions for {len(prices)} days. But on each day, there are only two situations: with a stock, or without one. @@ row(prices, names=True, label='The prices') && facts({'Questions': N.ask}) && asks('best', 'How often you ask: day, and do you have a stock?')
+## 518 wrong
+def change(amount, coins):
+    def ways(rest):
+        if rest == 0:¤ask!
+            return 1
+        count = 0
+        for coin in coins:
+            if coin <= rest:
+                count += ways(rest - coin)
+        return count
+
+    return ways(amount)
+---
+case: 4, [1, 2]
+@ row(top.coins, label='The coins') && facts({'Left to pay': rest, 'Questions': N.ask}) && asks('ways')
+ask ?rest == 0? Paid! | That’s one more way. Go back, and try the other coins. @@ row(top.coins, hit=range(len(top.coins)), label='The coins') && facts({'Left to pay': rest, 'Questions': N.ask}) && asks('ways')
+ask ?times('ways', rest) > 1? {rest} is left again | In how many ways can you pay {rest}? You’ve already counted that. That’s time number **{times('ways', rest)}**.
+ask {rest} is left to pay | Try every coin that fits, one after the other.
+end That’s too many! | It says 5, but there are only **3 ways**. 1 + 1 + 2, 1 + 2 + 1 and 2 + 1 + 1 are the same coins, but this code counts them three times. @@ chips('What it counted', ['1 + 1 + 1 + 1', '1 + 1 + 2', '1 + 2 + 1', '2 + 1 + 1', '2 + 2'], bad=[2, 3], hit=[0, 1, 4]) && facts({'Questions': N.ask})
+## 494
+def findTargetSumWays(nums, target):
+    def ways(i, total):
+        if i == len(nums):
+            return 1 if total == target else 0¤last
+        plus = ways(i + 1, total + nums[i])¤ask!
+        minus = ways(i + 1, total - nums[i])
+        return plus + minus
+
+    return ways(0, 0)
+---
+@ row(top.nums, now=i, dim=range(i), names=True) && facts({'Sum': total, 'Target': top.target, 'Questions': N.ask + N.last}) && asks('ways', 'How often you ask: place, and the sum so far')
+ask ?times('ways', i, total) > 1? The same question again | You’re at place {i} with the sum {T(total)}. You’ve already been here. That’s time number **{times('ways', i, total)}**.
+ask Plus or minus {nums[i]}? | The sum is {T(total)} so far. Try **both**, first plus and later minus.
+!last ?total == target? That’s the target | The sum is {T(total)}. That’s one way. @@ row(top.nums, hit=range(len(nums)), names=True) && facts({'Sum': total, 'Target': target, 'Questions': N.ask + N.last}) && asks('ways', 'How often you ask: place, and the sum so far')
+last The end | The sum is {T(total)}, but you need {target}. Go back, and change a sign.
+end Every sign is tried | {2 ** len(nums)} ways for {len(nums)} numbers. Each new number doubles them. @@ row(nums, names=True) && facts({'Questions': N.ask + N.last}) && asks('ways', 'How often you ask: place, and the sum so far')
+## 97
+def isInterleave(s1, s2, s3):
+    def fits(i, j):
+        if i + j == len(s3):¤ask!
+            return True
+        if i < len(s1) and s1[i] == s3[i + j] and fits(i + 1, j):
+            return True
+        return j < len(s2) and s2[j] == s3[i + j] and fits(i, j + 1)
+
+    return len(s1) + len(s2) == len(s3) and fits(0, 0)
+---
+case: "aab", "aac", "aaaabb"
+@ row(top.s1, now=i if i < len(top.s1) else None, dim=range(i), label='The first text') && row(top.s2, a=j if j < len(top.s2) else None, dim=range(j), label='The second text') && row(top.s3, hit=range(i + j), label='The text to build') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: letters used from each text')
+ask ?times('fits', i, j) > 1? The same situation again | {P(i, 'letter')} from the first text, and {j} from the second one. You’ve already been here. That’s time number **{times('fits', i, j)}**.
+ask ?i < len(s1) and j < len(s2) and s1[i] == s2[j] == s3[i + j]? Both of them fit | You need “{s3[i + j]}”, and both texts have it. So try **both**, one after the other.
+ask ?i < len(s1) and s1[i] == s3[i + j]? Only the first one fits | You need “{s3[i + j]}”. Take it from the first text.
+ask ?j < len(s2) and s2[j] == s3[i + j]? Only the second one fits | You need “{s3[i + j]}”. Take it from the second text.
+ask Nobody fits | You need “{s3[i + j]}”, but no text has it now. Go back, and try the other way.
+end It doesn’t work | You asked {N.ask} questions, and many of them more than once. If more letters are the same, that explodes. @@ row(s1, label='The first text') && row(s2, label='The second text') && row(s3, label='The text to build') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: letters used from each text')
+## 329
+def longestIncreasingPath(matrix):
+    high = {(r, c): x for r, row in enumerate(matrix)
+            for c, x in enumerate(row)}
+
+    def climb(r, c):
+        best = 1¤ask!
+        near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
+        for x in near:
+            if high.get(x, -1) > high[r, c]:
+                best = max(best, 1 + climb(*x))
+        return best
+
+    return max(climb(r, c) for r, c in high)
+---
+@ draw_grid(top.matrix, now=[(r, c)], a=[(y, x) for y, x in open_calls('climb')], label='The path that you’re on') && draw_grid([[f"{times('climb', y, x)}×" if times('climb', y, x) else '' for x in range(len(top.matrix[0]))] for y in range(len(top.matrix))], bad=[(y, x) for y in range(len(top.matrix)) for x in range(len(top.matrix[0])) if times('climb', y, x) > 1], label='How often you’ve been there') && facts({'Questions': N.ask})
+ask ?times('climb', r, c) > 1? The {high[r, c]} again | You already know the longest way up from this cell. But you walk it again. That’s time number **{times('climb', r, c)}**.
+ask ?deep('climb') == 1? Start at this {high[r, c]} | Walk to every neighbor that’s larger.
+ask Climb to the {high[r, c]} | It’s larger than the cell before it. How far can you get from here?
+end Every start is tried | {N.ask} questions for {len(high)} cells. In a large grid with many ways up, that explodes. @@ draw_grid(matrix, hit=[(2, 1), (2, 0), (1, 0), (0, 0)], label='The longest path') && facts({'Questions': N.ask})
+## 115
+def numDistinct(s, t):
+    def count(i, j):
+        if j == len(t):¤ask!
+            return 1
+        if i == len(s):
+            return 0
+        total = count(i + 1, j)
+        if s[i] == t[j]:
+            total += count(i + 1, j + 1)
+        return total
+
+    return count(0, 0)
+---
+case: "abbc", "abc"
+@ row(top.s, now=i if i < len(top.s) else None, dim=range(i), names=True, label='The long text') && row(top.t, hit=range(j), a=j if j < len(top.t) else None, names=True, label='The word that you want') && facts({'Questions': N.ask}) && asks('count', 'How often you ask: places in both texts')
+ask ?j == len(t)? The word is complete | That’s **one more way** to get “{t}”.
+ask ?i == len(s)? The end | The long text is over, but you still need “{t[j:]}”. Go back.
+ask ?times('count', i, j) > 1? The same question again | How often is “{t[j:]}” in “{s[i:]}”? You’ve already counted that. That’s time number **{times('count', i, j)}**.
+ask ?s[i] == t[j]? Leave it out, or use it? | “{s[i]}” is the letter that you need. First leave it out, and later use it.
+ask You can only leave it out | You need “{t[j]}”, but this is “{s[i]}”.
+end Every choice is tried | {N.ask} questions for {len(s)} letters. In the worst case, each new letter doubles them. @@ row(s, label='The long text') && row(t, hit=range(len(t)), label='The word that you want') && facts({'Questions': N.ask}) && asks('count', 'How often you ask: places in both texts')
+## 72
+def minDistance(word1, word2):
+    def change(i, j):
+        if i == len(word1):¤ask!
+            return len(word2) - j
+        if j == len(word2):
+            return len(word1) - i
+        if word1[i] == word2[j]:
+            return change(i + 1, j + 1)
+        return 1 + min(change(i + 1, j + 1), change(i + 1, j),
+                       change(i, j + 1))
+
+    return change(0, 0)
+---
+case: "cat", "cut"
+@ row(top.word1, now=i if i < len(top.word1) else None, dim=range(i), names=True, label='From this word') && row(top.word2, a=j if j < len(top.word2) else None, dim=range(j), names=True, label='to this one') && facts({'Questions': N.ask}) && asks('change', 'How often you ask: places in both words')
+ask ?i == len(word1) and j == len(word2)? Both words are over | There’s nothing left to change.
+ask ?i == len(word1)? The first word is over | You still need {P(len(word2) - j, 'letter')}, so insert {'it' if len(word2) - j == 1 else 'them'}.
+ask ?j == len(word2)? The second word is over | {P(len(word1) - i, 'letter')} too many, so delete {'it' if len(word1) - i == 1 else 'them'}.
+ask ?times('change', i, j) > 1? The same question again | How do you get from “{word1[i:]}” to “{word2[j:]}”? You’ve already found that out. That’s time number **{times('change', i, j)}**.
+ask ?word1[i] == word2[j]? The same letter | Both words have “{word1[i]}” here, so there’s nothing to change.
+ask Three choices | “{word1[i]}” isn’t “{word2[j]}”. Replace it, delete it, or insert the other one. Try **all three**.
+end Every change is tried | {N.ask} questions for words with {len(word1)} letters. If the letters don’t fit, each place makes it about three times as many. @@ row(word1, bad=1, label='From this word') && row(word2, hit=1, label='to this one') && facts({'Questions': N.ask}) && asks('change', 'How often you ask: places in both words')
+## 312
+def maxCoins(nums):
+    def best(balls):
+        most = 0¤ask!
+        for i in range(len(balls)):
+            left = balls[i - 1] if i > 0 else 1
+            right = balls[i + 1] if i + 1 < len(balls) else 1
+            coins = left * balls[i] * right
+            most = max(most, coins + best(balls[:i] + balls[i + 1:]))¤pop
+        return most
+
+    return best(nums)
+---
+@ row(balls or [''], now=i, label='The balloons') && facts({'Questions': N.ask}) && asks('best')
+ask ?not balls? Nothing is left | That was the last balloon. Go back, and try another order.
+ask ?times('best', balls) > 1? {T(balls)} is left again | You’ve already found the best order for these. That’s time number **{times('best', balls)}**.
+ask {P(len(balls), 'balloon')} left | Which one do you burst first? Try **all of them**, one after the other.
+pop Burst the {balls[i]} | {left} · {balls[i]} · {right} = **{coins}** coins. Then go on with the rest. @@ row(balls, bad=i, a=[k for k in (i - 1, i + 1) if 0 <= k < len(balls)], label='The balloons') && facts({'Coins': coins, 'Questions': N.ask}) && asks('best')
+end Every order is tried | Three balloons have 6 orders. Twenty balloons have more than two quintillion. @@ row(nums, label='The balloons') && facts({'Questions': N.ask}) && asks('best')
+## 10
+def isMatch(s, p):
+    def fits(i, j):
+        if j == len(p):¤ask!
+            return i == len(s)
+        if p[j + 1:j + 2] == '*':
+            while True:
+                if fits(i, j + 2):¤star
+                    return True
+                if i == len(s) or p[j] not in (s[i], '.'):
+                    return False
+                i += 1
+        same = i < len(s) and p[j] in (s[i], '.')
+        return same and fits(i + 1, j + 1)
+
+    return fits(0, 0)
+---
+case: "aaa", "a*a*b"
+@ row(top.s, now=i if i < len(top.s) else None, dim=range(i), names=True, label='The text') && row(top.p, a=j if j < len(top.p) else None, dim=range(j), names=True, label='The pattern') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: places in text and pattern')
+ask ?j + 1 < len(p) and p[j + 1] == '*'? -
+ask ?times('fits', i, j) > 1? The same question again | Does “{p[j:]}” fit “{s[i:] or 'nothing'}”? You’ve already found that out. That’s time number **{times('fits', i, j)}**.
+ask ?i < len(s)? One letter against one letter | “{p[j]}” against “{s[i]}”: {'that fits.' if p[j] in (s[i], '.') else 'that doesn’t fit, so go back.'}
+ask The text is over | But the pattern still wants “{p[j:]}”. Go back.
+!star How many times “{p[j]}”? | Let this star take one letter more each time. {f'Now “{s[i:]}” is left of the text.' if i < len(s) else 'Now nothing is left of the text.'} Does the rest of the pattern fit now? @@ row(top.s, now=i if i < len(top.s) else None, dim=range(i), names=True, label='The text') && row(top.p, a=[j, j + 1], dim=range(j), names=True, label='The pattern') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: places in text and pattern')
+end It doesn’t fit | There’s no “b”. But both stars tried every number of letters, so you asked {N.ask} questions. @@ row(s, label='The text') && row(p, bad=4, label='The pattern') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: places in text and pattern')

@@ -1,0 +1,123 @@
+## 48
+def rotate(matrix):
+    n = len(matrix)
+    new = [[''] * n for row in matrix]
+    for r in range(n):
+        for c in range(n):
+            new[c][n - 1 - r] = matrix[r][c]¤put!
+    matrix[:] = new¤copy
+---
+@ draw_grid(matrix, now=[(r, c)], label='The old grid') && draw_grid([[matrix[r][c] if (y, x) == (c, n - 1 - r) else v for x, v in enumerate(row)] for y, row in enumerate(new)], hit=[(c, n - 1 - r)], label='The new grid')
+put ?c == 0? Row {r} becomes a column | Row {r} turns into column {n - 1 - r}. Begin with the {matrix[r][c]}.
+put The {matrix[r][c]} goes to row {c} | It was in column {c}, so now it’s in row {c}.
+copy Copy everything back | The new grid is ready, so replace the old one with it. @@ draw_grid(new, now=[(r, c) for r in range(n) for c in range(n)], label='The new grid')
+end It’s turned | That’s fast. But you needed a second grid, and the problem wants you to turn the grid itself. @@ draw_grid(matrix, hit=[(r, c) for r in range(n) for c in range(n)])
+## 54
+def spiralOrder(matrix):
+    rows, cols = len(matrix), len(matrix[0])
+    seen, out = set(), []
+    r, c, down, right = 0, 0, 0, 1
+    while len(out) < rows * cols:
+        out.append(matrix[r][c])¤take!
+        seen.add((r, c))¤mark
+        y, x = r + down, c + right
+        inside = 0 <= y < rows and 0 <= x < cols
+        if not inside or (y, x) in seen:
+            down, right = right, -down¤turn
+        r, c = r + down, c + right
+    return out
+---
+@ draw_grid(matrix, now=[(r, c)], dim=seen) && chips('The spiral', [*out, matrix[r][c]], now=len(out)) && facts({'Marks': len(seen)})
+mark -
+take Take the {matrix[r][c]} | Write it down, and mark the cell, so you never walk over it again.
+turn ?len(out) == rows * cols? -
+!turn Turn right | {'The next cell is already marked.' if (y, x) in seen else 'The grid is over here.'} @@ draw_grid(matrix, now=[(r, c)], dim=seen) && chips('The spiral', out) && facts({'Marks': len(seen)})
+end Every cell is visited | That’s fast. But you needed a mark for each of the {rows * cols} cells. @@ draw_grid(matrix, dim=seen) && chips('The spiral', out, hit=range(len(out))) && facts({'Marks': len(seen)})
+## 73
+def setZeroes(matrix):
+    rows, cols = len(matrix), len(matrix[0])
+    copy = [row[:] for row in matrix]
+    for r in range(rows):
+        for c in range(cols):
+            if matrix[r][c] == 0:¤look!
+                for x in range(cols):
+                    copy[r][x] = 0
+                for y in range(rows):
+                    copy[y][c] = 0
+    matrix[:] = copy¤copy
+---
+@ draw_grid(matrix, now=[(r, c)], label='The grid') && draw_grid(copy, label='The copy')
+!look ?matrix[r][c] == 0? A 0 | Clear row {r} and column {c}, but **only in the copy**. Otherwise, you’d find new zeros that weren’t there before. @@ draw_grid(matrix, hit=[(r, c)], label='The grid') && draw_grid([[0 if y == r or x == c else v for x, v in enumerate(row)] for y, row in enumerate(copy)], now=[(y, x) for y in range(rows) for x in range(cols) if y == r or x == c], label='The copy')
+look No 0 | This is the {matrix[r][c]}, so go on.
+copy Copy everything back | Now replace the grid with the copy. @@ draw_grid(copy, now=[(r, c) for r in range(rows) for c in range(cols)], label='The copy')
+end That’s right | But you needed a second grid, and some cells were cleared more than once. @@ draw_grid(matrix, hit=[(r, c) for r in range(rows) for c in range(cols) if matrix[r][c] == 0])
+## 202
+def isHappy(n):
+    seen = []
+    while n not in seen:¤look
+        seen.append(n)
+        n = sum(int(d) ** 2 for d in str(n))¤next!
+    return n == 1
+---
+case: 2
+@ chips('Written down', seen) && facts({'The number': n})
+look ?n in seen? The {n} comes back | You’ve already had it. So from now on, everything repeats. @@ chips('Written down', seen, bad=seen.index(n)) && facts({'The number': n})
+look -
+next Square the digits, and add them up | {' + '.join(f'{d}²' for d in str(n))} = **{sum(int(d) ** 2 for d in str(n))}** @@ chips('Written down', seen, now=len(seen) - 1) && facts({'The number': n, 'The next one': sum(int(d) ** 2 for d in str(n))})
+end It never gets to 1 | So {seen[0]} isn’t happy. That’s fast, but you had to write down {len(seen)} numbers. It also works without any notes! @@ chips('Written down', seen, bad=range(seen.index(n), len(seen))) && facts({'Numbers': len(seen)})
+## 66
+def plusOne(digits):
+    text = ''.join(map(str, digits))¤join
+    n = int(text) + 1¤plus!
+    return [int(d) for d in str(n)]¤split
+---
+join Stick the digits together | They become one text. @@ row(digits, now=range(len(digits)))
+plus Add 1 | Read the text as a number, and add 1: {text} + 1 = **{int(text) + 1}**. @@ chips('The number', [text], now=0)
+split Cut it into digits again | Every digit gets its own place. @@ chips('The number', [n], now=0)
+end That works in Python | But in most languages, a number with 100 digits doesn’t fit anywhere. That’s why the digits are in a list. @@ row(r, hit=range(len(r)))
+## 50
+def myPow(x, n):
+    result = 1
+    for i in range(abs(n)):
+        result *= x¤mul!
+    return result if n >= 0 else 1 / result
+---
+@ chips('The result', [f'{result:,}', f'{result * x:,}'], now=1) && facts({'Multiplications': N.mul})
+mul Multiply by {x} | {result:,} · {x} = **{result * x:,}**. That’s {x} to the power of {i + 1}.
+end {N.mul} multiplications | You had 3⁴ after 4 steps. 3⁴ · 3⁴ would be 3⁸ in **one** step, but you always went on by a single {x}. @@ chips('The result', [f'{result:,}'], hit=0) && facts({'Multiplications': N.mul})
+## 43
+def multiply(num1, num2):
+    a, b = int(num1), int(num2)¤make
+    product = a * b¤mul!
+    return str(product)¤back
+---
+make Turn both texts into numbers | “{num1}” becomes {int(num1)}, and “{num2}” becomes {int(num2)}. @@ chips('Two texts', [num1, num2], now=[0, 1])
+mul Multiply them | {a} · {b} = **{a * b:,}** @@ chips('Two numbers', [a, b], now=[0, 1])
+back Turn it back into a text | That’s the answer, as a text again. @@ chips('One number', [product], now=0)
+end Right, but it isn’t allowed | The problem says: don’t turn the whole texts into numbers. And in most languages, a number with 200 digits doesn’t fit anywhere. @@ chips('The result', [r], bad=0)
+## 2013
+class DetectSquares:
+    def __init__(self):
+        self.points = []
+
+    def add(self, point):
+        self.points.append(point)¤add
+
+    def count(self, point):
+        x, y = point
+        squares = 0
+        for a in self.points:
+            for b in self.points:
+                above = a[0] == x and b[1] == y
+                if above and abs(a[1] - y) == abs(b[0] - x) > 0:¤look!
+                    squares += self.points.count([b[0], a[1]])
+        return squares
+---
+case: "add 1 3", "add 3 3", "add 3 1", "count 1 1", "add 3 3", "count 1 1"
+@ draw_grid([['●' if [k, 3 - h] in self.points else '' for k in range(4)] for h in range(4)], a=[(3 - p[1], p[0]) for p in (a, b) if p], now=[(3 - y, x)], label='The points') && facts({'Call': op, 'Pairs': N.look, 'Squares': squares})
+add ?point in self.points? The same point again | There’s already a point at {L(point)}. Now it counts twice. @@ draw_grid([['●' if [k, 3 - h] in self.points else '' for k in range(4)] for h in range(4)], now=[(3 - point[1], point[0])], label='The points') && facts({'Call': op, 'Pairs': N.look})
+add A new point | It goes into the list. @@ draw_grid([['●' if [k, 3 - h] in [*self.points, point] else '' for k in range(4)] for h in range(4)], now=[(3 - point[1], point[0])], label='The points') && facts({'Call': op, 'Pairs': N.look})
+!look ?a[0] == x and b[1] == y and abs(a[1] - y) == abs(b[0] - x) > 0? This pair fits | One point is above yours, and the other one is beside it, just as far away. The last corner is there {P(self.points.count([b[0], a[1]]), 'time')}. @@ draw_grid([['●' if [k, 3 - h] in self.points else '' for k in range(4)] for h in range(4)], hit=[(3 - a[1], a[0]), (3 - b[1], b[0]), (3 - a[1], b[0])], now=[(3 - y, x)], label='The points') && facts({'Call': op, 'Pairs': N.look, 'Squares': squares + self.points.count([b[0], a[1]])})
+look ?a == b? Twice the same place | That’s not a square.
+look Not a square | {T(a)} and {T(b)} don’t make a square with your point at {T(point)}.
+end Every pair is tried | {N.look} pairs for only 2 questions. With 1,000 points, it’s a million pairs for each question. @@ draw_grid([['●' if [k, 3 - h] in self.points else '' for k in range(4)] for h in range(4)], label='The points') && facts({'Pairs': N.look})

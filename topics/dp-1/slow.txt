@@ -1,0 +1,211 @@
+## 70
+def climbStairs(n):
+    def ways(stair):
+        if stair > n:¤ask!
+            return 0
+        if stair == n:
+            return 1¤top
+        return ways(stair + 1) + ways(stair + 2)
+
+    return ways(0)
+---
+case: 5
+@ row(range(top.n + 1), now=stair, label='The stairs') && facts({'Questions': N.ask, 'Ways': N.top}) && asks('ways')
+ask ?stair > n? One stair too far | There’s no stair {stair}, so this isn’t a way.
+ask ?stair == n? -
+ask ?asked_all('ways') and times('ways', stair) > 1? Stair {stair} again | How many ways lead up from stair {stair}? You’ve already found that out, but you calculate it again. That’s time number **{times('ways', stair)}**.
+ask You’re on stair {stair} | How many ways lead up from here? Try one stair, and then try two.
+!top You’re at the top | That’s one more way.
+end All the ways are counted | {N.ask} questions for only {n} stairs. For 45 stairs, it would be billions. @@ row(range(n + 1), hit=n, label='The stairs') && facts({'Questions': N.ask, 'Ways': N.top}) && asks('ways')
+## 746
+def minCostClimbingStairs(cost):
+    def cheapest(i):
+        if i >= len(cost):¤ask!
+            return 0
+        return cost[i] + min(cheapest(i + 1), cheapest(i + 2))
+
+    return min(cheapest(0), cheapest(1))
+---
+@ row([*top.cost, 'top'], now=min(i, len(top.cost)), names=[*range(len(top.cost)), ''], label='The price of each stair', max=52) && facts({'Questions': N.ask}) && asks('cheapest')
+ask ?i >= len(cost)? You’re at the top | From here, nothing costs anything any more.
+ask ?times('cheapest', i) > 1? Stair {i} again | You already know the cheapest way up from stair {i}. But you search for it again. That’s time number **{times('cheapest', i)}**.
+ask You’re on stair {i} | This stair costs {cost[i]}. What’s cheaper after that: one stair, or two?
+end Every way is tried | {N.ask} questions for {len(cost)} stairs. Each new stair makes it about 1.6 times as many. @@ row([*cost, 'top'], hit=len(cost), names=[*range(len(cost)), ''], label='The price of each stair', max=52) && facts({'Questions': N.ask}) && asks('cheapest')
+## 198
+def rob(nums):
+    def best(i):
+        if i >= len(nums):¤ask!
+            return 0
+        return max(nums[i] + best(i + 2), best(i + 1))
+
+    return best(0)
+---
+@ row(top.nums, now=i, names=True, label='The houses') && facts({'Questions': N.ask}) && asks('best')
+ask ?i >= len(nums)? The street is over | There are no more houses, so nothing more to take. @@ row(top.nums, names=True, label='The houses') && facts({'Questions': N.ask}) && asks('best')
+ask ?times('best', i) > 1? House {i} again | What’s the best result from house {i} on? You’ve already found that out. That’s time number **{times('best', i)}**.
+ask You’re at house {i} | Take the {nums[i]}, and jump over the next house. Or skip it, and go on. Try **both**.
+end Every choice is tried | {N.ask} questions for {len(nums)} houses. For 100 houses, you’d never see the end. @@ row(nums, hit=[0, 2, 4], names=True, label='The houses') && facts({'Questions': N.ask}) && asks('best')
+## 213
+def rob(nums):
+    n = len(nums)
+
+    def best(i, taken):
+        if i == n:
+            ring = n > 1 and 0 in taken and n - 1 in taken
+            return 0 if ring else sum(nums[k] for k in taken)¤plan!
+        skip = best(i + 1, taken)
+        if i - 1 in taken:
+            return skip
+        return max(skip, best(i + 1, taken + [i]))
+
+    return best(0, [])
+---
+@ row(top.nums, hit=taken, names=True, label='The first and the last house are neighbors') && facts({'Plans': N.plan, 'Money': sum(nums[k] for k in taken)})
+plan ?ring? Neighbors! | This plan has the first and the last house. But the street is a ring, so they’re neighbors. Throw it away. @@ row(top.nums, bad=[0, n - 1], a=taken, names=True, label='The first and the last house are neighbors') && facts({'Plans': N.plan, 'Money': 0})
+plan ?not taken? Take nothing | That’s allowed, but you don’t get anything.
+plan A plan | {added([nums[k] for k in taken])}.
+end Every plan is tried | {N.plan} plans for {n} houses. Each new house makes it about 1.6 times as many. @@ row(nums, hit=next(t for t in ([a, b] for a in range(n) for b in range(a + 2, n) if (a, b) != (0, n - 1)) if sum(nums[k] for k in t) == r), names=True, label='The first and the last house are neighbors') && facts({'Plans': N.plan})
+## 5
+def longestPalindrome(s):
+    best = ''
+    for i in range(len(s)):
+        for j in range(i, len(s)):
+            a, b = i, j
+            while a < b and s[a] == s[b]:
+                a, b = a + 1, b - 1
+            if a >= b and j - i + 1 > len(best):¤piece!
+                best = s[i:j + 1]
+    return best
+---
+@ row(s, a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': best or 'none'})
+!piece ?a >= b and j - i + 1 > len(best)? A new best palindrome | “{s[i:j + 1]}” reads the same from both sides, and it’s longer than anything before. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': s[i:j + 1]})
+piece ?a >= b? A palindrome, but not longer | “{s[i:j + 1]}” reads the same from both sides, but it isn’t longer than “{best}”.
+piece Not a palindrome | “{s[a]}” and “{s[b]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[a, b], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': best or 'none'})
+end Every piece is checked | {N.piece} pieces for {len(s)} letters, and you compared most of them letter by letter. @@ row(s, hit=range(s.index(best), s.index(best) + len(best))) && facts({'Pieces': N.piece})
+## 647
+def countSubstrings(s):
+    count = 0
+    for i in range(len(s)):
+        for j in range(i, len(s)):
+            a, b = i, j
+            while a < b and s[a] == s[b]:
+                a, b = a + 1, b - 1
+            if a >= b:¤piece!
+                count += 1
+    return count
+---
+@ row(s, a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count})
+!piece ?a >= b? A palindrome | “{s[i:j + 1]}” reads the same from both sides{', of course. It’s a single letter' if i == j else ''}. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count + 1})
+piece Not a palindrome | “{s[a]}” and “{s[b]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[a, b], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count})
+end Every piece is checked | {N.piece} pieces for {len(s)} letters. And for a long piece, you check everything on its inside again. @@ row(s) && facts({'Pieces': N.piece, 'Palindromes': count})
+## 91
+def numDecodings(s):
+    def ways(i):
+        if i == len(s):¤ask!
+            return 1
+        if s[i] == '0':
+            return 0
+        total = ways(i + 1)
+        if i + 1 < len(s) and int(s[i:i + 2]) <= 26:
+            total += ways(i + 2)
+        return total
+
+    return ways(0)
+---
+@ row(top.s, now=i, dim=range(i), names=True, label='The digits') && facts({'Questions': N.ask}) && asks('ways')
+ask ?i == len(s)? The end | Everything is read, so that’s **one way**. @@ row(top.s, hit=range(len(s)), names=True, label='The digits') && facts({'Questions': N.ask}) && asks('ways')
+ask ?times('ways', i) > 1? Place {i} again | In how many ways can you read “{s[i:]}”? You’ve already found that out. That’s time number **{times('ways', i)}**.
+ask ?i + 1 < len(s) and int(s[i:i + 2]) <= 26? You’re at place {i} | Read only the {s[i]}, or read {s[i:i + 2]} together. Try **both**.
+ask You’re at place {i} | {f'{s[i:i + 2]} is too large for a letter' if i + 1 < len(s) else 'That’s the last digit'}, so only read the {s[i]}.
+end Every way is tried | {N.ask} questions for {len(s)} digits. From each place, the rest can always be read in the same number of ways. @@ row(s, hit=range(len(s)), names=True, label='The digits') && facts({'Questions': N.ask}) && asks('ways')
+## 322
+def coinChange(coins, amount):
+    def fewest(rest):
+        if rest == 0:¤ask!
+            return 0
+        best = inf
+        for coin in coins:
+            if coin <= rest:
+                best = min(best, 1 + fewest(rest - coin))
+        return best
+
+    best = fewest(amount)
+    return best if best < inf else -1
+---
+@ row(top.coins, label='The coins') && facts({'Left to pay': rest, 'Questions': N.ask}) && asks('fewest')
+ask ?rest == 0? Paid! | Nothing is left to pay, so go back, and try other coins. @@ row(top.coins, hit=range(len(top.coins)), label='The coins') && facts({'Left to pay': rest, 'Questions': N.ask}) && asks('fewest')
+ask ?times('fewest', rest) > 1? {rest} is left again | How many coins do you need for {rest}? You’ve already found that out. That’s time number **{times('fewest', rest)}**.
+ask {rest} is left to pay | Try every coin that isn’t larger than {rest}, one after the other.
+end Every way is tried | {N.ask} questions for the amount {amount}. For 100, you’d wait forever, although there are only 100 different amounts. @@ row(coins, label='The coins') && facts({'Questions': N.ask}) && asks('fewest')
+## 152
+def maxProduct(nums):
+    best = nums[0]
+    for i in range(len(nums)):
+        product = 1
+        for j in range(i, len(nums)):
+            product *= nums[j]
+            best = max(best, product)¤mul!
+    return best
+---
+@ row(nums, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Product': product, 'Best': max(best, product), 'Pieces': N.mul})
+!mul ?product > best? A new best piece | The product of this piece is **{T(product)}**, the best so far.
+mul ?product == 0? A zero | With a 0 inside, the product stays 0, whatever comes next.
+mul ?i == j? Begin here | This piece only has the {T(product)}. The best product is {T(best)}.
+mul Multiply by the next number | The product of this piece is {T(product)}, and the best one is {T(best)}.
+end All the pieces are tried | {N.mul} pieces for {len(nums)} numbers. With twice as many numbers, it’s about four times as much. @@ row(nums, hit=[0, 1, 2]) && facts({'Pieces': N.mul})
+## 139
+from itertools import product
+
+def wordBreak(s, wordDict):
+    for cuts in product((False, True), repeat=len(s) - 1):
+        parts = [s[0]]
+        for c, cut in zip(s[1:], cuts):
+            if cut:
+                parts.append(c)
+            else:
+                parts[-1] += c
+        if all(p in wordDict for p in parts):¤look!
+            return True
+    return False
+---
+@ chips('The words', wordDict) && chips('The pieces', parts, bad=[i for i, p in enumerate(parts) if p not in wordDict], hit=[i for i, p in enumerate(parts) if p in wordDict]) && facts({'Ways to cut': N.look})
+!look ?all(p in wordDict for p in parts)? All of them are words | {' + '.join(parts)}: each piece is in the list.
+look That doesn’t work | “{next(p for p in parts if p not in wordDict)}” isn’t in the list.
+end It works | You tried {N.look} ways. For {len(s)} letters, there are {2 ** (len(s) - 1)} ways to cut, and each new letter doubles them.
+## 300
+def lengthOfLIS(nums):
+    def longest(i, last):
+        if i == len(nums):¤ask!
+            return 0
+        best = longest(i + 1, last)
+        if last < 0 or nums[i] > nums[last]:
+            best = max(best, 1 + longest(i + 1, i))
+        return best
+
+    return longest(0, -1)
+---
+case: [5, 2, 3, 7, 4]
+@ row(top.nums, now=i, a=last if last >= 0 else None, names=True) && facts({'Last one taken': 'none' if last < 0 else nums[last], 'Questions': N.ask}) && asks('longest', 'How often you ask: place, and the last one taken')
+ask ?i == len(nums)? The end | There are no more numbers. Go back, and try the other choice. @@ row(top.nums, a=last if last >= 0 else None, names=True) && facts({'Last one taken': 'none' if last < 0 else nums[last], 'Questions': N.ask}) && asks('longest', 'How often you ask: place, and the last one taken')
+ask ?last < 0? Skip it, or take it? | Nothing is taken yet, so the {nums[i]} fits. First skip it, and later take it.
+ask ?nums[i] > nums[last]? Skip it, or take it? | {nums[i]} is larger than {nums[last]}, so it fits. First skip it, and later take it.
+ask You can only skip it | {nums[i]} isn’t larger than {nums[last]}, so it doesn’t fit.
+end Every choice is tried | {N.ask} questions for only {len(nums)} numbers. In the worst case, each new number doubles them. @@ row(nums, hit=[1, 2, 3], names=True) && facts({'Questions': N.ask})
+## 416
+from itertools import product
+
+def canPartition(nums):
+    half = sum(nums) / 2
+    for take in product((False, True), repeat=len(nums)):
+        part = [x for x, yes in zip(nums, take) if yes]
+        if sum(part) == half:¤look!
+            return True
+    return False
+---
+case: [3, 5, 2, 4]
+@ row(nums, now=[i for i, yes in enumerate(take) if yes]) && facts({'Sum': sum(part), 'Half': half, 'Subsets': N.look})
+!look ?sum(part) == half? Exactly half | {' + '.join(map(str, part))} = **{T(half)}**. So the rest has the other half. @@ row(nums, hit=[i for i, yes in enumerate(take) if yes]) && facts({'Sum': sum(part), 'Half': half, 'Subsets': N.look})
+look ?not part? Take nothing | The sum is 0, and you need {T(half)}.
+look ?sum(part) > half? Too large | {added(part)}, and you need {T(half)}.
+look Too small | {added(part)}, and you need {T(half)}.
+end+ It works | You tried {N.look} subsets for {len(nums)} numbers. With 200 numbers, there are 2²⁰⁰ of them.

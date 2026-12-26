@@ -1,0 +1,213 @@
+## 206
+def reverseList(head):
+    stack = []
+    while head:
+        stack.append(head.val)¤push!
+        head = head.next
+    new = end = ListNode()
+    while stack:
+        end.next = ListNode(stack.pop())¤pop
+        end = end.next
+    return new.next
+---
+@ chips('The stack, with its top on the right', stack) && chain(new.next or [])
+push Put the value on the stack | The {head.val} goes on top. @@ chain(head, now=head, label='What’s left of the old list') && chips('The stack, with its top on the right', [*stack, head.val], now=len(stack))
+pop Take the top one | The {stack[-1]} is on top, so it comes next in the new list. @@ chips('The stack, with its top on the right', stack, now=len(stack) - 1) && chain(new.next or [ListNode('')], label='The new list')
+end The new list is ready | That’s fast. But you needed a stack for all the values, and a second list. @@ chain(new.next, hit=nodes(new.next), label='The new list')
+## 21
+def mergeTwoLists(list1, list2):
+    values = []
+    for node in (list1, list2):
+        while node:
+            values.append(node.val)¤read!
+            node = node.next
+    values.sort()¤sort
+    new = end = ListNode()
+    for x in values:
+        end.next = ListNode(x)¤build
+        end = end.next
+    return new.next
+---
+@ chain(top.list1, now=node) && chain(top.list2, now=node) && chips('The values', values)
+read Read a value | Write down the {node.val}.
+!sort Sort them | Both lists were in order. But now it’s one big mess, so you have to sort again. @@ row(values, bad=[i for i in range(1, len(values)) if values[i] < values[i - 1]], label='The values')
+build Build a new list | The next value is {x}. @@ row(values, now=values.index(x), label='Sorted') && chain(new.next or [ListNode('')], label='The new list')
+end The new list is ready | It works. But you sorted two lists that were already sorted, and you made {len(values)} new nodes. @@ chain(new.next, hit=nodes(new.next), label='The new list')
+## 143
+def reorderList(head):
+    first = head
+    while first and first.next and first.next.next:
+        before = first
+        while before.next.next:
+            before = before.next¤walk!
+        last = before.next
+        before.next = None
+        last.next = first.next
+        first.next = last¤tie
+        first = last.next
+---
+@ chain(top.head, now=before, a=first, ptr={'first': first}) && facts({'Steps': N.walk})
+walk Walk toward the end | You need the last node, but you can only get there step by step.
+!tie Put the last one behind the first | The {last.val} goes right behind the {first.val}. @@ chain([*nodes(top.head, first), last, *nodes(last.next)], hit=last, a=first, ptr={'first': first}) && facts({'Steps': N.walk})
+end Everything is in its place | You walked {N.walk} steps for {len(nodes(top.head))} nodes. With twice as many nodes, it’s about four times as many. @@ chain(top.head, hit=nodes(top.head)) && facts({'Steps': N.walk})
+## 19
+def removeNthFromEnd(head, n):
+    length, node = 0, head
+    while node:
+        length += 1¤count!
+        node = node.next
+    start = before = ListNode(0, head)
+    for _ in range(length - n):
+        before = before.next¤walk
+    before.next = before.next.next¤cut
+    return start.next
+---
+@ chain(top.head, now=node, ptr={'node': node}) && facts({'Counted': length, 'Steps': N.count + N.walk})
+count The first walk: count | That’s node number {length + 1}. @@ chain(top.head, now=node, ptr={'node': node}) && facts({'Counted': length + 1, 'Steps': N.count + N.walk})
+walk The second walk | There are {length} nodes, so you stop after {length - n} of them. This is number {N.walk}. @@ chain(top.head, now=before.next, ptr={'before': before.next}) && facts({'Counted': length, 'Steps': N.count + N.walk})
+!cut Take out the next one | You’re at the {before.val}. The {before.next.val} is number {n} from the end, so jump over it. @@ chain(top.head, now=before, bad=before.next, ptr={'before': before}) && facts({'Counted': length, 'Steps': N.count + N.walk})
+end It’s gone | That’s fast, too. But you walked twice, and the first walk only counted. @@ chain(start.next, hit=before) && facts({'Steps': N.count + N.walk})
+## 138
+def copyRandomList(head):
+    copy = end = Node(0)
+    node = head
+    while node:
+        end.next = Node(node.val)¤copy
+        end, node = end.next, node.next
+    old, new = head, copy.next
+    while old:
+        if old.random:
+            node, twin = head, copy.next
+            while node is not old.random:
+                node, twin = node.next, twin.next¤count!
+            new.random = twin¤tie
+        old, new = old.next, new.next
+    return copy.next
+---
+@ chain(top.head, now=node, a=old, names=[f'to {x.random.val}' if x.random else 'to ∅' for x in nodes(top.head)], label='The old list, and where each random arrow goes', max=50) && chain(copy.next or [Node('')], now=twin, a=new, names=[f'to {x.random.val}' if x.random else '' for x in nodes(copy.next)] or [''], label='The copy', max=50) && facts({'Steps for the arrows': N.count})
+copy Copy the values first | Make a new node with a {node.val}. Its random arrow has to wait. @@ chain(top.head, now=node, names=[f'to {x.random.val}' if x.random else 'to ∅' for x in nodes(top.head)], label='The old list, and where each random arrow goes', max=50) && chain(copy.next or [Node('')], label='The copy', max=50)
+count Walk in both lists | The random arrow of the {old.val} goes to the {old.random.val}. Start at the front, and walk in both lists at the same time.
+!tie Here’s the partner | The arrow of the {old.val} goes to the {node.val}. So in the copy, you’ve found the right place, too. @@ chain(top.head, now=node, a=old, names=[f'to {x.random.val}' if x.random else 'to ∅' for x in nodes(top.head)], label='The old list, and where each random arrow goes', max=50) && chain(copy.next, hit=twin, a=new, names=[f'to {twin.val}' if x is new else f'to {x.random.val}' if x.random else '' for x in nodes(copy.next)], label='The copy', max=50) && facts({'Steps for the arrows': N.count})
+end The copy is ready | For every arrow, you started at the front again. With twice as many nodes, that’s about four times as many steps. @@ chain(copy.next, hit=nodes(copy.next), names=[f'to {x.random.val}' if x.random else 'to ∅' for x in nodes(copy.next)], label='The copy', max=50) && facts({'Steps for the arrows': N.count})
+## 2
+def addTwoNumbers(l1, l2):
+    def number(node):
+        value, place = 0, 1
+        while node:
+            value += node.val * place¤read!
+            place *= 10
+            node = node.next
+        return value
+
+    total = number(l1) + number(l2)¤add
+    new = end = ListNode(total % 10)
+    while total >= 10:
+        total //= 10
+        end.next = ListNode(total % 10)¤write
+        end = end.next
+    return new
+---
+@ chain(top.l1, now=node) && chain(top.l2, now=node) && facts({'Number': value + node.val * place})
+read The next digit | The {node.val} counts {P(place, 'time')}. So the number is **{value + node.val * place}** so far.
+!add -
+!write Take the last digit | The sum is {number(l1) + number(l2)}. The next digit from the back is **{total % 10}**. @@ chain([*nodes(new), ListNode(total % 10)], now=[], label='The new list') && facts({'Left of the sum': total})
+end The new list is ready | {number(l1)} + {number(l2)} = {number(l1) + number(l2)}. In Python, that works. In most languages, 100 digits don’t fit into a number. @@ chain(new, hit=nodes(new), label='The new list')
+## 141
+def hasCycle(head):
+    seen = []
+    node = head
+    while node:
+        for old in seen:
+            if old is node:¤cmp!
+                return True
+        seen.append(node)¤new
+        node = node.next
+    return False
+---
+@ chain(top.head, now=node, a=old if N.cmp else None, links='>>>><'[:4] + '0', label='After the 5, the list goes back to the 2') && facts({'Seen': len(seen), 'Comparisons': N.cmp})
+!cmp ?old is node? The same node again | You’ve been at the {node.val} before. So the list runs in a circle!
+cmp Compare with an old one | Is this the {old.val} again? No, it’s the {node.val}.
+new A new node | You haven’t been at the {node.val} yet. Remember it, and go on. @@ chain(top.head, now=node, label='After the 5, the list goes back to the 2') && facts({'Seen': len(seen) + 1, 'Comparisons': N.cmp})
+end+ There’s a loop | {N.cmp} comparisons for {len(seen)} nodes. With twice as many nodes, it’s about four times as many.
+## 287
+def findDuplicate(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:¤cmp!
+                return nums[i]
+---
+@ row(nums, now=i, a=j, ptr={'i': i, 'j': j}) && facts({'Comparisons': N.cmp})
+!cmp ?nums[i] == nums[j]? The same number | {nums[i]} and {nums[j]} are the same. That’s the double!
+cmp Two different numbers | {nums[i]} and {nums[j]} are different, so try the next one.
+end+ Found the double | {N.cmp} comparisons for {len(nums)} numbers. With twice as many numbers, it can be four times as many.
+## 146
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.items = {}
+        self.clock = 0
+
+    def get(self, key):
+        self.clock += 1
+        if key not in self.items:¤get
+            return -1
+        self.items[key][1] = self.clock
+        return self.items[key][0]
+
+    def put(self, key, value):
+        self.clock += 1
+        if key not in self.items and len(self.items) == self.capacity:
+            oldest = next(iter(self.items))
+            for k in self.items:
+                if self.items[k][1] < self.items[oldest][1]:¤look!
+                    oldest = k
+            del self.items[oldest]¤out
+        self.items[key] = [value, self.clock]¤put
+---
+@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()], now=[*self.items].index(k) if k in self.items else None) && chips('When was it used?', [[k, f'at {t}'] for k, (v, t) in self.items.items()], now=[*self.items].index(k) if k in self.items else None) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
+get ?key in self.items? It’s there | Key {key} has the value “{self.items[key][0]}”. Write down that it was used at time {self.clock}. @@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()], hit=[*self.items].index(key)) && chips('When was it used?', [[k, f'at {self.clock if k == key else t}'] for k, (v, t) in self.items.items()], hit=[*self.items].index(key)) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
+get It’s not there | Key {key} isn’t in the cache, so the answer is −1.
+look Which one is the oldest? | The cache is full. Key {k} was used at time {self.items[k][1]}.
+!out Throw out the oldest one | Key {oldest} hasn’t been used for the longest time, so it has to go. @@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()], bad=[*self.items].index(oldest)) && chips('When was it used?', [[k, f'at {t}'] for k, (v, t) in self.items.items()], bad=[*self.items].index(oldest)) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
+put Put it in | Key {key} gets the value “{value}”, and the time {self.clock}. @@ chips('Key and value', [*[[k, v] for k, (v, t) in self.items.items()], [key, value]], now=len(self.items)) && chips('When was it used?', [*[[k, f'at {t}'] for k, (v, t) in self.items.items()], [key, f'at {self.clock}']], now=len(self.items)) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
+end A search for each new key | When the cache is full, you look at every entry to find the oldest one. With 3,000 places, that’s 3,000 looks each time. @@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()]) && chips('When was it used?', [[k, f'at {t}'] for k, (v, t) in self.items.items()]) && facts({'Looks': N.look})
+## 23
+def mergeKLists(lists):
+    new = end = ListNode()
+    while any(lists):
+        best = None
+        for i in range(len(lists)):
+            if not lists[i]:¤look!
+                continue
+            if best is None or lists[i].val < lists[best].val:
+                best = i
+        end.next = lists[best]¤take
+        end = end.next
+        lists[best] = lists[best].next
+    return new.next
+---
+@ grid([vals(x) or ['∅'] for x in lists], now=[(i, 0)], a=[(best, 0)] if best is not None else None, left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', vals(new.next, end) if end is not new else []) && facts({'Comparisons': N.look})
+look ?not lists[i]? This list is empty | There’s nothing left in list {i + 1}, but you still look at it every time.
+look ?best is None? The first one | The {lists[i].val} is the smallest one so far.
+look ?lists[i].val < lists[best].val? Smaller | {lists[i].val} is smaller than {lists[best].val}. Remember it.
+look Not smaller | {lists[i].val} isn’t smaller than {lists[best].val}.
+!take Take the smallest one | The {lists[best].val} goes to the end of the new list. Then you compare **all the lists** again. @@ grid([vals(x) or ['∅'] for x in lists], hit=[(best, 0)], left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', [*(vals(new.next, end) if end is not new else []), lists[best].val], hit=len(vals(new.next, end)) if end is not new else 0) && facts({'Comparisons': N.look})
+end Everything is in order | {N.look} looks for {len(vals(new.next))} nodes, because you looked at all the lists for each of them. @@ chain(new.next, hit=nodes(new.next), max=34) && facts({'Comparisons': N.look})
+## 25
+def reverseKGroup(head, k):
+    nodes = []
+    while head:
+        nodes.append(head)¤read!
+        head = head.next
+    for i in range(0, len(nodes) - k + 1, k):
+        nodes[i:i + k] = nodes[i:i + k][::-1]¤turn
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]¤tie
+    nodes[-1].next = None
+    return nodes[0]
+---
+@ row([x.val for x in nodes], label='A normal list with all the nodes') && facts({'Nodes in the list': len(nodes)})
+read Put it into a normal list | The node {head.val} gets its place. @@ row([*[x.val for x in nodes], head.val], now=len(nodes), label='A normal list with all the nodes') && facts({'Nodes in the list': len(nodes) + 1})
+!turn Turn around one group | The places {i} to {i + k - 1} trade: first {nodes[i + k - 1].val}, and then {nodes[i].val}. @@ row([*[x.val for x in nodes[:i]], *[x.val for x in nodes[i:i + k][::-1]], *[x.val for x in nodes[i + k:]]], now=range(i, i + k), label='A normal list with all the nodes') && facts({'Nodes in the list': len(nodes)})
+tie Tie them together | The arrow of the {nodes[i].val} goes to the {nodes[i + 1].val} now. @@ chain(nodes, now=nodes[i], a=nodes[i + 1], links='>' * (i + 1) + ' ' * (len(nodes) - i - 2) + '0', label='The nodes in their new order') && facts({'Nodes in the list': len(nodes)})
+end The new list is ready | That’s just as fast. But you needed a second list for all the nodes. @@ chain(nodes, hit=nodes, label='The nodes in their new order')

@@ -40,7 +40,13 @@ const KIT = (() => {
   // Intervals on a line from a to b, one per row: [from, to, color, text].
   const spans = (items, a, b, { label } = {}) => `<div>${lab(label)}<div class="ki">${items.map(([s, e, c = '', t]) => `<div><i class="k-${c}" style="margin-left:${(s - a) / (b - a) * 100}%;width:max(4px,${(e - s) / (b - a) * 100}%)"></i><small>${t ?? `${s} to ${e}`}</small></div>`).join('')}</div></div>`;
   const show = x => x === null || x === undefined ? 'None' : x === true ? 'True' : x === false ? 'False' : typeof x === 'string' ? `"${x}"` : Array.isArray(x) ? `[${x.map(show).join(', ')}]` : num(x);
+  // Draws a picture that slow.json describes, like ['row', [1, 2], { is: { now: [0] } }].
+  function draw([kind, ...a]) {
+    if (kind === 'tree') return tree(a[0]).draw(a[1]);
+    if (kind === 'net') { const { lines = {}, ...o } = a[2]; return net(a[0], a[1], { ...o, line: (_, i) => ({ now: 'hot', bad: 'hot', hit: 'good', dim: 'soft' })[Object.keys(lines).find(k => lines[k].includes(i))] || '' }); }
+    return { row, grid, chips, facts, chain, hills, spans }[kind](...a);
+  }
   // The steps of a page. The last one also shows the answer.
   function steps(L) { const S = [], r = L.run((tag, note, ...v) => S.push({ tag, note, view: v.join('') })); S.at(-1).view += facts({ Answer: show(r) }); S.at(-1).win = 1; S.answer = r; return S; }
-  return { range, num, list, s1, lab, row, grid, chips, facts, chain, tree, net, hills, spans, show, steps };
+  return { range, num, list, s1, lab, row, grid, chips, facts, chain, tree, net, hills, spans, show, steps, draw };
 })();

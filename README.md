@@ -25,7 +25,7 @@
 | 🔢 Bit Manipulation | 22 |
 | 📐 Math & Geometry | 22 |
 
-Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with the simple way first and what it costs, then the better idea, an animation and Python code. The [NeetCode 150](https://leetrick.vercel.app/neetcode/) page has the list of all 150. You get 👀 for watching an animation to the end, and 💪 for recognizing the problem in practice. Each chapter also has a small game. Your progress is saved in your browser. There’s a light and a dark mode. The site follows your device, until you choose one with the button at the top.
+Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with the simple way first and what it costs, then the better idea, an animation and Python code. The simple way of 142 problems has its own page 🐢 with real code and an animation, too. For the other 8, the simplest idea is already the right one. The [NeetCode 150](https://leetrick.vercel.app/neetcode/) page has the list of all 150. You get 👀 for watching an animation to the end, and 💪 for recognizing the problem in practice. Each chapter also has a small game. Your progress is saved in your browser. There’s a light and a dark mode. The site follows your device, until you choose one with the button at the top.
 
 ## Four places
 
@@ -68,6 +68,8 @@ node build.js
 
 After a change to a NeetCode solution, `code.txt` or `cases.json`, run `python3 practice/exercises.py` first. It runs every solution and every wrong line, and saves the results in `exercises.json`.
 
+After a change to a `slow.txt`, run `python3 practice/slowways.py` first (or only for some chapters: `python3 practice/slowways.py heap trees`). It runs the slow code of each problem, tests it, and records the steps in `slow.json`. So the picture always shows what the code does. With `-v`, it prints the texts.
+
 Then open `public/index.html` through any local web server, for example:
 
 ```bash
@@ -80,9 +82,9 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `app.js` (the game) |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the game) |
 | `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
-| `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines) and `cases.json` (test inputs) |
+| `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines), `cases.json` (test inputs) and `slowways.py` (records the slow ways) |
 | `home/` | The home page with the map |
 | `neetcode/` | The list of the NeetCode 150, with what you've watched, recognized and written |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |

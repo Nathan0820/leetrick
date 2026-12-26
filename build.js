@@ -147,7 +147,11 @@ fs.writeFileSync(path.join(to, 'old.js'), `// Made by build.js from the chapters
 // Every lesson links to its pattern: is it easy to mix up with others (then there's a yes-or-no drill), or not?
 for (const s of SITES) {
   const of = {}, simple = Object.fromEntries(classics.filter(c => c.site === s.slug).map(c => [c.lc[0], SIMPLE[c.lc[0]]])); for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
-  for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\n`);
+  // slow.json: the slow ways with their code and their steps. slowways.py recorded them, so they must belong to slow.txt as it is now.
+  const dirs = [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)], { sum: made, ...slow } = JSON.parse(fs.readFileSync(path.join(dirs[0], 'slow.json'), 'utf8')), has = Object.keys(slow).map(Number);
+  if (made !== sum(fs.readFileSync(path.join(dirs[0], 'slow.txt'), 'utf8'))) throw Error(`slow.json is old for ${s.slug}. Run: python3 practice/slowways.py`);
+  for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
+  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 console.log('public/ ready:', tricks.length, 'tricks');

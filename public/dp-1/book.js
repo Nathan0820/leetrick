@@ -136,18 +136,18 @@ function home() {
 const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
 const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
-function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump }) {
+function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, ways = '', remember = '💡 <b>Remember:</b>', keynote = 'The <u>underlined</u> line does the trick.' }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
-  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div><p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>
+  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>
     <div class="panel stage"><div class="tools"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
     <div class="panel track"><div><button id="play">▶ Play</button><output id="count" class="sr" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
   <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
-    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div><p class="keyidea">💡 <b>Remember:</b> ${tip}</p><div id="quiz" aria-live="polite"></div></div>
-      <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">The <u>underlined</u> line does the trick.</p></div></section>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div><p class="keyidea">${remember} ${tip}</p><div id="quiz" aria-live="polite"></div></div>
+      <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
-    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
+    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]);
 }
 const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
@@ -156,15 +156,18 @@ const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 // A NeetCode problem begins with the simple way: how it works, what it costs, and what it wastes. simple.txt has the texts.
-function simple(n, idea) {
+const pace = cost => cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[0]}</b><span>${cost[1].replace(/((?:[a-z], )*[a-z]) ≤ ([\d,]*\d)/g, '<span class="nb">$&</span>')} <b>${cost[2]}</b></span></p>` : '';
+// The switch between the slow way and the better way. SLOW_WAYS has the numbers of the problems with a slow way.
+const ways = (n, id, slow) => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Two ways to solve it"><a href="#${id}/slow"${slow ? ' aria-current="page"' : ''}>🐢 Slow way</a><a href="#${id}"${slow ? '' : ' aria-current="page"'}>🐇 Better way</a></nav>` : '';
+function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
-  return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[0]}</b><span>${cost[1].replace(/((?:[a-z], )*[a-z]) ≤ ([\d,]*\d)/g, '<span class="nb">$&</span>')} <b>${cost[2]}</b></span></p>` : ''}<p>${md(waste)}</p><h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
+  return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
 }
 function lesson(L, k) {
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
   const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
-  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
-    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
+  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
+    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && PATTERN_OF[L.id] ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: next ? [`#${next.id}`, `Next: ${next.emoji} ${next.name}`] : ['#home', 'Back to all tricks'], done: isDone }, steps, lines, glow);
@@ -172,10 +175,26 @@ function lesson(L, k) {
 function classic(c) {
   const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), next = pages[k + 1], T = LESSONS.find(L => L.id === X.under);
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
-  page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭',
-    learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
+  page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
+    learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
   play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: next ? [`#${next.href}`, `Next: ${next.X.emoji} ${next.p[1]}`] : ['#home', 'Back to all tricks'] }, steps, lines);
+}
+
+// The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
+let slowSteps;
+const slowData = () => slowSteps ||= new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'slow.js'; s.onload = () => yes(SLOW); s.onerror = () => { slowSteps = null; s.remove(); no(); }; document.head.append(s); });
+function slowly(c) {
+  const id = `${c.href}/slow`, n = c.p[0], L = c.own && LESSONS.find(L => L.id === c.href), ask = L ? L.problem : c.X.ask, name = c.p[1];
+  put(`<main class="wide"><section><h1>${name}</h1><p class="lead" role="status">Loading the slow way …</p></section></main>`);
+  slowData().then(all => { if (location.hash.slice(1) !== id) return;
+    const X = all[n], [way, waste, cost] = SIMPLE[n], steps = X.steps.map(([tag, head, note, view]) => ({ tag, head, note, view: view.map(KIT.draw).join('') })), end = steps.at(-1); end.win = 1; end.view += KIT.facts({ [X.bad ? 'Result ❌' : 'Answer']: KIT.show(X.answer) });
+    const better = jumpto(`#${c.href}`, '🐇', 'Now the better way', L ? `The trick: ${L.emoji} ${L.name}` : 'The same problem, but faster or simpler');
+    page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the slow way`, pills: problem(c.p) + (cost ? `<span title="Time">⏱ ${safe(cost[0])}</span>` : ''), prob: `<b>The problem:</b> ${md(ask)}`, fig: md(X.fig), code: codeRows(X.code, X.key), tip: md(waste), jump: 'To the end ⏭', ways: ways(n, c.href, 1), remember: '🐢 <b>What it wastes:</b>', keynote: X.key === null ? '' : 'The <u>underlined</u> line does most of the work.',
+      learn: ['🐢 The idea', `<h2>What would you try first?</h2><p>${md(way)}</p>${pace(cost)}<p>Watch it step by step. The code runs next to the picture.</p>`],
+      more: ['🐇 Better?', `<h2>What’s wrong with it?</h2><p>${md(waste)}</p>${SIMPLE[n][3] ? `<h2>Is there a better way?</h2><p>Yes! ${SIMPLE[n][3]}</p>` : ''}${better}`] });
+    play({ id, nc: 1, slow: 1, quiz: [], last: 'What’s wrong with it?', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, X.code);
+  }).catch(e => { if (e) throw e; const p = $('main .lead'); if (p) p.innerHTML = `This page didn’t load. <a href="#${c.href}">Go to the better way</a>, or try again later.`; });
 }
 
 // ---------- the player: steps, code and buttons ----------
@@ -184,8 +203,8 @@ function play(L, steps, lines, glow) {
   const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
-  steps.forEach((s, i) => { const n = steps[i + 1]; if (n && lineOf(n.tag)) (after[s.tag] ||= new Set()).add(n.tag); });
-  const fork = i => { const n = steps[i + 1], o = n && lineOf(n.tag) ? [...after[steps[i].tag]] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
+  if (!L.slow) steps.forEach((s, i) => { const n = steps[i + 1]; if (n && lineOf(n.tag)) (after[s.tag] ||= new Set()).add(n.tag); });
+  const fork = i => { const n = steps[i + 1], o = n && lineOf(n.tag) ? [...after[steps[i].tag] || []] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
   const guessB = $('#guess'); guessB.hidden = !steps.some((_, i) => fork(i));
   const label = () => { guessB.setAttribute('aria-pressed', guess); guessB.textContent = guess ? '🔮 Guessing: on' : '🔮 Guess mode'; };
   // Returns true if there's a question now. A second "Next" skips it.
@@ -206,12 +225,12 @@ function play(L, steps, lines, glow) {
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
-    rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
+    rows.forEach((r, j) => r.classList.toggle('on', !!s.tag && lines[j][1] === s.tag));
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
     $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
-    if (at === end) { stop(); if (L.nc && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
+    if (at === end) { stop(); if (L.nc && !L.slow && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
     for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
     buttons();
   }
@@ -272,7 +291,8 @@ function route() {
   clearInterval(timer); timer = keys = sizer = here = null; solved = stored(KEY);
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
-  k >= 0 ? lesson(LESSONS[k], k) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
+  const w = NC.find(c => `${c.href}/slow` === location.hash.slice(1) && SLOW_WAYS.includes(c.p[0]));
+  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); wire(HUB);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }

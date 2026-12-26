@@ -1,0 +1,102 @@
+## 136
+def singleNumber(nums):
+    for i in range(len(nums)):
+        twin = False
+        for j in range(len(nums)):
+            if i != j and nums[i] == nums[j]:¤cmp!
+                twin = True
+                break
+        if not twin:¤done
+            return nums[i]
+---
+case: [1, 2, 1, 4, 2]
+@ row(nums, now=i, a=j, ptr={'i': i, 'j': j}) && facts({'Comparisons': N.cmp})
+cmp ?i == j? That’s the same place | This is the {nums[i]} itself, so it doesn’t count.
+!cmp ?nums[i] == nums[j]? The twin | Here’s another {nums[j]}. So the {nums[i]} isn’t alone. Go on with the next number.
+cmp Not the twin | You search for another {nums[i]}, but this is a {nums[j]}.
+done ?twin? -
+!done No twin | You’ve read the whole list, and there’s no other **{nums[i]}**. @@ row(nums, hit=i) && facts({'Comparisons': N.cmp})
+end That’s the one | {N.cmp} comparisons for {len(nums)} numbers. In the worst case, twice as many numbers mean four times as much work. @@ row(nums, hit=i) && facts({'Comparisons': N.cmp})
+## 191
+def hammingWeight(n):
+    ones, i = 0, 0
+    while n >> i:
+        if n >> i & 1:¤bit!
+            ones += 1
+        i += 1
+    return ones
+---
+@ row(f'{n:b}', now=n.bit_length() - 1 - i, dim=range(n.bit_length() - i, n.bit_length()), label=f'{n} as bits') && facts({'Ones': ones, 'Bits read': N.bit})
+!bit ?n >> i & 1? A 1 | Count it. Then go one bit to the left. @@ row(f'{n:b}', hit=n.bit_length() - 1 - i, dim=range(n.bit_length() - i, n.bit_length()), label=f'{n} as bits') && facts({'Ones': ones + 1, 'Bits read': N.bit})
+bit A 0 | There’s nothing to count, but you still have to stop here.
+end {ones} ones | You read {N.bit} bits. At most, it’s 31, so that’s fast enough. But every 0 was a stop for nothing. @@ row(f'{n:b}', hit=[k for k, b in enumerate(f'{n:b}') if b == '1'], label=f'{n} as bits') && facts({'Ones': ones, 'Bits read': N.bit})
+## 338
+def countBits(n):
+    out = []
+    for x in range(n + 1):
+        ones, rest = 0, x
+        while rest:
+            ones += rest % 2¤bit!
+            rest //= 2
+        out.append(ones)¤done
+    return out
+---
+case: 6
+@ row(f'{x:b}', now=rest.bit_length() - 1, dim=range(rest.bit_length(), x.bit_length()), label=f'{x} as bits') && row([*out, *[''] * (n + 1 - len(out))], names=True, label='The answers') && facts({'Bits read': N.bit})
+bit ?rest % 2? Count the 1 | One more for the {x}. Go one bit to the left.
+bit Skip the 0 | Nothing to count here. Go one bit to the left.
+!done The {x} has {P(ones, 'one')} | Write it down. The next number begins **from zero** again. @@ row(f'{x:b}', hit=[k for k, b in enumerate(f'{x:b}') if b == '1'], label=f'{x} as bits') && row([*out, ones, *[''] * (n - len(out))], now=x, names=True, label='The answers') && facts({'Bits read': N.bit})
+end Every number is counted | You read {N.bit} bits. But the 6 is 110, and without its last bit, it’s 11, so 3. You had already counted that one! @@ row(out, hit=range(n + 1), names=True, label='The answers') && facts({'Bits read': N.bit})
+## 190
+def reverseBits(n):
+    text = bin(n)[2:]¤make
+    text = text.zfill(32)¤fill
+    text = text[::-1]¤turn!
+    return int(text, 2)¤back
+---
+@ chips('The text', [text[i:i + 8] for i in range(0, len(text), 8)])
+make Turn the number into a text | {n} as bits is **{n:b}**. @@ chips('The number', [n], now=0)
+fill Fill it up to 32 digits | The number has 32 bits, so put zeros in front of it. @@ chips('The text', [text], now=0)
+turn Reverse it | The last digit comes first. @@ chips('Before', [text[i:i + 8] for i in range(0, 32, 8)]) && chips('After', [text[::-1][i:i + 8] for i in range(0, 32, 8)], now=range(4))
+back Turn it back | Read the text as a number again: **{int(text, 2):,}**.
+end That’s right | It’s fast, too. But you took a detour over a text, and the problem wants to see you move the bits yourself. @@ chips('The bits', [text[i:i + 8] for i in range(0, 32, 8)], hit=range(4)) && facts({'The result': f'{r:,}'})
+## 268
+def missingNumber(nums):
+    for x in range(len(nums) + 1):
+        for i in range(len(nums)):
+            if nums[i] == x:¤look!
+                break
+        else:
+            return x¤gone
+---
+@ row(nums, now=i) && facts({'Looking for': x, 'Looks': N.look})
+!look ?nums[i] == x? The {x} is there | So it isn’t missing. Go on with the {x + 1}. @@ row(nums, hit=i) && facts({'Looking for': x, 'Looks': N.look})
+look Is the {x} in the list? | This is the {nums[i]}, so go on.
+!gone The {x} is missing | You’ve read the whole list, and it’s nowhere. @@ row(nums, bad=range(len(nums))) && facts({'Looking for': x, 'Looks': N.look})
+end That’s the one | {N.look} looks for {len(nums)} numbers, because you read the list again for each one. @@ row([*nums, x], hit=len(nums)) && facts({'Looks': N.look})
+## 371
+def getSum(a, b):
+    while b > 0:
+        a, b = a + 1, b - 1¤plus!
+    while b < 0:
+        a, b = a - 1, b + 1
+    return a
+---
+@ row(range(a - N.plus + 1, a + b + 1), now=N.plus - 1, a=N.plus) && facts({'a': a, 'b': b})
+plus One step up | Add 1 to a, and take 1 away from b. Now it’s {a + 1} and {b - 1}.
+end b is used up | The result is right. But look at the code: there’s a **plus** in it, and that’s the one thing you may not use! @@ row(range(a - N.plus, a + 1), hit=N.plus) && facts({'a': a, 'b': b, 'Steps': N.plus})
+## 7
+def reverse(x):
+    text = str(abs(x))¤make
+    text = text[::-1]¤turn!
+    out = int(text)¤back
+    if x < 0:
+        out = -out¤minus
+    return out if -2**31 <= out <= 2**31 - 1 else 0¤check
+---
+make Turn it into a text | Leave the minus aside for now. @@ row(['−', *str(abs(x))], now=range(1, len(str(abs(x))) + 1))
+turn Reverse it | The last digit comes first. @@ row(text, label='Before') && row(text[::-1], now=range(len(text)), label='After')
+back Turn it back into a number | The zero in front disappears: “{text}” is **{int(text)}**. @@ row(text, dim=[i for i in range(len(text)) if not int(text[:i + 1])])
+minus Put the minus back | The number was negative, so the result is, too. @@ row(['−', *str(out)], now=0)
+check Is it too large? | The result has to fit into 32 bits. {'It does.' if -2**31 <= out <= 2**31 - 1 else 'It doesn’t.'} @@ row(['−', *str(-out)])
+end That’s right | It’s fast, too. But most interviewers now ask: can you do it without a text? @@ row(['−', *str(-out)], hit=range(len(str(-out)) + 1))

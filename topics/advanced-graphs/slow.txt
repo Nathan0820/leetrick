@@ -1,0 +1,113 @@
+## 743
+def networkDelayTime(times, n, k):
+    best = {node: inf for node in range(1, n + 1)}
+    best[k] = 0
+    changed = True
+    while changed:
+        changed = False¤again
+        for a, b, time in times:
+            if best[a] + time < best[b]:¤look!
+                best[b] = best[a] + time
+                changed = True
+    slowest = max(best.values())
+    return slowest if slowest < inf else -1
+---
+case: [[3, 4, 3], [2, 4, 7], [2, 3, 2], [1, 3, 6], [1, 2, 1]], 4, 1
+@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, now=b, a=a, dir=1, line={'now': [times.index([a, b, time])]}, sub={x: '∞' if t == inf else t for x, t in best.items()}) && facts({'Round': N.again, 'Arrows checked': N.look})
+again Round {N.again} | {'At first, you only know the time of the start: 0.' if N.again == 1 else 'Something has changed, so go over **all the arrows** again.'} @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, a=k, dir=1, sub={x: '∞' if t == inf else t for x, t in best.items()}) && facts({'Round': N.again, 'Arrows checked': N.look})
+!look ?best[a] + time < best[b]? A better time for the {b} | {best[a]} + {time} = **{best[a] + time}**, and that’s less than {'∞' if best[b] == inf else best[b]}. @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, hit=b, a=a, dir=1, line={'hit': [times.index([a, b, time])]}, sub={x: best[a] + time if x == b else '∞' if t == inf else t for x, t in best.items()}) && facts({'Round': N.again, 'Arrows checked': N.look})
+look ?best[a] == inf? Too early | Nobody has reached the {a} yet, so this arrow can’t help. You looked at it for nothing.
+look No better | {best[a]} + {time} = {best[a] + time}, but the {b} already has {best[b]}.
+end Nothing changes any more | The last one gets the message at time **{r}**. You checked {N.look} arrows, although there are only {len(times)}. @@ net({1: [5, 60], 2: [35, 0], 3: [62, 115], 4: [95, 50]}, times, hit=[x for x in best if best[x] == r], dir=1, sub=best) && facts({'Rounds': N.again, 'Arrows checked': N.look})
+## 332
+from itertools import permutations
+
+def findItinerary(tickets):
+    for order in permutations(sorted(tickets)):
+        start = order[0][0]
+        fits = all(a[1] == b[0] for a, b in zip(order, order[1:]))
+        if start == 'JFK' and fits:¤try1!
+            return ['JFK'] + [to for a, to in order]
+---
+case: [["JFK", "KUL"], ["JFK", "NRT"], ["NRT", "JFK"], ["JFK", "ATL"], ["ATL", "JFK"]]
+@ chips('This order', [f'{a} → {b}' for a, b in order], bad=next(([i, i + 1] for i in range(len(order) - 1) if order[i][1] != order[i + 1][0]), None)) && facts({'Orders tried': N.try1})
+!try1 ?start == 'JFK' and fits? This order works | Each flight starts where you’ve just landed. @@ chips('This order', [f'{a} → {b}' for a, b in order], hit=range(len(order))) && facts({'Orders tried': N.try1})
+try1 ?start != 'JFK'? The wrong start | You have to start at JFK, not at {start}.
+try1 That doesn’t work | You land at {next(a[1] for a, b in zip(order, order[1:]) if a[1] != b[0])}, but the next flight starts somewhere else.
+end+ That’s the trip | {N.try1} orders for {len(tickets)} tickets. With 20 tickets, there are more than two quintillion orders. @@ chips('The trip', r, hit=range(len(r))) && facts({'Orders tried': N.try1})
+## 1584
+def minCostConnectPoints(points):
+    lines = []
+    for i, (a, b) in enumerate(points):
+        for j, (c, d) in enumerate(points[:i]):
+            lines.append((abs(a - c) + abs(b - d), j, i))
+    lines.sort()¤sort
+    used, group = [], list(range(len(points)))
+    for price, i, j in lines:
+        if group[i] != group[j]:¤look!
+            used.append((price, i, j))
+            old, new = group[j], group[i]
+            group = [new if g == old else g for g in group]
+    return sum(price for price, i, j in used)
+---
+@ net({k: [x * 14, (9 - y) * 13] for k, (x, y) in enumerate(points)}, [*[(a, b) for p, a, b in used], (i, j)], now=[i, j], line={'hit': range(len(used)), 'now': [len(used)]}) && chips('All the lines, sorted by price', [p for p, a, b in lines], now=N.look - 1, dim=range(N.look - 1)) && facts({'Price so far': sum(p for p, a, b in used)})
+sort Write down every line, and sort | For {len(points)} points, that’s already **{len(lines)} lines**. The cheapest one comes first. @@ net({k: [x * 14, (9 - y) * 13] for k, (x, y) in enumerate(points)}, [(a, b) for p, a, b in lines]) && chips('All the lines, sorted by price', sorted(p for p, a, b in lines))
+!look ?group[i] != group[j]? Take it | The line from {i} to {j} costs {price}, and they aren’t connected yet. @@ net({k: [x * 14, (9 - y) * 13] for k, (x, y) in enumerate(points)}, [*[(a, b) for p, a, b in used], (i, j)], hit=[i, j], line={'hit': range(len(used) + 1)}) && chips('All the lines, sorted by price', [p for p, a, b in lines], hit=N.look - 1, dim=range(N.look - 1)) && facts({'Price so far': sum(p for p, a, b in used) + price})
+look Not needed | You can already get from {i} to {j}. The line would only close a ring. @@ net({k: [x * 14, (9 - y) * 13] for k, (x, y) in enumerate(points)}, [*[(a, b) for p, a, b in used], (i, j)], bad=[i, j], line={'hit': range(len(used)), 'bad': [len(used)]}) && chips('All the lines, sorted by price', [p for p, a, b in lines], bad=N.look - 1, dim=range(N.look - 1)) && facts({'Price so far': sum(p for p, a, b in used)})
+end Everything is connected | You wrote down and sorted {len(lines)} lines, but you only needed {len(used)}. @@ net({k: [x * 14, (9 - y) * 13] for k, (x, y) in enumerate(points)}, [(a, b) for p, a, b in used], hit=range(len(points)), line={'hit': range(len(used))}) && facts({'Price': r})
+## 778
+def swimInWater(grid):
+    n, time = len(grid), 0
+    height = {(r, c): grid[r][c] for r in range(n) for c in range(n)}
+    while True:
+        wet = [(0, 0)] if grid[0][0] <= time else []
+        for r, c in wet:
+            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
+            for x in near:
+                if height.get(x, inf) <= time and x not in wet:
+                    wet.append(x)
+        if (n - 1, n - 1) in wet:¤look!
+            return time
+        time += 1
+---
+case: [[1, 2, 6], [8, 7, 3], [0, 5, 4]]
+@ draw_grid(grid, a=wet, bad=[(n - 1, n - 1)]) && facts({'Time': time, 'Searches': N.look})
+look ?not wet? You can’t even start | At time {time}, the water isn’t as high as your first cell.
+!look ?(n - 1, n - 1) in wet? You get to the end | At time **{time}**, there’s a way through the water. @@ draw_grid(grid, hit=wet) && facts({'Time': time, 'Searches': N.look})
+look Time {time} is too early | You get to {P(len(wet), 'cell')}, but not to the last one. Wait, and search **from the start** again.
+end+ {N.look} searches | Each search walked over the same cells again. In a grid with 50 × 50 cells, there could be 2,500 searches. @@ draw_grid(grid, now=wet) && facts({'Time': time, 'Searches': N.look})
+## 269
+from itertools import permutations
+
+def alienOrder(words):
+    letters = sorted(set(''.join(words)))
+    for order in permutations(letters):
+        codes = [[order.index(c) for c in word] for word in words]
+        if codes == sorted(codes):¤try1!
+            return ''.join(order)
+    return ''
+---
+case: ["cb", "ca", "ba", "bd", "ad"]
+@ row(order, label='This alphabet') && chips('The words', words, bad=next(([i, i + 1] for i in range(len(words) - 1) if codes[i] > codes[i + 1]), None)) && facts({'Alphabets tried': N.try1})
+!try1 ?codes == sorted(codes)? All the words fit | In this alphabet, the words are in the right order. @@ row(order, hit=range(len(order)), label='This alphabet') && chips('The words', words, hit=range(len(words))) && facts({'Alphabets tried': N.try1})
+try1 That doesn’t work | In this alphabet, “{next(words[i + 1] for i in range(len(words)) if codes[i] > codes[i + 1])}” should come before “{next(words[i] for i in range(len(words)) if codes[i] > codes[i + 1])}”.
+end+ That’s the alphabet | {N.try1} alphabets for only {len(letters)} letters. For 26 letters, there are about 4 · 10²⁶. @@ row(order, now=range(len(order)), label='The alphabet') && facts({'Alphabets tried': N.try1})
+## 787
+def findCheapestPrice(n, flights, src, dst, k):
+    best, routes = inf, [([src], 0)]
+    for route, price in routes:
+        if route[-1] == dst:¤look!
+            best = min(best, price)
+        elif len(route) < k + 2:
+            for a, b, p in flights:
+                if a == route[-1]:
+                    routes.append((route + [b], price + p))
+    return best if best < inf else -1
+---
+case: 5, [[0, 1, 1], [0, 2, 5], [1, 2, 1], [2, 3, 1], [1, 3, 6], [2, 4, 2], [4, 3, 1]], 0, 3, 1
+@ net({0: [0, 65], 1: [35, 0], 2: [55, 80], 3: [100, 65], 4: [80, 150]}, flights, now=route[-1], a=route, dir=1, line={'now': [i for i, (a, b, p) in enumerate(flights) if [a, b] in [list(z) for z in zip(route, route[1:])]]}) && facts({'Route': ' → '.join(map(str, route)), 'Price': price, 'Routes': N.look, 'Best': '∞' if best == inf else best})
+look ?len(route) == 1? Begin at {src} | From here, go on with every flight. You want to get to {dst} with at most {P(k, 'stop')}.
+!look ?route[-1] == dst? You’re there | This route costs **{price}**{', the best price so far' if price < best else f', but you already know one for {best}'}. @@ net({0: [0, 65], 1: [35, 0], 2: [55, 80], 3: [100, 65], 4: [80, 150]}, flights, hit=route, dir=1, line={'hit': [i for i, (a, b, p) in enumerate(flights) if [a, b] in [list(z) for z in zip(route, route[1:])]]}) && facts({'Route': ' → '.join(map(str, route)), 'Price': price, 'Routes': N.look, 'Best': min(best, price)})
+look ?len(route) >= k + 2? Too many stops | You’re at {route[-1]}, but you can’t fly any further. So this route is over. @@ net({0: [0, 65], 1: [35, 0], 2: [55, 80], 3: [100, 65], 4: [80, 150]}, flights, bad=route, dir=1, line={'bad': [i for i, (a, b, p) in enumerate(flights) if [a, b] in [list(z) for z in zip(route, route[1:])]]}) && facts({'Route': ' → '.join(map(str, route)), 'Price': price, 'Routes': N.look, 'Best': '∞' if best == inf else best})
+look Go on from {route[-1]} | You’ve paid {price} so far. Try every flight from here.
+end Every route is tried | The cheapest one costs {best}. {N.look} routes for {n} cities. With more cities and more stops, that explodes. @@ net({0: [0, 65], 1: [35, 0], 2: [55, 80], 3: [100, 65], 4: [80, 150]}, flights, dir=1, hit=[0, 2, 3], line={'hit': [1, 3]}) && facts({'Routes': N.look, 'Best': best})

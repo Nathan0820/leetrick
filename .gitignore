@@ -4,6 +4,7 @@ topics/*/book.js
 topics/*/motion.js
 topics/*/kit.js
 topics/*/heads.js
+topics/*/slow.js
 
 node_modules/
 __pycache__/

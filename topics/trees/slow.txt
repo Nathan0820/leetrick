@@ -1,0 +1,206 @@
+## 543
+def diameterOfBinaryTree(root):
+    def depth(node):
+        if not node:
+            return 0
+        return 1 + max(depth(node.left), depth(node.right))¤depth!
+
+    if not root:
+        return 0
+    around = depth(root.left) + depth(root.right)¤here
+    left = diameterOfBinaryTree(root.left)¤done
+    right = diameterOfBinaryTree(root.right)
+    return max(around, left, right)
+---
+@ tree(top.root, now=node, a=by('diameterOfBinaryTree').root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+!here Now it’s the turn of the {root.val} | How far is it from the lowest node on the left to the lowest one on the right? Measure both sides. @@ tree(top.root, now=root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+depth ?visits('depth')[id(node)] > 1? The {node.val} again | You’ve already measured the {node.val}. This is time number **{visits('depth')[id(node)]}**.
+depth Measure the {node.val} | To know how deep a side is, you have to visit every node in it.
+done The way around the {root.val} | Its two sides together have **{P(around, 'line')}**. @@ tree(top.root, now=root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth, 'Lines': around})
+end Every node had its turn | {N.depth} measurements for {len(level(top.root))} nodes. The lower a node is, the more often you measured it. @@ tree(top.root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+## 110
+def isBalanced(root):
+    def depth(node):
+        if not node:
+            return 0
+        return 1 + max(depth(node.left), depth(node.right))¤depth!
+
+    if not root:
+        return True
+    if abs(depth(root.left) - depth(root.right)) > 1:¤here
+        return False
+    return isBalanced(root.left) and isBalanced(root.right)¤fine
+---
+case: [1, 2, 3, 4, 5, 6, null, 8]
+@ tree(top.root, now=node, a=by('isBalanced').root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+!here Now it’s the turn of the {root.val} | How deep are its two sides? Measure both of them. @@ tree(top.root, now=root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+depth ?visits('depth')[id(node)] > 1? The {node.val} again | You’ve already measured the {node.val}. This is time number **{visits('depth')[id(node)]}**.
+depth Measure the {node.val} | To know how deep a side is, you have to visit every node in it.
+fine The {root.val} is balanced | One side is {depth(root.left)} deep, and the other one {depth(root.right)}. That’s fine. Now check its children. @@ tree(top.root, hit=root, sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+end The whole tree is balanced | {N.depth} measurements for {len(level(top.root))} nodes. The lower a node is, the more often you measured it. @@ tree(top.root, hit=level(top.root), sub={k: f'{v}×' for k, v in visits('depth').items()}) && facts({'Nodes measured': N.depth})
+## 235
+def lowestCommonAncestor(root, p, q):
+    def way(goal):
+        path, node = [root], root
+        while node is not goal:
+            node = node.left if goal.val < node.val else node.right
+            path.append(node)¤walk!
+        return path
+
+    to_p, to_q = way(p), way(q)
+    for a, b in zip(to_p, to_q):
+        if a is b:¤cmp
+            lowest = a
+    return lowest
+---
+@ tree(top.root, now=node, a=path) && chips('The way', [x.val for x in [*path, node]])
+walk Down to the {goal.val} | The {goal.val} is {'smaller' if goal.val < path[-1].val else 'larger'} than the {path[-1].val}, so go {'left' if goal.val < path[-1].val else 'right'}. Write down the {node.val}.
+cmp ?a is b? Both ways are the same here | Both ways go through the {a.val}. @@ tree(top.root, hit=a, a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], now=to_p.index(a)) && chips(f'To the {q.val}', [x.val for x in to_q], now=to_q.index(b))
+cmp Here, they part | One goes to the {a.val}, and the other one to the {b.val}. @@ tree(top.root, bad=[a, b], a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], bad=to_p.index(a)) && chips(f'To the {q.val}', [x.val for x in to_q], bad=to_q.index(b))
+end The last one on both ways | That’s fast. But you wrote down two whole ways, although a single walk is enough. @@ tree(top.root, hit=lowest, a=[p, q])
+## 102
+def levelOrder(root):
+    def collect(node, depth):
+        if not node:
+            return []
+        if depth == 0:
+            return [node.val]¤take
+        left = collect(node.left, depth - 1)¤down!
+        return left + collect(node.right, depth - 1)
+
+    floors = []
+    while True:
+        floor = collect(root, len(floors))
+        if not floor:
+            return floors
+        floors.append(floor)¤done
+---
+@ tree(top.root, now=node, sub={k: f'{visits("take").get(k, 0) + visits("down").get(k, 0)}×' for k in {**visits('take'), **visits('down')}}) && chips('Ready', [L(f) for f in top.floors]) && facts({'Visits': N.take + N.down})
+down Walk through the {node.val} | You want floor {len(top.floors) + 1}, so go down {P(depth, 'floor')} more.
+take Take the {node.val} | This is floor {len(top.floors) + 1}, so write it down.
+!done Floor {len(floors) + 1} is ready | For the next floor, you start at the root again. @@ tree(top.root, hit=[x for x in level(top.root) if x.val in floor], sub={k: f'{visits("take").get(k, 0) + visits("down").get(k, 0)}×' for k in {**visits('take'), **visits('down')}}) && chips('Ready', [L(f) for f in [*floors, floor]]) && facts({'Visits': N.take + N.down})
+end There are no more floors | {N.take + N.down} visits for {len(level(top.root))} nodes. The root was there every time. @@ tree(top.root, sub={k: f'{visits("take").get(k, 0) + visits("down").get(k, 0)}×' for k in {**visits('take'), **visits('down')}}) && chips('Ready', [L(f) for f in floors], hit=range(len(floors))) && facts({'Visits': N.take + N.down})
+## 1448
+def goodNodes(root):
+    parent, line, good = {root: None}, [root], 0
+    for node in line:
+        for child in (node.left, node.right):
+            if child:
+                parent[child] = node
+                line.append(child)
+        above = parent[node]
+        while above and above.val <= node.val:
+            above = parent[above]¤up!
+        if not above:¤done
+            good += 1
+    return good
+---
+@ tree(top.root, now=above, a=node) && facts({'Good nodes': good, 'Steps up': N.up})
+up Walk up from the {node.val} | The {above.val} isn’t larger than {node.val}. Go on to the node above it.
+!done ?not above? The {node.val} is good | You’re at the top, and nobody was larger than {node.val}. @@ tree(top.root, hit=node) && facts({'Good nodes': good + 1, 'Steps up': N.up})
+!done The {node.val} isn’t good | The {above.val} above it is larger. So you can stop. @@ tree(top.root, bad=above, a=node) && facts({'Good nodes': good, 'Steps up': N.up})
+end Every node is checked | You walked up {N.up} steps, mostly through the same nodes near the root. @@ tree(top.root) && facts({'Good nodes': good, 'Steps up': N.up})
+## 98
+def isValidBST(root):
+    def values(node):
+        if not node:
+            return []
+        return values(node.left) + [node.val] + values(node.right)¤read!
+
+    if not root:
+        return True
+    left, right = values(root.left), values(root.right)
+    small = all(x < root.val for x in left)
+    large = all(x > root.val for x in right)
+    if not (small and large):¤check
+        return False
+    return isValidBST(root.left) and isValidBST(root.right)
+---
+case: [8, 4, 10, 1, 3, 9, 12]
+@ tree(top.root, now=node, a=by('isValidBST').root, sub={k: f'{v}×' for k, v in visits('read').items()}) && facts({'Nodes read': N.read})
+read Read the {node.val} | You need all the values below the {by('isValidBST').root.val}, so read them one by one.
+!check ?not (small and large)? That’s wrong | On the right of the {root.val}, there’s a **{L([x for x in right if x <= root.val])}**. But everything there must be larger. @@ tree(top.root, bad=[x for x in under(root.right) if x.val <= root.val], a=root) && facts({'Nodes read': N.read})
+!check The {root.val} is fine | On its left are {L(left) or 'no nodes'}, and on its right are {L(right) or 'no nodes'}. @@ tree(top.root, hit=root) && facts({'Nodes read': N.read})
+end It isn’t a search tree | The 3 is on the right of the 4, but it’s smaller. You read {N.read} values for {len(level(top.root))} nodes, because you read the lower ones again for every node above them. @@ tree(top.root, bad=[x for x in level(top.root) if x.val == 3], a=[x for x in level(top.root) if x.val == 4]) && facts({'Nodes read': N.read})
+## 230
+def kthSmallest(root, k):
+    values, line = [], [root]
+    for node in line:
+        values.append(node.val)¤read!
+        for child in (node.left, node.right):
+            if child:
+                line.append(child)
+    values.sort()¤sort
+    return values[k - 1]¤take
+---
+@ tree(top.root, now=node) && chips('The values', [*values, node.val], now=len(values))
+read Read the {node.val} | Write down every value, floor by floor.
+!sort Sort them | Now the values are in a mess. But the tree was in order! @@ tree(top.root) && chips('The values', values)
+take Count to {k} | Now the smallest ones are in front, so take number {k}. @@ tree(top.root) && chips('Sorted', values, now=k - 1)
+end Number {k} | You read and sorted all {len(values)} values, although you only wanted the first {k}. @@ tree(top.root, hit=[x for x in level(top.root) if x.val == values[k - 1]]) && chips('Sorted', values, hit=k - 1)
+## 105
+def buildTree(preorder, inorder):
+    if not preorder:
+        return None
+    root = TreeNode(preorder[0])
+    i = 0
+    while inorder[i] != root.val:¤look!
+        i += 1
+    root.left = buildTree(preorder[1:i + 1], inorder[:i])¤cut
+    root.right = buildTree(preorder[i + 1:], inorder[i + 1:])
+    return root¤done
+---
+@ row(preorder, now=0, label='preorder: the root comes first') && row(inorder, now=i, label='inorder: search for the root here') && facts({'Root': root.val, 'Looks': N.look})
+look ?inorder[i] == root.val? Here’s the {root.val} | You’ve found the root in the second list.
+look Search for the {root.val} | This is the {inorder[i]}, so go on.
+!cut ?len(inorder) == 1? The {root.val} is alone | Nothing is on its left or on its right, so this part is done.
+!cut Cut there | {f'On the left of the {root.val}: {L(inorder[:i])}' if i else f'Nothing is on the left of the {root.val}'}. {f'On the right: {L(inorder[i + 1:])}' if inorder[i + 1:] else 'Nothing is on the right'}. Do the same with both parts. @@ row(preorder, now=0, a=range(1, i + 1), nb=range(i + 1, len(preorder)), label='preorder') && row(inorder, now=i, a=range(i), nb=range(i + 1, len(inorder)), label='inorder') && facts({'Root': root.val, 'Looks': N.look})
+done The {root.val} is ready | This part of the tree is done. @@ tree(root, hit=root) && facts({'Looks': N.look})
+end The whole tree | {N.look} looks for {len(top.preorder)} nodes. In the worst case, you walk through the whole list for every root. @@ tree(root, hit=level(root)) && facts({'Looks': N.look})
+## 124
+def maxPathSum(root):
+    def down(node):
+        if not node:
+            return 0
+        best = max(down(node.left), down(node.right))¤down!
+        return max(0, node.val + best)
+
+    best, line = root.val, [root]
+    for start in line:
+        around = start.val + down(start.left) + down(start.right)¤start
+        best = max(best, around)
+        line += [x for x in (start.left, start.right) if x]
+    return best
+---
+@ tree(top.root, now=node, a=top.start, sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Best': top.best, 'Nodes visited': N.down})
+!start Start at the {T(start.val)} | What’s the best path with the {T(start.val)} at its top? Search for the best way down on both sides. @@ tree(top.root, now=start, sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Best': best, 'Nodes visited': N.down})
+down ?visits('down')[id(node)] > 1? The {T(node.val)} again | You’ve already been at the {T(node.val)}. This is time number **{visits('down')[id(node)]}**.
+down Down to the {T(node.val)} | How much can you collect from here on down?
+end Every start is tried | The best path is 15 + 20 + 7 = **{best}**. But you walked through the lower nodes again for each start above them. @@ tree(top.root, hit=[x for x in level(top.root) if x.val in (15, 20, 7)], sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Nodes visited': N.down})
+## 297 wrong
+def serialize(root):
+    values, line = [], [root]
+    for node in line:
+        if node:
+            values.append(str(node.val))¤read!
+            line += [node.left, node.right]
+    return ','.join(values)
+
+def deserialize(text):
+    values = text.split(',')
+    nodes = [TreeNode(int(x)) for x in values if x]
+    for i in range(1, len(nodes)):
+        parent = nodes[(i - 1) // 2]
+        if i % 2:
+            parent.left = nodes[i]
+        else:
+            parent.right = nodes[i]
+        start = nodes[0]¤tie
+    return nodes[0] if nodes else None
+---
+fig: Turn the tree into a text, and the text into a tree
+@ tree(top.root, now=node) && chips('The text', [*values, node.val], now=len(values))
+read Write down the {node.val} | Floor by floor, only the values.
+tie The {nodes[i].val} goes under the {parent.val} | The text doesn’t say where the {nodes[i].val} was. So fill up every floor from left to right. @@ chips('The text', values, now=i) && tree(start, now=nodes[i], a=parent)
+end ?isinstance(r, str)? The text | That’s what you send. @@ tree(top.root) && chips('The text', values)
+end That’s another tree! | In the old tree, 4 and 5 were under the **3**. Now they’re under the 2. The text has to say where nobody is, too. @@ tree(nodes[0], bad=nodes[3:], label='What came out')

@@ -1,0 +1,143 @@
+## 53
+def maxSubArray(nums):
+    best = nums[0]
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            best = max(best, total)¤add!
+    return best
+---
+@ row(nums, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Sum': total, 'Best': max(best, total), 'Pieces': N.add})
+!add ?total > best? A new best piece | The sum of this piece is **{T(total)}**, the best so far.
+add ?i == j? Begin here | This piece only has the {T(total)}. The best sum is {T(best)}.
+add Add the next number | The sum of this piece is {T(total)}, and the best one is {T(best)}.
+end All the pieces are tried | {N.add} pieces for {len(nums)} numbers. With twice as many numbers, it’s about four times as much. @@ row(nums, hit=next(range(a, b + 1) for a in range(len(nums)) for b in range(a, len(nums)) if sum(nums[a:b + 1]) == best)) && facts({'Pieces': N.add})
+## 55
+def canJump(nums):
+    reach = [True] + [False] * (len(nums) - 1)
+    for i in range(len(nums)):
+        if reach[i]:
+            for j in range(i + 1, min(i + nums[i], len(nums) - 1) + 1):
+                reach[j] = True¤mark!
+    return reach[-1]¤last
+---
+case: [3, 2, 1, 0, 4]
+@ row(nums, now=i, a=j, names=True) && row(['✓' if x else '' for x in reach], hit=[k for k, x in enumerate(reach) if x], label='Can you get there?') && facts({'Marks': N.mark})
+mark ?reach[j]? Marked already | From place {i}, you also get to place {j}. But you knew that. You mark it again anyway.
+mark Mark this place | From place {i}, you can get to place {j}. @@ row(nums, now=i, a=j, names=True) && row(['✓' if x or k == j else '' for k, x in enumerate(reach)], hit=[k for k, x in enumerate(reach) if x or k == j], label='Can you get there?') && facts({'Marks': N.mark})
+last Look at the last place | {'It’s marked.' if reach[-1] else 'It isn’t marked, so you can’t get there.'} @@ row(nums, now=len(nums) - 1, names=True) && row(['✓' if x else '' for x in reach], hit=[k for k, x in enumerate(reach) if x], label='Can you get there?') && facts({'Marks': N.mark})
+end The 0 stops you | You set {N.mark} marks for {sum(reach) - 1} places. Only the farthest place matters, but you marked all of them again and again. @@ row(nums, bad=3, names=True) && row(['✓' if x else '' for x in reach], hit=[k for k, x in enumerate(reach) if x], label='Can you get there?') && facts({'Marks': N.mark})
+## 45
+def jump(nums):
+    jumps = [0] + [inf] * (len(nums) - 1)
+    for i in range(len(nums)):
+        for j in range(i + 1, min(i + nums[i], len(nums) - 1) + 1):
+            jumps[j] = min(jumps[j], jumps[i] + 1)¤try1!
+    return jumps[-1]
+---
+@ row(nums, now=i, a=j, names=True) && row(['?' if x == inf else x for x in [*jumps[:j], min(jumps[j], jumps[i] + 1), *jumps[j + 1:]]], now=i, a=j, label='The fewest jumps to each place') && facts({'Jumps tried': N.try1})
+try1 ?jumps[j] == inf? The first way to place {j} | You get to place {i} with {P(jumps[i], 'jump')}. So you get to place {j} with **{jumps[i] + 1}**.
+try1 Not better | From place {i}, you need {P(jumps[i] + 1, 'jump')} to place {j}. But you already know a way with {jumps[j]}.
+end The last place | You tried {N.try1} jumps, and wrote down a number for every place. But whole groups of places need the same number of jumps. @@ row(nums, hit=len(nums) - 1, names=True) && row(jumps, hit=len(nums) - 1, label='The fewest jumps to each place') && facts({'Jumps tried': N.try1})
+## 134
+def canCompleteCircuit(gas, cost):
+    n = len(gas)
+    for start in range(n):
+        tank = 0
+        for step in range(n):
+            i = (start + step) % n
+            tank += gas[i] - cost[i]
+            if tank < 0:¤drive!
+                break
+        else:
+            return start
+    return -1
+---
+case: [3, 1, 2, 5, 2], [2, 2, 3, 2, 3]
+@ row(gas, now=i, a=[(start + k) % n for k in range(step)], names=True, label='Gas at each station') && row(cost, now=i, label='Gas to the next station') && facts({'Start': start, 'Tank': tank, 'Stations': N.drive})
+!drive ?tank < 0? The tank is empty | You get {gas[i]} here, but you need {cost[i]} to the next station. You’re stuck. Begin again **one station further**. @@ row(gas, bad=i, a=[(start + k) % n for k in range(step)], names=True, label='Gas at each station') && row(cost, bad=i, label='Gas to the next station') && facts({'Start': start, 'Tank': tank, 'Stations': N.drive})
+drive ?step == 0? Start at station {start} | You get {gas[i]}, and you need {cost[i]} to the next station. So {tank} is left.
+drive Drive on | You get {gas[i]}, and you need {cost[i]} to the next station. Now there’s {tank} in the tank.
+end Once around | It works from station {start}. You stopped at {N.drive} stations for that, although there are only {n}. @@ row(gas, hit=start, names=True, label='Gas at each station') && row(cost, label='Gas to the next station') && facts({'Stations': N.drive})
+## 846
+def isNStraightHand(hand, groupSize):
+    cards, looks = list(hand), 0
+    while cards:
+        first = min(cards)
+        for card in range(first, first + groupSize):
+            if card not in cards:¤find!
+                return False
+            looks += cards.index(card) + 1
+            cards.remove(card)
+    return True
+---
+@ row(cards, now=cards.index(card)) && facts({'Looking for': card, 'Looks': looks + cards.index(card) + 1})
+find ?card == first? Take the smallest card | {f'That’s the {card}. It has to begin a group.'}
+find Search for the {card} | You read the cards from the front, and find the {card} at place {cards.index(card) + 1}.
+end No card is left | It works! You looked at {looks} cards for a hand of {len(hand)}, because you always read from the front. @@ row(sorted(hand), hit=range(len(hand)), label='All the cards') && facts({'Looks': looks})
+## 1899
+from itertools import product
+
+def mergeTriplets(triplets, target):
+    for take in product((False, True), repeat=len(triplets)):
+        some = [t for t, yes in zip(triplets, take) if yes]
+        merged = [max(column) for column in zip(*some)]
+        if merged == target:¤try1!
+            return True
+    return False
+---
+case: [[5, 2, 3], [5, 7, 5], [1, 2, 5], [2, 5, 3]], [5, 5, 5]
+@ grid(triplets, now=[(i, j) for i, yes in enumerate(take) for j in range(3) if yes], label='The triplets') && row(merged or ['', '', ''], label=f'Merged. You want {L(target)}') && facts({'Choices': N.try1})
+try1 ?not some? Take nothing | With no triplet at all, there’s nothing to merge.
+!try1 ?merged == target? That’s the target | Merged, these triplets give **{L(merged)}**. @@ grid(triplets, hit=[(i, j) for i, yes in enumerate(take) for j in range(3) if yes], label='The triplets') && row(merged, hit=range(3), label=f'Merged. You want {L(target)}') && facts({'Choices': N.try1})
+try1 ?any(m > t for m, t in zip(merged, target))? Too large | Merged, that’s {L(merged)}. One number is too large, and it can never get smaller again. @@ grid(triplets, now=[(i, j) for i, yes in enumerate(take) for j in range(3) if yes], label='The triplets') && row(merged, bad=[k for k in range(3) if merged[k] > target[k]], label=f'Merged. You want {L(target)}') && facts({'Choices': N.try1})
+try1 Too small | Merged, that’s {L(merged)}. That’s not enough.
+end+ It works | {N.try1} choices for {len(triplets)} triplets. Each new triplet doubles them. @@ grid(triplets, now=[(i, j) for i, yes in enumerate(take) for j in range(3) if yes], label='The triplets') && row(merged, hit=range(3), label='Merged') && facts({'Choices': N.try1})
+## 763
+def partitionLabels(s):
+    out, start = [], 0
+    while start < len(s):
+        i = end = start
+        while i <= end:
+            last = i
+            for j in range(i + 1, len(s)):
+                if s[j] == s[i]:¤look!
+                    last = j
+            end = max(end, last)¤done
+            i += 1
+        out.append(end - start + 1)¤cut
+        start = end + 1
+    return out
+---
+@ row(s, now=i, nb=j, a=range(start, end + 1)) && chips('Pieces', out) && facts({'Letter': s[i], 'Letters read': N.look})
+look ?s[j] == s[i]? There’s another “{s[i]}” | So the piece has to go at least up to here.
+look Where’s the last “{s[i]}”? | This is “{s[j]}”. Read on to the end.
+done ?last > end? The piece grows | The last “{s[i]}” is at place {last}, so the piece has to go up to there. @@ row(s, now=i, a=range(start, last + 1)) && chips('Pieces', out) && facts({'Letter': s[i], 'Letters read': N.look})
+done The piece stays | The last “{s[i]}” is already inside. @@ row(s, now=i, a=range(start, end + 1)) && chips('Pieces', out) && facts({'Letter': s[i], 'Letters read': N.look})
+!cut Cut here | None of these letters comes back later. So that’s a piece with **{P(end - start + 1, 'letter')}**. @@ row(s, hit=range(start, end + 1)) && chips('Pieces', [*out, end - start + 1], hit=len(out)) && facts({'Letters read': N.look})
+end Everything is cut | You read {N.look} letters for a text with {len(s)}, because you searched for the last place of every letter again. @@ row(s) && chips('Pieces', out, hit=range(len(out))) && facts({'Letters read': N.look})
+## 678
+def checkValidString(s):
+    def fits(i, open):
+        if open < 0:¤look
+            return False
+        if i == len(s):¤last
+            return open == 0
+        if s[i] == '(':
+            return fits(i + 1, open + 1)
+        if s[i] == ')':
+            return fits(i + 1, open - 1)
+        return (fits(i + 1, open) or fits(i + 1, open + 1)¤star!
+                or fits(i + 1, open - 1))
+
+    return fits(0, 0)
+---
+case: "(**))*"
+@ row(s, now=i, a=range(i)) && facts({'Open brackets': open, 'Questions': sum(asked_all('fits'))}) && asks('fits')
+look ?open < 0? Too many are closed | There’s a “)” without a partner. So go back, and try another meaning for the last star. @@ row(s, bad=i - 1, a=range(i - 1)) && facts({'Open brackets': open, 'Questions': sum(asked_all('fits'))}) && asks('fits')
+look -
+star A star | It can be nothing, “(” or “)”. Try the first one, and go on.
+!last ?open? {P(open, 'bracket')} still open | You’re at the end, but not everything is closed. Go back, and try another meaning. @@ row(s, bad=range(len(s))) && facts({'Open brackets': open, 'Questions': sum(asked_all('fits'))}) && asks('fits')
+!last Everything is closed | You’re at the end, and every bracket has its partner. @@ row(s, hit=range(len(s))) && facts({'Open brackets': open, 'Questions': sum(asked_all('fits'))}) && asks('fits')
+end It works | You asked {sum(asked_all('fits'))} questions. With 100 stars, there would be 3¹⁰⁰ ways, and most questions come up again and again. @@ row(s, hit=range(len(s))) && facts({'Questions': sum(asked_all('fits'))}) && asks('fits')

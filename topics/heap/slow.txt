@@ -1,0 +1,126 @@
+## 703
+class KthLargest:
+    def __init__(self, k, nums):
+        self.k, self.nums = k, list(nums)
+
+    def add(self, val):
+        self.nums.append(val)¤add
+        self.nums.sort()¤sort!
+        return self.nums[-self.k]¤take
+---
+@ row(self.nums) && facts({'Call': op, 'k': self.k})
+add A new number | The {val} goes to the end of the list. @@ row([*self.nums, val], now=len(self.nums)) && facts({'Call': op, 'k': self.k})
+sort Sort everything | Only the {val} is new, but you put **all {len(self.nums)} numbers** in order again. @@ row(self.nums, now=len(self.nums) - 1, a=range(len(self.nums) - 1)) && facts({'Call': op, 'k': self.k})
+!take Count from the end | Number {self.k} from the end is **{self.nums[-self.k]}**. @@ row(self.nums, hit=len(self.nums) - self.k, dim=range(len(self.nums) - self.k)) && facts({'Call': op, 'k': self.k})
+end One answer for each call | You sorted the whole list {N.sort} times, although the small numbers on the left never matter. @@ row(self.nums, hit=len(self.nums) - self.k, dim=range(len(self.nums) - self.k)) && facts({'Sorted': f'{N.sort}×'})
+## 1046
+def lastStoneWeight(stones):
+    stones = list(stones)
+    while len(stones) > 1:
+        stones.sort()¤sort!
+        a, b = stones.pop(), stones.pop()
+        if a > b:¤smash
+            stones.append(a - b)
+    return stones[0] if stones else 0
+---
+@ row(stones) && facts({'Sorted': f'{N.sort}×'})
+sort ?N.sort == 1? Sort all the stones | You need the two heaviest ones. If everything is in order, they’re at the end. @@ row(stones, now=range(len(stones))) && facts({'Sorted': f'{N.sort}×'})
+sort Sort all of them again | Only the last stone is new, but you sort **all {len(stones)} stones** again. @@ row(stones, now=len(stones) - 1, a=range(len(stones) - 1)) && facts({'Sorted': f'{N.sort}×'})
+!smash ?a > b? Smash the two heaviest | {a} against {b}: a stone with **{a - b}** is left, and it goes back to the others. @@ row([*stones, b, a], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
+!smash Smash the two heaviest | {a} against {b}: nothing is left of them. @@ row([*stones, b, a], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
+end One stone is left | You sorted {N.sort} times, although only one stone was new each time. @@ row(stones, hit=0) && facts({'Sorted': f'{N.sort}×'})
+## 973
+def kClosest(points, k):
+    line = []
+    for x, y in points:
+        line.append((x * x + y * y, [x, y]))¤far!
+    line.sort()¤sort
+    return [point for far, point in line[:k]]¤take
+---
+@ chips('Point and distance²', [[T(p), d] for d, p in line])
+far How far away is it? | {T([x, y])}: {T(x * x)} + {T(y * y)} = **{x * x + y * y}**. That’s the distance times itself, and that’s enough to compare. @@ chips('Point and distance²', [*[[T(p), d] for d, p in line], [T([x, y]), x * x + y * y]], now=len(line))
+sort Sort all the points | The shortest distance has to be in front. @@ chips('Point and distance²', [[T(p), d] for d, p in line], a=range(len(line)))
+!take Take the first {k} | The rest was sorted for nothing. @@ chips('Sorted', [[T(p), d] for d, p in line], now=range(k))
+end The {k} closest points | You put all {len(line)} points in order, although nobody asked for the order of the far ones. @@ chips('Sorted', [[T(p), d] for d, p in line], hit=range(k), dim=range(k, len(line)))
+## 215
+def findKthLargest(nums, k):
+    nums = sorted(nums)
+    for count in range(1, k + 1):
+        x = nums[-count]¤count!
+    return x
+---
+@ row(nums, now=len(nums) - count, a=range(len(nums) - count + 1, len(nums))) && facts({'k': k, 'Counted': count})
+count ?count == 1? Sort, and begin at the end | You put all {len(nums)} numbers in order. The {nums[-1]} is number 1.
+count ?count == k? That’s number {k} | The {nums[-count]} is what you’re looking for.
+count Count from the end | The {nums[-count]} is number {count}.
+end+ Number {k} from the end | That’s fast enough. But you sorted all {len(nums)} numbers for a single one. @@ row(nums, now=len(nums) - count) && facts({'k': k})
+## 621
+from itertools import permutations
+
+def leastInterval(tasks, n):
+    best = None
+    for order in sorted(set(permutations(tasks))):
+        time, free = 0, {}
+        for task in order:
+            time = max(time, free.get(task, 0)) + 1
+            free[task] = time + n
+        if best is None or time < best:¤trying!
+            best = time
+    return best
+---
+@ row(order, label='The order', now=range(len(order))) && facts({'Units of time': time, 'Best': min(best or time, time), 'Orders tried': N.trying})
+!trying ?best is None or time < best? {'The first order' if best is None else 'A better order'} | With all the breaks, this order takes **{time}** units of time. That’s the best one so far.
+trying Not better | This order takes {time} units of time, and the best one takes {best}.
+end All the orders are tried | {N.trying} orders for {len(tasks)} tasks! With 20 different tasks, there would be more than two quintillion orders.
+## 355
+class Twitter:
+    def __init__(self):
+        self.tweets, self.follows = [], {}
+
+    def postTweet(self, userId, tweetId):
+        self.tweets.append((userId, tweetId))¤post
+
+    def follow(self, a, b):
+        self.follows.setdefault(a, set()).add(b)¤follow
+
+    def unfollow(self, a, b):
+        self.follows.get(a, set()).discard(b)¤leave
+
+    def getNewsFeed(self, userId):
+        people = {userId} | self.follows.get(userId, set())
+        mine = []
+        for time, (user, tweet) in enumerate(self.tweets):
+            if user in people:¤look!
+                mine.append((time, tweet))
+        mine.sort(reverse=True)¤sort
+        return [tweet for time, tweet in mine[:10]]
+---
+@ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [[t, f'at {i}'] for i, t in mine]) && facts({'Call': op, 'Looks': N.look})
+post A new tweet | Person {userId} writes “{tweetId}”. It goes to the end. @@ chips('All the tweets: person and text', [*[list(t) for t in self.tweets], [userId, tweetId]], now=len(self.tweets)) && facts({'Call': op})
+follow Somebody new to follow | From now on, person {a} wants to see the tweets of person {b}, too. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
+leave Don’t follow any more | Person {a} doesn’t want to see the tweets of person {b} any more. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
+look ?user in people? This one belongs in the feed | “{tweet}” is from person {user}, so take it. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [*[[t, f'at {i}'] for i, t in mine], [tweet, f'at {time}']], now=len(mine)) && facts({'Call': op, 'Looks': N.look})
+look Not for this feed | “{tweet}” is from person {user}. Person {userId} doesn’t want to see it.
+!sort Sort them by time | The newest ones come first. The feed only shows 10 of them, but you sort them all. @@ chips('For this feed', [[t, f'at {i}'] for i, t in sorted(mine, reverse=True)], hit=range(10)) && facts({'Call': op, 'Looks': N.look})
+end Every feed starts from zero | You looked at all the tweets for every feed. With thousands of tweets, that’s a lot of work for 10 of them. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Looks': N.look})
+## 295
+class MedianFinder:
+    def __init__(self):
+        self.nums = []
+
+    def addNum(self, num):
+        self.nums.append(num)¤add
+
+    def findMedian(self):
+        self.nums.sort()¤sort!
+        n = len(self.nums)
+        if n % 2:¤mid
+            return self.nums[n // 2]
+        return (self.nums[n // 2 - 1] + self.nums[n // 2]) / 2
+---
+@ row(self.nums or [''])
+add Put it at the end | The {num} goes to the end of the list. That’s quick. @@ row([*self.nums, num], now=len(self.nums)) && facts({'Sorted': f'{N.sort}×'})
+sort Sort everything | To find the middle, you put **all {len(self.nums)} numbers** in order{', although most of them already were' if N.sort > 1 else ''}. @@ row(self.nums, a=range(len(self.nums))) && facts({'Sorted': f'{N.sort}×'})
+!mid ?n % 2? Take the one in the middle | The median is **{self.nums[n // 2]}**. @@ row(self.nums, hit=n // 2) && facts({'Sorted': f'{N.sort}×'})
+!mid Take the two in the middle | ({self.nums[n // 2 - 1]} + {self.nums[n // 2]}) / 2 = **{T((self.nums[n // 2 - 1] + self.nums[n // 2]) / 2)}** @@ row(self.nums, hit=[n // 2 - 1, n // 2]) && facts({'Sorted': f'{N.sort}×'})
+end Sorted again for every median | You only need the middle. But this way, you put everything in order each time. @@ row(self.nums, hit=[(len(self.nums) - 1) // 2, len(self.nums) // 2]) && facts({'Sorted': f'{N.sort}×'})

@@ -1,0 +1,78 @@
+## 208
+class Trie:
+    def __init__(self):
+        self.words = []
+
+    def insert(self, word):
+        self.words.append(word)¤add
+
+    def search(self, word):
+        for w in self.words:
+            if w == word:¤look
+                return True
+        return False
+
+    def startsWith(self, prefix):
+        for w in self.words:
+            if w[:len(prefix)] == prefix:¤begin!
+                return True
+        return False
+---
+@ chips('The list of words', self.words, now=self.words.index(w)) && facts({'Call': op, 'Words compared': N.look + N.begin})
+add Put it into the list | “{word}” goes to the end. That’s quick. @@ chips('The list of words', [*self.words, word], now=len(self.words)) && facts({'Call': op, 'Words compared': N.look + N.begin})
+look ?w == word? There it is | “{w}” is in the list. @@ chips('The list of words', self.words, hit=self.words.index(w)) && facts({'Call': op, 'Words compared': N.look + N.begin})
+look Not this one | “{w}” isn’t “{word}”. Try the next word.
+!begin ?w[:len(prefix)] == prefix? This one begins like that | “{w}” begins with “{prefix}”. @@ chips('The list of words', self.words, hit=self.words.index(w)) && facts({'Call': op, 'Words compared': N.look + N.begin})
+end Every call walks through the list | “car” and “cat” begin the same, but you read “ca” again for each of them. With 30,000 words, that hurts. @@ chips('The list of words', self.words) && facts({'Words compared': N.look + N.begin})
+## 211
+class WordDictionary:
+    def __init__(self):
+        self.words = []
+
+    def addWord(self, word):
+        self.words.append(word)¤add
+
+    def search(self, word):
+        for w in self.words:
+            same = len(w) == len(word) and all(
+                p in ('.', c) for p, c in zip(word, w))
+            if same:¤look!
+                return True
+        return False
+---
+case: "add bad", "add mad", "search .ad", "search m..", "search .o."
+@ chips('The list of words', self.words, now=self.words.index(w)) && row(word, label='The pattern. A dot fits every letter') && row(w, hit=[i for i, (p, c) in enumerate(zip(word, w)) if p in ('.', c)], bad=[i for i, (p, c) in enumerate(zip(word, w)) if p not in ('.', c)], label='The word') && facts({'Words compared': N.look})
+add Put it into the list | “{word}” goes to the end. That’s quick. @@ chips('The list of words', [*self.words, word], now=len(self.words)) && facts({'Call': op})
+!look ?same? It fits | “{w}” fits the pattern “{word}”.
+look ?word[0] not in ('.', w[0])? Wrong from the first letter | “{w}” doesn’t even begin with “{word[0]}”. But you look at it anyway.
+look It doesn’t fit | “{w}” doesn’t fit the pattern “{word}”. Try the next word.
+end Every call walks through the list | Each pattern is compared with all the words, one after the other. With 10,000 words, that’s a lot of work for one question. @@ chips('The list of words', self.words) && facts({'Words compared': N.look})
+## 212
+def findWords(board, words):
+    letter = {(r, c): x for r, row in enumerate(board)
+              for c, x in enumerate(row)}
+
+    def walk(cell, word, used):
+        if not word:
+            return True
+        if cell in used or letter.get(cell) != word[0]:
+            return False
+        r, c = cell¤step
+        near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
+        return any(walk(x, word[1:], used + [cell]) for x in near)
+
+    found = []
+    for word in words:
+        for cell in letter:
+            if word not in found and walk(cell, word, []):¤cell!
+                found.append(word)¤hit
+    return found
+---
+case: [['c', 'a', 't'], ['o', 'r', 's']], ['cat', 'cars', 'rat', 'sea']
+@ grid(top.board, now=[cell], a=used) && facts({'Word': top.word, 'Starts tried': N.cell}) && chips('Found', top.found)
+cell ?word in found? -
+cell ?letter[cell] != word[0]? Start here? | You need “{word[0]}”, but this is “{letter[cell]}”. Try the next cell.
+cell A place to start | Here’s “{word[0]}”, the first letter. Begin to walk.
+step The next letter | “{word[0]}” fits. {f'Now you need “{word[1]}” next to it.' if len(word) > 1 else 'That was the last letter.'}
+!hit “{word}” is there | Write it down. For the next word, you start at the first cell again. @@ grid(top.board) && facts({'Starts tried': N.cell}) && chips('Found', [*found, word], hit=len(found))
+end All the words are done | You searched the whole grid once for each word. With 30,000 words, that’s 30,000 searches. @@ grid(top.board) && facts({'Starts tried': N.cell}) && chips('Found', found, hit=range(len(found)))

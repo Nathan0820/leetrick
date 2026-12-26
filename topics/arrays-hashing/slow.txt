@@ -1,0 +1,139 @@
+## 217
+def containsDuplicate(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:¤cmp!
+                return True
+    return False
+---
+@ row(nums, now=i, a=j, ptr={'i': i, 'j': j}) && facts({'Comparisons': N.cmp})
+!cmp ?nums[i] == nums[j]? The same number | {nums[i]} and {nums[j]} are the same. Now you know: there’s a double.
+cmp Two different numbers | {nums[i]} and {nums[j]} are different, so try the next one.
+end+ Found a double | It took {P(N.cmp, 'comparison')} for {len(nums)} numbers. With twice as many numbers, it can be four times as much work.
+## 242
+def isAnagram(s, t):
+    if len(s) != len(t):
+        return False
+    rest = list(t)
+    for i in range(len(s)):
+        if s[i] not in rest:¤find!
+            return False
+        rest.remove(s[i])¤out
+    return True
+---
+@ row(s, now=i, label='The first word') && row(rest or [''], hit=rest.index(s[i]) if rest and s[i] in rest else None, label='What’s left of the second one')
+find Search for a letter | Where’s “{s[i]}”? You search the second word from the front, and find it at place {rest.index(s[i]) + 1}.
+out Cross it out | “{s[i]}” is used now, so it has to go.
+end Nothing is left | Every letter found its partner, so it’s an anagram. But each time, you searched the word from the front. @@ row(s, hit=range(len(s)), label='The first word')
+## 1
+def twoSum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:¤cmp!
+                return [i, j]
+---
+@ row(nums, now=i, a=j, names=True, ptr={'i': i, 'j': j}) && facts({'Sum': nums[i] + nums[j], 'Target': target, 'Pairs': N.cmp})
+!cmp ?nums[i] + nums[j] == target? That’s the pair | {nums[i]} + {nums[j]} = **{target}**. That’s what you need!
+cmp Try a pair | {nums[i]} + {nums[j]} = **{nums[i] + nums[j]}**, but you need {target}. {'The next partner, please.' if j + 1 < len(nums) else f'Nobody fits to {nums[i]}, so begin again with the next number.'}
+end+ Found it | You tried {P(N.cmp, 'pair')} for {len(nums)} numbers. With twice as many numbers, it can be four times as many pairs.
+## 49
+def groupAnagrams(strs):
+    groups, used = [], set()
+    for i in range(len(strs)):
+        if i in used:
+            continue
+        group = [strs[i]]
+        for j in range(i + 1, len(strs)):
+            if sorted(strs[i]) == sorted(strs[j]):¤cmp!
+                group.append(strs[j])¤add
+                used.add(j)
+        groups.append(group)¤done
+    return groups
+---
+@ row(strs, now=i, a=j, dim=used, max=64) && chips('The group', group or []) && chips('Ready', [' '.join(g) for g in groups])
+cmp ?sorted(strs[i]) == sorted(strs[j])? The same letters | “{strs[i]}” and “{strs[j]}” have the same letters.
+cmp Different letters | “{strs[i]}” and “{strs[j]}” don’t have the same letters.
+add Into the group | “{strs[j]}” joins the group. You don’t have to look at it again.
+!done A group is ready | Nobody else fits. {f'This group has {len(group)} words.' if len(group) > 1 else f'“{strs[i]}” stays alone.'} @@ row(strs, now=i, dim=used, max=64) && chips('The group', group) && chips('Ready', [' '.join(g) for g in groups])
+end All the groups are ready | That took {P(N.cmp, 'comparison')} for {len(strs)} words. With twice as many words, it can be four times as much. @@ chips('The groups', [' '.join(g) for g in groups], hit=range(len(groups)))
+## 347
+def topKFrequent(nums, k):
+    counts = []
+    for x in sorted(set(nums)):
+        count = 0
+        for i in range(len(nums)):
+            if nums[i] == x:¤look!
+                count += 1
+        counts.append((count, x))¤write
+    counts.sort(reverse=True)¤sort
+    return [x for count, x in counts[:k]]
+---
+@ row(nums, now=i, hit=[j for j in range(i or 0) if nums[j] == x], ptr={'i': i}) && facts({'Looking for': x, 'Count': count}) && chips('Ready', [[x, f'{c}×'] for c, x in counts])
+look ?nums[i] == x? One more | That’s a {x}, so count it.
+look Not this one | You’re counting the {x}s, and this is a {nums[i]}.
+!write Write it down | The {x} is there {P(count, 'time')}. For the next number, you read the whole list again. @@ row(nums, hit=[j for j in range(len(nums)) if nums[j] == x]) && facts({'Looking for': x, 'Count': count}) && chips('Ready', [[x, f'{c}×'] for c, x in counts])
+sort Sort by the count | Now you know every count. Put the largest ones first. @@ chips('All the counts', [[x, f'{c}×'] for c, x in counts])
+end Take the first {k} | You read all {len(nums)} numbers {P(N.write, 'time')}, so {N.look} looks in total. @@ chips('Sorted by the count', [[x, f'{c}×'] for c, x in counts], hit=range(k))
+## 271 wrong
+def encode(words):
+    return ','.join(words)¤join!
+
+def decode(text):
+    return text.split(',')¤cut
+---
+case: ["we", "a,b", "say"]
+fig: A list goes in. Will the same list come out?
+@ row(words or text, max=60)
+join Put commas in between | One long text, with a comma between two words. That looks easy.
+cut Cut at the commas | But look: one of these commas belongs to a word. Nobody can see which one. @@ row(text, bad=[i for i, c in enumerate(text) if c == ','], max=34)
+end ?r and isinstance(r, list)? One word too many | 3 words went in, and {len(r)} came out. “a,b” was torn apart. So a plain comma isn’t safe. @@ row(r, bad=[1, 2], max=60)
+end The text | That’s what you send. @@ row(r, max=34)
+## 238
+def productExceptSelf(nums):
+    out = []
+    for i in range(len(nums)):
+        product = 1
+        for j in range(len(nums)):
+            if j != i:
+                product *= nums[j]¤mul!
+        out.append(product)¤write
+    return out
+---
+@ row(nums, now=i, a=j, dim=[], ptr={'i': i, 'j': j}) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', out)
+mul Multiply | For place {i}, multiply by {nums[j]}: {product} · {nums[j]} = **{product * nums[j]}**.
+!write This place is ready | Without the {nums[i]}, it’s **{product}**. {'For the next place, you begin again with 1.' if i + 1 < len(nums) else 'That was the last place.'} @@ row(nums, now=i, hit=[j for j in range(len(nums)) if j != i]) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', out)
+end Every place is ready | That took {N.mul} multiplications for {len(nums)} numbers. With twice as many numbers, it’s four times as much. @@ row(nums, label='The list') && row(out, hit=range(len(out)), label='The result', max=60)
+## 36
+def isValidSudoku(board):
+    rows = [list(row) for row in board]
+    cols = [[board[r][c] for r in range(9)] for c in range(9)]
+    boxes = [[board[r + i][c + j] for i in range(3) for j in range(3)]
+             for r in (0, 3, 6) for c in (0, 3, 6)]
+    for k, part in enumerate(rows + cols + boxes):
+        digits = [x for x in part if x != '.']¤part
+        if len(set(digits)) < len(digits):¤cmp!
+            return False
+    return True
+---
+fig: One part after the other: first the rows, then the columns, then the boxes
+@ grid([[x if x != '.' else '' for x in row] for row in board], now=[(k, j) if k < 9 else (j, k - 9) if k < 18 else ((k - 18) // 3 * 3 + j // 3, (k - 18) % 3 * 3 + j % 3) for j in range(9)], max=34)
+part -
+!cmp ?k in (0, 9, 18)? {['Walk 1: the rows', 'Walk 2: the columns', 'Walk 3: the boxes'][k // 9]} | The first {['row', 'column', 'box'][k // 9]} has {L(digits)}. No digit is there twice.
+cmp {['Row', 'Column', 'Box'][k // 9]} {k % 9 + 1} | {f'Here are {L(digits)}. No digit is there twice.' if len(digits) > 1 else f'There’s only the {digits[0]}, so nothing can be there twice.'}
+end The board is valid | You walked over the whole board three times. That’s fast enough, but once is enough, too. @@ grid([[x if x != '.' else '' for x in row] for row in board], hit=[(r, c) for r in range(9) for c in range(9) if board[r][c] != '.'], max=34)
+## 128
+def longestConsecutive(nums):
+    best = 0
+    for x in nums:
+        length = 1
+        while x + length in nums:¤find!
+            length += 1
+        best = max(best, length)¤best
+    return best
+---
+@ row(nums, now=nums.index(x), hit=[nums.index(x + d) for d in range(1, length)], a=nums.index(x + length) if x + length in nums else None) && facts({'Chain': length, 'Longest': best, 'Searches': N.find})
+find ?x + length in nums? Search for {x + length} | Read the list from the front until you find {x + length}. It’s there!
+find Search for {x + length} | You read the whole list, but there’s no {x + length}. So the chain ends here.
+!best ?length > best? A new best chain | {f'From {x} to {x + length - 1}, that’s a chain of **{length}**.' if length > 1 else f'{x} is alone, but it’s the first chain. So the best length is 1.'} @@ row(nums, hit=[nums.index(x + d) for d in range(length)]) && facts({'Chain': length, 'Longest': length, 'Searches': N.find})
+best Not longer | This chain has {P(length, 'number')}. The best one has {best}.
+end The longest chain | {best} numbers. But you searched the list {N.find} times, and each time, you read it from the front. @@ row(nums, hit=[nums.index(v) for s in nums if all(s + d in nums for d in range(best)) for v in range(s, s + best)]) && facts({'Searches': N.find})
