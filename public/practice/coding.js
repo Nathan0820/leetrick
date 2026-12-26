@@ -1,5 +1,5 @@
 // Code practice and the mock interview. app.js calls CODING with its helpers.
-function CODING({ $, view, head, esc, md, mix, near, today, name, when, state, save, learn, rate, Q, linkTo, go }) {
+function CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state, save, learn, rate, Q, linkTo, go }) {
 const S = () => state(), py = paintCode, FILE = 'code.js', DRAFTS = 'leetrick-code';
 let waiting; // code.js has the solutions and tests, so it's only loaded when it's needed
 const data = () => window.CODE_READY ? Promise.resolve() : waiting ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = FILE; s.onload = () => { window.CODE_READY = 1; ok(); }; s.onerror = () => { waiting = null; s.remove(); no(); }; document.head.append(s); });
@@ -65,10 +65,13 @@ function order(id, P, q, box) {
   fixed();
   box.innerHTML = `<section class="two codetwo"><div>${problemBox(P, q)}<div class="panel codebox open" id="code"></div></div><div><h2 id="ask2">Which line comes next?</h2><div id="pool"></div><p class="say" id="say" aria-live="polite"></p><div id="why"></div><div id="go"></div></div></section>`;
   const draw = moved => {
-    const now = placed.at(-1), done = !left.size;
+    const now = placed.at(-1), done = !left.size, was = $('#pool').getBoundingClientRect().top, side = $('#pool').parentElement, phone = innerWidth <= 860;
+    side.style.minHeight = phone && moved && !done ? `${side.offsetHeight}px` : ''; // or the page gets shorter at its end, and jumps
     $('#code').innerHTML = pre([...placed.flatMap(i => T[i].map(l => i === now && moved ? { c: 'fine', html: py(l) || ' ' } : l)), ...(done ? [] : [{ c: 'gap', html: P.code[P.parts[Math.min(...left)][0]].match(/^ */)[0] + '<b class="hole">?</b>' }])]);
     const pool = pools.find(g => g.some(i => left.has(i))); $('#say').textContent = say;
     if (!done) { $('#pool').innerHTML = `<div class="q lines" role="group" aria-label="Lines">${pool.map(i => `<button data-i="${i}"${left.has(i) ? '' : ' class="gone" disabled'}><span><code>${py(text(i))}</code></span></button>`).join('')}</div>`;
+      // On a phone, the code above gets longer. Scroll along, so the lines stay under your finger.
+      if (moved && phone) window.scrollBy({ top: $('#pool').getBoundingClientRect().top - was, behavior: 'instant' });
       box.querySelectorAll('.q button').forEach(b => b.onclick = () => {
         // The same line can be there twice. Then it doesn't matter which one you tap.
         let i = +b.dataset.i; if (!may(i)) i = [...left].find(k => may(k) && text(k) === text(i)) ?? i;
@@ -179,7 +182,7 @@ function interview(m) {
     a => [esc(M.time[a]), a ? `Not quite. It’s ${esc(M.time[0])}.` : 'Right.'], a => m.full ? [a ? 'My code passes all the tests.' : 'I’d like to stop here.', a ? 'Very nice.' : 'That’s fine. We’ll look at the solution at the end.'] : [`<code>${py(lines[a])}</code>`, a ? `Let’s test it. ${proof(P, P.wrong[a - 1])}` : 'Yes, that works.']];
   for (let i = 0; i < at; i++) { const [you, they] = said[i](m.a[i]); talk.push(bubble('they', `<p>${ASK[i]}</p>`), bubble('you', `<p>${you}</p>`), bubble('they', `<p>${they}</p>`)); }
   talk.push(bubble('they', `<p>${esc(ASK[at])}</p>`));
-  view.innerHTML = `<section>${head(`Mock interview, step ${at + 1} of 5`, STEPS[at][1], '<span id="time" class="clock" role="timer" aria-live="off"></span>')}</section><section class="talk">${talk.join('')}<div class="answer" id="answer"></div></section><section><div class="crumbs"><button class="mini2" id="quit">Stop this interview</button></div></section>`;
+  view.innerHTML = `<section>${head(`Mock interview, step ${at + 1} of 5`, STEPS[at][1], '<span id="time" class="clock" role="timer" aria-live="off"></span>', bar(5, at, i => i < at ? m.ok[i] : undefined))}</section><section class="talk">${talk.join('')}<div class="answer" id="answer"></div></section><section><div class="crumbs"><button class="mini2" id="quit">Stop this interview</button></div></section>`;
   // The clock only runs while you're here.
   let last = Date.now(), n = 0; const now = () => { const e = $('#time'); if (!e || S().mock !== m) return clearInterval(tick); const t = Date.now(); m.used += Math.min(t - last, 2000); last = t; if (++n % 10 === 0) save(); const ms = m.used; e.textContent = `${clock(ms)} of about ${clock(goal(m, at) * 1e3)}`; e.classList.toggle('late', ms > goal(m, at) * 1e3); }; now(); tick = setInterval(now, 500);
   const done = (a, ok) => { clearInterval(tick); m.a[at] = a; m.ok[at] = ok ? 1 : 0; m.t[at] = m.used + Math.min(Date.now() - last, 2000); m.at++; m.used = 0;

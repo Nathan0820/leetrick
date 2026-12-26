@@ -3,6 +3,7 @@
 <title>Practice: which pattern is it? | Leetrick</title>
 <meta name="description" content="Five mixed LeetCode problems a day, without titles. Find the words that give the pattern away, name it, and learn where each pattern breaks.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ea">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
@@ -39,6 +40,11 @@
 .talk{max-width:760px;display:grid;gap:12px}.say2{display:flex;gap:10px;align-items:flex-start;max-width:92%}.say2 .face{font-size:24px;flex:none;line-height:1.5}.say2>div{background:var(--pap);border:1.5px solid var(--line2);border-radius:4px 16px 16px 16px;padding:10px 15px;min-width:0;line-height:1.5}.say2 p{margin:0}.say2 .prob2{padding:0;font-size:17px}.say2 .given{margin-top:8px}.say2 code{overflow-wrap:anywhere;white-space:pre-wrap}.you{flex-direction:row-reverse;justify-self:end}.you>div{background:var(--acc2);border-color:var(--acc);border-radius:16px 4px 16px 16px}.answer{padding-left:0;margin-top:4px;min-width:0}
 .clock{font-variant-numeric:tabular-nums}.clock.late,.mins.late{color:var(--red)}.mins{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}.bar{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}.bar i.late{background:var(--red)}
 @media(max-width:860px){.codetwo{grid-template-columns:minmax(0,1fr)}}
+.set summary{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;min-height:44px;width:fit-content;cursor:pointer;font-weight:600;list-style:none}.set summary::-webkit-details-marker{display:none}.set summary::before{content:"▸";color:var(--acc);transition:rotate .15s}.set[open] summary::before{rotate:90deg}.set small{font-size:14.5px;font-weight:400;color:var(--soft)}.set .from{margin-top:10px}
+.choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}.choices a{gap:12px}.choices a::after{content:"→";margin-left:auto;color:var(--acc);font-weight:700}.choices .e{font-size:22px}.sizes a{padding:4px 0}
+@media(max-width:620px){.sizes a{padding:11px 0}}
+/* a new question comes in softly */
+@media(prefers-reduced-motion:no-preference){#view>section{animation:comein .22s ease-out}@keyframes comein{from{opacity:0;translate:0 7px}}}
 </style></head><body>
 <div id="app" class="plain"><main class="wide"><nav class="tabs" aria-label="Practice"><a href="#today">Today</a><a href="#drills">Drills</a><a href="#code">Code</a><a href="#mock">Interview</a><a href="#patterns">Patterns</a></nav>
 <div id="view" class="pv"></div></main></div>

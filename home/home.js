@@ -38,7 +38,15 @@ function find() {
 function practice() {
   const s = stored('leetrick-practice'), d = new Date(), day = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), due = Object.values(s.due || {}).filter(x => x.d <= day).length, done = s.last === day, open = s.now?.d === day && s.now.kind === 'day' && s.now.at > 0 && !done;
   $('five').textContent = done ? 'Practice more →' : open ? 'Go on with today’s five →' : 'Start today’s five →';
-  $('fivetext').textContent = `In an interview, nobody tells you the chapter. So here you get five mixed problems a day, without their titles. Which words give the pattern away? The better you get, the less help there is.${done ? ' You’ve finished today’s five. 🎉' : due ? ` ${due} ${due === 1 ? 'problem that you missed is' : 'problems that you missed are'} back today.` : ''}`;
+  $('fivetext').textContent = 'In an interview, nobody tells you the chapter. Here you learn to see it yourself, and then to write the code.';
+  $('fivesay').textContent = done ? 'You’ve finished today’s five. 🎉 Tomorrow, there are five new ones.' : due ? `${due} ${due === 1 ? 'problem that you missed is' : 'problems that you missed are'} back today.` : 'Five mixed problems without their titles. Which words give the pattern away?';
+  $('fivebar').innerHTML = Array.from({ length: 5 }, (_, i) => { const r = done && s.now?.kind !== 'day' ? { ok: 1 } : s.now?.d === day && s.now.kind === 'day' ? s.now.res[i] : 0, at = open && i === s.now.at; return `<li class="${r && 'ok' in r ? r.ok ? 'ok' : 'no' : at ? 'now' : ''}"><span class="sr">Problem ${i + 1}: ${r && 'ok' in r ? r.ok ? 'right' : 'missed' : 'open'}</span></li>`; }).join('');
+  const code = Object.values(s.code || {}), full = code.filter(n => n === 3).length, stars = Object.values(s.star || {}).filter(Boolean).length, mocks = (s.mocks || []).length;
+  $('ways').innerHTML = [['code', '⌨️', 'Write the code', 'Fill the gap, put it in order, or write it all', code.length ? `${code.length} of 150 started` : '150 problems'], ['mock', '🎤', 'Mock interview', 'One problem, five steps, and a clock', mocks ? `${mocks} so far` : '5 or 30 minutes'], ['drills', '🔀', 'Drills', 'What if, look-alikes, and a speed round', '3 minutes each'], ['patterns', '⭐', 'Your patterns', 'When each one fits, and when it breaks', stars ? `${stars} of 47 recognized` : '47 patterns']]
+    .map(([to, e, t, say, state]) => `<a class="panel card" href="practice/#${to}"><span class="e" aria-hidden="true">${e}</span><b>${t}</b><span>${say}</span><small>${state}</small></a>`).join('');
+  // Your progress, as soon as there is some.
+  const learned = TRICKS.filter(isDone).length, watched = PROBLEMS.filter(seen).length, L = [['#map', learned, TRICKS.length, 'tricks learned'], ['#nc', watched, 150, 'problems watched'], ['practice/#code', full, 150, 'solutions written'], ['practice/#patterns', stars, 47, 'patterns recognized']];
+  $('stats').hidden = !L.some(x => x[1]); $('stats').innerHTML = L.map(([to, n, all, say]) => `<a class="panel card" href="${to}"><b>${n}</b> <span class="of">of ${all}</span><br>${say}<span class="meter" aria-hidden="true"><i style="width:${Math.round(n / all * 100)}%"></i></span></a>`).join('');
 }
 // The small animation at the top: the longest part of “abcbade” without a repeated letter.
 function demo() {

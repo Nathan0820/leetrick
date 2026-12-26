@@ -61,7 +61,12 @@ function paint(box, words) {
   while (n = walk.nextNode()) { const a = Math.max(from - at, 0), b = Math.min(to - at, n.length); if (a < b) nodes.push([n, a, b]); at += n.length; }
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
-const head = (kick, title, pen) => `<div class="head"><div class="mini" aria-hidden="true">🎯</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p></div></div>`;
+// Each part of the page has its own picture, and a pattern has its own emoji.
+const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', code: '⌨️', mock: '🎤', patterns: '⭐', weak: '⭐', guide: '🧭' }, NAMES = { today: 'Today’s five', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide' };
+const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦' }[S.run?.kind] || FACES[tab] || '🎯'; };
+const head = (kick, title, pen, more = '') => `<div class="head"><div class="mini" aria-hidden="true">${face()}</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p>${more}</div></div>`;
+// A small bar: which questions are done, and which one is open.
+const bar = (n, at, ok) => `<ol class="prog" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<li class="${i < at || ok(i) !== undefined ? ok(i) ? 'ok' : 'no' : i === at ? 'now' : ''}"></li>`).join('')}</ol>`;
 const TITLE = { day: 'Today’s five', more: 'Five more', duel: 'Your mix-ups', spot: 'Yes or no?' }, isDone = r => r && 'ok' in r;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', near = e => e.scrollIntoView({ block: 'nearest', behavior: calm() });
 function session(s) {
@@ -70,7 +75,8 @@ function session(s) {
   const next = `<button class="main" id="next">${s.at + 1 < s.items.length ? 'Next problem →' : 'See the result →'}</button>`;
   const go = () => { s.at++; save(); route(); };
   const keep = r => { s.res[s.at] = r; save(); }, args = [kick, s.res[s.at], next, go, keep];
-  if ('p' in it) pair(it.p, ...args); else if ('t' in it) what(it.t, ...args); else if (s.kind === 'spot') yesNo(s.k, it, ...args); else question(it, ...args);
+  const show = () => { const h = $('.head>div:last-child'); h.querySelector('.prog')?.remove(); h.insertAdjacentHTML('beforeend', bar(s.items.length, s.at, i => isDone(s.res[i]) ? s.res[i].ok : undefined)); }; args[4] = r => { keep(r); show(); };
+  if ('p' in it) pair(it.p, ...args); else if ('t' in it) what(it.t, ...args); else if (s.kind === 'spot') yesNo(s.k, it, ...args); else question(it, ...args); show();
 }
 // Cuts a text into pieces that you can tap. The words that give it away stay in one piece.
 function cut(q) {
@@ -163,7 +169,9 @@ function pair(i, kick, res, next, go, keep) {
   };
   if (res) show(res); else bs.forEach(b => b.onclick = () => { const q = two[b.dataset.n], ok = b.dataset.k === q.pat ? 1 : 0; learn(`pair:${i}`, ok, q.pat, b.dataset.k); const r = { ok }; keep(r); show(r); $('#next').focus({ preventScroll: true }); $('#why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 }
-const from = () => `<section><div class="from"><span>Help:</span><button data-easy="0" aria-pressed="${!S.easy}">Fades as you learn</button><button data-easy="1" aria-pressed="${!!S.easy}">Always four choices</button></div><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></section>`;
+// The settings stay closed, but they say what they are.
+let openSet = false; view.addEventListener('toggle', e => { if (e.target.matches('.set')) openSet = e.target.open; }, true);
+const from = () => `<section><details class="set"${openSet ? ' open' : ''}><summary>Settings<small>${S.easy ? 'always four choices' : 'the help fades'}, ${S.only ? 'only NeetCode 150' : `all ${QUESTIONS.length} problems`}</small></summary><div class="from"><span>Help:</span><button data-easy="0" aria-pressed="${!S.easy}">Fades as you learn</button><button data-easy="1" aria-pressed="${!!S.easy}">Always four choices</button></div><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></details></section>`;
 view.addEventListener('click', e => { const b = e.target.closest('[data-easy]'); if (!b || +b.dataset.easy === S.easy) return; S.easy = +b.dataset.easy; const s = S.now; s?.items.forEach((x, i) => { if (x.q && !isDone(s.res[i])) { x.lv = mode(Q[x.q].pat); delete s.res[i]; } }); save(); route(true); });
 view.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b || +b.dataset.only === S.only) return; S.only = +b.dataset.only;
   // Keep what's already answered, and deal the rest again.
@@ -230,7 +238,7 @@ function guide(path) {
   const last = path.at(-1) || 'start', G = GUIDE[last], crumbs = path.map((p, i) => { const from = GUIDE[path[i - 1] || 'start']; const t = from?.[1].find(a => a[1] === p)?.[0]; return t ? `<a href="#guide${path.slice(0, i).map(x => '/' + x).join('')}">${t}</a>` : ''; }).filter(Boolean);
   const top = `<section>${head('Clue guide', G ? G[0] : name(last), G ? 'Answer a few questions, and get a pattern to try.' : 'Try this one first.')}</section>`;
   const trail = crumbs.length ? `<div class="crumbs"><span class="sep">You said:</span>${crumbs.join('<span aria-hidden="true" class="sep">→</span>')}</div>` : '';
-  if (G) { view.innerHTML = `${top}<section>${trail}<div class="choices">${G[1].map(([t, to]) => `<a href="#guide/${[...path, to].join('/')}">${t}</a>`).join('')}</div></section>
+  if (G) { view.innerHTML = `${top}<section>${trail}<div class="choices">${G[1].map(([t, to, e]) => `<a href="#guide/${[...path, to].join('/')}">${e ? `<span class="e" aria-hidden="true">${e}</span>` : ''}<span>${t}</span></a>`).join('')}</div></section>
     ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#patterns/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
   pattern(last, top, trail, `<p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p>`, '<a class="btn" href="#guide">Start again</a>');
 }
@@ -243,7 +251,7 @@ function pattern(k, top, trail, note, more) {
     <div><h2>Words that gave it away</h2><ul class="rows">${ex.map(q => `<li><a class="line panel" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span>“<b>${esc(q.hit)}</b>”<small>LC ${q.lc[0]}, ${q.trick || q.lc[1]}</small></span></a></li>`).join('')}</ul></div></div></section>`;
 }
 function patterns(k) {
-  if (PATTERNS[k]) return pattern(k, `<section>${head(starry(stars(k)), name(k), S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'You haven’t met this one in practice yet.')}</section>`, '<div class="crumbs"><a href="#patterns">← All patterns</a></div>', '', '');
+  if (PATTERNS[k]) return pattern(k, `<section>${head(starry(stars(k)), PATTERNS[k][1], S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'You haven’t met this one in practice yet.')}</section>`, '<div class="crumbs"><a href="#patterns">← All patterns</a></div>', '', '');
   const M = Object.entries(S.mix).map(([k, n]) => [...k.split('>'), n]).filter(m => PATTERNS[m[0]] && PATTERNS[m[1]]).sort((a, b) => b[2] - a[2]).slice(0, 4), n = Object.keys(S.due).length, now = dueNow().length, keys = Object.keys(PATTERNS), got = keys.filter(stars).length, full = keys.filter(k => stars(k) === 3).length;
   view.innerHTML = `<section>${head('Patterns', 'Your pattern book', got ? `${got} of ${keys.length} recognized, and ${full} without any help` : `${keys.length} patterns solve almost everything.`)}</section>
   ${M.length || n ? `<section id="mix">${M.length ? `<h2>You take one for the other</h2><div class="cards" style="margin-top:12px">${M.map(([a, b, c], i) => `<div class="vs panel"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('')}</div>` : ''}${n ? `<p style="margin-top:16px">🔁 ${now ? `<b>${now}</b> ${now === 1 ? 'problem that you missed is' : 'problems that you missed are'} due today. You’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now}${now ? ' more' : n === 1 ? ' problem that you missed' : ' problems that you missed'} will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</section>` : ''}
@@ -251,10 +259,11 @@ function patterns(k) {
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
-const coding = CODING({ $, view, head, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() });
+const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() });
 function route(stay) {
   coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
-  document.querySelectorAll('#bar>nav a').forEach((a, i) => (tab === 'guide' ? i === 3 : i === 1) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || NAMES[tab] || 'Practice'} | Leetrick`;
+  document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === (tab === 'guide' ? 'guide' : 'practice') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null;
   document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   view.className = 'pv ' + tab;
