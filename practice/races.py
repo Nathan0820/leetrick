@@ -262,7 +262,7 @@ def run(job):
     for s in sizes:
         x = make(s); got = []; steps = []
         for code in (slow, better):
-            count = 0; signal.signal(signal.SIGALRM, ring); signal.setitimer(signal.ITIMER_REAL, 40)
+            count = 0; random.seed(n); signal.signal(signal.SIGALRM, ring); signal.setitimer(signal.ITIMER_REAL, 40)
             try: got.append(judge.plain(judge.call(n, name, ready(code, n), copy.deepcopy(x)))); steps.append(count)
             except TooSlow: bad.append(f'{n}: too slow with {s}'); got.append(None); steps.append(0)
             except Exception as e: bad.append(f'{n}, {s}: {type(e).__name__}: {e}'); got.append(None); steps.append(0)
@@ -272,6 +272,8 @@ def run(job):
     return n, {'what': what, 'rows': rows, 'sum': hashlib.sha1(f'{slow}\n{better}'.encode()).hexdigest()[:10]}, bad
 
 if __name__ == '__main__':
+    # Python shuffles sets of texts differently each time. With a fixed seed, the steps stay the same.
+    if os.environ.get('PYTHONHASHSEED') != '0': os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, 'PYTHONHASHSEED': '0'})
     only = {int(a) for a in sys.argv[1:] if a.isdigit()}; CASES = json.load(open(os.path.join(HERE, 'cases.json')))
     CODES = json.loads(subprocess.run(['node', os.path.join(ROOT, 'build.js'), '--codes'], capture_output=True, text=True, check=True).stdout); better = {c['n']: c['code'] for c in CODES if c.get('nc')}; jobs, wrong = [], []
     for slug in sorted(os.listdir(os.path.join(ROOT, 'topics'))):
