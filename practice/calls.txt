@@ -465,6 +465,7 @@ lc-56 | | quiet 0
 lc-141 | hasCycle(looped([1, 2, 3, 4, 5], 1))
 
 ## math
+basics | gcd(48, 18) | quiet 0
 lc-66 | | 4 never 6
 lc-202 | | 4 if 5 6
 

@@ -32,9 +32,13 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 | Place | What it's for |
 | --- | --- |
 | 📖 Learn | The must-know path, the map of the chapters, and where you left off |
-| 🎯 Practice | Today's practice, drills, code and mock interviews |
+| 🎯 Practice | Today's practice, drills, code, mock interviews and “Am I ready?” |
 | ✅ NeetCode 150 | The one list of all 150 problems |
 | 🧩 Patterns | Look it up: all patterns, the clue guide, and what the input size tells you |
+
+## The basics 🌱
+
+Each chapter begins with a page for beginners: what is it, what can you do with it and what does that cost, and when do you use it? Then you watch one small example, answer two questions, and get three NeetCode problems to start with.
 
 ## The must-know path ⭐
 
@@ -54,6 +58,8 @@ Knowing a trick is one thing, and seeing that you need it is another. The practi
 - **Code:** all of the NeetCode 150 in three levels. First you fill in the most important line, then you put the lines in order, and then you write the solution yourself. Real Python runs your code in the browser and tells you what went wrong.
 - **Mock interview:** 45 problems in six steps: ask a question, give the simple way and say how slow it is, name the better pattern, say how fast that is, write the code, and answer a follow-up. At the end, you see which step you should train.
 
+**Am I ready? 📊** For each topic, there are four small goals: know its must-know tricks, recognize five problems, write up to three solutions from memory, and do well in one mock interview. The page shows how far you are, and what to do next. The goals are in `practice/ready.js`.
+
 ## Patterns 🧩
 
 - **All patterns:** 47 patterns with stars, when each one fits, when it breaks, its code skeleton, and which ones you take for each other.
@@ -72,7 +78,7 @@ node build.js
 
 After a change to a NeetCode solution, `code.txt` or `cases.json`, run `python3 practice/exercises.py` first. It runs every solution and every wrong line, and saves the results in `exercises.json`.
 
-After a change to a trick, a NeetCode solution or the steps of an animation, run `python3 practice/steps.py` first. It really runs all 533 codes on the examples of their animations (`calls.txt` has the calls), writes down every line, and looks up which lines run in each step. The site lights up exactly these lines, and marks the lines that ran on the way there. The script stops if a code returns something else than its animation, if a step has no line that runs, or if a named value in a picture isn’t the value of the variable. `python3 practice/steps.py two-pointers/glue` shows one page. The result is `steps.json`, and `build.js` stops if it’s old.
+After a change to a trick, a NeetCode solution or the steps of an animation, run `python3 practice/steps.py` first. It really runs all 551 codes on the examples of their animations (`calls.txt` has the calls), writes down every line, and looks up which lines run in each step. The site lights up exactly these lines, and marks the lines that ran on the way there. The script stops if a code returns something else than its animation, if a step has no line that runs, or if a named value in a picture isn’t the value of the variable. `python3 practice/steps.py two-pointers/glue` shows one page. The result is `steps.json`, and `build.js` stops if it’s old.
 
 After a change to a `slow.txt`, run `python3 practice/slowways.py` first (or only for some chapters: `python3 practice/slowways.py heap trees`). It runs the slow code of each problem, tests it, and records the steps in `slow.json`. So the picture always shows what the code does. With `-v`, it prints the texts.
 
@@ -90,7 +96,7 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the free round of the game), `game.js` (the guided round, and the idea in code) |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `basics.js` (the first page, for beginners), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the free round of the game), `game.js` (the guided round, and the idea in code) |
 | `book/` | The shared look (`book.css`), the page engine (`book.js`), the must-know path (`path.js`), the animations (`motion.js`), the three rounds of a game (`rounds.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines), `cases.json` (test inputs), `calls.txt` (the examples of the animations), `steps.py` (which lines run in each step, in `steps.json`), `slowways.py` (records the slow ways) and `races.py` (counts the steps for the races, in `races.json`) |
 | `home/` | The home page with the map |

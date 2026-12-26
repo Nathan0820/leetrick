@@ -28,7 +28,7 @@ function practice() {
   const code = Object.values(s.code || {}), full = code.filter(n => n === 3).length, stars = Object.values(s.star || {}).filter(Boolean).length;
   // Your progress, as soon as there is some.
   const learned = TRICKS.filter(G.done).length, watched = PROBLEMS.filter(G.seen).length, L = [['#map', learned, TRICKS.length, 'tricks learned'], ['neetcode/', watched, 150, 'problems watched'], ['neetcode/', full, 150, 'solutions written'], ['practice/#patterns', stars, 47, 'patterns recognized']];
-  $('stats').hidden = !L.some(x => x[1]); $('stats').innerHTML = L.map(([to, n, all, say]) => `<a class="panel card" href="${to}"><b>${n}</b> <span class="of">of ${all}</span><br>${say}<span class="meter" aria-hidden="true"><i style="width:${Math.round(n / all * 100)}%"></i></span></a>`).join('');
+  $('stats').hidden = $('sure').hidden = !L.some(x => x[1]); $('stats').innerHTML = L.map(([to, n, all, say]) => `<a class="panel card" href="${to}"><b>${n}</b> <span class="of">of ${all}</span><br>${say}<span class="meter" aria-hidden="true"><i style="width:${Math.round(n / all * 100)}%"></i></span></a>`).join('');
 }
 // The small animation at the top: the longest part of “abcbade” without a repeated letter.
 function demo() {

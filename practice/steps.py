@@ -3,7 +3,7 @@
 python3 practice/steps.py (after a change to a solution or to the steps of an animation)
 python3 practice/steps.py two-pointers/glue graphs/lc-200 (only shows these pages, and doesn't write anything)
 
-The pictures and texts of the 385 tricks and 148 NeetCode pages are written by hand. So this script really runs each
+The pictures and texts of the 385 tricks, the 148 NeetCode pages and the 18 pages with the basics are written by hand. So this script really runs each
 code on the example of its animation (calls.txt), writes down every line, and matches it with the steps, in order.
 It stops if the answer is different, if a step has no line that ran, or if a value in a picture isn't the real one."""
 import ast, copy, hashlib, itertools, json, math, operator, os, random, re, signal, subprocess, sys, types
@@ -116,6 +116,7 @@ def run(d, call):
     global G
     random.seed(1); G = g = judge.prepare('\n'.join(l[0] for l in d['code']), d['n'] if d['kind'] == 'nc' else 0)
     for k, v in HELP.items(): g.setdefault(k, v)
+    if d['kind'] == 'basics': call = call or d['test']
     if call: return events(lambda: eval(call, g))
     m = re.match(r'\w+\((.*)\)$', d['test'], re.S); args = judge.read(m.group(1)); ev, r, ends = events(lambda: judge.call(d['n'], d['name'], g, args)); return ev, judge.plain(r), ends
 def norm(x):

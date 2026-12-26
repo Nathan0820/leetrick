@@ -63,6 +63,11 @@ function spot(k) {
   const y = mix(yes(k)).slice(0, 3 + Math.floor(Math.random() * 3)), n = mix(looks(k)).sort((a, b) => (S.mix[`${b.pat}>${k}`] || 0) - (S.mix[`${a.pat}>${k}`] || 0));
   drill('spot', mix([...y, ...n.slice(0, 8 - y.length)]).map(q => ({ q: q.id })), k);
 }
+// One topic: five of its problems that you don't recognize yet, NeetCode problems first, and three from other topics, so you still have to think.
+function topic(slug) {
+  const mine = q => q.id.startsWith(slug + '/'), rank = q => (S.known[q.id] ? 4 : 0) + (q.nc ? 0 : 1), five = mix(QUESTIONS.filter(mine)).sort((a, b) => rank(a) - rank(b)).slice(0, 5), pats = new Set(five.map(q => q.pat));
+  drill('topic', mix([...five, ...mix(QUESTIONS.filter(q => !mine(q) && q.nc && !pats.has(q.pat))).slice(0, 3)]).map(item), slug);
+}
 // Colors the words that give it away, even if they run through bold text or code.
 function paint(box, words) {
   const text = box.textContent, from = text.indexOf(words), to = from + words.length; if (from < 0) return;
@@ -71,12 +76,12 @@ function paint(box, words) {
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
 // Each part of the page has its own picture, and a pattern has its own emoji.
-const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', limits: '📏' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', limits: 'Input size' };
-const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦' }[S.run?.kind] || FACES[tab] || '🎯'; };
+const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', limits: '📏', ready: '📊' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', limits: 'Input size', ready: 'Am I ready?' };
+const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦', topic: CHAPTERS.find(c => c[0] === S.run?.k)?.[2] }[S.run?.kind] || FACES[tab] || '🎯'; };
 const head = (kick, title, pen, more = '') => `<div class="head"><div class="mini" aria-hidden="true">${face()}</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p>${more}</div></div>`;
 // A small bar: which questions are done, and which one is open.
 const bar = (n, at, ok) => `<ol class="prog" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<li class="${i < at || ok(i) !== undefined ? ok(i) ? 'ok' : 'no' : i === at ? 'now' : ''}"></li>`).join('')}</ol>`;
-const TITLE = { day: 'Today’s practice', more: 'More practice', duel: 'Your mix-ups', spot: 'Yes or no?' }, isDone = r => r && 'ok' in r;
+const TITLE = { day: 'Today’s practice', more: 'More practice', duel: 'Your mix-ups', spot: 'Yes or no?', topic: 'One topic' }, isDone = r => r && 'ok' in r;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', near = e => e.scrollIntoView({ block: 'nearest', behavior: calm() });
 function session(s) {
   if (s.at >= s.items.length) return finish(s);
@@ -201,8 +206,8 @@ function finish(s) {
   view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} ${s.kind === 'duel' ? 'recognized' : 'right'}`, say)}</section>
   <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const r = s.res[i], t = TWISTS[it.t], c = 's' in it && slow.card(it.s, it.seed), html = it.r ? `🔁 ${linkTo(page(it.r))}<small>${it.k === 'line' ? 'The line that does the trick' : 'The clue of the trick'}</small>` : c ? `🐢 ${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small>` : t ? `${t.see.length ? linkTo(Q[t.see.at(-1)]) : `LC ${t.n}`}<small>${t.was === t.now ? `Still ${name(t.now)}` : `${name(t.was)} → ${name(t.now)}`}</small>` : ('p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]]).map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('');
     return line(...(r.ok ? r.h ? ['🙂', 'with a hint'] : ['💪', 'recognized'] : ['🔁', 'missed']), html); }).join('')}</ul></div>
-  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => sort(x) !== 's' && !s.res[i].ok) ? 'Watch the animation of each one that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' ? 'Another round' : 'Practice more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
-  $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
+  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => sort(x) !== 's' && !s.res[i].ok) ? 'Watch the animation of each one that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' || s.kind === 'topic' ? 'Another round' : 'Practice more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : s.kind === 'topic' ? `<a class="btn" href="#ready/${s.k}">Am I ready? 📊</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
+  $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } if (s.kind === 'topic') { topic(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
 }
 
 // ---------- drills ----------
@@ -282,21 +287,22 @@ function patterns(k) {
 }
 
 const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs }),
-  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) });
+  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) }), { ready } = READY({ $, view, head, esc, state: () => S, QUESTIONS, asked: coding.asked });
 // Two places of the site live on this page. Each one has its own tabs.
-const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['limits', 'Input size']] };
+const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview'], ['ready', 'Ready?']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['limits', 'Input size']] };
 function route(stay) {
   coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
   document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || NAMES[tab] || 'Practice'} | Leetrick`;
   const area = ['patterns', 'weak', 'guide', 'limits'].includes(tab) ? 'patterns' : 'practice', tabs = $('.wide>.tabs');
   if (tabs.dataset.area !== area) { tabs.dataset.area = area; tabs.ariaLabel = NAMES[area] || 'Practice'; tabs.innerHTML = TABS[area].map(([to, t]) => `<a href="#${to}">${t}</a>`).join(''); }
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === area ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
+  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', topic: 'drills', run: S.run?.kind === 'topic' ? 'ready' : 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
   tabs.querySelectorAll('a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   view.className = 'pv ' + tab;
-  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
+  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
+  else if (tab === 'topic' && CHAPTERS.some(c => c[0] === path[0])) { topic(path[0]); return void location.replace('#run'); }
   else if (tab === 'run' && S.run) session(S.run);
   else { if (!S.now || S.now.d !== today() || !TITLE[S.now.kind] || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : 't' in x ? TWISTS[x.t] : 's' in x ? slow.has(x.s) : 'r' in x ? page(x.r) : Q[x.q])) deal('day'); session(S.now); }
   if (stay !== true) scrollTo({ top: 0, behavior: 'instant' });

@@ -14,7 +14,7 @@ const dayNo = () => { const d = new Date(); return Math.floor((d - d.getTimezone
 // Finished tricks come back on the practice page: ['heap/let-it-sink', …]. The first time after 3 days, and at once if nobody wrote down the day.
 function dueTricks() {
   const day = dayNo(), old = stored('leetrick-practice').old || {}, when = stored('leetrick-when');
-  return CHAPTERS.flatMap(([slug, , , , key]) => { const s = stored(key); return Object.keys(s).filter(k => k.endsWith('0') && !k.startsWith('lc-') && s[k] && s[k.slice(0, -1) + 1]).map(k => `${slug}/${k.slice(0, -1)}`); }).filter(id => (old[id] ? old[id].d : when[id] ? when[id] + 3 : 0) <= day);
+  return CHAPTERS.flatMap(([slug, , , , key]) => { const s = stored(key); return Object.keys(s).filter(k => k.endsWith('0') && !/^(lc-|basics)/.test(k) && s[k] && s[k.slice(0, -1) + 1]).map(k => `${slug}/${k.slice(0, -1)}`); }).filter(id => (old[id] ? old[id].d : when[id] ? when[id] + 3 : 0) <= day);
 }
 // What you recognized on the practice page, without help: { 'heap/lc-215': 1, … }
 const known = () => stored('leetrick-practice').known || {};
@@ -26,7 +26,7 @@ function progress() {
   return { P, done, seen: c => c.id.startsWith('lc-') ? !!solved[c.site][c.id] : done(INDEX.tricks.find(t => t.site === c.site && t.id === c.id)), strong: c => !!P.known?.[`${c.site}/${c.id}`], level: c => P.code?.[`${c.site}/${c.id}`] || 0 };
 }
 // A trick is done when both of its exercises are solved. They're kept as id0 and id1.
-const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
+const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-|basics).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
 
 const pathDone = () => { const s = {}; return STOPS.filter(({ site, id }) => { const d = s[site] ||= stored(CHAPTERS.find(c => c[0] === site)[4]); return d[id + 0] && d[id + 1]; }).length; };
 
@@ -67,7 +67,8 @@ function search(text) {
   const nc = INDEX.classics.filter(c => words.every(w => matches(about(c), w))).map(c => ({ t: c, nc: 1, href: to(c), name: c.name, small: `LC ${c.lc[0]}, NeetCode 150` }));
   const tricks = INDEX.tricks.map(t => { const own = `${about(t)} ${t.lc[1]}`.toLowerCase(), more = t.more.map(m => m.join(' ')).join(' | ').toLowerCase(), rank = words.every(w => matches(own, w)) ? 0 : words.every(w => matches(`${own} | ${more}`, w)) ? 1 : 2, m = rank && t.more.find(m => words.some(w => matches(m.join(' ').toLowerCase(), w)));
     return { t, rank, href: to(t), name: t.name, small: m ? `Practice: LC ${m[0]}, ${m[1]}` : `LC ${t.lc[0]}, ${t.lc[1]}` }; }).filter(x => x.rank < 2).sort((a, b) => a.rank - b.rank);
-  return [...nc, ...tricks];
+  const base = words.join('') === 'the' ? [] : CHAPTERS.filter(([site, name]) => words.every(w => matches(`${name} ${ALSO[site] || ''} the basics`.toLowerCase(), w))).slice(0, 3).map(([site, name]) => ({ t: { emoji: '🌱' }, href: `${site}/#basics`, name: `${name}: the basics`, small: 'What it is, and when to use it' }));
+  return [...base, ...nc, ...tricks];
 }
 // The frame's own buttons. hub: the way to the home page.
 function wire(hub) {
@@ -112,6 +113,7 @@ const app = document.getElementById('app'), $ = s => app.querySelector(s), HUB =
 const KEY = site.key, no = CHAPTERS.findIndex(c => c[0] === site.slug) + 1, [, NAME, EMOJI, COLOR] = CHAPTERS[no - 1];
 let solved = stored(KEY);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
+const BASE = { id: 'basics', quiz: BASICS.quiz }; // the first page of the chapter, for beginners. It doesn’t count as a trick
 const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
 // The NeetCode 150 problems of this chapter: [problem, tip] from lessons.js, and the page with its animation from classics.js, or the trick that already solves it.
 const NC = CLASSICS.map(([p, tip]) => { const X = CLASSIC_PAGES[p[0]], own = typeof X === 'string'; return { p, tip, own, X, under: own ? X : X.under, href: own ? X : `lc-${p[0]}`, done: () => own ? isDone(LESSONS.find(L => L.id === X)) : solved[`lc-${p[0]}`] }; });
@@ -126,11 +128,11 @@ const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LES
 const opened = new Set(), part = g => LESSONS.filter(L => L.group === g), under = L => NC.filter(c => c.under === L.id && !c.own);
 const tally = g => { const all = part(g), done = all.filter(isDone).length; return done === all.length ? '✓' : `${done}/${all.length}`; };
 const inside = open => { const row = (href, ok, text) => `<a href="#${href}" class="${ok ? 'ok' : ''}" ${href === open ? 'aria-current="page"' : ''}>${text}</a>`;
-  return groups.map((g, i) => { const mine = part(g).some(L => L.id === open || under(L).some(c => c.href === open));
+  return row('basics', isDone(BASE), '<span aria-hidden="true">🌱</span>The basics') + groups.map((g, i) => { const mine = part(g).some(L => L.id === open || under(L).some(c => c.href === open));
     return `<details data-part="${i}" ${mine || opened.has(i) ? 'open' : ''}><summary>${icon('fold')}<span>${g}</span><small title="Tricks learned">${tally(g)}</small></summary>${part(g).map(L => { const nc = under(L); return row(L.id, isDone(L), `<span aria-hidden="true">${L.emoji}</span>${L.name}`) + (nc.length ? `<div class="subs">${nc.map(c => row(c.href, c.done(), c.p[1])).join('')}</div>` : ''); }).join('')}</details>`; }).join(''); };
 app.addEventListener('click', e => { const d = e.target.closest('#side summary')?.parentElement; if (d) opened[d.open ? 'delete' : 'add'](+d.dataset.part); });
 // The whole list from top to bottom: each trick, then the NeetCode problems under it. "Next" always goes one line down.
-const LIST = groups.flatMap(g => part(g).flatMap(L => [[L.id, L.emoji, L.name], ...under(L).map(c => [c.href, '🔥', c.p[1], c])]));
+const LIST = [['basics', '🌱', 'The basics'], ...groups.flatMap(g => part(g).flatMap(L => [[L.id, L.emoji, L.name], ...under(L).map(c => [c.href, '🔥', c.p[1], c])]))];
 const nextOf = id => { const n = LIST[LIST.findIndex(x => x[0] === id) + 1]; return n ? [`#${n[0]}`, `Next: ${n[1]} ${n[2]}`] : ['#home', 'Back to all tricks']; };
 // You came from the must-know path (?path in the address): then "Next" goes on to its next stop. In the chapter list, you leave the path.
 const walking = () => HUB && location.search === '?path', leave = () => { if (walking()) history.replaceState(null, '', location.pathname + location.hash); };
@@ -143,7 +145,7 @@ function put(main, open) {
   const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (top !== undefined) side.scrollTop = top;
   const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
 }
-const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('details'), n = LESSONS.filter(isDone).length; if (!a) return; a.classList.add('ok'); d.querySelector('small').textContent = tally(groups[d.dataset.part]); $('#side .me small').textContent = n === LESSONS.length ? '✓' : `${n}/${LESSONS.length}`; };
+const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('details'), n = LESSONS.filter(isDone).length; if (!a) return; a.classList.add('ok'); if (d) d.querySelector('small').textContent = tally(groups[d.dataset.part]); $('#side .me small').textContent = n === LESSONS.length ? '✓' : `${n}/${LESSONS.length}`; };
 
 // ---------- the chapter's first page ----------
 const shown = new Map(); // the sections that you opened or folded yourself
@@ -154,7 +156,7 @@ function home() {
   mine = known(); const done = LESSONS.filter(isDone).length, next = LESSONS.find(L => !isDone(L));
   document.title = `${NAME} | Leetrick`;
   put(`<main class="wide" style="--k:${COLOR}"><section><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${no}</p><h1>${safe(NAME)}</h1><p class="pen">${done ? done === LESSONS.length ? `All ${done} tricks learned. Well done! 🎉` : `${done} of ${LESSONS.length} tricks learned` : `${LESSONS.length} tricks, and the NeetCode 150 problems that go with them`}</p></div></div>
-    <div class="starts"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a><button id="togame">Play the game 🎲</button></div></section>
+    <div class="starts"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a><a class="btn" href="#basics">${isDone(BASE) ? 'The basics 🌱 ✓' : 'New here? The basics 🌱'}</a><button id="togame">Play the game 🎲</button></div></section>
   <section><div class="over"><h2>Which trick does your problem need?</h2><div class="pair"><button id="stars" aria-pressed="false" aria-label="Only the must-know tricks">Only ⭐</button><button id="openall"></button></div></div><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem. ${HUB ? `A ⭐ is on the <a href="${HUB}path/">must-know path</a>` : 'A ⭐ is a must-know trick'}, and a 🦄 is seldom asked.</p>
     ${groups.map((g, i) => `<details class="group panel" data-part="${i}" ${shown.get(i) ?? g === (next || LESSONS[0]).group ? 'open' : ''}><summary>${icon('fold')}<h3>${g}</h3><span class="peek" aria-hidden="true">${part(g).map(L => L.emoji).join(' ')}</span><small title="Tricks learned">${tally(g)}</small></summary><ul>${part(g).map(L => { const own = NC.some(c => c.own && c.href === L.id);
       return `<li${stopOf(site.slug, L.id) < 0 ? ' data-more' : ''}><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}${star(L.id)}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></details>`).join('')}</section>
@@ -204,13 +206,14 @@ function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
 }
+const asking = (q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`;
 function lesson(L, k) {
   const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1), onward = way && walking() ? [way[0], `Next on the path: ${way[1]}`] : nextOf(L.id);
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
-    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
+    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map(asking).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, ran: RAN[L.id], quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
 }
@@ -225,6 +228,15 @@ function classic(c) {
 
 // The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
 let slowSteps;
+// The basics: what it is, what it can do, when to use it, and one small example. basics.js has the texts.
+function basics() {
+  const B = BASICS, steps = [], code = B.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = B.code.split('\n').findIndex(l => l.endsWith('!'));
+  const answer = B.run((tag, head, note, ...v) => steps.push({ tag, head, note, view: v.join('') })); Object.assign(steps.at(-1), { win: 1 }).view += KIT.facts({ Answer: KIT.show(answer) });
+  page({ id: 'basics', steps, title: B.title, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the basics`, pills: '<span>🌱 For beginners</span>', prob: md(B.ask), fig: md(B.fig), code: codeRows(code, keyLine), tip: md(B.tip), jump: 'To the end ⏭',
+    learn: ['🌱 The basics', `<div class="idea">${B.what.map(p => `<p>${md(p)}</p>`).join('')}</div><h2>What can you do with it?</h2><ul class="ops">${B.ops.map(([say, code, cost]) => `<li><span>${md(say)}</span><b>${cost}</b><code>${paintCode(code)}</code></li>`).join('')}</ul><h2>When do you use it?</h2><ul class="cues">${B.use.map(u => `<li>${md(u)}</li>`).join('')}</ul><p class="trap"><b>⚠️ Watch out</b>${md(B.trap)}</p>`],
+    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${B.quiz.map(asking).join('')}<h2>Try these first 🏋️</h2>${B.first.map(n => { const c = NC.find(c => c.p[0] === n); return jumpto(`#${c.href}`, FACE[c.p[3]], c.p[1], `LC ${n}, ${c.p[3].toLowerCase()}`); }).join('')}`] });
+  play({ id: 'basics', ran: RAN.basics, nc: 1, base: 1, quiz: B.quiz, last: 'Take the quiz 🧠', next: nextOf('basics'), done: isDone }, steps, code);
+}
 const slowData = () => slowSteps ||= new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'slow.js'; s.onload = () => yes(SLOW); s.onerror = () => { slowSteps = null; s.remove(); no(); }; document.head.append(s); });
 function slowly(c) {
   const id = `${c.href}/slow`, n = c.p[0], L = c.own && LESSONS.find(L => L.id === c.href), ask = L ? L.problem : c.X.ask, name = c.p[1];
@@ -307,7 +319,7 @@ function play(L, steps, lines, glow) {
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
     $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
-    if (at === end) { stop(); if (L.nc && !L.slow && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
+    if (at === end) { stop(); if (L.nc && !L.slow && !L.base && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
     for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
     buttons();
   }
@@ -354,7 +366,7 @@ function play(L, steps, lines, glow) {
     const win = () => { bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', j === q[2]); }); why.innerHTML = '✓ ' + md(q[3]); };
     if (solved[L.id + i]) win();
     bs.forEach((b, j) => b.onclick = () => {
-      if (j === q[2]) { solved[L.id + i] = 1; save(); win(); if (L.done(L)) { ticked(); try { localStorage.setItem('leetrick-when', JSON.stringify({ [`${site.slug}/${L.id}`]: dayNo(), ...stored('leetrick-when') })); } catch {} } }
+      if (j === q[2]) { solved[L.id + i] = 1; save(); win(); if (L.done(L)) { ticked(); if (!L.base) try { localStorage.setItem('leetrick-when', JSON.stringify({ [`${site.slug}/${L.id}`]: dayNo(), ...stored('leetrick-when') })); } catch {} } }
       else { b.classList.add('w'); b.disabled = true; why.textContent = 'Not quite. Have another go. 🤔'; }
     });
   });
@@ -370,7 +382,7 @@ function route() {
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
   const w = NC.find(c => `${c.href}/slow` === location.hash.slice(1) && SLOW_WAYS.includes(c.p[0]));
   const both = NC.find(c => `${c.href}/race` === location.hash.slice(1) && RACES[c.p[0]]);
-  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : both ? race(both) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
+  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : both ? race(both) : location.hash === '#basics' ? basics() : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); wire(HUB);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }

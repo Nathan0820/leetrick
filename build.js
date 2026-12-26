@@ -12,12 +12,15 @@ for (const { slug } of SITES) {
   for (const L of LESSONS) codes.push({ id: `${slug}/${L.id}`, n: L.lc[0], code: clean(L.code), key: NOTES[L.id][0], cost: L.cost, ...CLASSICS.some(([p]) => PAGES[p[0]] === L.id) && { nc: 1 } });
   for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) codes.push({ id: `${slug}/lc-${p[0]}`, n: p[0], code: clean(X.code), key: X.code.split('\n').findIndex(l => l.endsWith('!')), cost: X.cost, nc: 1 }); }
 }
+// The basics of a chapter, for beginners.
+const basics = (slug, KIT) => new Function('KIT', `${fs.readFileSync(path.join(__dirname, 'topics', slug, 'basics.js'), 'utf8')}\nreturn BASICS`)(KIT);
 // Every step of every animation, for practice/steps.py: it runs the codes and looks up which lines run in each step.
 const stepPages = () => { const pages = [], cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/cases.json'), 'utf8')), split = code => code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return b.replace('!', '') ? [a, b.replace('!', '')] : [a]; });
   // The named values in a picture: number cards, chips, and the pointers under a row of cells (with their place, and with what's in the cell).
   const strip = h => h.replace(/<[^>]+>/g, '').trim(), seen = h => { const o = []; for (const m of h.matchAll(/<span>([^<]*) <b>([^<]*)<\/b><\/span>/g)) o.push(['card', m[1], m[2]]); for (const m of h.matchAll(/<b>([^<]*)<\/b><i>([^<]*)<\/i>/g)) o.push(['chip', m[1], m[2]]);
     for (const part of h.split(/<div class="(?:row|kr)[ "]/).slice(1)) { const cells = [...part.matchAll(/<div class="cell[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => strip(m[1])); [...part.matchAll(/<div class="(?:ptrs|kp)[^"]*">((?:<i[^>]*>[^<]*<\/i>)*)<\/div>/g)].forEach((p, k) => { for (const i of p[1].matchAll(/<i[^>]*>([^<]*)<\/i>/g)) o.push(['pointer', i[1], k, cells[k] ?? '']); }); } return o; };
   for (const { slug } of SITES) { const read = f => fs.readFileSync(path.join(__dirname, 'topics', slug, f), 'utf8'), { LESSONS, CLASSICS = [] } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
+    const B = basics(slug, KIT), look = []; pages.push({ id: `${slug}/basics`, n: 0, kind: 'basics', code: split(B.code), test: B.test, answer: B.run((tag, head, note, ...v) => { look.push([tag, note, seen(v.join(''))]); }), steps: look });
     for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', code: split(L.code), steps, answer }); }
     for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view)]), answer: S.answer }); } } }
   return pages; };
@@ -58,11 +61,13 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
   const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
+  { const B = basics(s.slug, KIT), said = md => (md.match(/`/g) || []).length % 2 || (md.match(/\*\*/g) || []).length % 2; B.run((tag, head, note) => { if (!head || !note || said(note)) throw Error(`${s.slug}/basics.js: ${head || note}`); });
+    if (B.quiz.length !== 2 || B.quiz.some(q => !q[1][q[2]] || !q[3]) || B.ops.some(o => o.length !== 3) || [B.ask, B.trap, ...B.what].some(said) || B.first.length !== 3 || B.first.some(n => !CLASSICS.some(([p]) => p[0] === n))) throw Error(`${s.slug}/basics.js: something is missing`); }
   for (const [p, tip] of CLASSICS) { const X = PAGES[p[0]]; if (!X) throw Error(`${s.slug}: no page for ${p[0]}`); if (!LESSONS.some(L => L.id === (X.under || X))) throw Error(`${s.slug}: ${p[0]} is under an unknown trick`);
     classics.push({ site: s.slug, emoji: '🔥', name: p[1], clue: tip.replace(/\*\*/g, ''), lc: p.slice(0, 4), id: X.under ? `lc-${p[0]}` : X });
     if (X.under) texts[`${s.slug}/lc-${p[0]}`] = { ask: X.ask, why: tip, lc: p.slice(0, 4), nc: 1 }; }
@@ -148,7 +153,7 @@ const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d
   const easy = { way, waste, no: get('x').map(l => l.split(' ~ ')).map(([a, b]) => [a + '.', b]), costs: costs.map(c => c.split(': ')[0]), cost: costs[0], lim: lim.t, ...costs[0].endsWith('fast enough') && { fine: 1 } };
   return { n: +n, id, easy, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(8, 11).map(l => l.slice(2)), why: get('=')[0] };
 });
-fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'recall.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
+fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'recall.js', 'ready.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
 fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst REST = ${JSON.stringify(Object.fromEntries(Object.entries(texts).filter(([id]) => !questions.some(q => q.id === id)).map(([id, T]) => [id, { id, trick: T.trick, lc: T.lc }])))};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\nconst IDEAS = ${JSON.stringify(ideas)};\nconst SNIPS = ${JSON.stringify(snips)};\n`);
 fs.writeFileSync(path.join(to, 'code.js'), `// Made by build.js: the code exercises and the mock interviews.\nconst CODE = ${JSON.stringify(CODE)};\nconst MOCK = ${JSON.stringify(MOCK)};\n`);
 // Finished tricks come back: the clue, and the line that does the trick next to three plain lines of the same code.
