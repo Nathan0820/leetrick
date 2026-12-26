@@ -88,6 +88,10 @@ for (const part of slowCode.trim().split('\n\n')) {
   const [top, ...code] = part.split('\n'), [ok, lim, cost, why, fix, ...more] = top.split(' | '), x = STEPS.count(cost, STEPS.limits(lim));
   if (!why || more.length || !['yes', 'no'].includes(ok) || !(ok === 'yes' ? STEPS.fits(x) && !fix : STEPS.late(x) && fix)) wrong.push(`slow.txt: ${STEPS.say(x)}: ${top}`); snips.push({ ok: +(ok === 'yes'), lim, cost, why, ...fix && { fix }, code });
 }
+// limits.txt: how large the input of each NeetCode problem can be. Our solution must be fast enough for it.
+const LIMIT = Object.fromEntries(rows('limits.txt').map(line => { const [n, t, c, w, ...more] = line.split(' | '), two = w?.split(' ~ '), lim = c.startsWith('= ') ? { t, x: c.slice(2) } : { t, c, ...w && { w: two } };
+  if (more.length || two && two.length !== 2 || lim.x && w || !lim.x && !STEPS.fits(STEPS.count(c, STEPS.read(t))) || two && STEPS.count(two[1], STEPS.read(t)) <= STEPS.count(c, STEPS.read(t))) wrong.push('limits.txt: ' + line); return [n, lim]; }));
+for (const q of questions) if (q.nc && !(q.lim = LIMIT[q.lc[0]])) wrong.push('limits.txt: nothing for ' + q.lc[0]);
 if (wrong.length) throw Error(wrong.join('\n'));
 PAIRS.forEach(p => p.slice(0, 2).forEach((x, i, two) => { const pat = x => typeof x === 'string' ? questions.find(q => q.id === x.replace(/\/(?=\d+$)/, '/lc-'))?.pat : x.pat; if (!PATTERNS[pat(x)] || pat(two[0]) === pat(two[1])) throw Error('pairs.js: ' + JSON.stringify(two)); }));
 // skeletons.txt: the code of each pattern, with ‹gaps›.

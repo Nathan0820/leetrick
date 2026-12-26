@@ -1,0 +1,153 @@
+# The size limits of the NeetCode 150, as LeetCode gives them. One line for each problem:
+# number | limit | what our solution costs | a simple idea ~ what it costs
+# or: number | limit | = a sentence, if a formula doesn't say it well
+1 | n ≤ 10,000 numbers | n | Comparing every pair ~ n²
+2 | m, n ≤ 100 digits | m + n
+3 | n ≤ 100,000 characters | n | Checking every possible piece ~ n²
+4 | m, n ≤ 1,000 numbers | log m | Merging both lists ~ m + n
+5 | n ≤ 1,000 letters | n² | Checking every piece, letter by letter, ~ n³
+7 | x has at most 10 digits | = There are at most 10 steps, so speed isn’t the question here. The limit that matters is the one for the answer: it must fit into 32 bits.
+10 | m, n ≤ 20 characters | m · n
+11 | n ≤ 100,000 walls | n | Comparing every pair ~ n²
+15 | n ≤ 3,000 numbers | n² | Trying every triple ~ n³
+17 | n ≤ 4 digits | = There are at most 4 · 4 · 4 · 4 = 256 texts. With such a small limit, you may write down all of them.
+19 | s ≤ 30 nodes | s
+20 | n ≤ 10,000 brackets | n | Removing pairs like () again and again ~ n²
+21 | m, n ≤ 50 nodes | m + n
+22 | n ≤ 8 pairs | = With 8 pairs, there are only 65,536 texts with 16 brackets. With such a small limit, you may write down everything.
+23 | n ≤ 10,000 nodes, k ≤ 10,000 lists | n log k | Comparing the first nodes of all the lists each time ~ n · k
+25 | n ≤ 5,000 nodes | n
+33 | n ≤ 5,000 numbers | log n | Walking through the whole list ~ n
+36 | always 9 × 9 cells | = The board never gets larger, so speed isn’t the question here.
+39 | n ≤ 30 numbers, t ≤ 40 as the target | = The target is at most 40, and each number is at least 2. So a combination never has more than 20 numbers, and you may try them all.
+40 | n ≤ 100 numbers, t ≤ 30 as the target | = Trying all the subsets of 100 numbers would be hopeless. But the target is at most 30, so you can stop early, and the combinations stay short.
+42 | n ≤ 20,000 bars | n | Looking to the left and to the right from every bar ~ n²
+43 | m, n ≤ 200 digits | m · n
+45 | n ≤ 10,000 places, k ≤ 1,000 as the longest jump | n | Trying every jump from every place ~ n · k
+46 | n ≤ 6 numbers | n · n!
+48 | n ≤ 20 rows and columns | n²
+49 | n ≤ 10,000 words, k ≤ 100 letters each | n · k log k | Comparing every pair of words ~ n² · k
+50 | n ≤ 2,147,483,647 as the power | log n | Multiplying n times ~ n
+51 | n ≤ 9 queens | n!
+53 | n ≤ 100,000 numbers | n | Adding up every possible piece ~ n²
+54 | m, n ≤ 10 rows and columns | m · n
+55 | n ≤ 10,000 places | n | Marking everything that you can reach from every place ~ n²
+56 | n ≤ 10,000 intervals | n log n | Comparing every pair ~ n²
+57 | n ≤ 10,000 intervals | n
+62 | m, n ≤ 100 rows and columns | = LeetCode promises at most 2 billion ways. Walking every single one would still take about 2 minutes. The table has only 100 · 100 = 10,000 cells.
+66 | n ≤ 100 digits | n
+70 | n ≤ 45 stairs | = For 45 stairs, there are about 1.8 billion ways. Trying each one would take 2 minutes. This solution is O(n), and that’s 45 steps.
+72 | m, n ≤ 500 letters | m · n | Trying every possible change ~ 3ⁿ
+73 | m, n ≤ 200 rows and columns | m · n | Clearing the row and the column again for every zero ~ m² · n + m · n²
+74 | m, n ≤ 100 rows and columns | log m + log n | Looking at every cell ~ m · n
+76 | n ≤ 100,000 letters in each text | n | Checking every possible piece ~ n²
+78 | n ≤ 10 numbers | n · 2ⁿ
+79 | m, n ≤ 6 rows and columns, w ≤ 15 letters | = In the worst case, that’s 36 · 3¹⁵, about 500 million steps. It only works because most paths stop early at a wrong letter.
+84 | n ≤ 100,000 bars | n | Walking to the left and to the right from every bar ~ n²
+90 | n ≤ 10 numbers | n · 2ⁿ
+91 | n ≤ 100 digits | n | Trying every way ~ 2ⁿ
+97 | m, n ≤ 100 letters | = At each step, you can take a letter from either text. Trying everything would be hopeless. But there are only about 100 · 100 = 10,000 different situations, and that fits into a table.
+98 | n ≤ 10,000 nodes | n | Checking everything below every node ~ n²
+100 | n ≤ 100 nodes | n
+102 | n ≤ 2,000 nodes | n
+104 | n ≤ 10,000 nodes | n
+105 | n ≤ 3,000 nodes | n | Searching the list for every root ~ n²
+110 | n ≤ 5,000 nodes | n | Measuring the heights again at every node ~ n²
+115 | m, n ≤ 1,000 letters | m · n | Trying every choice of letters ~ 2ⁿ
+121 | n ≤ 100,000 days | n | Comparing every pair of days ~ n²
+124 | n ≤ 30,000 nodes | n | Starting a new walk at every node ~ n²
+125 | n ≤ 200,000 characters | n
+127 | n ≤ 5,000 words, w ≤ 10 letters | n · w² | Comparing every pair of words ~ n² · w
+128 | n ≤ 100,000 numbers | n | Searching the whole list for every next number ~ n²
+130 | m, n ≤ 200 rows and columns | m · n | Starting a new search at every cell ~ m² · n²
+131 | n ≤ 16 letters | n · 2ⁿ
+133 | n ≤ 100 nodes | = There are at most 100 nodes and 4,950 lines, so speed isn’t the question here. Just don’t copy a node twice, or you’ll never stop.
+134 | n ≤ 100,000 stations | n | Driving around from every station ~ n²
+136 | n ≤ 30,000 numbers | n | Comparing every pair ~ n²
+138 | n ≤ 1,000 nodes | n | Counting from the front for every arrow ~ n²
+139 | n ≤ 300 letters, w ≤ 1,000 words | n · w | Trying every way to cut ~ 2ⁿ
+141 | n ≤ 10,000 nodes | n | Comparing each node with all the ones before ~ n²
+143 | n ≤ 50,000 nodes | n | Walking to the end again and again ~ n²
+146 | q ≤ 200,000 calls, c ≤ 3,000 places | q | Searching for the oldest entry each time ~ q · c
+150 | n ≤ 10,000 numbers and operators | n
+152 | n ≤ 20,000 numbers | n | Checking every possible piece ~ n²
+153 | n ≤ 5,000 numbers | log n | Walking through the whole list ~ n
+155 | q ≤ 30,000 calls | q | Searching the whole stack for every minimum ~ q²
+167 | n ≤ 30,000 numbers | n | Comparing every pair ~ n²
+190 | always 32 bits | = There are always 32 steps, so speed isn’t the question here.
+191 | n ≤ 2,147,483,647 | = The number is large, but it has at most 31 bits. So there are at most 31 steps.
+198 | n ≤ 100 houses | n | Trying every choice ~ 2ⁿ
+199 | n ≤ 100 nodes | n
+200 | m, n ≤ 300 rows and columns | m · n
+202 | n ≤ 2,147,483,647 | = The number has at most 10 digits, so the next one is at most 730. After that, there are only 730 numbers that you can meet, and a circle must come soon.
+206 | n ≤ 5,000 nodes | n
+207 | n ≤ 2,000 courses, e ≤ 5,000 rules | n + e | Trying every order ~ n!
+208 | q ≤ 30,000 calls, w ≤ 2,000 letters | = Comparing with all the words again in each call means up to 900 million comparisons. In the tree, a call takes one step for each letter, no matter how many words there are.
+210 | n ≤ 2,000 courses, e ≤ 3,998,000 rules | n + e | Trying every order ~ n!
+211 | q ≤ 10,000 calls, w ≤ 25 letters | = LeetCode also promises at most 2 dots in a word. So a search follows at most 26 · 26 = 676 paths. A word full of dots could visit the whole tree.
+212 | m, n ≤ 12 rows and columns, w ≤ 30,000 words | = Searching the grid for each word means 30,000 searches, and each one can start at 144 cells. With the tree, you walk through the grid once, and look for all the words at the same time.
+213 | n ≤ 100 houses | n | Trying every choice ~ 2ⁿ
+215 | n ≤ 100,000 numbers | n | Sorting the whole list ~ n log n
+217 | n ≤ 100,000 numbers | n | Comparing every pair ~ n²
+226 | n ≤ 100 nodes | n
+230 | n ≤ 10,000 nodes | n | Collecting all the values, and sorting them, ~ n log n
+235 | n ≤ 100,000 nodes | = Even a walk through all the 100,000 nodes would be fast enough. So the limit isn’t the clue here. The word “search tree” is: it lets you go down a single path.
+238 | n ≤ 100,000 numbers | n | Multiplying all the others for every place ~ n²
+239 | n ≤ 100,000 numbers, k ≤ 100,000 | n | Searching every window for its largest number ~ n · k
+242 | n ≤ 50,000 letters | n | Searching the other word for every letter ~ n²
+252 | n ≤ 10,000 meetings | n log n | Comparing every pair ~ n²
+253 | n ≤ 10,000 meetings | n log n | Comparing every pair ~ n²
+261 | n ≤ 2,000 nodes, e ≤ 5,000 lines | n + e | Starting a new search for every line ~ n · e
+268 | n ≤ 10,000 numbers | n | Searching the list for every number ~ n²
+269 | n ≤ 100 words, w ≤ 100 letters each | = There are at most 10,000 letters in total, and you read each one once. Trying all the orders of 26 letters would mean about 4 · 10²⁶ alphabets.
+271 | n ≤ 200 words, k ≤ 200 letters each | n · k
+286 | m, n ≤ 250 rows and columns | m · n | Starting a new search at every room ~ m² · n²
+287 | n ≤ 100,000 | n | Comparing every pair ~ n²
+295 | q ≤ 50,000 calls | q log q | Sorting again for every median ~ q² log q
+297 | n ≤ 10,000 nodes | n
+300 | n ≤ 2,500 numbers | n² | Trying every choice ~ 2ⁿ
+309 | n ≤ 5,000 days | n | Trying every plan ~ 3ⁿ
+312 | n ≤ 300 balloons | n³ | Trying every order ~ n!
+322 | c ≤ 12 coins, a ≤ 10,000 as the amount | = The table takes 12 · 10,000 = 120,000 steps. The amount is a clue here: with 10,000, a table is fine. With a billion, it would be too large.
+323 | n ≤ 2,000 nodes, e ≤ 5,000 lines | n + e | Starting a new search for every line ~ n · e
+329 | m, n ≤ 200 rows and columns | = If you walk every path again from every cell, their number explodes. If you remember the results, you calculate each of the 40,000 cells only once.
+332 | n ≤ 300 tickets | n log n | Trying every order ~ n!
+338 | n ≤ 100,000 | n | Counting the bits of every number ~ n log n
+347 | n ≤ 100,000 numbers | n | Counting again for every number ~ n²
+355 | q ≤ 30,000 calls, f ≤ 500 people | q · f | Sorting all the tweets for every feed ~ q² log q
+371 | a, b ≤ 1,000 | = The numbers only have a few bits, so speed isn’t the question here. It’s about how + works inside.
+416 | n ≤ 200 numbers, s ≤ 20,000 as their sum | n · s | Trying all the subsets ~ 2ⁿ
+417 | m, n ≤ 200 rows and columns | m · n | Starting a new search at every cell ~ m² · n²
+424 | n ≤ 100,000 letters | n | Checking every possible piece ~ n²
+435 | n ≤ 100,000 intervals | n log n | Comparing every pair ~ n²
+494 | n ≤ 20 numbers, s ≤ 1,000 as their sum | n · s | Trying every + and − ~ 2ⁿ
+518 | c ≤ 300 coins, a ≤ 5,000 as the amount | a · c
+543 | n ≤ 10,000 nodes | n | Measuring the heights again at every node ~ n²
+567 | n ≤ 10,000 letters in each text | n | Counting the letters of every window again ~ n²
+572 | m ≤ 2,000 nodes, n ≤ 1,000 nodes | m · n
+621 | t ≤ 10,000 tasks, n ≤ 100 units in between | t · n
+647 | n ≤ 1,000 letters | n² | Checking every piece, letter by letter, ~ n³
+678 | n ≤ 100 characters | n | Trying every meaning of every star ~ 3ⁿ
+684 | n ≤ 1,000 lines | n | Leaving out each line once, and checking the rest, ~ n²
+695 | m, n ≤ 50 rows and columns | m · n
+703 | q ≤ 10,000 calls, n ≤ 10,000 numbers | q log n | Sorting again after every number ~ q · n log n
+704 | n ≤ 10,000 numbers | log n | Walking through the whole list ~ n
+739 | n ≤ 100,000 days | n | Looking ahead from every day ~ n²
+743 | n ≤ 100 nodes, e ≤ 6,000 arrows | e log e | Going over all the arrows n times ~ n · e
+746 | n ≤ 1,000 stairs | n | Trying every way ~ 2ⁿ
+763 | n ≤ 500 letters | n | Searching for the last place of every letter again ~ n²
+778 | n ≤ 50 rows and columns | n² log n | Starting a new search for every time ~ n⁴
+787 | n ≤ 100 cities, e ≤ 4,950 flights, k ≤ 99 stops | k · e | Trying every route ~ n!
+846 | n ≤ 10,000 cards | n log n | Searching all the cards for every next one ~ n²
+853 | n ≤ 100,000 cars | n log n | Comparing every pair ~ n²
+875 | n ≤ 10,000 piles, p ≤ 1,000,000,000 bananas in each | n log p | Trying the speeds 1, 2, 3 and so on ~ n · p
+973 | n ≤ 10,000 points, k ≤ 10,000 | = Sorting all the points takes only about 130,000 steps, so that’s fast enough, too. A heap with k places is better if k is much smaller than n.
+981 | q ≤ 200,000 calls | q log q | Looking at all the older values in every call ~ q²
+994 | m, n ≤ 10 rows and columns | m · n | Looking at the whole grid every minute ~ m² · n²
+1046 | n ≤ 30 stones | n log n | Sorting again after every round ~ n² log n
+1143 | m, n ≤ 1,000 letters | m · n | Trying every choice of letters ~ 2ⁿ
+1448 | n ≤ 100,000 nodes | n | Walking back to the root from every node ~ n²
+1584 | n ≤ 1,000 points | n² | Sorting all the possible lines ~ n² log n
+1851 | n ≤ 100,000 intervals, q ≤ 100,000 questions | n log n + q log q | Checking every interval for every question ~ n · q
+1899 | n ≤ 100,000 triplets | n | Trying every choice of triplets ~ 2ⁿ
+2013 | q ≤ 3,000 calls | q² | Trying every pair of points in every call ~ q³

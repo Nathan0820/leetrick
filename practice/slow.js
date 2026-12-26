@@ -1,4 +1,4 @@
-// "How slow may it be?": put the limit into the formula, and see if the steps fit. build.js uses the first part to check slow.txt.
+// "How slow may it be?": put the limit into the formula, and see if the steps fit. build.js uses the first part to check slow.txt and limits.txt.
 const STEPS = (() => {
   const val = { '2^(n/2)': v => 2 ** (v.n / 2), '2^(n²)': v => 2 ** (v.n * v.n), 'n^(2n)': v => v.n ** (2 * v.n), '2ⁿ': v => 2 ** v.n, '3ⁿ': v => 3 ** v.n, 'n!': v => { let x = 1; for (let i = 2; i <= v.n && x < 1e300; i++) x *= i; return x; }, '√n': v => Math.sqrt(v.n) }, pow = { '²': 2, '³': 3, '⁴': 4 };
   // 'n log k' with { n: 100000, k: 10 } → how many steps that is
@@ -13,7 +13,14 @@ const STEPS = (() => {
   const some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const time = x => { const s = x / 2e7; if (s < 1) return 'less than a second'; if (s < 100) return some(Math.round(s), 'second'); if (s < 5400) return some(Math.round(s / 60), 'minute'); if (s < 1.3e5) return some(Math.round(s / 3600), 'hour'); if (s < 6e7) return some(Math.round(s / 86400), 'day'); const y = s / 3.156e7; return y < 1000 ? `${Math.round(y)} years` : y < 1e6 ? 'thousands of years' : y < 1.4e10 ? 'millions of years' : 'longer than the universe is old'; };
   const CLASSES = ['log n', '√n', 'n', 'n log n', 'n²', 'n³', '2ⁿ', 'n!'], SIZE = [10, 20, 300, 5000, 100000, 1000000, 1e9, 1e18];
-  return { count, limits, fits, late, say, time, plain, CLASSES, SIZE };
+  // 'm, n ≤ 300 rows, k ≤ 9 stops' → { m: 300, n: 300, k: 9 }
+  const LIM = /(?<![a-zA-Z])((?:[a-zA-Z], )*[a-zA-Z]) ≤ ([\d,]*\d)/g, read = text => Object.fromEntries([...text.matchAll(LIM)].flatMap(([, v, x]) => v.split(', ').map(k => [k, +x.replace(/,/g, '')])));
+  const upto = x => `${x >= 1e300 ? '' : 'up to '}${say(x < 1000 ? x : round(x))} ${Math.round(x) === 1 ? 'step' : 'steps'}`;
+  // What the limit of a NeetCode problem says: is the simple idea fast enough, and what does the solution cost?
+  const says = ({ t, c, w, x }) => { if (x) return x; const v = read(t), it = `This solution is O(${c}): ${upto(count(c, v))}.`;
+    if (!w) return /[ⁿ!]/.test(c) ? `${it} With such a small limit, you may try everything.` : `${it} That’s less than a second.`;
+    const y = count(w[1], v), idea = `${w[0]} is O(${w[1]}): ${upto(y)}`; return fits(y) ? `${idea}. Here, that’s fast enough, too, so the limit doesn’t give the pattern away. ${it}` : `${idea}, ${time(y)}. That’s ${y < 2e8 ? 'risky' : 'too slow'}. ${it}`; };
+  return { LIM, read, says, count, limits, fits, late, say, time, plain, CLASSES, SIZE };
 })();
 
 function SLOW({ $, view, head, bar, esc, md, mix, near, name, pre, state, save, secs }) {

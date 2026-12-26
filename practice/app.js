@@ -95,6 +95,8 @@ function cut(q) {
   for (let i = out.length - 1; i > 0; i--) if (out[i][0].length < 12 && !out[i][1]) out[i - 1][0] += ' ' + out.splice(i, 1)[0][0]; // no crumbs
   return out.length > 2 ? { parts: out.map(x => x[0]), right: out.findIndex(x => x[1]), rest } : null;
 }
+// How large the input can be on LeetCode, and what that means.
+const size = q => q.lim ? `<p class="size"><span aria-hidden="true">📏</span> ${esc(q.lim.t).replace(STEPS.LIM, '<b>$&</b>')}</p>` : '', sizeSays = q => q.lim ? `<dt>What the limit says</dt><dd>${esc(STEPS.says(q.lim)).replace(/O\((?:[^()]|\([^()]*\))*\)/g, '<span class="nb">$&</span>')}</dd>` : '';
 const bare = s => esc(s.replace(/\*\*|`/g, '').replace(/[.,:;]+$/, ''));
 const HOW = [['Which pattern is it?', 'No title, no chapter. Just like in an interview.'], ['Which words give it away?', 'Tap them first. Then name the pattern.'], ['No choices this time', 'Find the clue, and then name the pattern yourself.']];
 const TIPS = '<h2>Before you tap</h2><dl><dt>1. What do I get?</dt><dd>Sorted or not? Positive numbers? How large is it?</dd><dt>2. What should come out?</dt><dd>One number, yes or no, or all the solutions?</dd><dt>3. Which words give it away?</dt><dd>Finish the sentence: “It must be X, because the problem says Y.”</dd></dl>';
@@ -112,7 +114,7 @@ function question(it, kick, r, next, go, keep) {
   const choices = o => `<div class="q" role="group" aria-label="Pattern">${o.map(k => `<button data-k="${k}"${k === r.h ? ' disabled class="w"' : ''}><span>${name(k)}</span></button>`).join('')}</div>`;
   function draw(moved) {
     const done = 'ok' in r, clue = C && r.c === undefined && !done, found = C && r.c === C.right;
-    ask.innerHTML = `${FACE[q.lc[3]]} ${clue ? C.parts.map((p, i) => `<button class="bit" data-c="${i}">${md(p)}</button>`).join(' ') + md(C.rest) : md(q.ask)}`; ask.classList.toggle('bits', !!clue);
+    ask.innerHTML = `${FACE[q.lc[3]]} ${clue ? C.parts.map((p, i) => `<button class="bit" data-c="${i}">${md(p)}</button>`).join(' ') + md(C.rest) : md(q.ask)}${size(q)}`; ask.classList.toggle('bits', !!clue);
     if (done || r.h || lv === 1 && !clue) paint(ask, q.hit);
     if (clue) { tap.innerHTML = '<div class="next"><button id="dunno">I don’t see it</button></div>'; ask.querySelectorAll('.bit').forEach(b => b.onclick = () => { r.c = +b.dataset.c; keep(r); draw(1); }); $('#dunno').onclick = () => { r.c = -1; keep(r); draw(1); }; return; }
     if (!done) {
@@ -129,7 +131,7 @@ function question(it, kick, r, next, go, keep) {
     tap.onclick = null; tap.innerHTML = lv < 2 || r.h ? choices(it.o) : choices([...new Set([q.pat, r.k])]);
     tap.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('r', b.dataset.k === q.pat); b.classList.toggle('w', b.dataset.k !== q.pat && (b.dataset.k === r.k || b.dataset.k === r.h)); });
     const up = ['', 'Next time with this pattern, you’ll find the clue first.', 'Next time with this pattern, there are no choices.', 'You name this pattern without any help!'][r.up || 0];
-    why.innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? r.h ? '✓ Yes, with a hint.' : '✓ Yes, you’ve got it!' : 'Not this time.'}</p>${r.up && !S.easy ? `<p class="up">${starry(r.up)} ${up}</p>` : ''}<dl><dt>${name(q.pat)}</dt><dd>It fits when ${when(q.pat)}.</dd><dt>What gives it away</dt><dd>“${esc(q.hit)}”${C ? found ? ' <b class="tick">✓ You found it.</b>' : r.c >= 0 ? `<br>You chose “${bare(C.parts[r.c])}”.` : '' : ''}</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${r.ok ? '' : `<dt>Why not “${PATTERNS[r.k][1]}”?</dt><dd>That one fits when ${when(r.k)}.</dd>`}<dt>See the animation</dt><dd>${linkTo(q)}${r.ok && !r.h ? '' : `<br>${back(q.id)}`}</dd></dl>`;
+    why.innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? r.h ? '✓ Yes, with a hint.' : '✓ Yes, you’ve got it!' : 'Not this time.'}</p>${r.up && !S.easy ? `<p class="up">${starry(r.up)} ${up}</p>` : ''}<dl><dt>${name(q.pat)}</dt><dd>It fits when ${when(q.pat)}.</dd><dt>What gives it away</dt><dd>“${esc(q.hit)}”${C ? found ? ' <b class="tick">✓ You found it.</b>' : r.c >= 0 ? `<br>You chose “${bare(C.parts[r.c])}”.` : '' : ''}</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${sizeSays(q)}${r.ok ? '' : `<dt>Why not “${PATTERNS[r.k][1]}”?</dt><dd>That one fits when ${when(r.k)}.</dd>`}<dt>See the animation</dt><dd>${linkTo(q)}${r.ok && !r.h ? '' : `<br>${back(q.id)}`}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go;
     if (moved) { $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near(why); }
   }
@@ -139,10 +141,10 @@ function question(it, kick, r, next, go, keep) {
 function yesNo(k, it, kick, res, next, go, keep) {
   const q = Q[it.q], is = q.pat === k;
   view.innerHTML = `<section>${head(kick, `Is it “${PATTERNS[k][1]}”?`, `It fits when ${when(k)}.`)}</section>
-  <section class="two"><div><div class="prob2 panel" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}</div><div class="q yn" role="group" aria-label="${PATTERNS[k][1]}?"><button data-y="1"><span>Yes, it fits</span></button><button data-y="0"><span>No, something else</span></button></div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2>Try to break it</h2><dl><dt>${name(k)} breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div></section>`;
+  <section class="two"><div><div class="prob2 panel" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}${size(q)}</div><div class="q yn" role="group" aria-label="${PATTERNS[k][1]}?"><button data-y="1"><span>Yes, it fits</span></button><button data-y="0"><span>No, something else</span></button></div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2>Try to break it</h2><dl><dt>${name(k)} breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div></section>`;
   const show = r => {
     view.querySelectorAll('.q button').forEach(b => { b.disabled = true; b.classList.toggle('r', !!+b.dataset.y === is); b.classList.toggle('w', !r.ok && !!+b.dataset.y !== is); }); paint($('#ask'), q.hit);
-    $('#why').innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? '✓ Right!' : is ? 'It does fit.' : 'It doesn’t fit.'}</p><dl><dt>${is ? 'Yes' : 'No, it’s'} ${name(q.pat)}</dt><dd>${is ? '' : `It fits when ${when(q.pat)}. `}The words are “${esc(q.hit)}”.</dd><dt>The idea here</dt><dd>${md(q.why)}</dd><dt>See the animation</dt><dd>${linkTo(q)}</dd></dl>`;
+    $('#why').innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? '✓ Right!' : is ? 'It does fit.' : 'It doesn’t fit.'}</p><dl><dt>${is ? 'Yes' : 'No, it’s'} ${name(q.pat)}</dt><dd>${is ? '' : `It fits when ${when(q.pat)}. `}The words are “${esc(q.hit)}”.</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${sizeSays(q)}<dt>See the animation</dt><dd>${linkTo(q)}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go;
   };
   if (res) show(res); else view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const ok = !!+b.dataset.y === is ? 1 : 0, r = { ok }; if (!ok && !is) { const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; } keep(r); show(r); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
