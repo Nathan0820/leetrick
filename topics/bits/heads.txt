@@ -1,0 +1,146 @@
+#split-them-by-one-bit
+all ~ binary: Line up the bits
+all: Only the two lonely ones are left
+bit: Find a bit where they differ
+split ~ in the team: In the team
+split: Not in the team
+done: Each team has one lonely one
+#count-to-three
+init: Go column by column
+count ~ = 1: One too many, so a 1
+count: It divides by 3, so a 0
+done: Read the remainders
+#equal-means-zero
+init: Start with 0
+go ~ already there: Seen before, so XOR 0 between
+go: A new one
+done: Every cut counted
+#take-it-out-of-the-brackets
+rule ~ slow way: The slow way first
+rule: Take out what they share
+left: XOR the first list
+right: XOR the second list
+done: Just one AND
+#keep-only-whats-new
+init: No blocks yet
+new ~ Nothing is left: Nothing new
+new: A new block
+best ~ Larger: Larger, so take it
+done: Few blocks, all the sums
+#one-column-at-a-time
+init: Columns, not pairs
+col: Ones times zeros
+done: Add up the columns
+#only-the-common-front
+cut ~ All six: Only the front is the same
+cut: Cut off the lowest 1
+done: The common front is left
+#when-was-it-last-here
+init: Go from right to left
+go: Where’s the farthest bit?
+done: All the lengths
+#they-only-ever-grow
+init: Start with nothing
+grow: Add the new number to each
+done: Few values in each step
+#dare-the-highest-bit-first
+init: The most valuable first
+dare: Try to clear this column
+no ~ isn’t: It works, so keep the wish
+no: Too expensive, so give up
+done: The smallest OR
+#pour-it-into-the-gaps
+init: Find the gaps
+full: This place is taken
+fill: A gap, so pour in a bit
+done: Everything is poured in
+#double-and-double-again
+init: Double it until it’s too large
+take: It fits, so take it away
+try: It doesn’t fit
+done: Add up the chunks
+#jump-over-the-ones
+init: Look at the lowest 1
+add: A row of ones, so add
+sub: A lonely 1, so subtract
+done: The fewest steps
+#guess-how-many-steps
+guess ~ We guess: Guess the number of steps
+guess ~ Too many: Not enough steps
+guess: This number works
+done: Split it into the right pieces
+#change-from-the-smallest-coin
+init: Start with the smallest coin
+pay ~ have one: Pay with the right coin
+pay: Break a larger coin
+carry ~ carry: Two small ones make a big one
+done: Everything is paid
+#the-columns-have-a-rhythm
+price ~ Each row: See the rhythm
+price: Count the ones in this row
+test ~ allowed: Cheap enough, so go on
+test: Too expensive
+done: The last one that works
+#all-numbers-in-a-line
+init: Put them all in one line
+shift: Shift, and XOR
+done: Its place in the line
+#every-subset-in-turn
+init: Words are sets of letters
+sub ~ doesn’t have: Without the first letter
+sub ~ no word: No word matches
+sub: These words match
+done: All the words that fit
+#pass-it-on-bit-by-bit
+pairs: Count the pairs
+pass ~ The round: Pass it on for one bit
+pass: Everyone knows their subsets
+ask ~ Together: Add them up
+ask: Look up what fits
+#let-the-hats-choose
+init: Nobody has a hat
+hat: Who gets this hat?
+done: Everyone has a hat
+#turn-the-meaning-around
+put ~ nothing happens: Nothing to do
+put: Store the right bit
+flip: Turn only the meaning
+init: All switches are off
+ask: Read it with the meaning
+#what-and-and-or-share
+init ~ twice: Count each number once
+init: OR and AND share the ones
+pair ~ Enough: Enough ones, so count
+pair ~ There are: All the pairs
+pair: Not enough ones
+#lc-136
+init: Start with 0
+go: XOR the next one
+done: The pairs are gone
+#lc-191
+init: Look at the bits
+go: Remove the last 1
+done: Count the rounds
+#lc-338
+init: The 0 is easy
+go: Half the number, plus the last bit
+done: Each one used an earlier one
+#lc-190
+init: Look at the bits
+go ~ Take: Move one bit over
+go ~ only zeros: Now only zeros come
+go: All the bits are turned
+done: The whole number
+#lc-268
+init: Start with n
+go: XOR the place and the number
+done: The missing one is left
+#lc-371
+init: Look at the bits
+go ~ is carried: Nothing to carry
+go: Add without the carry
+done: The sum is ready
+#lc-7
+init: Remember the sign
+go: Move the last digit over
+done: Put the sign back

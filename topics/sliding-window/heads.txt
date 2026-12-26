@@ -1,0 +1,178 @@
+#one-in-one-out
+init: Start with an empty window
+in: One comes in
+out: One goes out
+check ~ Only: A repeat, so skip it
+check ~ new best: All different: a new best
+done: The best block
+#whats-left
+init: Look at what stays behind
+slide ~ cheapest: Slide: the cheapest so far
+slide: Slide: not cheaper
+done: The rest is yours
+#around-the-corner
+init: The size is the number of 1s
+slide ~ new best: Slide: a new best
+slide: Slide by one
+done: Only the 0s need a swap
+#word-by-word
+init: Slide by whole words
+start: A new offset
+take ~ on the list.: Take the next word
+take ~ twice: One too many
+drop ~ Nothing: Start after this word
+drop: Shrink from the left
+hit: All the words are inside
+done: Every offset had its turn
+#rolling-code
+init: Eight codes to find
+roll: Roll to the next code
+add ~ already: Known already
+add: A new code
+done: All codes are there
+#two-baskets
+init: Two empty baskets
+take ~ too many: One kind too many
+take: Stretch to the right
+drop ~ keep going: Shrink from the left
+drop: A basket is free
+fit ~ new best: A new best
+fit: It fits, but isn’t longer
+done: The longest valid stretch
+#never-shrink
+init: The size never goes down
+take ~ doesn’t work: Too many zeros
+take: The window grows
+slide: Push the window along
+done: Its size is the answer
+#look-outside
+init: Watch what’s outside
+take ~ Good window: Now the outside is fine
+take: Stretch to the right
+good ~ new best: It works: a new best
+good: Try a shorter one
+done: The shortest piece to replace
+#sort-then-slide
+init: Sort first
+take ~ too much: Too expensive
+take: A new target
+drop: Drop the furthest one
+fit ~ new best: Affordable: a new best
+fit: Affordable
+done: The largest group
+#light-switches
+init: No switch is used
+clash: Two want the same switch
+drop: Shrink until it fits
+take ~ new best: It moves in: a new best
+take: It moves in
+done: No switch was used twice
+#fix-the-kinds
+start: A new round
+take ~ too many: One kind too many
+take: Stretch to the right
+drop: Shrink from the left
+good: Every letter has a twin
+done: The best of all rounds
+#count-by-end
+init: Start with a product of 1
+take ~ isn’t below: The product is too big
+take: Stretch to the right
+drop: Shrink from the left
+add: Count all that end here
+done: Every end added its share
+#count-by-start
+init: Wait for all three
+take ~ Now all: All three are inside
+take: Stretch to the right
+drop ~ Still complete: Shrink: still complete
+drop: Shrink: one step too far
+add ~ No start: No start works yet
+add: Count the starts that work
+done: Every end added its share
+#exactly-k
+start: A new pass
+drop: Too many kinds, so shrink
+add: Count all that end here
+back: The result of this pass
+done: Subtract the two passes
+#last-seen
+init: Nothing seen yet
+see ~ forbidden: A wall
+see ~ minimum: Remember the minimum
+see ~ maximum: Remember the maximum
+see: Nothing special
+add ~ haven’t seen: Not complete yet
+add ~ in the way: The wall is in the way
+add: Count the valid starts
+done: Three positions were enough
+#two-queues
+init: One line for each extreme
+push ~ too much: The gap is too large
+push: Join both lines
+drop: Shrink from the left
+fit: A new best
+done: The longest calm stretch
+#negatives
+init: Start with prefix sums
+hit ~ new best: Enough: a new best
+pop: A better start is here
+push: Join the line
+done: The shortest stretch
+#feed-a-dp
+init: The first score
+old: Too far away now
+jump: Jump from the best place
+push: Join the line
+done: The front was always the best
+#sorted-window
+init: Two views of one window
+in: Insert it in order
+out: Delete the old one
+mid: Read the middle
+done: One median per window
+#two-windows
+init: Nothing to the left yet
+take ~ too large: The sum is too large
+take: Stretch to the right
+drop: Shrink from the left
+hit ~ isn’t one: A window, but no partner
+hit: Pair it with the best before
+copy: Copy the last best
+done: Two windows, no overlap
+#lc-121
+init: The first price is the lowest
+go ~ new low: A new low, so buy here
+go ~ new best: Sell here: a new best
+go ~ Day 1: Day one brings nothing
+go: Sell here: not better
+done: Buy low, then sell high
+#lc-3
+init: The window is empty
+shrink: A repeat, so shrink
+grow ~ new best: Stretch: a new best
+grow: Stretch to the right
+done: The longest without a repeat
+#lc-424
+init: One change is allowed
+grow ~ too many: Too many changes
+grow: Stretch to the right
+shrink: Push the window along
+done: Its size is the answer
+#lc-567
+init: Fill the first window
+test: The counts match
+move: No match, so slide
+#lc-76
+init: Everything is missing
+grow ~ nothing is: Now nothing is missing
+grow ~ don’t need: Not needed, but it may stay
+grow: A letter we need
+shrink ~ Now it’s missing: Shrink until one is missing
+shrink: Shrink from the left
+done: The shortest valid piece
+#lc-239
+init: Nobody is in line
+go ~ can go: The smaller ones leave
+go: It joins the line
+done: The front was always the largest

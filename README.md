@@ -58,7 +58,7 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `app.js` (the game) |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `app.js` (the game) |
 | `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes) and `guide.js` (clue guide) |
 | `home/` | The home page with the map and search |

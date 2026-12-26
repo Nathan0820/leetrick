@@ -1,0 +1,217 @@
+#dummy-in-front
+init: Put a dummy in front
+skip: A group of twins
+cut: Point past the group
+keep: This one is safe
+done: Return what’s behind the dummy
+#pull-to-the-front
+init: Put a dummy in front
+walk: Walk to the part
+take: Pick the next one to pull
+around: Point around it
+front: Pull it to the front
+done: The part is reversed
+#count-then-flip
+init: The first group is odd
+count ~ only: The last group is shorter
+count: Count the group
+odd: Odd, so leave it
+flip: Even, so reverse it
+done: Every even group is flipped
+#two-ropes
+init: Two ropes, two dummies
+small: Tie it to rope one
+large: Tie it to rope two
+close: Cut the old arrow
+tie: Tie the ropes together
+done: Both kept their order
+#close-the-ring
+init: Count the nodes
+count ~ the end: That’s the length
+count: Count on
+ring: Close the ring
+walk ~ to go: Walk along the ring
+walk: This is the new tail
+cut: Cut the ring open
+done: Read from the new head
+#become-your-neighbor
+init: We can’t reach the arrow
+copy: Copy the neighbor
+skip ~ From the outside: Nobody can tell
+skip: Point around the neighbor
+#stop-one-early
+init: Slow starts one behind
+move ~ run off: Fast is off the end
+move: One step, two steps
+cut: Point around the middle
+done: The middle is gone
+#keep-the-distance
+init: Find the first of the two
+walk: The first one is found
+start: Keep this distance
+both ~ last node: The second one is found
+both: Walk side by side
+swap: Swap only the values
+done: No arrow had to move
+#fair-pieces
+count: Count first
+divide: Share them fairly
+start: A new part begins
+walk ~ the end: The part ends here
+walk: Walk along the part
+cut ~ Nothing: Nothing left to cut
+cut: Remember the next, then cut
+done: Fair parts
+#cut-and-merge
+cut ~ One long: Cut first, then merge
+cut: Cut it in half
+merge: Merge two sorted parts
+done: Sorted without an array
+#list-sets-the-pace
+done ~ Build a tree: Build the left part first
+count: Count first
+left: Build the left part first
+right: Now the right part
+take: Take the next node as root
+done: One walk, one tree
+#build-from-the-back
+init: Stack the digits
+add ~ carry: Add, with the carry
+add: Pop and add
+front: Write it in front
+done: Already in the right order
+#peek-ahead
+front: Make room in front
+double: Double this digit
+carry: Peek at the next digit
+done: One pass was enough
+#reverse-solve-reverse
+init: We look the wrong way
+reverse: Turn the list around
+drop: Smaller, so drop it
+keep: The new largest
+back: Turn it back
+#same-total
+init: The dummy counts, too
+note ~ again: The same total again!
+note: Note the running total
+again: Second pass: move the arrows
+jump ~ Nothing: Nothing to cut here
+jump: Jump over the zero part
+done: All zero parts are gone
+#count-the-endings
+init: Count where groups end
+skip: Not in the set
+look: The group goes on
+end: A group ends here
+done: Endings are groups
+#weave-the-copies
+weave ~ The arcs: Look at the random arrows
+weave: Copy it, right behind
+random: The copy is one step further
+split: Pull the lists apart
+done: No map needed
+#pick-one-fairly
+init: One empty seat
+take ~ first node: The first one sits down
+take: The seat changes hands
+roll: The seat stays taken
+done: Everyone had the same chance
+#unfold-the-branches
+init: Three floors to flatten
+walk ~ no child: No child, walk on
+walk: This one has a child
+down: Point down to the child
+tail: Find the end of the child list
+tie: Tie the end back in
+done: One flat list
+#list-without-nodes
+init: All pairs into the heap
+stale ~ Still true: This pair still counts
+stale: An old entry, throw it away
+merge: Merge the pair
+update: Push only the new sums
+done: Nothing goes down anymore
+#list-for-every-count
+init: One list per count
+get: Not in the cache
+use: Move it up one list
+evict: The lowest list loses one
+new ~ Now there’s: Add the new one
+new ~ is new: Add the new one
+new: Every call was O(1)
+#express-lanes
+init: The head is on every lane
+start: Start on the top lane
+down ~ ground: On the ground, so stop
+down: Too far, so go down
+ride: Ride along
+check: Found!
+link ~ Behind: Link it on the ground
+link: Link it one lane higher
+coin ~ heads: Heads, so go up
+coin: Tails, so stop
+#lc-206
+init: Nothing behind us yet
+go: Turn this arrow around
+done: The last one is the head
+#lc-21
+init: Put a dummy in front
+go: Take the smaller one
+rest: Hang on the rest
+done: Return what’s behind the dummy
+#lc-143
+mid ~ First: Find the middle
+mid ~ One round: Slow and fast go on
+mid: The middle is found
+cut: Cut it in two
+turn: Turn the back half around
+zip ~ Now: Close the zipper
+zip: The zipper is closed
+#lc-19
+init: Put a dummy in front
+ahead ~ second: The distance is right
+ahead: Send one ahead
+walk ~ fallen: Front fell off the end
+walk: Walk side by side
+cut: Jump over it
+#lc-138
+init: Look at the extra arrows
+node: Copy the node
+link: Connect the copy
+done: A full copy
+#lc-2
+init: Begin with the last digits
+go ~ still a carry: Only the carry is left
+go ~ and carry: Add, and carry
+go: Add the digits
+done: Read it backward
+#lc-141
+init: Start together
+go ~ meet: They meet, so there’s a loop
+go: One step, two steps
+#lc-287
+init: Read the numbers as arrows
+meet ~ They meet: They meet in the loop
+meet: One step, two steps
+back: Send slow back to the start
+walk: One step each
+done: The entrance is the duplicate
+#lc-146
+init: Old on the left, new on the right
+miss: Not in there anymore
+get: Used, so move it right
+put: Add it on the right
+out ~ too many: One too many
+out: The oldest is gone
+#lc-23
+round ~ Four: Pair up the lists
+round: The next round
+pair: Merge a pair
+done: Few rounds for many lists
+#lc-25
+init: Put a dummy in front
+check ~ Only: Too few, so they stay
+check: Is the group complete?
+turn: Turn the arrow around
+tie: Tie both ends on

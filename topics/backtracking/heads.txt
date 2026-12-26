@@ -1,0 +1,212 @@
+#leave-no-trace
+take ~ best: Take it: a new best
+take: Take it, leave a 0
+undo: Put it back
+start ~ every cell: Try every start
+start ~ other starts: The other starts
+start: The best walk
+#know-the-damage
+count: These are happy pairs
+extra: One closing bracket too many
+budget: The budget is clear
+twin: A twin, so skip it
+cut: Remove this one
+check ~ valid!: Valid, so write it down
+check: Not valid
+done: Exactly the budget, never more
+#can-it-still-work
+init: Look into the future first
+full: Found one
+small: Too small, so try a bigger one
+large: Too large, so stop here
+pick: It can still work, so take it
+done: Most branches never began
+#one-empty-bucket
+init: Every bucket holds the same
+same: Just like the last one, skip it
+put: Put it in a bucket
+back: Take it out again
+fail: It fits nowhere
+done: Few tries, clear answer
+#big-ones-first
+init: Each side has the same length
+sort: The longest ones first
+put: Place the next one
+done: Never a step back
+#beat-the-best
+back: Nothing better here, so go back
+init: No best answer yet
+best: A new best to beat
+same: The same with other names
+cut: Not better, so cut
+give: Give it away
+done: Nothing beats this
+#tightest-spot-first
+count: Don’t start with a guess
+find: Find the tightest spot
+put: Only one digit fits
+done: Solved without a guess
+#first-hit-wins
+init: Large numbers go first
+clash: No room for its twin
+put ~ only the 1: Only the 1 is left
+put: It fits, with its twin
+back: Take the last choice back
+fail: Stuck here
+done: The first one is the largest
+#two-decide-everything
+init: Only two numbers to choose
+long: Too long, so stop here
+pick ~ But the string: The string disagrees
+pick: Choose the first two
+next: The next one is there
+done: The rest was forced
+#skip-whole-branches
+init: Jump over whole branches
+size: How many can we skip?
+pick: Take this digit
+done: Built just one order
+#three-rows-of-lamps
+init: All the lamps are off
+full: A solution!
+none: No free seat, so go back
+seat: Take a free seat
+done: All solutions
+#a-word-is-a-number
+init: Start with nothing
+twice: A repeated letter, useless
+clash: They share a letter
+join: Join it where it fits
+done: The longest one
+#every-step-counts
+init: Count the free cells
+back: Go back
+exit ~ counts!: At the exit, all cells seen
+exit: At the exit too early
+step: Take a step
+done: One number told us
+#remember-the-endings
+word ~ Which words: Try the first word
+word: It fits, so ask further on
+end: The string is used up
+known: We know these endings
+keep: Remember these endings
+done: Nothing was asked twice
+#meet-in-the-middle
+init: Cut the numbers in half
+sums ~ And the same: All sums of the right half
+sums: All sums of the left half
+sort: Sort, start at both ends
+look ~ closest: Add them: the closest so far
+low: Too small, so left moves
+high: Too large, so right moves
+done: The closest pair
+#lc-78
+init: In or out?
+full: All decided, write it down
+take: Take it
+leave: Go back, leave it out
+done: Two choices per number
+#lc-39
+init: Start with nothing
+hit: The sum is right
+stop: Too large, so go back
+take: Take it
+done: All combinations
+#lc-40
+init: Sort first
+hit: The sum is right
+stop: Too large, so go back
+twin: A twin, so skip it
+take: Take it
+done: None came twice
+#lc-46
+init: Three empty places
+full: All places are full
+back: Go back, try the next one
+take: Put it on the next place
+done: All the orders
+#lc-90
+init: Sort first
+add: Write down our choice
+twin: A twin, so skip it
+done: None came twice
+#lc-79
+init: Find the first letter
+step ~ Here’s: The first letter
+step ~ whole word: The whole word is there
+step: Go to the next letter
+look: No match here
+#lc-131
+init: Where’s the first cut?
+full: Everything is cut
+cut ~ isn’t: Not a palindrome
+cut: A palindrome, so cut
+done: All the ways
+#lc-17
+init: Each digit has its letters
+take: Take the first letter
+full: Add the second letter
+done: Every pair once
+#lc-51
+init: One queen per row
+full: A solution!
+put: A free place, so take it
+test: No free place, so go back
+back: Every first place was tried
+done: All solutions
+#twins-stand-in-line
+init: Three free places
+pick ~ First: Pick the first one
+pick ~ twin: Its twin is in, so it’s fine
+pick: Pick the next one
+full: All are in, write it down
+twin: A twin jumps the line, so skip
+done: No copies were built
+#a-list-per-floor
+init: Every pick is a result
+pick: Pick a new start
+keep: Take it, and write it down
+small: Too small to follow
+twin: A twin on this floor, so skip
+done: No result came twice
+#pick-a-kind
+init: Kinds, not tiles
+pick: Take a kind, a new word
+back: Put it back in the box
+done: Every node is a word
+#fill-the-first-hole
+init: An empty floor
+put: Fill the lowest hole
+hole: Only a small one fits
+best ~ beats: A new best to beat
+best: The first answer to beat
+back: Go back, try a smaller one
+cut: Too many tiles, so stop
+done: The fewest tiles
+#carry-the-last-term
+first ~ Start with the: Take the first number
+first: Try a longer first number
+plus ~ two digits: Try a longer number
+plus: Add the next number
+times ~ Go back: Take the last term out again
+times: Multiply the last term
+minus: Subtract the next number
+full ~ result: A result!
+full: Not the target
+done: Nothing was calculated twice
+#same-leftovers
+alone ~ No offer: No offer fits here
+alone: First without any offer
+offer: Take an offer
+keep: Remember the best price
+known: We know this rest already
+done: The order doesn’t matter
+#make-them-lose
+init: Who wins from here?
+move: Take a card
+reach: The goal is reached
+known: We know these cards already
+lose: No move helps, so it’s lost
+win: The other one loses, so we win
+done: One winning move is enough

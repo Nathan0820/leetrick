@@ -1,0 +1,156 @@
+#it-only-gets-worse
+init: Start with certainty
+done: The goal is final
+old: Finished already
+take: Take the best one, it’s final
+#count-the-ways-too
+init: Note length and ways
+old: Out of date, so skip it
+take: Take the closest one
+short ~ the first way: The first way to get here
+short: Shorter, so take over the count
+equal: Just as long, so add
+done: All the shortest ways
+#let-the-second-one-in
+init: Two numbers per node
+take: Take the next one
+walk ~ two numbers: The goal has two numbers
+walk ~ red: Red light, so wait
+walk: Green light, so go
+done: The second shortest
+#step-back-and-forth
+init: Can we start at all?
+done: The goal is reached
+take: Go as early as you can
+#cheap-or-fast
+init: Pay the first fee
+done: The cheapest one in time
+drop: Not cheaper, not faster
+take ~ but faster: Expensive but fast, so keep it
+take: Take the cheapest one
+#how-far-from-each-side
+init: Leave the small nodes out
+dist: Distances of the large nodes
+rest: How many steps are left?
+road: Walk in from both sides
+done: Add them all up
+#is-this-road-on-the-way
+front: Distances from the start
+back: Distances to the end
+road ~ so it lies: On a shortest way
+road ~ They’re green: All the roads that count
+road: Not on a shortest way
+#they-meet-somewhere
+one: From the first start
+two: From the second start
+goal: From the goal, backward
+meet: What if they meet here?
+done: The best meeting place
+#the-alphabet-is-a-map
+init: Letters are cities
+via ~ doesn’t help: This stopover doesn’t help
+via: Allow a new stopover
+sum: Add up letter by letter
+#what-does-a-new-road-change
+init: Know every distance
+ask ~ The answers: All answered
+ask ~ no way: No way there
+ask: Just look it up
+add: Which pairs use the new road?
+#the-well-is-a-house-too
+init: Wells become pipes
+take ~ well: The cheapest one: dig a well
+take: The cheapest one: lay a pipe
+skip: Already has water
+done: Everyone has water
+#with-you-and-without-you
+init: The cheapest net
+out ~ every: Without it, it costs more
+out: Without it, it costs the same
+force ~ some: With it, it costs the same
+force: With it, it costs more
+done: Always, sometimes, never
+#shared-roads-first
+road ~ Seven: Shared roads first
+road ~ Keep: Something new, so keep it
+road: Not needed, so remove it
+copy: Now each one alone
+done: The rest can go
+#sort-the-questions-too
+init: Sort roads and questions
+open: Open the short roads
+ask ~ Yes: Connected
+ask: Not connected yet
+done: Back in the old order
+#the-largest-comes-last
+init: Small values first
+equal: Equal ones make new paths
+join: The larger one counts now
+done: All the good paths
+#primes-are-meeting-places
+init: Primes are meeting places
+join: Meet at your primes
+done: Everyone is connected
+#is-there-another-way-back
+go: A new node, a new number
+back: A circle back to an older node
+up ~ bridge: No other way, so a bridge
+up: There’s another way back
+done: The only bridge
+#two-are-always-enough
+count: Count the islands first
+try: Try one cell
+done ~ No single: One isn’t enough
+done: Two always are
+#stuck-means-the-end
+init: Find the start
+go: Walk on
+stuck ~ many roads: Stuck, so this is the end
+stuck: Stuck, so write it down
+done: Turn it around
+#the-overlap-is-the-node
+init: Codes are roads
+type ~ Type a 1: A new code with a 1
+type: Take the 0
+done: Every code once
+#only-the-odd-ones-matter
+odd: Find the odd ones
+pair ~ even: Now all are even
+pair ~ Yes: This pairing works
+pair: This pairing is blocked
+#begin-in-the-middle
+top: Keep the best three
+mid ~ no four: Nothing fits here
+mid ~ new best: Add the best ends: a new best
+mid: Add the best ends
+done: The best row
+#lc-743
+init: The signal starts
+skip: Finished already
+pop: The earliest one is final
+done: The latest one counts
+#lc-332
+init: Start walking
+go: Take the first ticket
+stuck: No tickets, so write it down
+done: Turn it around
+#lc-1584
+init: Start anywhere
+go: Take the cheapest one
+done: All connected
+#lc-778
+init: Start at the top left
+done: The goal is reached
+go: Swim to the lowest one
+#lc-269
+init: Compare neighbors
+pair: The first difference decides
+count: Who has no arrow?
+take: The next letter is free
+done: The whole alphabet
+#lc-787
+init: Stops limit the rounds
+copy: A new round, a new copy
+go ~ not better: Not better
+go: A cheaper way
+done: The cheapest one allowed

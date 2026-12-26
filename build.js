@@ -9,6 +9,20 @@ fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname,
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
 const book = f => path.join(__dirname, 'book', f), BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js'], CHAPTER_ONLY = ['kit.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
+// heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
+function heads(slug, LESSONS, KIT, PAGES) {
+  const H = {}, used = new Set(), wrong = []; let list;
+  for (const line of fs.readFileSync(path.join(__dirname, 'topics', slug, 'heads.txt'), 'utf8').split('\n').filter(Boolean)) {
+    if (line[0] === '#') { list = H[line.slice(1)] = []; continue; }
+    const [, tag, words, head] = line.match(/^(\S+?)(?: ~ (.+?))?: (.+)$/); list.push(words ? [tag, head, words] : [tag, head]);
+  }
+  const check = (id, steps) => steps.forEach(([tag, note]) => { const x = H[id]?.find(([t, , w]) => t === tag && (!w || note.replace(/\*\*|`/g, '').includes(w))); x ? used.add(x) : wrong.push(`no headline: ${id}, ${tag}: ${note}`); });
+  for (const L of LESSONS) { const steps = []; L.run((tag, note) => steps.push([tag, note])); check(L.id, steps); }
+  for (const n in PAGES) if (PAGES[n].under) check('lc-' + n, KIT.steps(PAGES[n]).map(s => [s.tag, s.note]));
+  for (const id in H) for (const x of H[id]) if (!used.has(x)) wrong.push(`never used: ${id}, ${x}`);
+  if (wrong.length) throw Error(`topics/${slug}/heads.txt\n${wrong.join('\n')}`);
+  return `// Made by build.js from heads.txt.\nconst HEADS = ${JSON.stringify(H)};\n`;
+}
 const tricks = [], classics = [], texts = {};
 for (const s of SITES) {
   const from = path.join(__dirname, 'topics', s.slug), to = path.join(out, s.slug), read = f => fs.readFileSync(path.join(from, f), 'utf8');
@@ -22,7 +36,8 @@ for (const s of SITES) {
   fs.writeFileSync(path.join(to, 'index.html'), html);
   for (const f of ['app.js', 'lessons.js', 'notes.js', 'classics.js', ...BOOK]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
-  const PAGES = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn CLASSIC_PAGES`)();
+  const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
+  for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
   for (const [p, tip] of CLASSICS) { const X = PAGES[p[0]]; if (!X) throw Error(`${s.slug}: no page for ${p[0]}`); if (!LESSONS.some(L => L.id === (X.under || X))) throw Error(`${s.slug}: ${p[0]} is under an unknown trick`);
     classics.push({ site: s.slug, emoji: '🔥', name: p[1], clue: tip.replace(/\*\*/g, ''), lc: p.slice(0, 4), id: X.under ? `lc-${p[0]}` : X });

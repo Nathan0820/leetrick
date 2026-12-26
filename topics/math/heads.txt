@@ -1,0 +1,158 @@
+#a-direction-without-fractions
+start: Stand on one point
+dir: Shorten the direction
+best: The most common direction
+done: The most on one line
+#walk-to-the-nearest-point
+x ~ yellow: Look for the closest point
+x: Push x into the range
+y: Push y into the range
+dist ~ step: Measure the distance
+dist: Close enough
+#always-turn-left
+init: Sort, and walk along
+pop: A right turn, so remove
+add: No right turn, so keep it
+done: The fence is closed
+#the-diagonals-know
+pair ~ Five: Center and length of each pair
+pair ~ match: The same center and length
+pair: A new pair
+area: Two diagonals, one rectangle
+done: The smallest rectangle
+#turn-the-map
+turn ~ Four: Who’s farthest apart?
+turn: Turn the map
+outer: Only the outer ones count
+try: What if this one is gone?
+done: The best one to remove
+#unfold-the-mirrors
+go ~ bottom left: Unfold the mirrors
+go ~ first mirror: The next room
+go: We hit a corner
+done ~ high: Bottom or top?
+done: Left or right?
+#cross-out-from-the-square
+init: Write them all down
+cross ~ isn’t prime: Not prime, so skip it
+cross: Prime, so start at its square
+done: The rest is prime
+#ask-the-multiples
+init: Ask each possible gcd
+ask ~ so yes: This one is possible
+ask: This one isn’t
+done: Count the yes answers
+#only-the-gcd-with-k
+init: Only a few kinds
+go ~ fits: Who has the missing part?
+go: Nobody fits yet
+done: All the pairs
+#what-the-gcd-can-build
+init: Nothing to build with
+go: What can we build now?
+done: A 1 can build everything
+#count-the-fives
+zeros ~ Only: Fives make the zeros
+zeros ~ two fives: Two fives at once
+zeros: One more five
+find: Search for the right n
+done: The number was skipped
+#there-is-only-one-way-back
+back ~ At the top: Go back from the target
+back: Undo the last sums
+end ~ arrived: One number is right
+end: The start is reached
+#who-has-no-partner
+look: Who presses this lamp?
+pair: Pairs turn it off again
+alone ~ own partner: One divisor has no partner
+alone: Only squares stay on
+done: Count the squares
+#skip-whole-blocks
+init: Numbers come in blocks
+skip: Skip a whole block
+number: Find the number
+digit: Find the digit
+#peel-off-the-exponent
+init: Start with 1
+digit: Take the next digit
+done: The remainder is enough
+#divide-by-multiplying
+init: Two products
+word: Take the next letter
+done ~ Now 36: Find the half without dividing
+done ~ Test: Check it
+done: Works with large primes, too
+#bars-between-the-balls
+prime ~ 12 =: Split it into primes
+prime: Balls and bars
+bars ~ four places: Choose places for the balls
+bars: The other prime, too
+done: Each picture is an array
+#only-five-candidates
+init: Mirror the first half
+edge: Two with another length
+half: Mirror this half
+done: The closest one
+#give-everybody-a-new-number
+init: One friend wins at once
+grow: One friend more
+done: The winner
+#throw-it-away-and-roll-again
+roll ~ 49: Two rolls, one field
+roll: Roll twice
+keep ~ Throw: Not used, so roll again
+keep: A valid field
+#how-many-stories-can-they-tell
+init: Every pig tells a story
+count ~ One pig: One pig isn’t enough
+count ~ Two pigs: Two pigs are enough
+count ~ Round 1: The first round
+count: The second round
+done: The story tells the bucket
+#too-far-then-turn
+init: Jump toward the target
+jump ~ far enough: Not far enough
+jump ~ odd: Too far, but by an odd number
+jump: Too far by an even number
+done: Turn one jump around
+#lc-48
+flip ~ stays: The diagonal stays
+flip: Swap across the diagonal
+turn ~ The first: The picture is turned
+turn: Turn the row around
+#lc-54
+init: Four walls
+right: Go right
+down: Go down
+left: Go left
+up: Go up
+done: The walls have met
+#lc-73
+init: Use the edges as a notepad
+note: A 0, so write it down
+fill: Fill in from the notes
+edge: The edges are done, too
+#lc-202
+init: Follow the numbers
+go: One step, two steps
+done: They meet at the 1
+#lc-66
+nine ~ 299: Start at the back
+nine: A 9 becomes a 0
+plus: Add the 1, and stop
+all: All nines? Then one digit more
+#lc-50
+init: Split the exponent
+go ~ is 1: We need this power
+go: Not needed, just square
+done: Few multiplications
+#lc-43
+init: Make room for the result
+go: Multiply two digits
+done: Read the result
+#lc-2013
+init: Look at the map
+add: Add a point
+count ~ nobody: No diagonal, no square
+count: Start from the diagonal

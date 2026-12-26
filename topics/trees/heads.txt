@@ -1,0 +1,219 @@
+#return-two-answers
+take ~ bottom to: Work from the bottom up
+take ~ is a leaf: A leaf: take it, or not
+take: If we take this one
+skip: If we skip this one
+done: The root knows the answer
+#count-the-crossings
+init: Too many here, too few there
+count ~ A leaf: What’s left over at the leaf?
+count: Add up what’s left over
+cross ~ needs: Coins must come in
+cross ~ too many: Coins must leave
+cross: At the root, all is even
+done: Count the coins on each edge
+#leaves-first
+init: Start at the leaves
+camera: Last chance, so a camera
+lit: Lit by a child
+dark ~ is a leaf: Wait for the parent
+dark: Dark, so hope for the parent
+root: The root helps itself
+done: Everything is seen
+#full-report
+init: Report the range of values
+yes ~ single node: A leaf is always fine
+yes ~ best: It fits: a new best
+no: Not a search tree
+done: The best search tree
+#pass-it-down
+down ~ empty path: Pack a bag for the way down
+down ~ new smallest: A new smallest
+down ~ new largest: A new largest
+down ~ changes nothing: The bag stays the same
+down: Pack the first value
+end: The path ends, so compare
+done: The largest difference
+#undo-on-the-way-out
+init: Save the empty start
+look ~ Yes: A path with the right sum
+look: Look for an earlier total
+undo: Undo it on the way up
+done: Only real paths counted
+#who-hears-both
+found ~ look for: Who hears both names?
+found: Found one, so shout its name
+both: This one hears both
+pass ~ hears nothing: It hears nothing
+pass ~ The root: The root knows the answer
+pass: Pass the name on
+#walk-in-all-directions
+init: The way up is missing
+link: Make every line two-way
+start: Drop the stone
+ring: The next ring
+done: Everyone on the last ring
+#three-regions
+init: One node, three regions
+count: Count this subtree
+split ~ Now take: Two small regions below
+split: The rest is above
+done: Take the largest region
+#move-the-root
+init: Everyone counts themselves
+up ~ first pass: The root’s answer is ready
+up: Report to the parent
+move: Move the root by one step
+done: All answers, two passes
+#peel-the-leaves
+init: Find the leaves
+peel: Remove all the leaves
+next: Now these are the leaves
+done: The middle is left
+#jump-in-powers
+one: The table for one step
+double ~ 2 up is 1 up: Two steps: jump twice
+double: Four steps: jump twice
+ask: Split the way into powers
+jump: This bit is on, so jump
+bit: This bit is off, so stay
+done: Few jumps, not many steps
+#a-subtree-is-a-range
+init: Lay the tree in a line
+enter ~ leaf: A leaf gets its place
+enter: Give it the next place
+leave: Its subtree is one block
+best: Prepare the best on each side
+query ~ The answers: One lookup each
+query: Cut the block out
+#number-the-seats
+init: The root gets seat 0
+width: Last seat minus first
+down: Hand out the next seats
+done: The widest level
+#use-the-finished-level
+init: The first level is ready
+dummy: A dummy for the next level
+tie: Tie the children together
+walk: Walk along the arrow
+down ~ connected: Go down one level
+down: No level below
+done: No queue needed
+#compare-the-slopes
+init: Skip what’s perfect
+measure: Slide down both sides
+left: The left part is perfect
+right: The right part is perfect
+done: Hardly any node was visited
+#spot-the-dips
+init: The numbers should only go up
+dip ~ second: The second dip
+dip: The first dip
+visit: Going up, fine
+swap: Swap the two
+#borrow-the-next
+left: Walk to the node
+heir ~ Found: Two children, so be careful
+heir: Find the next larger one
+copy: Copy it over
+again: Delete the old one
+one: One child simply moves up
+done: The order is still right
+#press-pause
+init: Go left, and pause
+next: Pop the next value
+slide: Go right, then left again
+more: Nothing more to read
+#leave-a-thread
+init: Leave a thread, not a stack
+read: Read it
+tie: Tie a thread for the way back
+cut: Cut the thread, go right
+done: The tree is as it was
+#let-the-limits-decide
+init: One finger on the list
+stop ~ empty: The list is empty
+stop: Too large for this place
+take: It’s allowed, so take it
+done: Every number found its place
+#name-every-subtree
+init: Give every subtree a name
+new: A new name
+twin: Seen before, so it’s a twin
+old: Counted already
+done: Same name, same subtree
+#count-the-open-places
+init: One place is open
+empty: One place less
+node: One filled, two opened
+done: Nothing is open
+#lc-226
+go ~ This is: Start at the top
+go: Swap the two children
+done: The tree is mirrored
+#lc-104
+go ~ answer first: Ask the leaves first
+go ~ is a leaf: A leaf says 1
+go: The deeper side, plus one
+#lc-543
+init: Report the longer arm
+go: Join both arms, report one
+done: The longest path
+#lc-110
+go ~ bottom up: Ask the leaves first
+go: The sides are close enough
+bad ~ passes: Pass the warning on
+bad: Too different, so warn
+done: The warning reached the root
+#lc-100
+go ~ stand at: Walk both trees together
+go ~ different: Different, so stop
+go: The same, so go on
+#lc-572
+go ~ ask: Ask at every node
+go: Try the next node
+same ~ different: No match here
+same ~ Found: Found!
+same: The same, so compare further
+#lc-235
+init: Start at the root
+left ~ Both: Both are smaller, so go left
+left: Look again from here
+right: Both are larger, so go right
+hit: Here they part ways
+#lc-102
+init: The root is in line
+go: One whole floor at a time
+done: The queue is empty
+#lc-199
+init: Look from the right
+go: The last one is what we see
+done: One per floor
+#lc-1448
+go ~ We walk: Carry the largest value
+go ~ good.: Compare with the largest
+done: Count the good ones
+#lc-98
+init: The root may be anything
+go ~ It is.: Inside its limits
+go: Outside its limits
+#lc-230
+init: Read in sorted order
+left: Go left, push everything
+hit: That’s the one
+pop: The next smallest
+#lc-105
+init: The first one is the root
+go ~ leaf: A leaf
+go: Split into left and right
+done: The tree is complete
+#lc-124
+init: Report the better arm
+go: Join both arms, report one
+done: The best path
+#lc-297
+write: Write # for empty places
+init: Now read it back
+empty: Two empty places
+read: Read the next node
+done: The same tree again

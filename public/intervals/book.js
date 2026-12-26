@@ -110,14 +110,16 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
   <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
-    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><p id="note" aria-live="polite"></p><p class="keyidea">💡 <b>Remember:</b> ${tip}</p><div id="quiz" aria-live="polite"></div></div>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div><p class="keyidea">💡 <b>Remember:</b> ${tip}</p><div id="quiz" aria-live="polite"></div></div>
       <div class="panel codebox"><header>The code<button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">The <u>underlined</u> line does the trick.</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
 }
 const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('');
+// Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
+const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 function lesson(L, k) {
-  const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o }));
+  const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
   const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id];
   page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc, true) + bigO(L.cost), prob: `<b>The problem:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p><div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl><p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p>`],
@@ -127,7 +129,7 @@ function lesson(L, k) {
 }
 function classic(c) {
   const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), next = pages[k + 1], T = LESSONS.find(L => L.id === X.under);
-  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X);
+  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭',
     learn: ['💡 The idea', `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>The closest trick</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a></dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Go one step further</h2><p>This trick in the same chapter is the closest one to this problem. Use it when you see this clue: ${md(T.signal)}</p><a class="jumpto" href="#${T.id}"><span aria-hidden="true">${T.emoji}</span>${T.name}</a>${HUB ? `<a class="jumpto" href="${HUB}practice/"><span aria-hidden="true">🎯</span>Would you recognize it without the title?</a>` : ''}<a class="jumpto" href="${url(c.p[2])}"><span aria-hidden="true">✍️</span>Write it yourself on LeetCode</a>`] });
@@ -136,7 +138,7 @@ function classic(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
-  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage'), view = $('#view'), mem = $('#mem'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
@@ -161,11 +163,11 @@ function play(L, steps, lines, glow) {
     at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
-    note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
+    head.textContent = s.head; note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
     rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
-    $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
+    $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
     $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
     if (at === end) { stop(); if (L.nc && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
     for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
@@ -190,7 +192,7 @@ function play(L, steps, lines, glow) {
     if (!view.offsetParent) { sized = 0; return; } sized = 1;
     const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), touch = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); if (p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1))) el.classList.add('slimptr'); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
     view.classList.remove('slimptr'); mem.classList.remove('slimptr'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
-    mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : '';
+    mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : ''; const hh = hold(head, i => safe(steps[i].head)); head.style.minHeight = hh ? Math.ceil(hh) + 'px' : '';
     view.style.flex = 'none';
     let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
     measure(); let z = 1;

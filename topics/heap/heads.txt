@@ -1,0 +1,179 @@
+#let-it-sink
+stay: Large enough, so it stays
+swap: Swap with the larger child
+build ~ Now it’s: Now it’s a heap
+build: Start with the last parent
+last: Move the top to the end
+sink: The new top sinks
+done: Sorted in place
+#worst-on-top
+init: Count the words
+push: Push it
+tie: A tie, so compare the letters
+kick: Throw out the worst
+done: Turn it around
+#ignore-the-ghosts
+init: Everything is true so far
+change: Leave the old entry behind
+ghost: A ghost, so pop it
+top ~ The answers: The other ghosts don’t matter
+top: The top is true
+#move-the-border
+init: The border is on the left
+add: Put it on the left first
+cross ~ stay empty: Straight through to the right
+cross: One crosses the border
+get ~ The answers: The border did the counting
+get: Take the one at the border
+#locked-and-ready
+init: Sort by what they need
+open: Unlock what we can afford
+pick: Take the best one that’s ready
+done: More money opens more doors
+#free-and-busy
+init: Both rooms are free
+back: This room is free again
+take: Take the lowest free room
+wait ~ nothing is free: Wait for the first room
+wait: It starts later
+done: The busiest room
+#sweep-from-both-sides
+left ~ Sweep: Sweep from the left
+left: Keep only the smallest
+right ~ Now from: Sweep from the right
+right: Keep only the largest
+both ~ best border: The best border
+both: Compare at this border
+#pay-when-you-must
+init: How far can we get?
+pass: Pass it, but remember it
+fill: Empty, so pay for the best one
+done: We made it
+#swap-out-the-worst
+init: Sort by deadline
+take ~ Too late: Say yes, but it’s too late
+take: Say yes, it fits
+drop: Drop the longest one
+done: As many as possible
+#best-tool-for-the-worst
+init: Save the ladders
+down: Going down is free
+ladder ~ one too many: One ladder too many
+ladder: Take a ladder for now
+stuck ~ got as far: As far as we can get
+stuck: Not enough bricks
+bricks: Bricks for the smallest climb
+#fix-the-weakest
+init: Sort by the second value
+add: Fix the weakest one
+kick: The smallest one goes
+score ~ best so far: A new best score
+score: Not better
+done: The best team
+#biggest-gain-next
+gain: What would each class gain?
+give: Give to the biggest gain
+done: Every student helped the most
+#most-urgent-first
+init: Sort by the first day
+open: These open today
+go: Visit the one that ends first
+late: Too late for these
+done: As many as possible
+#invite-the-neighbors
+init: The first pair of each row
+take: Take the smallest sum
+next: Invite its right neighbor
+done: Most pairs were never made
+#one-from-each
+init: One finger per list
+look ~ best so far: A new best range
+look: Not better
+move: Move the smallest finger
+done: One list is finished
+#add-or-swap
+best: Start with the best sum
+loss: Sort what you can lose
+init: Push the cheapest loss
+pop: Take the cheapest loss
+both: Add the next, or swap
+done: Best sum minus the loss
+#lowest-wall-first
+wall: The border is the first wall
+low: Go to the lowest point
+fill ~ No water: No water, a new wall
+fill: Water stays here
+done: Every cell is known
+#bench-the-last-one
+init: Count the letters
+take: Take the most frequent one
+swap ~ That was: This letter is used up
+swap: The last one takes a rest
+done: No equal neighbors
+#glue-the-smallest
+init: Short ones get glued first
+take: Take the two shortest
+glue: Glue them, and pay
+done: The short ones were paid often
+#one-way-only
+up ~ odd: Odd numbers may go up once
+up: Now they can only go down
+gap ~ Not better: Measure the gap
+gap: The gap: a new best
+half: Halve the largest
+done: The largest can’t shrink
+#play-it-backward
+init: Start at the goal
+big: The largest was written last
+back ~ at once: Undo many steps at once
+back: Undo one step
+done: Back at the beginning
+#draw-the-skyline
+init: Only edges matter
+start: A building starts
+over: It’s over, so pop it
+top ~ no new point: The height stays the same
+top: The height changes
+done: The whole outline
+#lc-703
+init ~ simply: Keep only the k largest
+init: One too many, so one goes
+add ~ The top always: The top knows the answer
+add: Push it, drop the smallest
+#lc-1046
+init: The heaviest is on top
+go ~ Take the two: Take the two heaviest
+go ~ left over: Push back what’s left
+go: Both are gone
+done: The last stone
+#lc-973
+init: Keep only the closest ones
+go ~ farthest: One too many, the farthest goes
+go: There’s still room
+done: The closest ones are left
+#lc-215
+pick: Pick a pivot
+split: Split into three groups
+go: Keep only the larger ones
+skip: Keep only the smaller ones
+hit: The pivot is the answer
+#lc-621
+init: The most frequent comes first
+go ~ nobody is ready: Nobody is ready, so wait
+go: Do the most frequent one
+done: Count the time
+#lc-355
+init: Everyone has their own list
+post ~ d, at: One more tweet
+post: Tweets with a time
+follow ~ doesn’t: Unfollow
+follow: Follow someone
+heap: The newest of each person
+take ~ The feed: Only the own tweets
+take: Take the newest one
+#lc-295
+init: Two heaps, face to face
+med ~ one more: The middle one is the median
+med: The average of the middle two
+add: Through the small half
+bal: Bring one back

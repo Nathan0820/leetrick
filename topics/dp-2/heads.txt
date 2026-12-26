@@ -1,0 +1,181 @@
+#walk-back-through-the-table
+init: The edges are easy
+fill: Fill in the next row
+same: Equal, so go diagonally
+up: Different, so go up
+left: Different, so go left
+done: What’s left goes in front
+#the-star-stays
+init: Empty fits empty
+star ~ stand for nothing: The star as nothing
+star ~ eats: The star eats one letter
+star: The star eats the rest
+letter ~ ?: The ? eats any one letter
+letter: Only this letter fits
+done: The whole text fits
+#at-least-one-pair
+init: No pair means no result
+pair ~ better: Leaving one out is better
+pair ~ pair starts fresh: Start fresh with this pair
+pair: Add this pair
+done: The best pairs
+#count-the-columns-first
+init: One way to write nothing
+count: Count the letters in this column
+use: Skip the column, or use it
+done: All the ways
+#ask-from-the-end
+init: Start at the last room
+room ~ costs: This room costs health
+room: This room gives health
+done: What the knight needs
+#two-walk-at-once
+init: Both start together
+step ~ same field: On one field, count it once
+step ~ at the goal: Both are at the goal
+step: Both take a step
+done: One of the ways is the way back
+#the-best-and-the-runner-up
+init: Nothing above yet
+add ~ simply: Take the first row
+add: Take the best from above
+note: Note the best two
+done: Two numbers per row are enough
+#lose-one-per-step
+init: Take the first row
+left: Carry it to the right
+right: Carry it to the left
+add: Take the better one
+done: The best path
+#the-smallest-of-three
+init: Ask cell by cell
+edge ~ first row: The first row is easy
+edge ~ room: At the edge, only size 1
+edge: A 0, so no square
+cell ~ hole: Only a small square
+cell: The smallest neighbor, plus 1
+done: Add up all the sizes
+#short-pieces-first
+init: One letter is fine already
+same: The ends match, look inside
+diff: The ends differ, add a letter
+done: The fewest new letters
+#who-is-the-third
+init: Two corners are just a line
+third: Try each third corner
+done: The cheapest cut
+#share-the-first-stroke
+init: Remove doubles first
+alone: One stroke for this letter alone
+share: Share the stroke with its twin
+done: The fewest turns
+#wait-for-your-friends
+start ~ first box: Look at the first box
+start ~ second: One friend is waiting
+start: Two friends are waiting
+now ~ all three: Now remove all three
+now: What if we remove it now?
+wait: What if it waits?
+done: Waiting was worth it
+#expect-the-worst
+init: One number left costs nothing
+guess ~ smaller one: Guess the smaller of two
+guess: Guess, and expect the worst
+done: Enough money to win
+#make-a-price-list-first
+price ~ One house: One house costs nothing
+price ~ Two houses: The price for two houses
+price: The price for three houses
+init: The price list is ready
+round: Where does the last group begin?
+done: The lowest sum
+#enough-is-enough
+init: One way to do nothing
+job: Every way can take this job
+done: Add up the last column
+#only-the-difference
+init: Both poles are empty
+rod: Left, right, or not at all
+done: Both poles are equal
+#turn-the-question-around
+init: No throws, no floors
+throw ~ one throw: One throw checks one floor
+throw: It breaks, or it holds
+done: Enough throws
+#a-window-in-the-row-above
+init: One number, no inversions
+slide ~ Now the: Start a new row
+slide ~ goes out: Slide the window
+slide: The window grows
+done: The last cell knows
+#only-the-rank-counts
+init: One number, one order
+up: Up: add from the left
+down: Down: add from the right
+done: Add up the last row
+#which-ones-and-whos-last
+pairs: How much does each pair save?
+step ~ one word: Start with single words
+step ~ All three: All three words
+step: Who’s last in this pair?
+end: Pick the best last word
+back: Follow the way back
+done: Glue them together
+#a-column-is-one-state
+states: List all possible columns
+fits ~ two colors: Neighbors of a two-color column
+fits: Neighbors of a three-color one
+first: The first column is free
+next: Add one more column
+done: Add up both kinds
+#lc-62
+init: The edges are easy
+go: From above, plus from the left
+done: All the ways
+#lc-1143
+init: The edges are easy
+same: Equal, so diagonal plus 1
+diff: Different, so take the better one
+done: The longest one
+#lc-309
+init: We begin free
+go: Update all three states
+done: The best end
+#lc-518
+init: One way to pay nothing
+go ~ only the 1: Only the first coin
+go: Without the coin, or with it
+done: All the ways
+#lc-494
+init: Start at the sum 0
+go: Every way goes left and right
+done: Read the ways to the target
+#lc-97
+init: Two empty texts work
+go: Who gives the next letter?
+done: The last cell says yes
+#lc-329
+go ~ answer first: Start with the largest
+go ~ nothing is larger: Nowhere to go
+go: The best larger one, plus 1
+done: The longest path
+#lc-115
+init: One way to write nothing
+go: What can this letter finish?
+done: All the ways
+#lc-72
+init: The edges are easy
+same: Equal, so it’s free
+diff: Different, so the best plus 1
+done: The fewest steps
+#lc-312
+init: Put a 1 on both ends
+go ~ Only: Only one balloon inside
+go: Which one bursts last?
+done: The most coins
+#lc-10
+init: Empty fits empty
+star ~ zero times: The star as nothing
+star: The star takes one more
+one: This letter fits
+done: The last cell says yes

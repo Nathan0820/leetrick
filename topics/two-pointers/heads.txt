@@ -1,0 +1,167 @@
+#fix-and-squeeze
+init: Sort first
+dup: The same pair again, so skip
+fix: Fix two numbers
+small: Too small, so left moves
+big: Too big, so right moves
+hit: A match!
+done: No set came twice
+#whole-batch
+init: Sort the sides
+fix: Fix the longest side
+batch: Count a whole batch
+small: Too short, so left moves
+done: Counted in batches
+#heaviest-first
+init: Line up by weight
+share: The lightest may come along
+row ~ alone: The heaviest goes alone
+row: Both cross the river
+done: Everyone is across
+#horse-race
+init: Sort my numbers
+next: Look at the strongest opponent
+win: My best can win
+lose: Sacrifice my weakest
+done: Only one loss
+#one-pardon
+init: Compare from both ends
+match: Equal, so move inward
+fork ~ Try to: Try one way
+fork: Use the one pardon
+step: Still equal
+bad: This way fails
+good: It works without that letter
+#fill-from-back
+init: Start from the back
+one: Take it from the first list
+two: Take it from the second list
+done: The rest is in place
+#right-corner
+init: Start in the top right corner
+left: Too big, so drop the column
+down: Too small, so drop the row
+done: Found it
+#grow-outward
+init: Start at the fixed place
+left: Grow to the left
+right: Grow to the right
+score ~ new best: A new best score
+score: Compute the score
+done: The larger neighbor came first
+#read-backward
+init: Start at the end
+skip ~ a #: A backspace waits
+skip: This letter is deleted
+land: This letter is real
+same: The letters match
+done: Both texts are the same
+#read-and-write
+init: Nothing kept yet
+keep: Keep it
+skip: A third copy, so drop it
+done: The front is the answer
+#chase
+init: Sort, and start in front
+small: Too close, so right runs
+big: Too far, so left follows
+hit: A pair!
+done: One chase found them all
+#two-calendars
+init: One pointer per list
+look ~ They overlap: They overlap
+look ~ just touch: They touch
+look: No overlap
+hit: Write down the overlap
+dropa: A’s interval ends first
+dropb: B’s interval ends first
+done: One list is finished
+#subsequence
+init: The best word comes first
+word: Try the next word
+match: A letter we need
+miss: Not this one
+check: This word doesn’t fit
+done: The first that fits wins
+#skip-blanks
+init: Only the letters matter
+skip ~ last blanks: Skip the last blanks
+skip: Skip the blanks
+okl: Check the direction
+okr: Check the direction
+done: Every piece found its place
+#run-by-run
+word: Check the next word
+diff: Different letters
+short: This run can’t stretch
+run ~ Equal: Runs of the same length
+run: A stretched run
+end: This word is stretchy
+done ~ Cut every: Compare run by run
+done: Count the stretchy words
+#glue
+init: Find the sorted tail
+tail: The tail grows
+base: Keep only the tail
+stop: The sorted front ends
+push: Too small, so right moves
+fit ~ new best: They fit: a new best
+fit: They fit together
+done: The shortest cut
+#many-pointers
+init: Three pointers on the 1
+offer: Compare the three offers
+take ~ Two pointers: Take it, and move both
+take: Take the smallest
+done: No number came twice
+#tortoise
+init: Start together
+run: One runs twice as fast
+meet: They meet in the loop
+reset: Send a walker to the head
+walk: One step each
+done: They meet at the entrance
+#fold-in-half
+init: Find the middle
+run ~ run off: Slow is in the middle
+run: One step, two steps
+half: Turn the second half
+flip: Turn this arrow around
+same: Both ends match
+done: The halves are the same
+#switch-tracks
+init: Two routes of equal length
+walk ~ Next, it switches: Change to the other list
+walk ~ Both nodes hold: Same value, different node
+walk: One step each
+done: They meet at the joint
+#lc-125
+init: One finger at each end
+skip: Not a letter, so skip it
+same: They match, so move inward
+done: Everything matched
+#lc-167
+init: The smallest and the largest
+done: Found!
+big: Too large, so right moves
+small: Too small, so left moves
+#lc-15
+init: Sort first
+twin: The same number again
+fix: Fix one number
+big: Too large, so right moves
+small ~ Even with: Never enough
+hit: A triple!
+done: No triple came twice
+#lc-11
+init: Start with the outer walls
+go ~ new best: More water, move the lower one
+go: Move the lower wall
+done: The best pair of walls
+#lc-42
+init: Start at both ends
+left ~ no water: Left is lower: no water
+left: Left is lower: water stays
+right ~ no water: Right is lower: no water
+right: Right is lower: water stays
+done: Add it all up

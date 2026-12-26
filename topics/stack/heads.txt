@@ -1,0 +1,176 @@
+#store-positions
+init: Stack positions, not brackets
+open: Push the position
+close: It found its partner
+extra: No partner, so mark it
+skip: Letters always stay
+rest: These were never closed
+done: The rest is valid
+#wall-at-the-bottom
+init: Put up a wall
+open: Push the position
+pop ~ popped the wall: We hit the wall
+pop: Pop the partner
+measure ~ new best: Measure it: a new best
+measure: Measure from the new top
+wall: Build a new wall
+done: The longest valid stretch
+#two-counters
+init: Track the lowest and highest
+step ~ An open: Both go up
+step ~ A closing: Both go down
+step: The star widens the range
+clamp: Never below zero
+done: Zero is possible
+#save-your-place
+init: No bookmarks yet
+digit: Read the number
+open: Save your place, go deeper
+close: Go back to the bookmark
+letter: Add the letter
+done: All levels are closed
+#wait-with-the-plus
+init: Imagine a + in front
+digit: Read the number
+plus: Plus can wait, so push
+minus: Push it as a negative
+times: Multiply right away
+divide: Divide right away
+done: Now add up the stack
+#who-is-running
+init: Nobody is running
+pause: Pause the function below
+start: A new one is on top
+end: The top one is finished
+done: Every second has an owner
+#count-the-run
+init: Three in a row disappear
+same: The count goes up
+new: Start a new group
+gone: Three in a row, gone!
+done: What survives
+#let-them-fight
+init: The stack holds survivors
+fight ~ flies on: The one on the stack explodes
+fight ~ both: Both explode
+fight: The new one explodes
+stay: It joins the survivors
+done: Nobody can meet anymore
+#just-play-it
+init: Which one comes off first?
+push ~ waiting for!: The one we need
+push: Not this one yet
+pop: Pop the one we need
+done: The order is possible
+#throw-out-the-bigger
+init: Keep what’s small in front
+throw: Throw out the larger one
+keep ~ no removals: No removals left, so keep it
+keep: Push it
+done: The smallest number
+#only-if-it-returns
+init: Where is each letter last?
+skip: Already on the stack
+throw: It returns, so throw it out
+keep ~ never comes back: It won’t return, so it stays
+keep: Push the letter
+done: Each letter exactly once
+#go-around-twice
+init: Everybody waits
+pop: Somebody larger is here
+push: Wait in line
+look: Round two: not larger
+done: The largest finds nobody
+#swallow-the-smaller
+init: No prices yet
+come: A new price
+eat: Swallow the smaller one
+push ~ The spans are: All the spans
+push: Stop at the higher one
+#last-one-thrown-out
+init: Look for a middle
+pop: A proven middle
+push: Wait on the stack
+done: The pattern is complete
+#count-the-kingdom
+init: A 0 clears the stack
+pop: Its kingdom ends, so count it
+push: Wait for something smaller
+done: Every number ruled its part
+#widest-pair
+init: Collect the useful starts
+start: A new low, a useful start
+skip: A useless start
+pop ~ new best: It works: a new best
+pop: It works, so pop it
+end: This end is too small
+done: No start is left
+#row-by-row
+init: All bars start at 0
+row: Update the bars
+pop ~ new best: A bar ends: a new best
+pop: A bar ends, so measure it
+done: The largest rectangle
+#jump-to-the-smaller
+start ~ from the right: Now from the right
+start: First from the left
+pop: Taller ones come down
+sum: Reuse an earlier answer
+done: Both sides meet at the peak
+#stack-of-stacks
+init: One stack per count
+push: Onto the level of its count
+pop ~ The pops: Most frequent came first
+pop: Pop from the highest level
+#pour-it-over
+init: An inbox and an outbox
+push: Into the inbox
+pour: Pour everything over
+pop ~ They came out: First in, first out
+pop: Take from the outbox
+#leave-a-note
+init: Items, and notes
+push: Push with an empty note
+note: Leave one note
+pop ~ The pops: No loop needed
+pop ~ no note: No note here
+pop ~ down: Pay the note, and pass it on
+pop: Pay the note
+#lc-20
+init: Nobody is waiting
+push: It opens, so it waits
+pop: It closes the top one
+done: Everyone found a partner
+#lc-155
+init: Each item carries a note
+min: Read the note on top
+pop: Value and note go together
+push: Push it with the minimum
+#lc-150
+init: Nobody is waiting
+op: Work on the last two
+push: A number waits
+done: One number is left
+#lc-22
+init: Six empty places
+full: A valid one
+back: Go back, try the other way
+open: Open a bracket
+close: Close a bracket
+done: All the ways
+#lc-739
+init: Nobody is waiting
+pop: It got warmer
+push: Wait for a warmer day
+done: The rest keep their 0
+#lc-853
+init: Begin near the goal
+go ~ new group: Too slow, so a new group
+go ~ first group: The first group
+go: It catches up
+done: Count the groups
+#lc-84
+init: A 0 at the end stops everyone
+pop: This bar ends, so measure it
+push: Still growing, so it waits
+done: The largest rectangle

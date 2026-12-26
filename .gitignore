@@ -3,6 +3,7 @@ topics/*/book.css
 topics/*/book.js
 topics/*/motion.js
 topics/*/kit.js
+topics/*/heads.js
 
 node_modules/
 __pycache__/

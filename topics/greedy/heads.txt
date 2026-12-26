@@ -1,0 +1,172 @@
+#swap-two-neighbors
+sort ~ Four: Which order is the best?
+sort ~ Compare: Compare two neighbors
+sort: Sort by what’s left over
+more: Not enough, so start with more
+work: Enough, so do it
+done: The least energy
+#sort-by-the-difference
+sort ~ Three: Who may go to A?
+sort: Sort by the difference
+send ~ saves: This one saves in A
+send ~ give in: This one loses the least in B
+send: This one likes B anyway
+done: The lowest price
+#tallest-first
+sort: Sort the tallest first
+put ~ back: Step in, others move back
+put: Step into the line
+done: Everyone is right
+#only-the-cuts-count
+pairs ~ only one bag: The two ends always count
+pairs ~ no matter: Each cut has its own price
+pairs: Sort the prices
+most: Take the most expensive cuts
+least: Take the cheapest cuts
+done: The ends cancel out
+#try-every-border
+sort: Sort first
+try: Try this border
+done: The best border
+#as-long-as-it-helps
+sort: Sort the best first
+gain: It hurts, so stop
+add: It helps, so put it in front
+done: The best menu
+#only-the-climbs
+init: Start on the ground
+climb ~ up to: Climb: pay for the difference
+climb ~ down to: Go down for free
+climb: The same height is free
+done: All the climbs together
+#only-the-largest-matters
+sum: The largest against the rest
+test ~ Put down: Leave gaps for the others
+test: One gap stays empty
+done: The largest one decides
+#what-must-pass-through
+init: What should each one have?
+look ~ missing: Too few here
+look ~ too many: Too many here
+look: Just right here
+done: The narrowest place decides
+#collect-them-all
+init: Nothing collected yet
+full: The round is full
+look ~ new: A new one
+look: We have it already
+done: Count the full rounds
+#the-middle-wins
+place: Look at the places
+minus: Subtract 0, 1, 2 …
+slide: Meet in the middle
+done: The closest group
+#once-from-each-side
+init: One for everyone
+left ~ is better: Better than the left one
+left: Nothing to do here
+right ~ enough: Better, but it’s enough already
+right ~ is better: Better than the right one
+right: Nothing to do here
+done: Both sides are happy
+#go-backward
+init: Begin at the target
+odd: Odd, so only + 1 works
+even: Even, so halve it
+done: The rest is + 1
+#as-equal-as-possible
+init: Start at the back
+split ~ above the limit : Too large, so split it
+split: Small enough, so leave it
+done: Nothing goes down anymore
+#the-first-one-decides
+init: Who can change the first one?
+flip ~ already 1: It’s on, so leave it
+flip: It’s off, so we must flip
+test: The end works, too
+#close-the-first-gap
+init: Find the first gap
+take: The coin joins on
+new: A gap, so add a coin
+done: No gaps left
+#extend-before-you-start
+init: Count the numbers
+skip: Already used
+join: Join a run
+start: Start a new run
+done: Everyone has a place
+#the-next-free-place
+init: Sort first
+sit ~ is free, so: Its own seat is free
+sit: Take the next free seat
+done: Everyone sits alone
+#fill-it-up
+init: What does each one need?
+fill ~ Row: The row is finished
+fill: The column is finished
+done: Nothing is left over
+#one-big-beats-all-small
+first ~ Three binary: The first bit beats all others
+first ~ begins with 0: Flip it for a leading 1
+first: All the leading ones are there
+column ~ less than half: Too few ones, so flip
+column: Enough ones, so leave it
+done: The largest sum
+#swap-with-the-last-one
+last: Where is each digit last?
+look ~ stays: Nothing larger, so go on
+look ~ not behind us: The larger one is in front
+look: A larger one comes later
+swap: Swap them
+#remove-as-little-as-possible
+sort: What’s the remainder?
+find ~ single: Look for one digit to remove
+find: Two digits would work, too
+drop: Remove the smallest one
+done: From large to small
+#lc-53
+init: Start with 0
+go ~ Begin with: Take the first one
+go ~ hurt: The old sum hurts, so restart
+go ~ new best: It helps: a new best
+go: It helps, so go on
+done: The best stretch
+#lc-55
+init: How far can we get?
+stop: Out of reach
+go ~ So our: The reach grows
+go: The reach stays
+#lc-45
+init: The first round
+look: How far from here?
+jump: The round is over, so jump
+done: The fewest jumps
+#lc-134
+init: Is there enough gas at all?
+go ~ stuck: The tank is empty
+fail: Start again behind it
+go: Fill up, and drive on
+done: The start is found
+#lc-846
+init: Count the cards
+go ~ smallest: The smallest begins a group
+go: Take the group away
+done: No card is left
+#lc-1899
+init: Avoid the poison
+bad: Too large, so leave it out
+go ~ for place: It brings one we need
+done: Every place is reached
+#lc-763
+init: Where is each letter last?
+go ~ must go: The piece grows
+go ~ arrived: We’re at the end of the piece
+go: Still inside
+cut: Cut here
+done: All the pieces
+#lc-678
+init: Nothing is open
+go ~ Star: The star widens the range
+go ~ more is open: One more is open
+go: One fewer is open
+done: Zero is possible
