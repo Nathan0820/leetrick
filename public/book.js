@@ -158,7 +158,7 @@ const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replac
 // A NeetCode problem begins with the simple way: how it works, what it costs, and what it wastes. simple.txt has the texts.
 const pace = cost => cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[0]}</b><span>${cost[1].replace(/((?:[a-z], )*[a-z]) ≤ ([\d,]*\d)/g, '<span class="nb">$&</span>')} <b>${cost[2]}</b></span></p>` : '';
 // The switch between the slow way and the better way. SLOW_WAYS has the numbers of the problems with a slow way.
-const ways = (n, id, slow) => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Two ways to solve it"><a href="#${id}/slow"${slow ? ' aria-current="page"' : ''}>🐢 Slow way</a><a href="#${id}"${slow ? '' : ' aria-current="page"'}>🐇 Better way</a></nav>` : '';
+const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Two ways to solve it">${[['/slow', '🐢 Slow way'], ['', '🐇 Better way'], ...RACES[n] ? [['/race', '🏁 Race']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
 function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
@@ -190,11 +190,45 @@ function slowly(c) {
   slowData().then(all => { if (location.hash.slice(1) !== id) return;
     const X = all[n], [way, waste, cost] = SIMPLE[n], steps = X.steps.map(([tag, head, note, view]) => ({ tag, head, note, view: view.map(KIT.draw).join('') })), end = steps.at(-1); end.win = 1; end.view += KIT.facts({ [X.bad ? 'Result ❌' : 'Answer']: KIT.show(X.answer) });
     const better = jumpto(`#${c.href}`, '🐇', 'Now the better way', L ? `The trick: ${L.emoji} ${L.name}` : 'The same problem, but faster or simpler');
-    page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the slow way`, pills: problem(c.p) + (cost ? `<span title="Time">⏱ ${safe(cost[0])}</span>` : ''), prob: `<b>The problem:</b> ${md(ask)}`, fig: md(X.fig), code: codeRows(X.code, X.key), tip: md(waste), jump: 'To the end ⏭', ways: ways(n, c.href, 1), remember: '🐢 <b>What it wastes:</b>', keynote: X.key === null ? '' : 'The <u>underlined</u> line does most of the work.',
+    page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the slow way`, pills: problem(c.p) + (cost ? `<span title="Time">⏱ ${safe(cost[0])}</span>` : ''), prob: `<b>The problem:</b> ${md(ask)}`, fig: md(X.fig), code: codeRows(X.code, X.key), tip: md(waste), jump: 'To the end ⏭', ways: ways(n, c.href, '/slow'), remember: '🐢 <b>What it wastes:</b>', keynote: X.key === null ? '' : 'The <u>underlined</u> line does most of the work.',
       learn: ['🐢 The idea', `<h2>What would you try first?</h2><p>${md(way)}</p>${pace(cost)}<p>Watch it step by step. The code runs next to the picture.</p>`],
-      more: ['🐇 Better?', `<h2>What’s wrong with it?</h2><p>${md(waste)}</p>${SIMPLE[n][3] ? `<h2>Is there a better way?</h2><p>Yes! ${SIMPLE[n][3]}</p>` : ''}${better}`] });
+      more: ['🐇 Better?', `<h2>What’s wrong with it?</h2><p>${md(waste)}</p>${SIMPLE[n][3] ? `<h2>Is there a better way?</h2><p>Yes! ${SIMPLE[n][3]}</p>` : ''}${better}${RACES[n] ? jumpto(`#${c.href}/race`, '🏁', 'Let them race', 'Both ways, the same input, and a counter for each') : ''}`] });
     play({ id, nc: 1, slow: 1, quiz: [], last: 'What’s wrong with it?', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, X.code);
   }).catch(e => { if (e) throw e; const p = $('main .lead'); if (p) p.innerHTML = `This page didn’t load. <a href="#${c.href}">Go to the better way</a>, or try again later.`; });
+}
+
+// ---------- the race: both ways get the same input. races.py counted the steps while the code was running ----------
+const times = x => x < 10 ? `${+x.toFixed(1)}` : Math.round(x).toLocaleString('en-US');
+function race(c) {
+  const n = c.p[0], { what, rows } = RACES[n], [way, waste, cost] = SIMPLE[n], L = c.own && LESSONS.find(L => L.id === c.href), name = c.p[1], fast = (L ? L.cost : c.X.cost).replace(/`/g, '').match(/^O\((?:[^()]|\([^()]*\))*\)/)?.[0], many = rows.length > 1, num = x => x.toLocaleString('en-US'), seen = new Set();
+  const lane = (k, e, t, o) => `<div class="lane" data-k="${k}"><p><b>${t}</b>${o}<output>0 steps</output></p><div class="run"><i></i><span aria-hidden="true">${e}</span><em aria-hidden="true">🏁</em></div></div>`;
+  document.title = `${name}: the race | Leetrick`;
+  put(`<main class="wide race"><section><div class="ttl"><div><p class="kick"><a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the race</p><h1>${name}</h1></div><p class="pills">${problem(c.p)}</p></div>${ways(n, c.href, '/race')}
+    <p class="lead">Both ways get the same input, and every step takes the same time. Who’s done first?</p>
+    <div class="panel ring">${many ? `<div class="pick" role="group" aria-label="Size of the input">${rows.map((r, i) => `<button data-i="${i}">${num(r[0])}</button>`).join('')}<span>${what}</span></div>` : `<div class="pick"><b>${num(rows[0][0])}</b><span>${what}</span></div>`}
+      ${lane(1, '🐢', 'Slow way', cost ? `<small>${safe(cost[0])}</small>` : '')}${lane(2, '🐇', 'Better way', fast ? `<small>${safe(fast)}</small>` : '')}
+      <div class="bar2"><button id="go" class="main"></button><button id="more" hidden></button></div><div id="won" aria-live="polite"></div></div></section>
+    <section><h2>The numbers</h2><div class="panel tally"><table><thead><tr><th>${what[0].toUpperCase() + what.slice(1)}</th><th>🐢 Slow way</th><th>🐇 Better way</th></tr></thead><tbody></tbody></table></div><p class="grow"></p>
+      <details class="deep"><summary>What counts as a step?</summary><p>Each line of code counts as one step. A line that reads a whole list, like <code>sorted(nums)</code> or <code>x in nums</code>, counts one step for each number that it reads. Both codes really ran, and these are their steps. The inputs keep them busy, so a lucky find at the start doesn’t end the race early. With other inputs, the gap can be smaller. And steps aren’t seconds: some take longer than others, like adding or multiplying very long numbers.</p></details></section></main>`, c.href);
+  const lanes = [...app.querySelectorAll('.lane')], go = $('#go'), more = $('#more'), won = $('#won'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let at = 0, run = 0;
+  const draw = (k, done) => { const all = rows[at][k + 1], l = lanes[k]; l.querySelector('output').textContent = `${num(Math.round(done))} steps`; l.querySelector('.run').style.setProperty('--at', done / all); l.classList.toggle('home', done >= all); };
+  const table = () => { $('tbody').innerHTML = rows.map((r, i) => `<tr><th>${num(r[0])}</th>${[1, 2].map(k => `<td>${seen.has(i) ? num(r[k]) : '?'}</td>`).join('')}</tr>`).join('');
+    const S = [...seen].sort((a, b) => a - b), [a, b] = [rows[S[0]], rows[S.at(-1)]]; $('.grow').innerHTML = S.length > 1 ? `📈 <b>From ${num(a[0])} to ${num(b[0])}</b>: the slow way needs ${times(b[1] / a[1])}× as many steps, and the better way ${times(b[2] / a[2])}×.` : many ? 'Race with another size, too. Then you see how fast the steps grow.' : ''; };
+  const word = () => { const [, a, b] = rows[at], q = a / b, [, a0, b0] = rows[0], [, a9, b9] = rows.at(-1), flat = many && a9 / b9 < 1.5 * a0 / b0;
+    return q < .8 ? ['🐢 The slow way wins?!', q < .1 ? 'It needs far fewer steps here. But that’s because Python multiplies the long numbers itself, and that only counts as one step.' : 'Yes, it needs fewer steps here. But the number of steps isn’t everything.']
+      : q < 1.55 ? ['🤝 Almost a tie', `${q < 1.25 ? 'Both need about the same number of steps.' : `The slow way needs only <b>${times(q)}×</b> as many steps.`}${many && !flat ? ' But the difference grows with the input. Try a larger one!' : ''}`]
+      : ['🐇 The better way wins', `The slow way needs <b>${times(q)}×</b> as many steps${flat ? ', and that hardly changes with a larger input. So both grow at the same speed' : ''}.`]; };
+  function end() { cancelAnimationFrame(run); run = 0; [0, 1].forEach(k => draw(k, rows[at][k + 1])); app.querySelector('.ring').classList.remove('fast'); seen.add(at); table(); const [h, t] = word(); won.innerHTML = `<h2>${h}</h2><p>${t}</p><p><b>What the slow way does:</b> ${md(way)} ${md(waste)}</p>`; go.textContent = '↺ Race again'; go.classList.toggle('main', at === rows.length - 1); more.hidden = at === rows.length - 1; if (!more.hidden) more.textContent = `Now with ${num(rows[at + 1][0])} →`; }
+  // The first one needs 2.6 seconds. If the other one is still far away then, it goes on in fast forward.
+  function start() {
+    if (run) return end(); won.innerHTML = ''; more.hidden = true; go.classList.add('main'); if (still) return end(); go.textContent = 'Skip to the end'; const all = rows[at].slice(1), first = Math.min(...all), last = Math.max(...all), pace = first / 2600, far = last > 2.5 * first; let t0, said = 0;
+    const tick = now => { if (!go.isConnected) return; t0 ??= now; const t = now - t0; let d = t * pace;
+      if (far && t > 2600) { d = first; if (!said) { said = 1; won.innerHTML = `<p>${all[0] > all[1] ? '🐇 The better way is done! By then, the slow way' : '🐢 The slow way is done! By then, the better way'} had only made <b>${first / last < .01 ? 'less than 1' : Math.round(first / last * 100)}%</b> of its steps.</p>`; } const u = Math.min(1, Math.max(0, t - 5000) / 2600); if (u) app.querySelector('.ring').classList.add('fast'); d += (last - first) * u * u; }
+      if (d >= last) return end(); [0, 1].forEach(k => draw(k, Math.min(d, all[k]))); run = requestAnimationFrame(tick); };
+    run = requestAnimationFrame(tick);
+  }
+  function choose(i) { cancelAnimationFrame(run); run = 0; at = i; app.querySelectorAll('.pick button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); [0, 1].forEach(k => draw(k, 0)); app.querySelector('.ring').classList.remove('fast'); won.innerHTML = ''; more.hidden = true; go.classList.add('main'); go.textContent = 'Start the race'; }
+  app.querySelectorAll('.pick button').forEach((b, i) => b.onclick = () => choose(i)); go.onclick = start; more.onclick = () => { choose(at + 1); start(); go.focus({ preventScroll: true }); }; choose(0); table();
 }
 
 // ---------- the player: steps, code and buttons ----------
@@ -292,7 +326,8 @@ function route() {
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
   const w = NC.find(c => `${c.href}/slow` === location.hash.slice(1) && SLOW_WAYS.includes(c.p[0]));
-  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
+  const both = NC.find(c => `${c.href}/race` === location.hash.slice(1) && RACES[c.p[0]]);
+  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : both ? race(both) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); wire(HUB);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }

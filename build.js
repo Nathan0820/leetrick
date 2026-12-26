@@ -150,8 +150,12 @@ for (const s of SITES) {
   // slow.json: the slow ways with their code and their steps. slowways.py recorded them, so they must belong to slow.txt as it is now.
   const dirs = [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)], { sum: made, ...slow } = JSON.parse(fs.readFileSync(path.join(dirs[0], 'slow.json'), 'utf8')), has = Object.keys(slow).map(Number);
   if (made !== sum(fs.readFileSync(path.join(dirs[0], 'slow.txt'), 'utf8'))) throw Error(`slow.json is old for ${s.slug}. Run: python3 practice/slowways.py`);
+  // races.json: how many steps both ways need. It must belong to both codes as they are now. 17 only works for two digits, so it can't race.
+  const RACE = JSON.parse(fs.readFileSync(path.join(from, 'races.json'), 'utf8')), races = {};
+  for (const n of has) { const R = RACE[n], better = codes.find(c => c.nc && c.n === n); if (!R !== (!!slow[n].bad || n === 17)) throw Error(`races.py: ${n} ${R ? 'can’t race' : 'has no race'}`); if (!R) continue;
+    if (R.sum !== sum(`${slow[n].code.map(l => l[0]).join('\n')}\n${better.code}`)) throw Error(`races.json is old for ${n}. Run: python3 practice/races.py`); races[n] = { what: R.what, rows: R.rows }; }
   for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
-  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\n`); }
+  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 console.log('public/ ready:', tricks.length, 'tricks');
