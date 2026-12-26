@@ -56,6 +56,10 @@ function wire(hub) {
   });
 }
 
+// Colors for Python code.
+const paintCode = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/("[^"]*"|'[^']*')|\b(def|class|while|for|in|if|elif|else|return|not|is|and|or|from|import|break|continue|lambda|True|False|None|self)\b|\b(\d[\d.e-]*)\b/g,
+    (m, a, b) => `<span class="${a ? 'st' : b ? 'kw' : 'nu'}">${m}</span>`);
 function BOOK(site) {
 const app = document.getElementById('app'), $ = s => app.querySelector(s), HUB = window.LEETRICK_HUB || '';
 const KEY = site.key, no = CHAPTERS.findIndex(c => c[0] === site.slug) + 1, [, NAME, EMOJI, COLOR] = CHAPTERS[no - 1];
@@ -96,9 +100,6 @@ function home() {
 }
 
 // ---------- a page with an animation: a trick, or a NeetCode 150 problem ----------
-const paint = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/("[^"]*"|'[^']*')|\b(def|class|while|for|in|if|elif|else|return|not|is|and|or|from|import|break|continue|lambda|True|False|None|self)\b|\b(\d[\d.e-]*)\b/g,
-    (m, a, b) => `<span class="${a ? 'st' : b ? 'kw' : 'nu'}">${m}</span>`);
 const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
 const problem = ([n, title, slug, diff, prem], name) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${name ? ` ${title}` : ''}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
@@ -116,8 +117,8 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
 }
 // The link from a lesson to its page in the pattern book.
-const toPattern = id => { const p = HUB && PATTERN_OF[id]; return p ? `<a class="jumpto" href="${HUB}practice/#patterns/${p[0]}"><span aria-hidden="true">${p[1]}</span>${p[2]}: when does it fit, and when does it break?</a>` : ''; };
-const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('');
+const toPattern = id => { const p = HUB && PATTERN_OF[id]; return p ? `<a class="jumpto" href="${HUB}practice/#patterns/${p[0]}"><span aria-hidden="true">${p[1]}</span>${p[2]}: when does it fit, and when does it break?</a>${id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id) ? `<a class="jumpto" href="${HUB}practice/#code/${site.slug}/${id}"><span aria-hidden="true">⌨️</span>Now write the code yourself</a>` : ''}` : ''; };
+const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l) || ' '}</div>`).join('');
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 function lesson(L, k) {
@@ -153,7 +154,7 @@ function play(L, steps, lines, glow) {
     const o = guess && asked !== at && fork(at); if (!o) return false;
     asked = at; stop(); const n = steps[at + 1].tag, seen = new Set([n]); for (const t of o) if (seen.size < 4) seen.add(t);
     const opts = lines.map(l => l[1]).filter((t, i, a) => seen.has(t) && a.indexOf(t) === i); // in the order of the code
-    $('#quiz').innerHTML = `<p><b>Which line comes next?</b> Look at the picture first.</p>${opts.map(t => `<button data-t="${t}"><code>${paint(lineOf(t))}</code></button>`).join('')}`;
+    $('#quiz').innerHTML = `<p><b>Which line comes next?</b> Look at the picture first.</p>${opts.map(t => `<button data-t="${t}"><code>${paintCode(lineOf(t))}</code></button>`).join('')}`;
     $('#quiz').querySelectorAll('button').forEach(b => b.onclick = () => { const ok = b.dataset.t === n; tries++; if (ok) right++; show(at + 1); $('#quiz').innerHTML = `<p class="pen${ok ? '' : ' no'}">${ok ? '✓ Right!' : 'Not this time. The yellow line was next.'} ${right} of ${tries} so far.</p>`; $('#fwd').focus({ preventScroll: true }); });
     const r = $('#quiz').getBoundingClientRect(); if (innerWidth < 900 && r.bottom > innerHeight - 90) $('#quiz').scrollIntoView({ block: 'end' });
     return true;

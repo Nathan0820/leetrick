@@ -36,7 +36,9 @@ Knowing a trick is one thing, and seeing that you need it is another. The practi
 - **Look-alikes:** 32 pairs of problems that look almost the same, but need different patterns.
 - **Yes or no?** One pattern, and eight problems. Does it fit, or does it only look like it?
 - **Speed round:** ten short clues, and the clock is running.
-- **Patterns:** all 47 patterns with stars, when each one fits, when it breaks, and which ones you take for each other.
+- **Patterns:** all 47 patterns with stars, when each one fits, when it breaks, its code skeleton, and which ones you take for each other.
+- **Code:** all of the NeetCode 150 in three levels. First you fill in the most important line, then you put the lines in order, and then you write the solution yourself. Real Python runs your code in the browser and tells you what went wrong.
+- **Mock interview:** 45 problems in five steps: ask a question, name the pattern, say how fast it is, write the code, and answer a follow-up. At the end, you see which step you should train.
 - **Clue guide:** a few questions that lead you to a pattern to try.
 
 Every animation also has a guess mode: it stops and asks which line of code comes next.
@@ -48,6 +50,8 @@ You need [Node.js](https://nodejs.org). There is nothing to install.
 ```bash
 node build.js
 ```
+
+After a change to a NeetCode solution, `code.txt` or `cases.json`, run `python3 practice/exercises.py` first. It runs every solution and every wrong line, and saves the results in `exercises.json`.
 
 Then open `public/index.html` through any local web server, for example:
 
@@ -63,7 +67,7 @@ and go to http://localhost:8000.
 | --- | --- |
 | `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `app.js` (the game) |
 | `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
-| `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round) and `guide.js` (clue guide) |
+| `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines) and `cases.json` (test inputs) |
 | `home/` | The home page with the map and search |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 
@@ -72,3 +76,7 @@ Each step of a lesson is only a picture, written as HTML. `motion.js` compares i
 ## Put it online
 
 `public/` is committed, so Vercel can serve this repo without a build step. To upload by hand, set `VERCEL_TOKEN` in your shell and run `python3 deploy.py`.
+
+## Thanks
+
+Python in the browser is [Pyodide](https://pyodide.org) (MPL-2.0), in `practice/python-314/` without changes.

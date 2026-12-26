@@ -4,10 +4,19 @@ const fs = require('fs'), path = require('path');
 const SITES = new Function(fs.readFileSync(path.join(__dirname, 'book/book.js'), 'utf8') + '\nreturn CHAPTERS')().map(([slug, , icon, , key, count]) => ({ slug, key, icon, count }));
 const swap = (text, from, to, where) => { if (text.split(from).length !== 2) throw Error(`${where}: expected once: ${from}`); return text.replace(from, () => to); };
 const favicon = e => `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${e}</text></svg>">`;
+// Every solution, with its most important line. The NeetCode ones (nc) become exercises on the practice page.
+const codes = [], book = f => path.join(__dirname, 'book', f);
+for (const { slug } of SITES) {
+  const read = f => fs.readFileSync(path.join(__dirname, 'topics', slug, f), 'utf8'), { LESSONS, CLASSICS = [] } = require(path.join(__dirname, 'topics', slug, 'lessons.js'));
+  const [KIT, PAGES, NOTES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\n${read('notes.js')}\nreturn [KIT, CLASSIC_PAGES, NOTES]`)(), clean = code => code.split('\n').map(l => l.split('¤')[0].trimEnd()).join('\n');
+  for (const L of LESSONS) codes.push({ id: `${slug}/${L.id}`, n: L.lc[0], code: clean(L.code), key: NOTES[L.id][0], cost: L.cost, ...CLASSICS.some(([p]) => PAGES[p[0]] === L.id) && { nc: 1 } });
+  for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) codes.push({ id: `${slug}/lc-${p[0]}`, n: p[0], code: clean(X.code), key: X.code.split('\n').findIndex(l => l.endsWith('!')), cost: X.cost, nc: 1 }); }
+}
+if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const book = f => path.join(__dirname, 'book', f), BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js'], CHAPTER_ONLY = ['kit.js'];
+const BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js'], CHAPTER_ONLY = ['kit.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {
@@ -71,12 +80,35 @@ for (const line of rows('clues.txt')) { const [say, pats] = line.split(' | '), o
 for (const k in PATTERNS) if (!clues.some(c => c[1] === k)) wrong.push('clues.txt: no card for ' + k);
 if (wrong.length) throw Error(wrong.join('\n'));
 PAIRS.forEach(p => p.slice(0, 2).forEach((x, i, two) => { const pat = x => typeof x === 'string' ? questions.find(q => q.id === x.replace(/\/(?=\d+$)/, '/lc-'))?.pat : x.pat; if (!PATTERNS[pat(x)] || pat(two[0]) === pat(two[1])) throw Error('pairs.js: ' + JSON.stringify(two)); }));
-fs.mkdirSync(to); for (const f of ['index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
-fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\n`);
+// skeletons.txt: the code of each pattern, with ‹gaps›.
+const skeletons = {};
+for (const part of fs.readFileSync(path.join(from, 'skeletons.txt'), 'utf8').split(/^## /m).slice(1)) { const [top, ...code] = part.trimEnd().split('\n'), [k, tip] = top.split(' | '); skeletons[k] = [tip, code.join('\n')]; }
+for (const k in PATTERNS) if (!skeletons[k]) throw Error('skeletons.txt: nothing for ' + k);
+// The code exercises. exercises.py checked them by running the code, so they must belong to the solutions as they are now.
+const EX = JSON.parse(fs.readFileSync(path.join(from, 'exercises.json'), 'utf8')), CODE = {}, sum = s => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10);
+const LISTS = 'The nodes of a list have `val` and `next`, and `ListNode(val)` makes a new one. In the tests, a list looks like this: [1, 2, 3].', TREES = 'The nodes of a tree have `val`, `left` and `right`, and `TreeNode(val)` makes a new one. In the tests, a tree is written floor by floor, and `None` means that nobody is there.', CHANGE = 'Change the grid itself. You don’t have to return it.';
+const GIVEN = { 143: LISTS + ' Change the list itself. You don’t have to return it.', 141: LISTS + ' The second value says at which place the loop begins, but your function only gets the list.', 138: 'The nodes have `val`, `next` and `random`, and `Node(val)` makes a new one. In the tests, each node is written as [value, place of the random node].', 133: 'The nodes have `val` and `neighbors`, and `Node(val)` makes a new one. In the tests, there’s a list of neighbors for each node.',
+  146: 'You can use `Node(key, val)`. It has `key`, `val`, `prev` and `next`.', 235: TREES + ' p and q are nodes, too.', 105: TREES, 297: TREES, 212: 'You may change the board while you search.' };
+for (const n of [206, 19, 21, 2, 25, 23]) GIVEN[n] = LISTS; for (const n of [226, 104, 543, 110, 100, 572, 102, 199, 1448, 98, 230, 124]) GIVEN[n] = TREES; for (const n of [286, 130, 48, 73]) GIVEN[n] = CHANGE;
+for (const { id, n, code, cost, nc } of codes) { if (!nc) continue;
+  const X = EX[id], lines = code.split('\n'); if (!X || X.sum !== sum(code)) throw Error(`exercises.json is old for ${id}. Run: python3 practice/exercises.py`);
+  // What stands there when you begin: the head of the function, or of the class and its methods.
+  const cls = lines.findIndex(l => /^class /.test(l)), want = n === 271 ? ['encode', 'decode'] : n === 297 ? ['serialize', 'deserialize'] : [X.name];
+  const start = (cls >= 0 ? [lines[cls], ...lines.slice(cls).filter(l => /^    def /.test(l)).map(l => l.replace(/:.*$/, ':') + '\n        pass\n')] : want.map(w => { const l = lines.find(l => l.startsWith(`def ${w}(`)); if (!l) throw Error(`${id}: no def ${w}`); return l.replace(/\):.*$/, '):') + '\n    ' + (want.length > 1 ? 'pass\n' : ''); })).join('\n');
+  CODE[id] = { n, name: X.name, code: lines, key: X.key, wrong: X.wrong, parts: X.parts, cases: X.cases, cost, start, ...cls >= 0 && { ops: 1 }, ...GIVEN[n] && { given: GIVEN[n] } };
+}
+// mock.txt: what the interviewer asks about 45 of the problems.
+const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d+\n)/).slice(1).map(part => {
+  const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--t>+--=') throw Error('mock.txt: ' + n);
+  return { n: +n, id, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(5, 8).map(l => l.slice(2)), why: get('=')[0] };
+});
+fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
+fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\n`);
+fs.writeFileSync(path.join(to, 'code.js'), `// Made by build.js: the code exercises and the mock interviews.\nconst CODE = ${JSON.stringify(CODE)};\nconst MOCK = ${JSON.stringify(MOCK)};\n`);
 // Every lesson links to its pattern: is it easy to mix up with others (then there's a yes-or-no drill), or not?
 for (const s of SITES) {
   const of = {}; for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
   for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\n`);
 }
-console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues');
+console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 console.log('public/ ready:', tricks.length, 'tricks');

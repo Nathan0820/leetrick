@@ -1,0 +1,368 @@
+# The code skeleton of each pattern. ‹…› is what changes from problem to problem. The line after ## says what to remember.
+## hash | Look first, and only then write it down. Otherwise you find yourself.
+seen = {}
+for i, x in enumerate(nums):
+    if ‹what I need› in seen:
+        return ‹the answer with seen[...]›
+    seen[‹x, or a key for x›] = i
+## prefix | The dictionary starts with 0. That’s the empty start.
+seen = {0: 1}
+total = count = 0
+for x in nums:
+    total += x
+    count += seen.get(‹total - k›, 0)
+    seen[total] = seen.get(total, 0) + 1
+## diff | Write only the two edges. The sum fills everything in between.
+change = [0] * (n + 1)
+for a, b, value in ranges:
+    change[a] += value
+    change[‹first place after the range›] -= value
+now = 0
+for i in range(n):
+    now += change[i]
+    ‹use now›
+## inplace | Each number x has its own seat, x − 1.
+for i in range(n):
+    while ‹nums[i] belongs to another seat›:
+        seat = nums[i] - 1
+        nums[seat], nums[i] = nums[i], nums[seat]
+for i in range(n):
+    if ‹the wrong number sits here›:
+        return i + 1
+## order | Ask for two neighbors: a before b, or b before a? That gives the key.
+items.sort(key=lambda x: ‹the rule›)
+result = ‹start›
+for x in items:
+    ‹add x to the result›
+## contrib | Don’t ask what each piece has. Ask in how many pieces x counts.
+total = 0
+for i, x in enumerate(nums):
+    left = ‹how many starts are possible›
+    right = ‹how many ends are possible›
+    total += x * left * right
+## ends | You may only move a side if it can’t be part of a better answer.
+left, right = 0, len(nums) - 1
+while left < right:
+    if ‹this pair is the answer›:
+        return left, right
+    if ‹it’s too small›:
+        left += 1
+    else:
+        right -= 1
+## lanes | One pointer reads, and the other one writes.
+write = 0
+for x in nums:
+    if ‹x may stay›:
+        nums[write] = x
+        write += 1
+return write
+## fast | If there’s a loop, the fast one must meet the slow one.
+slow = fast = head
+while fast and fast.next:
+    slow = slow.next
+    fast = fast.next.next
+    if slow is fast:
+        return ‹there is a loop›
+return ‹slow is the middle now›
+## center | There are 2n − 1 middles: the letters and the gaps.
+for i in range(len(s)):
+    for j in (i, i + 1):
+        left, right = i, j
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            ‹use s[left:right + 1]›
+            left -= 1
+            right += 1
+## win | Take in, throw out until it’s fine again, and then look at the answer.
+left = best = 0
+for right, x in enumerate(nums):
+    ‹take x in›
+    while ‹the window is not OK›:
+        ‹throw nums[left] out›
+        left += 1
+    best = max(best, right - left + 1)
+## monoq | Whoever is older and not better will never be the best again.
+line = deque()
+for i, x in enumerate(nums):
+    while line and ‹nums[line[-1]] is not better than x›:
+        line.pop()
+    line.append(i)
+    if line[0] <= i - k:
+        line.popleft()
+    if i >= k - 1:
+        ‹nums[line[0]] is the best of this window›
+## stack | The last one opened must be the first one closed.
+stack = []
+for c in text:
+    if ‹c opens something›:
+        stack.append(c)
+    elif not stack or ‹stack.pop() doesn’t fit c›:
+        return False
+return not stack
+## mono | Everyone on the stack is still waiting for an answer.
+stack = []
+for i, x in enumerate(nums):
+    while stack and ‹x is the answer for nums[stack[-1]]›:
+        j = stack.pop()
+        ‹write down the answer for j›
+    stack.append(i)
+## bs | Find the first place where the answer is yes.
+lo, hi = 0, len(nums)
+while lo < hi:
+    mid = (lo + hi) // 2
+    if ‹yes for nums[mid]›:
+        hi = mid
+    else:
+        lo = mid + 1
+return lo
+## bsa | Guess the answer, and check the guess in one walk.
+lo, hi = ‹smallest answer›, ‹largest answer›
+while lo < hi:
+    guess = (lo + hi) // 2
+    if ‹the guess is enough›:
+        hi = guess
+    else:
+        lo = guess + 1
+return lo
+## link | Before you turn an arrow, hold on to the rest.
+prev, node = None, head
+while node:
+    rest = node.next
+    node.next = prev
+    prev, node = node, rest
+return prev
+## tree | What do I need from my children, and what do I tell my parent?
+def go(node):
+    if not node:
+        return ‹answer for an empty tree›
+    left = go(node.left)
+    right = go(node.right)
+    ‹use left and right for the result›
+    return ‹what the parent needs›
+## bst | One comparison, and half of the tree is gone.
+node = root
+while node:
+    if ‹the target is smaller than node.val›:
+        node = node.left
+    elif ‹the target is larger›:
+        node = node.right
+    else:
+        return node
+## heap | Python’s heap gives you the smallest. For the largest, put in −x.
+heap = []
+for x in nums:
+    heappush(heap, x)
+    if len(heap) > k:
+        heappop(heap)
+return ‹heap[0] is the k-th largest›
+## back | Choose, go on, and take it back.
+def go(start):
+    if ‹path is finished›:
+        result.append(path[:])
+        return
+    for i in range(start, len(nums)):
+        if ‹this choice can’t work›:
+            continue
+        path.append(nums[i])
+        go(‹i + 1, or i if you may use it again›)
+        path.pop()
+## trie | Each letter is one step down.
+root = {}
+for word in words:
+    node = root
+    for c in word:
+        node = node.setdefault(c, {})
+    node['end'] = word
+## roll | Push the old number to the left, add the new letter, and cut off the one that leaves.
+code = 0
+for i, c in enumerate(s):
+    code = (code * base + ‹number of c›) % (base ** k)
+    if i >= k - 1:
+        ‹look up code in a set or a map›
+## dfs | Mark a cell before you go on. Otherwise you walk in circles.
+def go(r, c):
+    if ‹outside, or not land, or seen before›:
+        return
+    ‹mark (r, c)›
+    for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+        go(a, b)
+## bfs | One round of the outer loop is one step.
+wave, seen, steps = [start], {start}, 0
+while wave:
+    after = []
+    for x in wave:
+        if ‹x is the goal›:
+            return steps
+        for y in ‹neighbors of x›:
+            if y not in seen:
+                seen.add(y)
+                after.append(y)
+    wave = after
+    steps += 1
+## topo | Take whatever waits for nobody.
+need, after = [0] * n, [[] for _ in range(n)]
+for first, then in ‹pairs›:
+    need[then] += 1
+    after[first].append(then)
+order = [x for x in range(n) if need[x] == 0]
+for x in order:
+    for y in after[x]:
+        need[y] -= 1
+        if need[y] == 0:
+            order.append(y)
+return ‹len(order) == n means: no ring›
+## uf | Two nodes belong together if they have the same boss.
+boss = list(range(n))
+def find(x):
+    while boss[x] != x:
+        boss[x] = boss[boss[x]]
+        x = boss[x]
+    return x
+for a, b in edges:
+    a, b = find(a), find(b)
+    if a == b:
+        ‹they were connected before›
+    boss[a] = b
+## dij | The first time a node comes out of the heap, its way is final.
+heap, done = [(0, start)], {}
+while heap:
+    cost, x = heappop(heap)
+    if x in done:
+        continue
+    done[x] = cost
+    for y, price in roads[x]:
+        heappush(heap, (‹cost of the way to y›, y))
+## rounds | One round is one more edge. Read from the old list, and write into a copy.
+best = [inf] * n
+best[start] = 0
+for _ in range(‹most edges allowed›):
+    after = best[:]
+    for a, b, price in edges:
+        after[b] = min(after[b], best[a] + price)
+    best = after
+## mst | Always take the cheapest road that connects something new. find() is the one from Union-Find.
+boss, total = list(range(n)), 0
+for price, a, b in sorted(roads):
+    a, b = find(a), find(b)
+    if a != b:
+        boss[a] = b
+        total += price
+## euler | Walk until you’re stuck, and write the way down backward.
+route, stack = [], [start]
+while stack:
+    if out[stack[-1]]:
+        stack.append(out[stack[-1]].pop())
+    else:
+        route.append(stack.pop())
+return route[::-1]
+## greedy | One number is enough to remember. But say why you never regret it.
+best = ‹start›
+for i, x in enumerate(nums):
+    if ‹it can’t work any more›:
+        return False
+    best = ‹the better one of best and x›
+return True
+## ivs | Sort them, and compare each one only with the last one.
+intervals.sort()
+result = []
+for start, end in intervals:
+    if result and start <= result[-1][1]:
+        result[-1][1] = max(result[-1][1], end)
+    else:
+        result.append([start, end])
+## kad | Is the old sum a help, or a burden?
+now = best = nums[0]
+for x in nums[1:]:
+    now = max(now + x, x)
+    best = max(best, now)
+return best
+## dp1 | Say in one sentence what dp[i] means. Then the code writes itself.
+dp = [‹start value›] * (n + 1)
+dp[0] = ‹answer for nothing›
+for i in range(1, n + 1):
+    for j in ‹earlier places that can reach i›:
+        dp[i] = ‹best of dp[i] and dp[j] + step›
+return ‹dp[n], or the best of all›
+## knap | Sums backward: each item once. Sums forward: as often as you like.
+dp = [‹start value›] * (target + 1)
+dp[0] = ‹one way, or cost 0›
+for x in items:
+    for total in range(target, x - 1, -1):
+        dp[total] = ‹combine dp[total] with dp[total - x]›
+return dp[target]
+## state | One number per situation, and all of them change at the same time.
+hold, free = -inf, 0
+for price in prices:
+    hold, free = max(hold, ‹buy today›), max(free, ‹sell today›)
+return free
+## grid | Every cell only needs its neighbors that are already finished.
+dp = [[0] * n for _ in range(m)]
+for r in range(m):
+    for c in range(n):
+        if r == 0 and c == 0:
+            dp[r][c] = ‹start›
+        else:
+            dp[r][c] = ‹combine the cell above and the cell to the left›
+return dp[-1][-1]
+## twostr | Look at the last letters. Do they match, or does one have to go?
+dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+for i in range(1, len(a) + 1):
+    for j in range(1, len(b) + 1):
+        if a[i - 1] == b[j - 1]:
+            dp[i][j] = ‹dp[i - 1][j - 1], and one more›
+        else:
+            dp[i][j] = ‹best of dp[i - 1][j] and dp[i][j - 1]›
+return dp[-1][-1]
+## ivdp | Short pieces first. What happens last between i and j?
+for size in range(2, n + 1):
+    for i in range(n - size + 1):
+        j = i + size - 1
+        for k in range(i, j):
+            dp[i][j] = ‹best of dp[i][j] and dp[i][k] + dp[k + 1][j] + cost›
+return dp[0][n - 1]
+## bitdp | The bits of mask say who has been used.
+@cache
+def go(mask):
+    if mask == (1 << n) - 1:
+        return ‹everything is used›
+    best = ‹worst value›
+    for i in range(n):
+        if not mask >> i & 1:
+            best = ‹better one of best and go(mask | 1 << i)›
+    return best
+## digit | Skip whole blocks: 9 numbers with one digit, 90 with two, 900 with three.
+size, first, count = 1, 1, 9
+while n > ‹length of the whole block›:
+    n -= ‹length of the whole block›
+    size, first, count = size + 1, first * 10, count * 10
+return ‹find it inside of this block›
+## xor | x ^ x is 0, so pairs disappear.
+result = 0
+for x in nums:
+    result ^= x
+return result
+## bits | Each bit is its own small problem.
+total = 0
+for bit in range(32):
+    ones = sum(x >> bit & 1 for x in nums)
+    total += ‹what this bit adds›
+return total
+## double | Double the step, and halve what’s left.
+result = ‹nothing done yet›
+while n:
+    if n % 2:
+        result = ‹result and one step x›
+    x = ‹the step x, done twice›
+    n //= 2
+return result
+## num | Cross out the multiples, or use the gcd.
+is_prime = [False, False] + [True] * (n - 1)
+for i in range(2, isqrt(n) + 1):
+    if is_prime[i]:
+        for multiple in range(i * i, n + 1, i):
+            is_prime[multiple] = False
+## sim | Give every number that changes a clear name.
+‹all the things that change›
+while ‹it’s not finished›:
+    ‹do one step, exactly as the text says›
+    ‹check the edges›
+return ‹the result›

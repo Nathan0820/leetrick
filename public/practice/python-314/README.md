@@ -1,0 +1,1 @@
+Python for the browser: [Pyodide](https://pyodide.org) 314.0.8, copied without changes from the npm package `pyodide`. License: MPL-2.0, source: https://github.com/pyodide/pyodide. The practice page loads it when you run your first solution.

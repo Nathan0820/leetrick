@@ -1,0 +1,453 @@
+# The mock interview. Each block: LeetCode number, then
+# ?  the question that changes your solution ~ the answer      -  other questions ~ the answers
+# t  the time complexity: the right one first                  >  the follow-up, + the right answer, - wrong ones, = why
+1
+? Is the list sorted? ~ No, the numbers can come in any order.
+- Can the target be an odd number? ~ Sure, it can be any number.
+- Should I return a list or a tuple? ~ That’s up to you.
+t O(n) | O(n²) | O(log n) | O(n³)
+> What if the list is sorted, and you may only use O(1) memory?
++ Two pointers, one from each end
+- The same map, but without the values
+- A sliding window that grows and shrinks
+= In a sorted list, “too small” tells you to move the left pointer, and “too large” tells you to move the right one. So you don’t need a map.
+238
+? Can there be zeros in the list? ~ Yes, even more than one.
+- Can the list have a million numbers? ~ Yes, but every solution must be fast anyway.
+- Is the result in the same order as the list? ~ Yes, place by place.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if division were allowed, and there were no zeros?
++ Multiply everything once, and divide by each number
+- Sort the list first
+- It would still need O(n²)
+= One total product is enough then. But a single zero breaks this, so the way with left and right products is safer.
+128
+? Can the same number appear more than once? ~ Yes, and it only counts once.
+- Can the numbers be larger than 1,000? ~ Yes, they can be anything.
+- Should I return the chain itself? ~ No, just its length.
+t O(n) | O(n log n) | O(n²) | O(log n)
+> There’s a loop inside of a loop. Why isn’t it O(n²)?
++ You only count from the start of a chain, so each number is counted once
+- A set makes every loop faster
+- It is O(n²), but only for bad inputs
+= The check “x − 1 isn’t there” lets only the first number of each chain begin. All the chains together have n numbers.
+15
+? May I change the order of the list? ~ Yes, you may sort it.
+- Is there always at least one triple? ~ No. Then the answer is an empty list.
+- Do the triples have to be in a certain order? ~ No, any order is fine.
+t O(n²) | O(n³) | O(n log n) | O(n)
+> Why can you skip a number that’s equal to the one before it?
++ Every triple that starts with it has been found already
+- Equal numbers can never be in a triple
+- Because the sum would be larger than 0
+= The first of the twins has seen all the numbers behind it, also its twin. So the second one could only find the same triples again.
+11
+? Do the walls between my two walls take away any water? ~ No, you can ignore them.
+- Is the answer always a whole number? ~ Yes.
+- Can two walls have the same height? ~ Yes, that can happen.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> Why is it safe to move the lower wall, and not the higher one?
++ With the lower wall, every narrower pair holds at most as much water
+- The higher wall is always part of the best pair
+- The lower wall is always further to the left
+= The lower wall limits the height. If you keep it and get narrower, it can only get worse. So all its other pairs can go.
+20
+? Is an empty text valid? ~ Good point. Yes, it is.
+- Can the text have a million letters? ~ It can be long, yes.
+- Is it always the same font? ~ That doesn’t matter.
+t O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> What if there were only round brackets? Could you save memory?
++ Yes, a counter is enough: up, down, and never below 0
+- No, you always need the stack
+- Yes, sort the brackets first
+= The stack would only hold copies of the same bracket, so its height says everything. A number can hold that.
+739
+? Does a day with the same temperature count as warmer? ~ No, it must be really warmer.
+- Are the temperatures in Celsius? ~ Fahrenheit, but that doesn’t matter.
+- Is the list always from one year? ~ It can be up to 100,000 days.
+t O(n) | O(n²) | O(n log n) | O(n · 100)
+> What if the days stand in a circle, so after the last day comes the first one?
++ Walk through the list twice, with the same stack
+- Sort the days first
+- It can’t be done in O(n) any more
+= In the second round, the days that are still waiting can find an answer at the front. Two rounds are still O(n).
+84
+? Can a bar have the height 0? ~ Yes, and then nothing can go through it.
+- Can I turn the bars around? ~ No, they stay where they are.
+- Is the width always 1? ~ Yes, for every bar.
+t O(n) | O(n²) | O(n log n) | O(n³)
+> Each bar has a while loop inside of a for loop. Why is it still O(n)?
++ Each bar goes onto the stack once and leaves it once
+- The while loop never runs more than twice
+- Because the bars are sorted
+= One step can throw out many bars. But over the whole walk, nobody can leave more often than they came in.
+3
+? Which letters can the text have? ~ Letters, digits, spaces, anything.
+- Should I return the piece itself? ~ No, its length is enough.
+- Is the text a real sentence? ~ Not always.
+t O(n) | O(n²) | O(n log n) | O(26ⁿ)
+> What if at most k different letters are allowed, and each one may repeat?
++ The same window, with a map that counts the letters
+- The window doesn’t work any more, so use DP
+- Sort the letters first
+= A longer piece can only have more kinds of letters, never fewer. So growing and shrinking still works.
+76
+? What if there’s no such piece? ~ Then return an empty text.
+- Are the letters in t sorted? ~ No, in any order.
+- Is there always only one answer? ~ Yes, you can count on that.
+t O(n) | O(n²) | O(n log n) | O(n³)
+> Why don’t you have to compare the whole map after each letter?
++ One number counts how many letters are still missing
+- A comparison of two maps is free
+- Because t is sorted
+= “missing” only changes when a needed letter comes in or goes out. If it’s 0, the window is valid.
+239
+? How large can k be? ~ Large! So looking at each whole window again is too slow.
+- Can the numbers be negative? ~ Yes, but only their order matters.
+- Should I print the windows? ~ No, only the largest number of each one.
+t O(n) | O(n · k) | O(n log n) | O(k²)
+> A heap would work, too. Why is the queue better?
++ Each number goes in once and out once, so there’s no log
+- A heap can’t find the largest number
+- A queue always needs O(1) memory
+= With a heap, old numbers stay inside, and each step costs a log. The queue throws out everybody who can’t win any more.
+875
+? Can h be smaller than the number of piles? ~ Good question. No, there are always enough hours.
+- What kind of bananas are they? ~ The tasty kind.
+- Can Koko share the bananas? ~ No, only Koko eats.
+t O(n log m), for the largest pile m | O(n · m) | O(n²) | O(log n)
+> Why does binary search work here, although there’s no sorted list?
++ If a speed is enough, each higher speed is enough, too
+- Because the piles are sorted
+- Because the answer is always in the middle
+= The speeds are the sorted list: no, no, no, yes, yes, yes. You look for the first yes.
+33
+? Can a number appear twice? ~ No, they’re all different.
+- How often was the list turned? ~ Nobody knows.
+- Can the target be negative? ~ Yes.
+t O(log n) | O(n) | O(n log n) | O(1)
+> What if numbers can appear more than once?
++ In the worst case, it needs O(n)
+- Nothing changes
+- It needs O(n log n), because you must sort again
+= If the left, the middle and the right number are equal, you can’t tell which half is sorted. Then you can only drop one place.
+141
+? How much memory may I use? ~ Try it with O(1).
+- Are the values in the list different? ~ Not always, so don’t compare the values.
+- How long is the list? ~ Up to 10,000 nodes.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> They have met. How do you find the place where the loop begins?
++ Put one back to the start, and move both one step at a time
+- It’s always the place where they met
+- Walk around the loop once more
+= The way from the start to the loop is as long as the way from the meeting point to the loop’s beginning (plus full rounds). So they meet there.
+146
+? If I read a value, does that count as “used”? ~ Yes, reading and writing both count.
+- Can the size be negative? ~ No, it’s at least 1.
+- Which keys can come? ~ Whole numbers.
+t O(1) for each call | O(log n) for each call | O(n) for each call | O(n²) in total
+> Why does the list have arrows in both directions?
++ So a node in the middle can be taken out in O(1)
+- To read the values backward
+- Python needs it
+= To take out a node, you must change the node before it. With an arrow back, you know it right away.
+23
+? Can some of the lists be empty? ~ Yes, and there can also be no list at all.
+- Do all the lists have the same length? ~ No.
+- Are there negative numbers? ~ Yes, but that doesn’t matter.
+t O(n log k), for n nodes in k lists | O(n · k) | O(n²) | O(k log n)
+> What if you simply merge the lists one after the other?
++ It works, but it takes O(n · k)
+- It gives a wrong order
+- It’s even faster
+= The first lists would be copied again and again, up to k times. If you merge them in pairs, each node is only touched log k times.
+543
+? Does the path have to go through the root? ~ No, it can be anywhere in the tree.
+- Are the values sorted? ~ No, and you don’t need the values.
+- Can the tree have a million nodes? ~ At most 10,000.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What does each node tell its parent?
++ Only its longer arm
+- Its left arm plus its right arm
+- The number of nodes below it
+= A path that goes on to the parent can’t use both arms. So the parent gets one arm, and the sum of both goes into “best”.
+98
+? Can two nodes have the same value? ~ They can, but then the tree isn’t valid.
+- Is the tree balanced? ~ Not always.
+- How many nodes are there? ~ Up to 10,000.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> Why isn’t it enough to compare each node with its two children?
++ A grandchild can be on the wrong side of its grandparent
+- It would be enough, but it’s slower
+- Because the children can be missing
+= Take 5, with 8 on the right, and 3 below the 8 on the left. Each pair looks fine, but 3 is on the right side of 5.
+102
+? What should I return for an empty tree? ~ An empty list.
+- Are the values different? ~ Not always.
+- Should each floor be sorted? ~ No, just from left to right.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> What if every second floor should go from right to left?
++ The same walk, and turn every second floor around at the end
+- It’s only possible with recursion
+- Sort every second floor
+= The order of the walk doesn’t change. You only write down some floors backward.
+235
+? Are p and q always in the tree? ~ Yes, both of them.
+- Can p be larger than q? ~ Yes, in any order.
+- Is the root always the answer? ~ No.
+t O(h), for the height h | O(n²) | O(n log n) | O(1)
+> What if it’s a normal binary tree, without an order?
++ Ask both sides if they have found p or q
+- The same code still works
+- Sort the tree first
+= Without the order, a value doesn’t tell you where to go. If both sides report something, this node is the answer. That takes O(n).
+215
+? If a number is there twice, does it count twice? ~ Yes, it’s about the place in the sorted list.
+- Can the numbers be negative? ~ Yes.
+- Can I assume that k fits? ~ Yes, k is never larger than the list.
+t O(n) on average, or O(n log k) with a heap | O(log n) | O(n²) on average | O(k)
+> What if the numbers keep coming, and there’s no end?
++ Keep a heap with the k largest numbers
+- Sort everything after each number
+- Quickselect, again and again
+= The smallest one in this heap is the k-th largest. Each new number costs only O(log k).
+621
+? Can I choose the order of the tasks? ~ Yes, only the pause between equal ones counts.
+- Does each task take the same time? ~ Yes, one unit.
+- Can the tasks be sorted before I get them? ~ They can come in any order.
+t O(answer), because the alphabet is small | O(n!) | O(2ⁿ) | O(log n)
+> Why do you always take the task that’s left most often?
++ It needs the most pauses, so it could be left over at the end
+- It’s the shortest task
+- It doesn’t matter which one you take
+= At the end, only one kind of task could be left, and then you’d have to wait. So get rid of the frequent ones early.
+295
+? How often will you ask for the median? ~ Very often, maybe after every number.
+- Are the numbers whole? ~ Yes.
+- Can the median be asked for before the first number? ~ No.
+t O(log n) for adding, O(1) for the median | O(n log n) for each number | O(1) for both | O(n²) for each number
+> What if all the numbers are between 0 and 100?
++ Count how often each number came, in 101 boxes
+- Two heaps are the only way
+- Keep only the last 100 numbers
+= With 101 boxes, adding is O(1), and you find the median in at most 101 steps.
+39
+? Can a number be 0 or negative? ~ No, they’re all positive.
+- Does the order inside a combination matter? ~ No, 2 + 3 is the same as 3 + 2.
+- Should I sort the answer? ~ No, any order is fine.
+t Exponential | O(n²) | O(n log n) | O(n · target)
+> What if you only need the number of combinations, and not the list?
++ Knapsack DP, coin by coin
+- It stays exponential
+- A greedy choice: always the largest number
+= A count can be built from the counts of smaller sums, so it only takes O(n · target).
+79
+? How long can the word be? ~ Short, at most 15 letters.
+- Can the grid be a rectangle? ~ Yes.
+- Are there small and capital letters? ~ Yes, and they’re different.
+t O(m · n · 3ᴸ), for a word with L letters | O(m · n) | O(L²) | O(m · n · log L)
+> What if you get 10,000 words instead of one?
++ Put all the words into a trie, and walk through the grid with it
+- Search for them one after the other
+- Sort the letters of the grid
+= Words with the same beginning share the same walk. And if no word goes on with this letter, you can stop.
+208
+? Which letters can the words have? ~ Only a to z.
+- How long are the words? ~ Up to 2,000 letters.
+- Can a word be inserted twice? ~ Yes, that changes nothing.
+t O(L), for a word with L letters | O(n · L), for n words | O(log n) | O(n)
+> Why isn’t a normal set of words enough?
++ For a prefix, you’d have to look at every word
+- A set can’t find whole words
+- A set needs more time to insert a word
+= A set is great for whole words. But “which word begins with ca?” is one short walk in a trie.
+200
+? Do corners count as touching? ~ No, only the four sides.
+- Can I change the grid? ~ Yes, if that helps you.
+- Is the grid always a square? ~ No, any rectangle.
+t O(m · n) | O((m · n)²) | O(m + n) | O(m · n · log(m · n))
+> What if new land appears, cell by cell, and you must give the number each time?
++ Union-Find: connect the new cell with its neighbors
+- A new flood after each cell
+- Dijkstra from the new cell
+= A flood would start from zero each time. Union-Find only looks at four neighbors.
+994
+? Do all the rotten oranges start at the same time? ~ Yes, all of them together.
+- Can there be empty cells? ~ Yes, those are 0.
+- Is the grid large? ~ No, but let’s say it could be.
+t O(m · n) | O((m · n)²) | O(m · n · log(m · n)) | O(m + n)
+> Why not DFS?
++ It would reach some oranges on a detour, so the minutes would be wrong
+- DFS can’t walk through grids
+- DFS needs more memory
+= BFS goes minute by minute, so everybody is reached on the shortest way first.
+207
+? Can the same pair be there twice? ~ No, each pair is there once.
+- Do the courses have names? ~ No, they’re numbers from 0 to n − 1.
+- How long is a course? ~ That doesn’t matter here.
+t O(V + E) | O(V · E) | O(V²) | O(log V)
+> You can take any number of courses at once. How many semesters do you need?
++ The same algorithm, and count the rounds
+- Always as many as there are courses
+- Dijkstra with the length 1
+= Everything that’s free now is one semester. Whatever becomes free then is the next one.
+684
+? Do the lines have a direction? ~ No, you can go both ways.
+- Is there always a ring? ~ Yes, exactly one.
+- Do the numbers start at 0? ~ At 1.
+t Practically O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> How do you know that a line closes the ring?
++ Its two ends are already in the same group
+- It’s always the longest line
+- One of its ends has only one line
+= If there’s a way between them already, a second way makes a ring.
+127
+? Are all the words equally long? ~ Yes, always.
+- Can I use the start word again? ~ You can, but it never helps.
+- Are there only small letters? ~ Yes.
+t O(n · L²), for n words with L letters | O(n · 2ᴸ) | O(L) | O(n log n)
+> How could you make the search much smaller?
++ Search from both ends, until the two waves meet
+- Start with the longest word
+- Use DFS instead
+= Two small waves touch far fewer words than one large one, because each step multiplies the wave.
+198
+? Can a house have no money at all? ~ Yes, 0 is possible.
+- Can I visit a house twice? ~ No, the money’s gone then.
+- How many houses are there? ~ Up to 100.
+t O(n) | O(2ⁿ) | O(n²) | O(log n)
+> Is it enough to compare “all the even houses” with “all the odd houses”?
++ No: with 5, 1, 1, 5, you’d take the first and the last one
+- Yes, that’s the same
+- Yes, but only if the street is short
+= You may also leave out two houses in a row. That small example breaks the simple rule.
+322
+? Is it always best to take the largest coin first? ~ Nice try! With 1, 3 and 4, how would you pay 6?
+- Are the coins sorted? ~ Not always.
+- Can the amount be 0? ~ Yes, and then you need 0 coins.
+t O(amount · coins) | O(coins) | O(2ⁿ) | O(amount · log amount)
+> What if you want the number of ways to pay, and the order doesn’t matter?
++ The coins go into the outer loop, and you add up the ways
+- The same code, but with max
+- That needs backtracking
+= Coin by coin, 1 + 2 and 2 + 1 are counted only once. And instead of the best, you add.
+300
+? Must the numbers really go up, or may they stay the same? ~ They must really go up.
+- Should I return the list itself? ~ Its length is enough.
+- Can the numbers be negative? ~ Yes.
+t O(n²), or O(n log n) with binary search | O(n) | O(2ⁿ) | O(log n)
+> What does best[i] mean in your table?
++ The longest list that ends exactly with number i
+- The longest list in the first i numbers
+- How many numbers are smaller than number i
+= Because you know the last number, you know if another one can follow. With “somewhere in the first i”, you wouldn’t know that.
+56
+? Do [1, 4] and [4, 5] overlap? ~ Good question. Yes, they do.
+- Can I return the parts in any order? ~ Yes.
+- Can an interval begin with a negative number? ~ No.
+t O(n log n) | O(n) | O(n²) | O(log n)
+> The intervals now come one after the other, already sorted by their start. What changes?
++ It takes only O(n), and you just need the last one
+- Nothing, it’s still O(n log n)
+- You need a heap now
+= The sorting was the expensive part. After it, you only compare each interval with the last one.
+253
+? If one meeting ends at 10 and another one starts at 10, do they need two rooms? ~ No, one room is enough.
+- Are the rooms equally large? ~ Yes, that doesn’t matter.
+- Can a meeting take two days? ~ Times are just numbers here.
+t O(n log n) | O(n) | O(n²) | O(2ⁿ)
+> What do you do if an end and a start are at the same time?
++ Handle the end first, so the room is free
+- Handle the start first
+- It makes no difference
+= With the start first, you’d count two rooms for a moment, although one is enough.
+53
+? Can all the numbers be negative? ~ Yes. Then take the largest one.
+- May the part be empty? ~ No, at least one number.
+- Are the numbers whole? ~ Yes.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if the part must have exactly k numbers?
++ A window with a fixed size: one goes in, one goes out
+- The same code, and stop after k numbers
+- Sort, and take the k largest ones
+= Now you can’t start again whenever you like. But the sum of the next window is only one step away.
+55
+? Do I have to jump as far as the number says? ~ No, you can also jump less far.
+- Can I jump back? ~ No, only forward.
+- Can a number be 0? ~ Yes, and then you’re stuck there.
+t O(n) | O(n²) | O(2ⁿ) | O(n log n)
+> What if you want the smallest number of jumps?
++ Go in rounds: how far can I get with one more jump?
+- Always jump as far as you can
+- That needs DP with O(n²)
+= All the places that you can reach with j jumps are one round. The furthest reach of a round is the end of the next one.
+62
+? Can some cells be blocked? ~ Not in this problem.
+- How large is the grid? ~ At most 100 × 100.
+- Can the robot stay where it is? ~ No, it has to move.
+t O(m · n) | O(2ᵐ⁺ⁿ) | O(m + n) with the table | O((m · n)²)
+> Now some cells are blocked. What changes?
++ Only one thing: a blocked cell has 0 ways
+- You need BFS now
+- The table doesn’t work any more
+= The rest is the same: the ways from above plus the ways from the left.
+1143
+? If there’s nothing in common, what should I return? ~ Then it’s 0.
+- Are the texts equally long? ~ Not always.
+- Is there more than one answer? ~ Maybe, but the length is the same.
+t O(m · n) | O(m + n) | O(2ᵐ) | O(n log n)
+> What if the common part must be without gaps?
++ If the letters are different, the cell becomes 0
+- Nothing changes
+- The table doesn’t work any more
+= Without gaps, a different letter ends the run. And the answer is the largest cell, not the last one.
+743
+? Can an arrow have a negative time? ~ No, never.
+- Do the nodes have names? ~ No, they’re numbered from 1 to n.
+- Can there be two arrows from a to b? ~ No, at most one.
+t O(E log E) | O(V) | O(2ᵛ) | O(E²)
+> What if some times could be negative?
++ Then use Bellman–Ford: improve all the ways, round by round
+- Dijkstra still works
+- Add a large number to all the times
+= Dijkstra never looks at a finished node again. But a negative arrow could still make its way shorter later.
+1584
+? May I connect any two points directly? ~ Yes, every pair can get a line.
+- Can two points be at the same place? ~ No, they’re all different.
+- Can the coordinates be negative? ~ Yes.
+t O(n²) | O(n) | O(2ⁿ) | O(n³)
+> Is the way between two points in this net always the shortest one?
++ No, only the total is as small as possible
+- Yes, always
+- Yes, if there are no equal prices
+= The net saves lines, so some ways are long detours. For the shortest way, you need Dijkstra.
+787
+? Does “k stops” count the start and the goal? ~ No, only the cities in between. So k stops are k + 1 flights.
+- Can I fly in both directions? ~ Only if there’s a flight for it.
+- Are the prices in dollars? ~ That doesn’t matter.
+t O(k · E) | O(E) | O(V!) | O(log E)
+> Why do you need a copy of the prices in each round?
++ Without it, one round could use two flights in a row
+- To save memory
+- To sort the prices
+= The new prices of this round must not be used in the same round. Otherwise, you’d count too few stops.
+136
+? Are the others there exactly twice, or just an even number of times? ~ Exactly twice. But nice idea: any even number would work, too.
+- Are the twins next to each other? ~ No, they can be anywhere.
+- Can the numbers be negative? ~ Yes, and it still works.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if all the others are there three times?
++ Count the ones in each bit, and look at the remainder by 3
+- XOR still works
+- XOR everything three times
+= x ^ x ^ x is x again, so nothing disappears. But in each bit, the triples add 0 or 3.
+50
+? Can n be negative? ~ Yes. Then it’s 1 divided by the power.
+- Can x be 1? ~ Yes.
+- How many digits do you need? ~ Five are enough.
+t O(log n) | O(n) | O(n²) | O(1)
+> How many rounds do you need for n = 1,000,000,000?
++ About 30
+- About 1,000
+- About 500 million
+= Each round halves n, and 2³⁰ is about one billion.

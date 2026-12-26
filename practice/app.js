@@ -10,9 +10,10 @@ const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q])), name = k => `${PATT
 const side = x => typeof x === 'string' ? Q[x] : { ...x, lc: x.lc, away: `https://leetcode.com/problems/${x.lc[2]}/` };
 const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on LeetCode</a>` : `<a href="../${q.id.replace('/', '/#')}">${q.trick ? `${q.trick} (LC ${q.lc[0]})` : `LC ${q.lc[0]}. ${q.lc[1]}`}</a>`;
 
+// code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
 // star: 0 to 3 per pattern, for how little help you need. now: today's five. run: a drill. best: the speed round.
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null });
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, code: {}, mocks: [], mock: null });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : Q[k]));
@@ -238,7 +239,7 @@ function guide(path) {
 function pattern(k, top, trail, note, more) {
   const ex = [...QUESTIONS.filter(q => q.pat === k && q.nc), ...QUESTIONS.filter(q => q.pat === k && !q.nc)].slice(0, 6), ch = CHAPTERS.find(c => c[0] === PATTERNS[k][3]);
   const look = [...PAIRS.map((p, i) => [`pairs/${i}`, '👯', p.slice(0, 2).map(x => side(x).pat), `<b>${side(p[0]).lc[1]}</b> or <b>${side(p[1]).lc[1]}</b>`]), ...TWISTS.map((t, i) => [`what/${i}`, '🔀', [t.was, t.now], (([, a, b]) => `What if “<b>${esc(b.trim().replace(/^, |\.$/g, ''))}</b>”?`)([...t.text.matchAll(CHANGE)][0])])].filter(x => x[2].includes(k)).slice(0, 7);
-  view.innerHTML = `${top}<section>${trail}<div class="two"><div><div class="recipe"><dl><dt>It fits when</dt><dd>${when(k)}.</dd><dt>It breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div>${note}<div class="next">${canSpot(k) ? `<a class="go" href="#spot/${k}">Yes or no? Eight problems →</a>` : ''}<a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a>${more}</div>${look.length ? `<h2 style="margin-top:26px">Where it ends</h2><ul class="rows">${look.map(([to, e, , t]) => `<li><a class="line panel" href="#${to}"><span class="e" aria-hidden="true">${e}</span><span>${t}</span></a></li>`).join('')}</ul>` : ''}</div>
+  view.innerHTML = `${top}<section>${trail}<div class="two"><div><div class="recipe"><dl><dt>It fits when</dt><dd>${when(k)}.</dd><dt>It breaks when</dt><dd>${md(PATTERNS[k][5])}.</dd></dl></div>${note}<h2 style="margin-top:26px">The code skeleton 🦴</h2>${coding.skeleton(k)}<div class="next">${canSpot(k) ? `<a class="go" href="#spot/${k}">Yes or no? Eight problems →</a>` : ''}<a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a>${more}</div>${look.length ? `<h2 style="margin-top:26px">Where it ends</h2><ul class="rows">${look.map(([to, e, , t]) => `<li><a class="line panel" href="#${to}"><span class="e" aria-hidden="true">${e}</span><span>${t}</span></a></li>`).join('')}</ul>` : ''}</div>
     <div><h2>Words that gave it away</h2><ul class="rows">${ex.map(q => `<li><a class="line panel" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span>“<b>${esc(q.hit)}</b>”<small>LC ${q.lc[0]}, ${q.trick || q.lc[1]}</small></span></a></li>`).join('')}</ul></div></div></section>`;
 }
 function patterns(k) {
@@ -246,16 +247,18 @@ function patterns(k) {
   const M = Object.entries(S.mix).map(([k, n]) => [...k.split('>'), n]).filter(m => PATTERNS[m[0]] && PATTERNS[m[1]]).sort((a, b) => b[2] - a[2]).slice(0, 4), n = Object.keys(S.due).length, now = dueNow().length, keys = Object.keys(PATTERNS), got = keys.filter(stars).length, full = keys.filter(k => stars(k) === 3).length;
   view.innerHTML = `<section>${head('Patterns', 'Your pattern book', got ? `${got} of ${keys.length} recognized, and ${full} without any help` : `${keys.length} patterns solve almost everything.`)}</section>
   ${M.length || n ? `<section id="mix">${M.length ? `<h2>You take one for the other</h2><div class="cards" style="margin-top:12px">${M.map(([a, b, c], i) => `<div class="vs panel"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('')}</div>` : ''}${n ? `<p style="margin-top:16px">🔁 ${now ? `<b>${now}</b> ${now === 1 ? 'problem that you missed is' : 'problems that you missed are'} due today. You’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now}${now ? ' more' : n === 1 ? ' problem that you missed' : ' problems that you missed'} will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</section>` : ''}
-  <section><div class="legend"><span>${starry(1)} with four choices</span><span>${starry(2)} after finding the clue</span><span>${starry(3)} without any choices</span></div>${FAMILIES.map((f, i) => `<div class="group2"><h2>${f}</h2><ul class="rows cards">${keys.filter(k => PATTERNS[k][4] === i).map(k => `<li><a class="line panel" href="#patterns/${k}"><span class="e" aria-hidden="true">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'not met yet'}</small></span>${starry(stars(k))}</a></li>`).join('')}</ul></div>`).join('')}</section>`;
+  <section><p style="margin:0 0 14px">Not sure which one fits? Ask the <a href="#guide">clue guide 🧭</a>.</p><div class="legend"><span>${starry(1)} with four choices</span><span>${starry(2)} after finding the clue</span><span>${starry(3)} without any choices</span></div>${FAMILIES.map((f, i) => `<div class="group2"><h2>${f}</h2><ul class="rows cards">${keys.filter(k => PATTERNS[k][4] === i).map(k => `<li><a class="line panel" href="#patterns/${k}"><span class="e" aria-hidden="true">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${S.stat[k] ? `${S.stat[k][0]} of ${S.stat[k][1]} recognized` : 'not met yet'}</small></span>${starry(stars(k))}</a></li>`).join('')}</ul></div>`).join('')}</section>`;
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
+const coding = CODING({ $, view, head, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() });
 function route(stay) {
-  load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
+  coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
   document.querySelectorAll('#bar>nav a').forEach((a, i) => (tab === 'guide' ? i === 3 : i === 1) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', spot: 'drills', run: 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null;
   document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
+  view.className = 'pv ' + tab;
+  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
   else if (tab === 'run' && S.run) session(S.run);
@@ -263,7 +266,7 @@ function route(stay) {
   if (stay !== true) scrollTo({ top: 0, behavior: 'instant' });
 }
 // A, B, C, D or 1, 2, 3, 4 on the keyboard.
-addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return; const i = e.key.length === 1 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : +e.key - 1 : -1, Q = view.querySelectorAll('.q'); if (i >= 0 && Q.length === 1) { const b = Q[0].querySelectorAll('button')[i]; if (b && !b.disabled) { e.preventDefault(); b.click(); } } });
+addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,textarea')) return; const i = e.key.length === 1 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcdefgh'.indexOf(e.key.toLowerCase()) : +e.key - 1 : -1, Q = view.querySelectorAll('.q'); if (i >= 0 && Q.length === 1) { const b = Q[0].querySelectorAll('button')[i]; if (b && !b.disabled) { e.preventDefault(); b.click(); } } });
 addEventListener('hashchange', () => route()); addEventListener('pageshow', e => { if (e.persisted) route(true); });
 route();
 }
