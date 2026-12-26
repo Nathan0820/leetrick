@@ -3,28 +3,25 @@
 <title>Practice: which pattern is it? | Leetrick</title>
 <meta name="description" content="Five mixed LeetCode problems a day, without titles. Name the pattern, learn which words give it away, and review what you missed.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 <link rel="stylesheet" href="../book.css">
 <style>
-.tabs a{width:auto;padding:0 14px;font:700 16.5px var(--body);opacity:1;white-space:nowrap}.tabs a:first-child{padding-left:2px}
-@media(max-width:480px){.tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.tabs a{padding:0 3px!important;font-size:15px}.tabs i{display:none}}
-.prob2{font-size:19.5px;line-height:1.5;margin:0 0 6px;max-width:none}.prob2 code{white-space:normal;overflow-wrap:anywhere}
-mark{background:var(--mid);color:inherit;padding:1px 0}
-.two>div,.crumbs a{min-width:0}.next .btn{white-space:normal}.two .recipe{margin-top:0}.verdict{font:700 34px/1.05 var(--pen);color:var(--blue);margin:0 0 10px}.verdict.no{color:var(--red)}
-.recipe a{overflow-wrap:anywhere}.next{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
-.from{margin-top:30px;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:16.5px;color:var(--soft)}.from button{font-weight:400}.from [aria-pressed=true]{border-color:var(--ink);font-weight:700;background:var(--plate)}
-.rows{list-style:none;margin:10px 0 0;padding:0}.rows>li{border-bottom:1px solid var(--line2)}.rows a.line,.rows div.line{display:flex;gap:6px 14px;align-items:center;min-height:52px;padding:7px 0;color:var(--ink);text-decoration:none;line-height:1.35}.rows a.line:hover b{text-decoration:underline}.line .e{font-size:23px;flex:none;width:30px}.line b{font:700 19px/1.25 var(--head)}.line>span:nth-child(2){flex:1;min-width:0}.line small{display:block;font-size:16px;color:var(--soft)}
-.card{background:var(--pap);border:1.5px solid var(--line2);padding:16px 18px;display:flex;flex-direction:column}.card .q{margin-top:auto;padding-top:10px}
-.choices{display:grid;gap:9px;margin-top:14px}.choices a{display:flex;align-items:center;min-height:50px;padding:9px 16px;border:1.5px solid var(--line2);background:var(--pap);color:var(--ink);text-decoration:none;line-height:1.35}.choices a:hover{border-color:var(--ink);background:#fff6df}
-.crumbs{display:flex;flex-wrap:wrap;gap:0 10px;margin:0 0 8px;font-size:16.5px}.crumbs a{display:inline-flex;align-items:center;min-height:44px}
-.sizes{width:100%;border-collapse:collapse}.sizes td{border-bottom:1px solid var(--line2);padding:9px 14px 9px 0;vertical-align:top;line-height:1.4}.sizes td:first-child{font-weight:700;white-space:nowrap}.sizes a{display:inline-block;padding:3px 0;margin-right:14px}
-@media(max-width:620px){.sizes tr{display:grid;border-bottom:1px solid var(--line2);padding:8px 0}.sizes td{border:0;padding:1px 0}.sizes a{padding:10px 0}}
-.meter{display:block;height:8px;border-bottom:1px solid var(--line2);width:100%;max-width:340px}.meter i{display:block;height:100%;background:var(--t)}
-.vs{margin:4px 0 12px;font-size:17px}.vs b{font-weight:700}
+#view.pv{display:grid;gap:22px;padding:0}#view.pv::before,#view.pv::after{content:none}.wide{max-width:1080px;gap:24px}.tabs{max-width:640px;width:100%}.head h1:focus{outline:none}
+.prob2{font-size:18px;line-height:1.55;margin:0;max-width:none;padding:18px 20px}.ask .prob2{padding:0;font-size:17px}.prob2 code{white-space:normal;overflow-wrap:anywhere}mark{background:var(--mid);color:inherit;padding:1px 0;border-radius:3px}
+.recipe{padding:18px 20px;align-self:start}.recipe h2{font-size:21px;margin-bottom:8px}.recipe dl{margin:0}.recipe dt{font-weight:700;font-size:14.5px;color:var(--acc);border-top:1.5px solid var(--line);padding-top:9px}.recipe dl>dt:first-child{border:0;padding:0}.recipe dd{margin:1px 0 11px;line-height:1.45}.recipe dd:last-child{margin:0}.recipe a{overflow-wrap:anywhere}
+.verdict{font:700 23px/1.15 var(--head);color:var(--green);margin:0 0 12px}.verdict.no{color:var(--red)}
+.next{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}.from{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:15px;color:var(--soft)}.from button{font-weight:500;font-size:14.5px;box-shadow:none;border-color:var(--line2)}
+.rows{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.line{display:flex;gap:6px 12px;align-items:center;min-height:54px;padding:9px 14px;color:var(--ink);text-decoration:none;line-height:1.35}a.line:hover{border-color:var(--ink)}.line .e{font-size:22px;flex:none;width:28px}.line b{font:700 16.5px/1.25 var(--head)}.line>span:nth-child(2){flex:1}.line small{display:block;font-size:14.5px;color:var(--soft)}.line .meter{margin-top:6px}
+.ask{padding:16px 18px;display:flex;flex-direction:column}.ask .kick{color:var(--acc);font-weight:700}.ask .q{margin-top:auto;padding-top:14px}
+.choices{display:grid;gap:9px;margin-top:4px}.choices a{display:flex;align-items:center;min-height:52px;padding:10px 16px;border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);background:var(--pap);color:var(--ink);font-weight:600;text-decoration:none;line-height:1.35}.choices a:hover{background:var(--acc2)}
+.crumbs{display:flex;flex-wrap:wrap;gap:0 10px;margin:0 0 10px;font-size:15px}.crumbs a{display:inline-flex;align-items:center;min-height:44px}.sep{padding:10px 0}
+.sizes{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;padding:4px 18px}.sizes td{border-bottom:1.5px solid var(--line);padding:9px 14px 9px 0;vertical-align:top;line-height:1.4}.sizes tr:last-child td{border:0}.sizes td:first-child{font-weight:700;white-space:nowrap}.sizes a{display:inline-block;padding:3px 0;margin-right:14px}
+@media(max-width:620px){.sizes tr{display:grid;border-bottom:1.5px solid var(--line);padding:8px 0}.sizes tr:last-child{border:0}.sizes td{border:0;padding:1px 0}.sizes a{padding:10px 0}.tabs>*{font-size:14px;padding-inline:3px}}
+.vs{margin:12px 0 0;padding:2px 16px 16px}
 </style></head><body>
-<main id="app"><div class="run"><a href="../" aria-label="Leetrick home"><b>Leetrick</b></a><span style="padding:9px 0 7px"><i>Practice 🎯</i></span></div>
-<nav class="tabs" aria-label="Practice"><a href="#today">Today</a><a href="#pairs">Look-alikes</a><a href="#guide">Clue guide</a><a href="#weak">Weak spots</a></nav>
-<div id="view"></div></main>
+<div id="app" class="plain"><main class="wide"><nav class="tabs" aria-label="Practice"><a href="#today">Today</a><a href="#pairs">Look-alikes</a><a href="#guide">Clue guide</a><a href="#weak">Weak spots</a></nav>
+<div id="view" class="pv"></div></main></div>
 <script src="../book.js"></script><script src="patterns.js"></script><script src="pairs.js"></script><script src="guide.js"></script><script src="data.js"></script><script src="app.js"></script>
 </body></html>

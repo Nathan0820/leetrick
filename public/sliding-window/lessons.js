@@ -12,10 +12,10 @@ const tags = (ptr, i, tone = 0) => Object.entries(ptr).map(([k, at], j) => at ==
 
 // ---------- drawing helpers (return HTML strings) ----------
 // A row of cells. ptr: {name: index}. bars: [from, to, class, text] line up under the cells; room reserves space for them.
-function row(arr, { label = '', cls = () => '', names, ptr, bars, room = 0, max = 60, tone = 0 } = {}) {
+function row(arr, { label = '', cls = () => '', names, ptr, bars, room = 0, max = 60, tone = 0, frame } = {}) {
   // Pointers are blue, pink, yellow in the order given; tone shifts that, so a second row can start with pink.
   const cols = `style="grid-template-columns:repeat(${arr.length},minmax(0,${max}px))`;
-  return `<div class="rowwrap">${label ? `<p class="lab">${label}</p>` : ''}<div class="row" ${cols}">${arr.map((v, i) => `<div class="cell ${cls(i)}">${v}</div>`).join('')}${names ? names.map(x => `<small>${x}</small>`).join('') : ''}${ptr ? arr.map((_, i) => `<div class="ptrs">${tags(ptr, i, tone)}</div>`).join('') : ''}</div>${room
+  return `<div class="rowwrap">${label ? `<p class="lab">${label}</p>` : ''}<div class="row" ${cols}">${arr.map((v, i) => `<div class="cell ${cls(i)}">${v}</div>`).join('')}${names ? names.map(x => `<small>${x}</small>`).join('') : ''}${ptr ? arr.map((_, i) => `<div class="ptrs">${tags(ptr, i, tone)}</div>`).join('') : ''}${frame ? `<i class="frame" style="grid-area:1/${frame[0] + 1}/2/${frame[1] + 2}"></i>` : ''}</div>${room
     ? `<div class="row bars" ${cols};min-height:${room * 27}px">${(bars || []).map(([a, b, c, t]) => `<i class="${c}" style="grid-column:${a + 1}/${b + 2}">${t}</i>`).join('')}</div>` : ''}</div>`;
 }
 const grid = (m, cls, max = 60) => `<div class="grid" style="grid-template-columns:repeat(${m[0].length},minmax(0,${max}px))">${m.map((r, i) => r.map((v, j) => `<div class="cell ${cls(i, j)}">${v}</div>`).join('')).join('')}</div>`;
@@ -32,7 +32,7 @@ const s1 = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // text: shown under the window (pass '' to keep its space).
 const strip = (arr, l, r, { tone = 'a', fresh = -1, out, before = 'dim', ptr = { left: l, right: r }, text, names, max } = {}) => row(arr, {
   names, max, cls: x => x < l || x > r ? out ?? (x < l ? before : '') : x === fresh ? tone === 'a' ? 'now' : tone + ' ring' : tone,
-  ptr: r < l ? {} : ptr, bars: text !== undefined && text !== '' && r >= l ? [[l, r, 'plain', text]] : [], room: text === undefined ? 0 : 1 });
+  frame: r < l ? null : [l, r], ptr: r < l ? {} : ptr, bars: text !== undefined && text !== '' && r >= l ? [[l, r, 'plain', text]] : [], room: text === undefined ? 0 : 1 });
 
 const LESSONS = [
 // ------------------------------------------------------------------ fixed size

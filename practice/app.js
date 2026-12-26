@@ -1,6 +1,7 @@
 // The practice page: five mixed problems a day, look-alikes, the clue guide and weak spots.
 {
-const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, WAIT = [1, 3, 7, 21];
+document.getElementById('app').innerHTML = frame('../', 'practice', document.getElementById('app').innerHTML); wire('../');
+const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', WAIT = [1, 3, 7, 21];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
@@ -57,8 +58,8 @@ function session() {
 }
 function question(it, kick, res, next, go, keep) {
   const q = Q[it.q];
-  view.innerHTML = `<section class="band lesson">${head(kick, 'Which pattern is it?', 'No title, no chapter. Just like in an interview.')}</section>
-  <section class="band two"><div><p class="prob2" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}</p><div class="q" style="grid-template-columns:0 minmax(0,1fr)">${it.o.map(k => `<button data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2 style="border:0;padding:0;font-size:25px">Before you tap</h2><dl><dt>1. What do I get?</dt><dd>Sorted or not? Positive numbers? How large is it?</dd><dt>2. What should come out?</dt><dd>One number, yes or no, or all the solutions?</dd><dt>3. Which words give it away?</dt><dd>Finish the sentence: “It must be X, because the problem says Y.”</dd></dl></div></section>${from()}`;
+  view.innerHTML = `<section>${head(kick, 'Which pattern is it?', 'No title, no chapter. Just like in an interview.')}</section>
+  <section class="two"><div><p class="prob2 panel" id="ask">${FACE[q.lc[3]]} ${md(q.ask)}</p><div class="q">${it.o.map(k => `<button data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div><div class="next" id="go"></div></div><div class="recipe" id="why" aria-live="polite"><h2>Before you tap</h2><dl><dt>1. What do I get?</dt><dd>Sorted or not? Positive numbers? How large is it?</dd><dt>2. What should come out?</dt><dd>One number, yes or no, or all the solutions?</dd><dt>3. Which words give it away?</dt><dd>Finish the sentence: “It must be X, because the problem says Y.”</dd></dl></div></section>${from()}`;
   const bs = [...view.querySelectorAll('.q button')];
   const show = r => {
     bs.forEach(b => { b.disabled = true; b.classList.toggle('r', b.dataset.k === q.pat); b.classList.toggle('w', b.dataset.k === r.k && !r.ok); });
@@ -70,8 +71,8 @@ function question(it, kick, res, next, go, keep) {
 }
 function pair(i, kick, res, next, go, keep) {
   const [x, y, border] = PAIRS[i], two = [side(x), side(y)], opts = [two[0].pat, two[1].pat].sort();
-  view.innerHTML = `<section class="band lesson">${head(kick, 'Almost the same?', 'One pattern belongs to each problem. Choose it for one, and the other gets the rest.')}</section>
-  <section class="band"><div class="two">${two.map((q, n) => `<div class="card"><p class="kick">Problem ${n ? 'B' : 'A'}</p><p class="prob2" data-ask="${n}">${FACE[q.lc[3]]} ${md(q.ask)}</p><div class="q" style="grid-template-columns:0 minmax(0,1fr)" role="group" aria-label="Pattern for problem ${n ? 'B' : 'A'}">${opts.map(k => `<button data-n="${n}" data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div></div>`).join('')}</div><div id="why" aria-live="polite" style="margin-top:24px"></div><div class="next" id="go"></div></section>${kick.startsWith('Today') || kick.startsWith('Five') ? from() : ''}`;
+  view.innerHTML = `<section>${head(kick, 'Almost the same?', 'One pattern belongs to each problem. Choose it for one, and the other gets the rest.')}</section>
+  <section><div class="two">${two.map((q, n) => `<div class="panel ask"><p class="kick">Problem ${n ? 'B' : 'A'}</p><p class="prob2" data-ask="${n}">${FACE[q.lc[3]]} ${md(q.ask)}</p><div class="q" role="group" aria-label="Pattern for problem ${n ? 'B' : 'A'}">${opts.map(k => `<button data-n="${n}" data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div></div>`).join('')}</div><div id="why" aria-live="polite" style="margin-top:24px"></div><div class="next" id="go"></div></section>${kick.startsWith('Today') || kick.startsWith('Five') ? from() : ''}`;
   const bs = [...view.querySelectorAll('.q button')];
   const show = r => {
     bs.forEach(b => { const right = two[b.dataset.n].pat; b.disabled = true; b.classList.toggle('r', b.dataset.k === right); b.classList.toggle('w', !r.ok && b.dataset.k !== right); });
@@ -81,18 +82,18 @@ function pair(i, kick, res, next, go, keep) {
   };
   if (res) show(res); else bs.forEach(b => b.onclick = () => { const q = two[b.dataset.n], ok = b.dataset.k === q.pat ? 1 : 0; learn(`pair:${i}`, ok, q.pat, b.dataset.k); const r = { ok }; keep(r); show(r); $('#next').focus({ preventScroll: true }); $('#why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 }
-const from = () => `<section class="band" style="padding-top:0"><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></section>`;
+const from = () => `<section><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></section>`;
 view.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b || +b.dataset.only === S.only) return; S.only = +b.dataset.only;
   // Keep what's already answered, and deal the rest again.
   const old = S.now, n = old ? old.res.filter(Boolean).length : 0; if (old && n < old.items.length && old.kind !== 'duel') { deal(old.kind); const done = old.items.slice(0, n), ids = new Set(done.map(x => x.q ?? `p${x.p}`)); S.now = { ...old, at: Math.min(old.at, n), items: [...done, ...S.now.items.filter(x => !ids.has(x.q ?? `p${x.p}`))].slice(0, 5) }; } save(); route(true); });
 function finish() {
   const s = S.now, ok = s.res.filter(r => r.ok).length, n = s.items.length;
   if (s.kind === 'day' && S.last !== s.d) { S.last = s.d; S.days++; save(); }
-  const say = ok === n ? 'All of them! The abbot rings the bell. 🔔' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard page. That’s where you learn the most.';
-  view.innerHTML = `<section class="band lesson">${head(TITLE[s.kind], `${ok} of ${n} recognized`, say)}</section>
-  <section class="band two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const two = 'p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]];
-    return `<li><div class="line"><span class="e">${s.res[i].ok ? '💪' : '🔁'}<span class="sr">${s.res[i].ok ? 'recognized' : 'missed'}</span></span><span>${two.map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('')}</span></div></li>`; }).join('')}</ul></div>
-  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.kind === 'day' ? 'Watch the animation of each one that you missed. Tomorrow, there are five new ones.' : 'Watch the animation of each one that you missed.'}</p>${S.days ? `<p class="pen tally">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice ${tally(Math.min(S.days, 30))}</p>` : ''}<div class="next"><button class="main" id="more">Five more →</button><a class="btn" href="#pairs">Look-alikes 👯</a><a class="btn" href="#weak">Weak spots</a></div></div></section>${s.kind === 'duel' ? '' : from()}`;
+  const say = ok === n ? 'All of them! That’s a perfect round. 🔔' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard round. That’s where you learn the most.';
+  view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} recognized`, say)}</section>
+  <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const two = 'p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]];
+    return `<li><div class="line panel"><span class="e">${s.res[i].ok ? '💪' : '🔁'}<span class="sr">${s.res[i].ok ? 'recognized' : 'missed'}</span></span><span>${two.map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('')}</span></div></li>`; }).join('')}</ul></div>
+  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.kind === 'day' ? 'Watch the animation of each one that you missed. Tomorrow, there are five new ones.' : 'Watch the animation of each one that you missed.'}</p>${S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">Five more →</button><a class="btn" href="#pairs">Look-alikes 👯</a><a class="btn" href="#weak">Weak spots</a></div></div></section>${s.kind === 'duel' ? '' : from()}`;
   $('#more').onclick = () => { deal('more'); route(); };
 }
 
@@ -100,39 +101,40 @@ function finish() {
 function pairs(i) {
   if (PAIRS[i]) { let r; const n = PAIRS.length; return pair(i, `Look-alikes, ${i + 1} of ${n}`, r, `<button class="main" id="next">${i + 1 < n ? 'Next pair →' : 'Back to the list'}</button><a class="btn" href="#pairs">All the pairs</a>`, () => location.hash = i + 1 < n ? `pairs/${i + 1}` : 'pairs', () => save()); }
   const done = PAIRS.filter((_, i) => S.known[`pair:${i}`]).length;
-  view.innerHTML = `<section class="band lesson">${head(`${PAIRS.length} pairs`, 'Look-alikes', done ? `${done} of ${PAIRS.length} told apart` : 'You know a pattern best at the place where it stops working.')}</section>
-  <section class="band"><ul class="rows">${PAIRS.map((p, i) => { const [a, b] = p.slice(0, 2).map(side); return `<li><a class="line" href="#pairs/${i}"><span class="e">${S.known[`pair:${i}`] ? '💪<span class="sr">told apart</span>' : S.due[`pair:${i}`] ? '🔁<span class="sr">missed</span>' : '👯'}</span><span><b>${a.lc[1]}</b> or <b>${b.lc[1]}</b><small>LC ${a.lc[0]} and LC ${b.lc[0]}</small></span></a></li>`; }).join('')}</ul></section>`;
+  view.innerHTML = `<section>${head(`${PAIRS.length} pairs`, 'Look-alikes', done ? `${done} of ${PAIRS.length} told apart` : 'You know a pattern best at the place where it stops working.')}</section>
+  <section><ul class="rows">${PAIRS.map((p, i) => { const [a, b] = p.slice(0, 2).map(side); return `<li><a class="line panel" href="#pairs/${i}"><span class="e">${S.known[`pair:${i}`] ? '💪<span class="sr">told apart</span>' : S.due[`pair:${i}`] ? '🔁<span class="sr">missed</span>' : '👯'}</span><span><b>${a.lc[1]}</b> or <b>${b.lc[1]}</b><small>LC ${a.lc[0]} and LC ${b.lc[0]}</small></span></a></li>`; }).join('')}</ul></section>`;
 }
 
 // ---------- the clue guide ----------
 function guide(path) {
   const last = path.at(-1) || 'start', G = GUIDE[last], crumbs = path.map((p, i) => { const from = GUIDE[path[i - 1] || 'start']; const t = from?.[1].find(a => a[1] === p)?.[0]; return t ? `<a href="#guide${path.slice(0, i).map(x => '/' + x).join('')}">${t}</a>` : ''; }).filter(Boolean);
-  const top = `<section class="band lesson">${head('Clue guide', G ? G[0] : name(last), G ? 'Answer a few questions, and get a pattern to try.' : 'Try this one first.')}</section>`;
-  const trail = crumbs.length ? `<div class="crumbs"><span style="padding:9px 0">You said:</span>${crumbs.join('<span aria-hidden="true" style="padding:9px 0">→</span>')}</div>` : '';
-  if (G) { view.innerHTML = `${top}<section class="band">${trail}<div class="choices">${G[1].map(([t, to]) => `<a href="#guide/${[...path, to].join('/')}">${t}</a>`).join('')}</div></section>
-    ${path.length ? '' : `<section class="band"><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#guide/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
+  const top = `<section>${head('Clue guide', G ? G[0] : name(last), G ? 'Answer a few questions, and get a pattern to try.' : 'Try this one first.')}</section>`;
+  const trail = crumbs.length ? `<div class="crumbs"><span class="sep">You said:</span>${crumbs.join('<span aria-hidden="true" class="sep">→</span>')}</div>` : '';
+  if (G) { view.innerHTML = `${top}<section>${trail}<div class="choices">${G[1].map(([t, to]) => `<a href="#guide/${[...path, to].join('/')}">${t}</a>`).join('')}</div></section>
+    ${path.length ? '' : `<section><h2>How large is n? 📏</h2><p>The size of the input is a clue, too. It tells you how slow you may be.</p><table class="sizes panel"><tbody>${SIZES.map(([n, t, ps]) => `<tr><td>${n}</td><td>${t}</td><td>${ps.map(k => `<a href="#guide/${k}">${name(k)}</a>`).join('')}</td></tr>`).join('')}</tbody></table></section>`}`; return; }
   const ex = [...QUESTIONS.filter(q => q.pat === last && q.nc), ...QUESTIONS.filter(q => q.pat === last && !q.nc)].slice(0, 6), look = PAIRS.map((p, i) => [p, i]).filter(([p]) => p.slice(0, 2).some(x => side(x).pat === last)), ch = CHAPTERS.find(c => c[0] === PATTERNS[last][3]);
-  view.innerHTML = `${top}<section class="band">${trail}<div class="two"><div><h2>When does it fit?</h2><p style="margin-top:14px">It fits when ${when(last)}.</p><p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p><div class="next"><a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a><a class="btn" href="#guide">Start again</a></div>${look.length ? `<h2 style="margin-top:28px">Easily mixed up</h2><ul class="rows">${look.map(([p, i]) => `<li><a class="line" href="#pairs/${i}"><span class="e">👯</span><span><b>${side(p[0]).lc[1]}</b> or <b>${side(p[1]).lc[1]}</b></span></a></li>`).join('')}</ul>` : ''}</div>
-    <div><h2>Problems like this</h2><ul class="rows">${ex.map(q => `<li><a class="line" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span><b>${q.trick || q.lc[1]}</b><small>LC ${q.lc[0]}${q.trick ? `, ${q.lc[1]}` : ''}</small></span></a></li>`).join('')}</ul></div></div></section>`;
+  view.innerHTML = `${top}<section>${trail}<div class="two"><div><h2>When does it fit?</h2><p style="margin-top:14px">It fits when ${when(last)}.</p><p>Not sure? Look for a small example that breaks it. If you find one, <a href="#guide${path.slice(0, -1).map(x => '/' + x).join('')}">go one question back</a>.</p><div class="next"><a class="btn" href="../${ch[0]}/">${ch[2]} Chapter: ${ch[1].replace('&', '&amp;')}</a><a class="btn" href="#guide">Start again</a></div>${look.length ? `<h2 style="margin-top:26px">Easily mixed up</h2><ul class="rows">${look.map(([p, i]) => `<li><a class="line panel" href="#pairs/${i}"><span class="e">👯</span><span><b>${side(p[0]).lc[1]}</b> or <b>${side(p[1]).lc[1]}</b></span></a></li>`).join('')}</ul>` : ''}</div>
+    <div><h2>Problems like this</h2><ul class="rows">${ex.map(q => `<li><a class="line panel" href="../${q.id.replace('/', '/#')}"><span class="e">${FACE[q.lc[3]]}</span><span><b>${q.trick || q.lc[1]}</b><small>LC ${q.lc[0]}${q.trick ? `, ${q.lc[1]}` : ''}</small></span></a></li>`).join('')}</ul></div></div></section>`;
 }
 
 // ---------- weak spots ----------
 function weak() {
   const M = Object.entries(S.mix).map(([k, n]) => [...k.split('>'), n]).filter(m => PATTERNS[m[0]] && PATTERNS[m[1]]).sort((a, b) => b[2] - a[2]).slice(0, 6), T = Object.entries(S.stat).filter(([k]) => PATTERNS[k]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1] || b[1][1] - a[1][1]), n = Object.keys(S.due).length, now = dueNow().length;
-  view.innerHTML = `<section class="band lesson">${head('Weak spots', 'What do you mix up?', T.length ? `${T.length} of ${Object.keys(PATTERNS).length} patterns met so far` : 'Nothing here yet.')}</section>
-  ${!T.length ? '<section class="band"><p>Answer today’s five problems first. Then this page shows you which patterns you know, and which ones you take for each other.</p><div class="next"><a class="go" href="#today">Start today’s five →</a></div></section>' : `<section class="band two"><div><h2>You take one for the other</h2>${M.length ? M.map(([a, b, c], i) => `<div class="vs"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('') : '<p style="margin-top:14px">No mistakes so far. 🎉</p>'}
-    ${n ? `<h2 style="margin-top:28px">Coming back</h2><p style="margin-top:14px">${now ? `<b>${now}</b> ${now === 1 ? 'is' : 'are'} due today, and you’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now} more will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</div>
-    <div><h2>Pattern by pattern</h2><ul class="rows">${T.map(([k, [r, a]]) => `<li><a class="line" href="#guide/${k}"><span class="e">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${r} of ${a} recognized</small><span class="meter" aria-hidden="true"><i style="width:${r / a * 100}%"></i></span></span></a></li>`).join('')}</ul></div></section>`}`;
+  view.innerHTML = `<section>${head('Weak spots', 'What do you mix up?', T.length ? `${T.length} of ${Object.keys(PATTERNS).length} patterns met so far` : 'Nothing here yet.')}</section>
+  ${!T.length ? '<section><p>Answer today’s five problems first. Then this page shows you which patterns you know, and which ones you take for each other.</p><div class="next"><a class="go" href="#today">Start today’s five →</a></div></section>' : `<section class="two"><div><h2>You take one for the other</h2>${M.length ? M.map(([a, b, c], i) => `<div class="vs panel"><p style="margin:14px 0 4px">It was <b>${name(a)}</b>, and you said <b>${name(b)}</b>${c > 1 ? ` (${c} times)` : ''}.</p><p style="margin:0 0 8px;color:var(--soft)">The first one fits when ${when(a)}.</p><button data-duel="${i}">Practice these two</button></div>`).join('') : '<p style="margin-top:14px">No mistakes so far. 🎉</p>'}
+    ${n ? `<h2 style="margin-top:26px">Coming back</h2><p style="margin-top:14px">${now ? `<b>${now}</b> ${now === 1 ? 'is' : 'are'} due today, and you’ll find ${now === 1 ? 'it' : 'them'} in your next five.` : ''} ${n - now ? `${n - now} more will come back later: after 1, 3, 7 and 21 days.` : ''}</p>` : ''}</div>
+    <div><h2>Pattern by pattern</h2><ul class="rows">${T.map(([k, [r, a]]) => `<li><a class="line panel" href="#guide/${k}"><span class="e">${PATTERNS[k][0]}</span><span><b>${PATTERNS[k][1]}</b><small>${r} of ${a} recognized</small><span class="meter" aria-hidden="true"><i style="width:${r / a * 100}%"></i></span></span></a></li>`).join('')}</ul></div></section>`}`;
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'today'; });
 }
 
 function route(stay) {
   load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
+  document.querySelectorAll('#bar>nav a').forEach((a, i) => (tab === 'guide' ? i === 3 : i === 1) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'weak') weak();
   else { if (!S.now || S.now.d !== today() || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : Q[x.q])) deal('day'); session(); }
   if (stay !== true) scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); addEventListener('pageshow', e => { if (e.persisted) route(true); });
-document.getElementById('app').insertAdjacentHTML('beforeend', thumbs('../', '')); route();
+route();
 }

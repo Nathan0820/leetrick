@@ -1,6 +1,6 @@
 # Leetrick 📜
 
-385 LeetCode tricks, each explained first and then solved step by step, plus a page with an animation for every NeetCode 150 problem. It looks like a monk's handwritten book.
+385 LeetCode tricks, each explained first and then solved step by step, plus a page with an animation for every NeetCode 150 problem.
 
 **Read it here: https://leetrick.vercel.app**
 
@@ -58,13 +58,13 @@ and go to http://localhost:8000.
 
 | Folder | What's inside |
 | --- | --- |
-| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (handwritten notes), `app.js` (the game) |
-| `book/` | The shared look (`book.src.css`), the page engine (`book.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
+| `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `app.js` (the game) |
+| `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `practice/` | The practice page: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes) and `guide.js` (clue guide) |
 | `home/` | The home page with the map and search |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 
-`book/make-art.js` redraws the paper and the borders. Only that script needs Playwright and Pillow.
+Each step of a lesson is only a picture, written as HTML. `motion.js` compares it with the picture before, and glides everything that moved to its new place. So a new lesson is animated without any extra work.
 
 ## Put it online
 

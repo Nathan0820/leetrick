@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Heap tricks</title>
-<meta name="description" content="An interactive course on 22 advanced heap and priority queue tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a pie game on the first screen. Also: lazy deletion, two heaps, greedy with regret, k-way merge, Huffman, skyline, trapping rain water, algorithm visualizer, LeetCode tutor.">
+<meta name="description" content="An interactive course on 22 advanced heap and priority queue tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. It starts with a pie game on the first screen. Also: lazy deletion, two heaps, greedy with regret, k-way merge, Huffman, skyline, trapping rain water, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
 <style>
@@ -17,10 +18,10 @@
 .tree .cell{position:absolute;transform:translate(-50%,-50%);width:38px;min-height:38px;border-radius:50%;font-size:16px}
 /* calendars and the city */
 .lanes{margin-top:0;gap:5px 3px;align-items:center;grid-auto-rows:24px}.lanes small b{color:var(--ink)}.bars .now{background:var(--mid)}.bars .gone{color:var(--red);text-decoration:line-through;border-style:dashed}
-.city{display:grid;justify-content:center;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 24px)/100% 2px no-repeat;width:min(100%,308px);margin:auto}.city i{height:27px}.city :is(.a,.b,.hit){background:var(--c)}.city .hit{--c:var(--t)}.city .roof{box-shadow:inset 0 3.5px #a5301e}.city small{height:24px;padding-top:4px;font-size:14px;line-height:18px;color:var(--soft)}.city small.on{color:var(--ink);font-weight:700;background:var(--mid)}
+.city{display:grid;justify-content:center;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 24px)/100% 2px no-repeat;width:min(100%,308px);margin:auto}.city i{height:27px}.city :is(.a,.b,.hit){background:var(--c)}.city .hit{--c:var(--t)}.city .roof{box-shadow:inset 0 3.5px var(--hot)}.city small{height:24px;padding-top:4px;font-size:14px;line-height:18px;color:var(--soft)}.city small.on{color:var(--ink);font-weight:700;background:var(--mid)}
 @media(max-width:480px){.tree .cell{width:31px;min-height:31px;font-size:14px}.lanes{gap:5px 2px}.shelf .days,.shelf .pie{grid-template-columns:38px repeat(6,minmax(0,1fr))}}
 #view:has(.op){gap:8px}#mem .chips + :is(p,.chips){margin-top:12px}.hours .lanes small{text-align:left}
 </style></head><body>
-<main id="app"><section class="band"><h1>Every pie has a last day</h1><p>Loading 22 tricks…</p></section></main>
-<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
+<div id="app"><main class="wide"><section class="band"><h1>Every pie has a last day</h1><p>Loading 22 tricks…</p></section></main></div>
+<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="motion.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
 </body></html>

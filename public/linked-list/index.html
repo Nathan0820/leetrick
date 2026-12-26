@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Linked list tricks</title>
-<meta name="description" content="An interactive course on 22 advanced linked list tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and arrows that move, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a dark tunnel game on the first screen. Also: dummy node, reverse in groups, LFU cache, skip list, reservoir sampling, algorithm visualizer, LeetCode tutor.">
+<meta name="description" content="An interactive course on 22 advanced linked list tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and arrows that move, followed by a quiz and practice links. It starts with a dark tunnel game on the first screen. Also: dummy node, reverse in groups, LFU cache, skip list, reservoir sampling, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>">
 <style>
@@ -14,7 +15,7 @@
 /* linked lists: nodes are rounded, and the arrows between them are drawn with plain CSS */
 .chain{width:min(100%,(3*var(--n) + 1)*24px);margin:auto}.beads{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(0,2fr) minmax(0,1fr));grid-template-rows:minmax(42px,auto);align-items:center}
 .beads .cell{border-radius:11px;min-height:42px;white-space:nowrap}.beads small{padding-top:3px;white-space:nowrap;justify-self:center}.beads .ptrs{justify-self:center;width:0}
-.ar{position:relative;height:12px;background:linear-gradient(var(--ar),var(--ar)) 50%/calc(100% - 4px) 2px no-repeat;--ar:var(--ink)}.ar.hot,.arcs .hot{--ar:#b3261e}.ar.thru{background-size:100% 2px}.ar.r{background-position:0 50%}.ar.l{background-position:100% 50%}
+.ar{position:relative;height:12px;background:linear-gradient(var(--ar),var(--ar)) 50%/calc(100% - 4px) 2px no-repeat;--ar:var(--ink)}.ar.hot,.arcs .hot{--ar:var(--hot)}.ar.thru{background-size:100% 2px}.ar.r{background-position:0 50%}.ar.l{background-position:100% 50%}
 .ar:is(.r,.d)::after,.ar:is(.l,.d)::before{content:"";position:absolute;top:1px;border:5px solid #0000}.ar:is(.r,.d)::after{right:0;border-left:7px solid var(--ar);border-right:0}.ar:is(.l,.d)::before{left:0;border-right:7px solid var(--ar);border-left:0}
 .ar.nil{background-position:0 50%;background-size:55% 2px}.ar.nil::after{content:"";position:absolute;left:55%;top:-1px;width:2.5px;height:14px;background:var(--ar)}.ar.nil.left{transform:scaleX(-1)}
 .arcs{position:relative}.arcs svg{position:absolute;inset:0;width:100%;height:100%}.arcs path{fill:none;stroke:var(--ar,var(--ink));stroke-width:2;vector-effect:non-scaling-stroke}.arcs i{position:absolute;bottom:0;margin-left:-5px;border:5px solid #0000;border-top:8px solid var(--ar,var(--ink));border-bottom:0}
@@ -24,6 +25,6 @@
 .tree{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--d),58px);place-items:center;position:relative;width:min(100%,400px);margin:auto}.tree svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.tree path{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}.tree .cell{width:42px;min-height:42px;border-radius:50%}.tree .cell.ghost{background:var(--pap)}
 #view:has(.op){gap:8px}
 </style></head><body>
-<main id="app"><section class="band"><h1>Don’t let go of the next one</h1><p>Loading 22 tricks…</p></section></main>
-<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
+<div id="app"><main class="wide"><section class="band"><h1>Don’t let go of the next one</h1><p>Loading 22 tricks…</p></section></main></div>
+<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="motion.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
 </body></html>

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>2-D DP tricks</title>
-<meta name="description" content="An interactive course on 22 advanced two-dimensional dynamic programming tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving tables, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a game about mushrooms. Also: longest common subsequence, edit distance, grid paths, interval DP, knapsack, bitmask DP, digit profile, algorithm visualizer, LeetCode tutor.">
+<meta name="description" content="An interactive course on 22 advanced two-dimensional dynamic programming tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving tables, followed by a quiz and practice links. It starts with a game about mushrooms. Also: longest common subsequence, edit distance, grid paths, interval DP, knapsack, bitmask DP, digit profile, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
 <style>
@@ -16,15 +17,15 @@
 /* tables with names for the rows and columns */
 .cell.hd{background:none;border-color:transparent;color:var(--soft)}
 /* a polygon */
-.poly{display:block;width:min(100%,240px);margin:0 auto 6px}.poly .p{fill:var(--up);stroke:var(--ink);stroke-width:2}.poly .t{fill:var(--t);stroke:var(--ink);stroke-width:1.5}.poly .n{fill:var(--mid);stroke:var(--ink);stroke-width:1.5}.poly line{stroke:#a5301e;stroke-width:4}.poly circle{fill:var(--pap);stroke:var(--ink);stroke-width:1.5}.poly text{font:700 17px var(--mono);text-anchor:middle;fill:var(--ink)}
+.poly{display:block;width:min(100%,240px);margin:0 auto 6px}.poly .p{fill:var(--up);stroke:var(--ink);stroke-width:2}.poly .t{fill:var(--t);stroke:var(--ink);stroke-width:1.5}.poly .n{fill:var(--mid);stroke:var(--ink);stroke-width:1.5}.poly line{stroke:var(--hot);stroke-width:4}.poly circle{fill:var(--pap);stroke:var(--ink);stroke-width:1.5}.poly text{font:700 17px var(--mono);text-anchor:middle;fill:var(--ink)}
 .bars .b1{background:var(--lo)}.bars .b2{background:var(--hi)}.bars .b3{background:var(--t)}
 /* two poles of steel rods */
 .poles{display:flex;justify-content:center;align-items:flex-end;gap:26px;height:112px;width:200px;margin:auto;border-bottom:2.5px solid var(--ink)}.poles div{width:46px}.poles i{display:grid;place-content:center;border:1.25px solid var(--ink);border-bottom-width:0;font:700 15px/1 var(--mono)}.poles .a{background:var(--lo)}.poles .now{background:var(--mid)}.poles .hit{background:var(--t)}
 /* painted columns */
 .cols{display:grid;grid-template-columns:repeat(6,minmax(0,52px));gap:10px 8px;justify-content:center}.cols div{display:grid;justify-items:center;padding:5px 4px 3px;border:2px solid transparent;border-radius:4px}.cols .me{border-color:var(--ink);background:var(--mid)}.cols .fit{border-color:var(--ink);background:var(--lo)}
-.cols i{width:30px;height:20px;border:1.25px solid var(--ink)}.cols i + i{border-top:0}.cols .k0{background:#a5301e}.cols .k1{background:#e9d58c}.cols .k2{background:#2b5273}.cols b{font:700 15px/1.4 var(--mono);min-height:21px}
+.cols i{width:30px;height:20px;border:1.25px solid var(--ink)}.cols i + i{border-top:0}.cols .k0{background:var(--hot)}.cols .k1{background:#e9d58c}.cols .k2{background:#2b5273}.cols b{font:700 15px/1.4 var(--mono);min-height:21px}
 .grid + .lab,.poly + .lab{margin-top:12px}.grid + .facts{margin-top:14px}.grid + .rowwrap,.cols + .facts,.poles + .facts{margin-top:14px}.rowwrap + .rowwrap,.rowwrap + .lab{margin-top:10px}.rowwrap + .facts{margin-top:14px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
 </style></head><body>
-<main id="app"><section class="band"><h1>Mushrooms before Mass</h1><p>Loading 22 tricks…</p></section></main>
-<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
+<div id="app"><main class="wide"><section class="band"><h1>Mushrooms before Mass</h1><p>Loading 22 tricks…</p></section></main></div>
+<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js"></script><script src="notes.js"></script><script src="motion.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
 </body></html>

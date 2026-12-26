@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Stack tricks</title>
-<meta name="claude:search" content="An interactive course on 21 advanced stack tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and the live stack, followed by a quiz and practice links. Styled like a medieval monk’s book, with parchment, margin notes and a digit-tossing game on the first screen. Also: monotonic stack, brackets, basic calculator, histogram, algorithm visualizer, LeetCode tutor.">
+<meta name="claude:search" content="An interactive course on 21 advanced stack tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and the live stack, followed by a quiz and practice links. It starts with a digit-tossing game on the first screen. Also: monotonic stack, brackets, basic calculator, histogram, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Uncial+Antiqua&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <style>
 .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,12px);margin-top:6px}.table .tiles+p{margin-top:16px}
@@ -12,6 +13,6 @@
 /* one-off drawings */
 .towers{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:clamp(20px,8vw,70px);justify-content:center}.tower{display:grid;gap:5px}
 </style></head><body>
-<main id="app"><section class="band"><h1>Last in, first out</h1><p>Loading 21 tricks…</p></section></main>
-<script src="lessons.js"></script><script src="notes.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
+<div id="app"><main class="wide"><section class="band"><h1>Last in, first out</h1><p>Loading 21 tricks…</p></section></main></div>
+<script src="lessons.js"></script><script src="notes.js"></script><script src="motion.js"></script><script src="kit.js"></script><script src="classics.js"></script><script src="book.js"></script><script src="app.js"></script>
 </body></html>

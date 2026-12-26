@@ -1,23 +1,65 @@
-// Leetrick: the monk's book. Shared by every topic: the chapter page, the lesson page, and everything handwritten.
-// A topic's app.js calls BOOK({...}) once, after lessons.js (LESSONS, CLASSICS, md) and notes.js (NOTES).
-const CHAPTERS = [['arrays-hashing', 'Arrays & Hashing', '🗄️', '#7a5426'], ['two-pointers', 'Two Pointers', '🐸', '#2b5273'], ['stack', 'Stack', '🥞', '#4b3b66'], ['sliding-window', 'Sliding Window', '🍣', '#83384c'], ['binary-search', 'Binary Search', '🔍', '#2b5d4b'], ['linked-list', 'Linked List', '🔗', '#5d5a1e'], ['trees', 'Trees', '🌳', '#35602c'], ['heap', 'Heap', '⛰️', '#8c3b22'], ['backtracking', 'Backtracking', '🧭', '#1f5a63'], ['tries', 'Tries', '🔤', '#6d2f5e'], ['graphs', 'Graphs', '🕸️', '#3d3f7d'], ['dp-1', '1-D DP', '🪜', '#7d3a2b'], ['intervals', 'Intervals', '📅', '#46505c'], ['greedy', 'Greedy', '🍬', '#8a4a12'], ['dp-2', '2-D DP', '🧮', '#2f4a78'], ['advanced-graphs', 'Advanced Graphs', '🗺️', '#54542a'], ['bits', 'Bit Manipulation', '🔢', '#5a3d6b'], ['math', 'Math & Geometry', '📐', '#2f5a5e']];
-const roman = n => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
-const tally = n => { let d = ''; const w = i => 6 + i * 8 + Math.floor(i / 5) * 6; for (let i = 0; i < n; i++) { const x = w(i); d += i % 5 === 4 ? `M${x - 37} 17L${x - 3} 4` : `M${x} ${i % 2}L${x + (i % 3) - 1} ${21 - i % 2}`; } return `<svg width="${w(n)}" height="22" aria-hidden="true"><path d="${d}"/></svg>`; };
-// A loop as if drawn around something with a pen. pathLength 1 lets the CSS draw it.
-const loopSvg = (x, y, w, h) => `<svg class="penloop" aria-hidden="true" width="${w}" height="${h}" style="left:${x}px;top:${y}px"><path pathLength="1" d="M${w * .12} ${h * .25}C${w * .35} ${-h * .12} ${w * 1.02} ${-h * .05} ${w} ${h * .52}C${w * .97} ${h * 1.12} ${w * .05} ${h * 1.12} 0 ${h * .55}C${-w * .02} ${h * .2} ${w * .3} ${-h * .05} ${w * .62} ${h * .02}"/></svg>`;
-const thumbs = (hub, me) => `<div class="thumbs">${CHAPTERS.map(([slug, name, e, k]) => `<a href="${hub}${slug}/" title="${name}" aria-label="Chapter: ${name}" class="${slug === me ? 'me' : ''}" style="--k:${k}">${e}</a>`).join('')}</div>`;
-
+// Leetrick: the frame around every page (top bar, chapter list, search) and the engine for the chapters.
+// A chapter's app.js calls BOOK({...}) once, after lessons.js (LESSONS, CLASSICS, md) and notes.js (NOTES).
+// slug, name, emoji, color, where its progress is kept, number of tricks (build.js checks the last two)
+const CHAPTERS = [
+  ['arrays-hashing', 'Arrays & Hashing', '🗄️', '#9a5510', 'ah-tricks', 24], ['two-pointers', 'Two Pointers', '🐸', '#1c68ae', 'tp-tricks', 20], ['stack', 'Stack', '🥞', '#6b4bd0', 'st-tricks', 21],
+  ['sliding-window', 'Sliding Window', '🍣', '#be2d50', 'sw-tricks', 20], ['binary-search', 'Binary Search', '🔍', '#0d7657', 'bs-tricks', 15], ['linked-list', 'Linked List', '🔗', '#756705', 'll-tricks', 22],
+  ['trees', 'Trees', '🌳', '#2d7721', 'tr-tricks', 23], ['heap', 'Heap', '⛰️', '#b93f18', 'hp-tricks', 22], ['backtracking', 'Backtracking', '🧭', '#0b6f82', 'bt-tricks', 22],
+  ['tries', 'Tries', '🔤', '#a12f8a', 'tri-tricks', 20], ['graphs', 'Graphs', '🕸️', '#4a4fd0', 'gph-tricks', 22], ['dp-1', '1-D DP', '🪜', '#b23a2a', 'dp1-tricks', 22],
+  ['intervals', 'Intervals', '📅', '#4d6078', 'iv-tricks', 22], ['greedy', 'Greedy', '🍬', '#a85208', 'gr-tricks', 22], ['dp-2', '2-D DP', '🧮', '#2b5fc4', 'dp2-tricks', 22],
+  ['advanced-graphs', 'Advanced Graphs', '🗺️', '#636710', 'adv-tricks', 22], ['bits', 'Bit Manipulation', '🔢', '#8039b5', 'bit-tricks', 22], ['math', 'Math & Geometry', '📐', '#0f6f7b', 'math-tricks', 22]];
+const FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, safe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const stored = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 // What you recognized on the practice page, without help: { 'heap/lc-215': 1, … }
-const known = () => { try { return JSON.parse(localStorage.getItem('leetrick-practice')).known || {}; } catch { return {}; } };
+const known = () => stored('leetrick-practice').known || {};
 const mark = (e, say) => `<span class="mk"><span class="sr">${say}</span><span aria-hidden="true">${e}</span></span>`, WATCHED = mark('👀', 'watched'), KNOWN = mark('💪', 'recognized in practice');
+// A trick is done when both of its exercises are solved. They're kept as id0 and id1.
+const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
+
+// ---------- the frame ----------
+// hub: the way to the home page. tab: which tab of the top bar is open. me: the open chapter, inside: its lessons.
+function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
+  const links = [['learn', '📖 Learn', hub || './'], ['practice', '🎯 Practice', hub + 'practice/'], ['nc', '✅ NeetCode 150', hub + '#nc'], ['guide', '🧭 Clue guide', hub + 'practice/#guide']].map(([k, t, to]) => `<a href="${to}" ${k === tab ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  return `<header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">☰</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><div id="hits" hidden></div></div><a class="look" href="${hub}#stuck" aria-label="Search">🔎</a>`}</header>
+  <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>`}${CHAPTERS.filter(c => !alone || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
+    return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}`;
+}
+const menu = open => { document.body.classList.toggle('menu', open); document.getElementById('menu')?.setAttribute('aria-expanded', open); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
+
+// ---------- search ----------
+// INDEX comes from tricks.js, which only loads when someone searches (the home page always has it).
+let loading; const withIndex = hub => typeof INDEX !== 'undefined' ? Promise.resolve() : loading ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = hub + 'tricks.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+// Whole numbers match problem numbers exactly; words match the start of any word.
+const matches = (text, w) => /^\d+$/.test(w) ? new RegExp(`(^|\\D)${w}(\\D|$)`).test(text) : text.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w));
+const ALSO = { tries: 'prefix tree', heap: 'priority queue' };
+function search(text) {
+  const words = text.toLowerCase().trim().split(/\s+/).filter(Boolean); if (!words.length) return null;
+  const ch = t => CHAPTERS.find(c => c[0] === t.site), about = t => `${t.name} ${t.clue} ${ch(t)[1]} ${ALSO[t.site] || ''} ${t.lc[0]}`.toLowerCase(), to = t => `${t.site}/#${t.id}`;
+  const nc = INDEX.classics.filter(c => words.every(w => matches(about(c), w))).map(c => ({ t: c, nc: 1, href: to(c), name: c.name, small: `LC ${c.lc[0]}, NeetCode 150` }));
+  const tricks = INDEX.tricks.map(t => { const own = `${about(t)} ${t.lc[1]}`.toLowerCase(), more = t.more.map(m => m.join(' ')).join(' | ').toLowerCase(), rank = words.every(w => matches(own, w)) ? 0 : words.every(w => matches(`${own} | ${more}`, w)) ? 1 : 2, m = rank && t.more.find(m => words.some(w => matches(m.join(' ').toLowerCase(), w)));
+    return { t, rank, href: to(t), name: t.name, small: m ? `Practice: LC ${m[0]}, ${m[1]}` : `LC ${t.lc[0]}, ${t.lc[1]}` }; }).filter(x => x.rank < 2).sort((a, b) => a.rank - b.rank);
+  return [...nc, ...tricks];
+}
+// The frame's own buttons. hub: the way to the home page.
+function wire(hub) {
+  const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; };
+  document.addEventListener('click', e => { if (e.target.closest('#menu')) return menu(!document.body.classList.contains('menu')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) close(); });
+  document.addEventListener('input', async e => { if (e.target.id !== 'look') return; const box = e.target; try { await withIndex(hub); } catch { hits().hidden = false; hits().innerHTML = '<p>The search didn’t load. Check your connection.</p>'; loading = null; return; }
+    const list = search(box.value), h = hits(); h.hidden = !list; if (list) h.innerHTML = list.slice(0, 12).map(x => `<a href="${hub}${x.href}"><span aria-hidden="true">${x.nc ? '✅' : x.t.emoji}</span><b>${safe(x.name)}</b><small>${safe(x.small)}</small></a>`).join('') || '<p>Nothing matches. Try a shorter word, like “sum” or “longest”.</p>'; });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (document.body.classList.contains('menu')) { menu(false); document.getElementById('menu').focus(); } close(); }
+    const box = document.getElementById('look'); if (!box?.offsetParent) return;
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.matches('input,textarea'))) { e.preventDefault(); box.focus(); box.select(); }
+    if (!e.target.closest('.search')) return; const all = [...hits().querySelectorAll('a')], i = all.indexOf(e.target);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); (all[i + (e.key === 'ArrowDown' ? 1 : -1)] || (i > 0 ? all[i] : box)).focus(); }
+    if (e.key === 'Enter' && e.target === box && all[0]) all[0].click();
+  });
+}
 
 function BOOK(site) {
 const app = document.getElementById('app'), $ = s => app.querySelector(s), HUB = window.LEETRICK_HUB || '';
-const face = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, KEY = site.key, no = CHAPTERS.findIndex(c => c[0] === site.slug) + 1, [, NAME, EMOJI] = CHAPTERS[no - 1];
-const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth'];
-// What real scribes liked to write on the last line
-const FAREWELLS = [site.farewell, 'Three fingers write, and the whole body aches.', 'The candle is short. Good night.', 'Forgive my ink, but check my indexes.', 'Now give the scribe some soup.', 'The page was long, and the ink was cold.'];
-let solved = {}; try { solved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const KEY = site.key, no = CHAPTERS.findIndex(c => c[0] === site.slug) + 1, [, NAME, EMOJI, COLOR] = CHAPTERS[no - 1];
+let solved = stored(KEY);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
 const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
 // The NeetCode 150 problems of this chapter: [problem, tip] from lessons.js, and the page with its animation from classics.js, or the trick that already solves it.
@@ -26,168 +68,169 @@ let mine = {}; const strong = href => !!mine[`${site.slug}/${href}`], tickOf = c
 let guess = false; try { guess = !!localStorage.getItem('leetrick-guess'); } catch {}
 let timer = null, keys = null, sizer = null, speed = 5;
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
-const url = s => `https://leetcode.com/problems/${s}/`;
-const run = `<div class="run"><a href="${HUB || '#home'}"${HUB ? ' aria-label="Leetrick home"' : ''}><b>Leetrick</b></a><a href="#home"><i><span class="w">Chapter </span>${roman(no).toUpperCase()} ${EMOJI} ${NAME.replace('&', '&amp;')}</i></a></div>${HUB ? thumbs(HUB, site.slug) : ''}`;
+const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
+
+// The list on the left: every trick of this chapter, and the NeetCode problems under them.
+const inside = open => groups.map(g => `<p>${g}</p>${LESSONS.filter(L => L.group === g).map(L => `<a href="#${L.id}" class="${isDone(L) ? 'ok' : ''}" ${L.id === open ? 'aria-current="page"' : ''}><span aria-hidden="true">${L.emoji}</span>${L.name}</a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}" class="sub ${c.done() ? 'ok' : ''}" ${c.href === open ? 'aria-current="page"' : ''}><span aria-hidden="true">🔥</span>${c.p[0]}. ${c.p[1]}</a>`).join('')}`).join('')}`).join('');
+function put(main, open) {
+  const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
+  app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: inside(open), alone: !HUB }); if (look && $('#look')) $('#look').value = look;
+  const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (top !== undefined) side.scrollTop = top;
+  const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
+}
+const ticked = () => $('#side .in [aria-current]')?.classList.add('ok');
 
 // ---------- the chapter's first page ----------
 function home() {
-  mine = known(); const groups = [...new Set(LESSONS.map(L => L.group))], done = LESSONS.filter(isDone).length;
-  app.innerHTML = `${run}<section class="band"><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${roman(no).toUpperCase()}: ${NAME.replace('&', '&amp;')}</p><h1>${site.title}</h1></div></div>
-    <p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
-  <section class="band"><h2>Which trick does your problem need?</h2><p class="pen tally">${done ? done === LESSONS.length ? `All ${done} learned. The abbot is impressed! 🎉` : `${done} of ${LESSONS.length} so far ${tally(done)}` : 'Match your problem to a clue. Pass both exercises to earn a ✓'}</p>
-    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.map((L, i) => L.group !== g ? '' : `<li><a href="#${L.id}"><span class="num">${roman(i + 1)}.</span><span class="em">${L.emoji}</span><span><b>${L.name}</b><small>${face[L.lc[3]]} LC ${L.lc[0]}</small></span><em>${md(L.signal)}</em><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.some(c => c.under === L.id) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
-  ${site.warmup ? `<section class="band"><h2>${site.warmup}</h2><p>These are the NeetCode 150 problems for this topic. Each one has its own explanation and animation, and the tricks above build on them.</p>
-    <div class="classics">${NC.map(c => `<div><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c)}<p>${face[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
-  <section class="band"><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section>`;
+  mine = known(); const done = LESSONS.filter(isDone).length, next = LESSONS.find(L => !isDone(L));
+  document.title = `${NAME} | Leetrick`;
+  put(`<main class="wide" style="--k:${COLOR}"><section><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${no}</p><h1>${safe(NAME)}</h1><p class="pen">${done ? done === LESSONS.length ? `All ${done} tricks learned. Well done! 🎉` : `${done} of ${LESSONS.length} tricks learned` : `${LESSONS.length} tricks, and the NeetCode 150 problems that go with them`}</p></div></div>
+    <p style="margin:18px 0 0"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a></p></section>
+  <section class="panel game"><p class="kick">Warm-up game 🎲</p><h2>${site.title}</h2><p class="intro">${site.intro}</p>${site.table}<div class="gamebar"><p id="say" aria-live="polite"></p>${site.buttons}<button id="again">New game</button></div></section>
+  <section><h2>Which trick does your problem need?</h2><p style="margin:6px 0 0;color:var(--soft)">Match your problem to a clue. Solve both exercises of a trick to earn a ✓.</p>
+    ${groups.map(g => `<div class="group"><h3>${g}</h3><ul>${LESSONS.filter(L => L.group === g).map(L => `<li class="panel"><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span><small>${FACE[L.lc[3]]} LC ${L.lc[0]}. ${L.lc[1]}</small></a><p class="clue">${md(L.signal)}</p>${NC.some(c => c.under === L.id && !c.own) ? `<div class="under">${NC.filter(c => c.under === L.id && !c.own).map(c => `<a href="#${c.href}">🔥 ${c.p[0]}. ${c.p[1]}${tickOf(c)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>
+  ${site.warmup ? `<section><h2>${site.warmup}</h2><p style="margin:6px 0 0;color:var(--soft)">These are the NeetCode 150 problems for this topic. Each one has its own explanation and animation, and the tricks above build on them.</p>
+    <div class="classics">${NC.map(c => `<div class="panel"><a href="#${c.href}">${c.p[0]}. ${c.p[1]}</a>${tickOf(c)}<p>${FACE[c.p[3]]} ${md(c.tip)}</p></div>`).join('')}</div></section>` : ''}
+  <section><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div class="panel"><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section></main>`);
   site.play();
 }
 
-// ---------- a lesson ----------
+// ---------- a page with an animation: a trick, or a NeetCode 150 problem ----------
 const paint = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/("[^"]*"|'[^']*')|\b(def|class|while|for|in|if|elif|else|return|not|is|and|or|from|import|break|continue|lambda|True|False|None|self)\b|\b(\d[\d.e-]*)\b/g,
     (m, a, b) => `<span class="${a ? 'st' : b ? 'kw' : 'nu'}">${m}</span>`);
-// The first word starts with a painted letter. Screen readers get the plain word.
-const opening = s => { const m = md(s).match(/^([A-Za-z])([\p{L}’]*)(.*)$/su); return m ? `<span class="sr">${m[1]}${m[2]}</span><span aria-hidden="true"><span class="cap1">${m[1].toLowerCase()}</span>${m[2]}</span>${m[3]}` : md(s); };
+const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
+const problem = ([n, title, slug, diff, prem], name) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${name ? ` ${title}` : ''}${prem ? ' 🔒' : ''} ↗</a>`;
+// tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
+function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump }) {
+  document.title = `${title} | Leetrick`; const n = steps.length;
+  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div><p class="prob">${prob}</p>
+    <div class="panel stage"><div class="tools"><p class="fig">${fig}</p><button id="play">▶ Play</button><button id="guess" hidden></button></div><div id="view"></div><div id="mem"></div></div>
+    <div class="panel track"><div><b>Steps</b><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
+      <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
+  <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
+    <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><p id="note" aria-live="polite"></p><p class="keyidea">💡 <b>Remember:</b> ${tip}</p><div id="quiz" aria-live="polite"></div></div>
+      <div class="panel codebox"><header>The code<button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">The <u>underlined</u> line does the trick.</p></div></section>
+    <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
+    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id);
+}
+const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('');
 function lesson(L, k) {
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o }));
-  const lines = L.code.split('\n').map(l => l.split('¤')), [num, title, slug, diff, prem] = L.lc, prev = LESSONS[k - 1], next = LESSONS[k + 1];
-  const [keyLine, caption, tip, icon, aside, mark] = NOTES[L.id], fig = roman(k + 1).toUpperCase();
-  const code = ([l], i) => i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' ';
-  app.innerHTML = `${run}<nav aria-label="Lessons"><a class="home" href="#home">Contents</a>${LESSONS.map(x => `<a href="#${x.id}" title="${x.name}" aria-label="${x.name}" class="${isDone(x) ? 'ok' : ''}" ${x === L ? 'aria-current="page"' : ''}>${x.emoji}</a>`).join('')}</nav>
-  <section class="band lesson"><div class="head"><div class="mini" aria-hidden="true">${L.emoji}</div><div><p class="kick">The ${NTH[k]} trick of ${site.of}</p><h1>${L.name}</h1><p class="pen">Clue: ${md(L.signal)}</p></div></div>
-    <div class="trick"><div>${L.idea.map((p, i) => i ? `<p>${md(p)}</p>` : `<p class="first">${opening(p)}</p>`).join('').replace(/<b>(?=[^<]{1,13}<\/b>)/g, '<b class="whole">')}<p class="pen tip">☞ ${md(tip)}</p></div>
-    <div class="recipe"><h3>In short</h3><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></div></div></section>
-  <section class="band"><p class="kick">Worked example</p><h2><span class="lc">LC ${num}:</span> ${title}</h2><p class="prob">${face[diff]} ${diff}${prem ? ' 🔒 Premium' : ''}. ${md(L.problem)} <a href="${url(slug)}">Open on LeetCode</a></p>
-    <div class="lab2"><div class="stage"><p class="fig">Figure ${fig} <i>${caption}</i></p><div id="view"></div><div id="mem"></div><p id="note" aria-live="polite"></p>
-      <div class="ctl"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key">Next →</button><button id="play">▶ Play</button><button id="jump">${L.jump || site.jump || 'Next number ⏭'}</button></div>
-      <div class="scrub"><input id="scrub" type="range" min="0" max="${steps.length - 1}" value="0" aria-label="Step"><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label></div></div>
-    <div class="side"><div class="codebox"><header><p class="fig">The spell <i>in Python</i></p><button id="copy">Copy</button></header><pre tabindex="0">${lines.map((l, i) => `<div>${code(l, i)}</div>`).join('')}</pre></div>
-      <div class="trap"><h3>Watch out!</h3><p>${md(L.trap)}</p></div>
-      <div class="scribe"><span aria-hidden="true">${icon}</span><p class="pen quiet">${aside}</p></div></div></div></section>
-  <section class="band two"><div><h2>Exercises 🧠</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}</div>
-    <div><h2>Further problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}<span>${face[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></span></a></li>`).join('')}</ul>
-      <p class="pen colophon">Here ends the ${NTH[k]} trick.<br>${FAREWELLS[k % FAREWELLS.length]}</p></div></section>
-  <section class="ends">${prev ? `<a href="#${prev.id}">← ${prev.emoji} ${prev.name}</a>` : '<a href="#home">← Contents</a>'}<span class="pg">${roman(k + 1)}</span>${next ? `<a href="#${next.id}">${next.emoji} ${next.name} →</a>` : '<a href="#home">🎓 Back to all tricks</a>'}</section>`;
-
-  play(L, k, steps, lines, keyLine, mark);
+  const lines = L.code.split('\n').map(l => l.split('¤')), next = LESSONS[k + 1], [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id];
+  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc, true) + bigO(L.cost), prob: `<b>The problem:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭',
+    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p><div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl><p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p>`],
+    more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
+      <h2 style="margin-top:28px">More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul><p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
+  play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: next ? [`#${next.id}`, `Next: ${next.emoji} ${next.name}`] : ['#home', 'Back to all tricks'], done: isDone }, steps, lines, glow);
 }
-
-// ---------- a NeetCode 150 problem ----------
 function classic(c) {
-  const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), prev = pages[k - 1], next = pages[k + 1], [n, title, slug, diff, prem] = c.p, T = LESSONS.find(L => L.id === X.under);
-  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!'));
-  app.innerHTML = `${run}<nav aria-label="NeetCode 150 problems"><a class="home" href="#home">Contents</a>${pages.map(x => `<a href="#${x.href}" title="${x.p[1]}" aria-label="${x.p[1]}" class="${x.done() ? 'ok' : ''}" ${x === c ? 'aria-current="page"' : ''}>${x.X.emoji}</a>`).join('')}</nav>
-  <section class="band lesson"><div class="head"><div class="mini" aria-hidden="true">${X.emoji}</div><div><p class="kick">NeetCode 150: ${NAME.replace('&', '&amp;')}, ${k + 1} of ${pages.length}</p><h1>${title}</h1><p class="pen">${md(c.tip)}</p></div></div>
-    <div class="trick"><div><p class="ask">${face[diff]} ${diff}${prem ? ' 🔒 Premium' : ''}. ${md(X.ask)} <a href="${url(slug)}">Open LC ${n} on LeetCode</a></p>${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>
-    <div class="recipe"><h3>In short</h3><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>Which trick is next?</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a>: ${md(T.signal)}</dd></dl></div></div></section>
-  <section class="band"><h2>Step by step</h2><div class="lab2" style="margin-top:16px"><div class="stage"><p class="fig">Figure ${k + 1} <i>${X.fig ? md(X.fig) : `<code>${X.test.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`}</i></p><div id="view"></div><div id="mem"></div><p id="note" aria-live="polite"></p>
-      <div class="ctl"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key">Next →</button><button id="play">▶ Play</button><button id="jump">To the end ⏭</button></div>
-      <div class="scrub"><input id="scrub" type="range" min="0" value="0" aria-label="Step"><output id="count" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label></div></div>
-    <div class="side"><div class="codebox"><header><p class="fig">The spell <i>in Python</i></p><button id="copy">Copy</button></header><pre tabindex="0">${lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paint(l.trim())}</u>` : paint(l) || ' '}</div>`).join('')}</pre></div>
-      ${X.trap ? `<div class="trap"><h3>Watch out!</h3><p>${md(X.trap)}</p></div>` : ''}<div class="more"><p class="kick">Ready for more? The closest trick in this chapter:</p><a href="#${T.id}"><span aria-hidden="true">${T.emoji}</span><b>${T.name}</b></a>${HUB ? `<a href="${HUB}practice/"><span aria-hidden="true">🎯</span><b>Would you recognize it without the title?</b></a>` : ''}</div></div></div></section>
-  <section class="ends">${prev ? `<a href="#${prev.href}">← ${prev.X.emoji} ${prev.p[1]}</a>` : '<a href="#home">← Contents</a>'}<span class="pg">${k + 1}</span>${next ? `<a href="#${next.href}">${next.X.emoji} ${next.p[1]} →</a>` : '<a href="#home">🎓 Back to all tricks</a>'}</section>`;
-  const steps = KIT.steps(X); $('#scrub').max = steps.length - 1;
-  play({ id: c.href, nc: 1, quiz: [] }, k, steps, lines, keyLine);
+  const X = c.X, pages = NC.filter(x => !x.own), k = pages.indexOf(c), next = pages[k + 1], T = LESSONS.find(L => L.id === X.under);
+  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X);
+  page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭',
+    learn: ['💡 The idea', `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div><dl><dt>What does it cost?</dt><dd>${md(X.cost)}</dd><dt>The closest trick</dt><dd><a href="#${T.id}">${T.emoji} ${T.name}</a></dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
+    more: ['🚀 What’s next', `<h2>Go one step further</h2><p>This trick in the same chapter is the closest one to this problem. Use it when you see this clue: ${md(T.signal)}</p><a class="jumpto" href="#${T.id}"><span aria-hidden="true">${T.emoji}</span>${T.name}</a>${HUB ? `<a class="jumpto" href="${HUB}practice/"><span aria-hidden="true">🎯</span>Would you recognize it without the title?</a>` : ''}<a class="jumpto" href="${url(c.p[2])}"><span aria-hidden="true">✍️</span>Write it yourself on LeetCode</a>`] });
+  play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: next ? [`#${next.href}`, `Next: ${next.X.emoji} ${next.p[1]}`] : ['#home', 'Back to all tricks'] }, steps, lines);
 }
 
 // ---------- the player: steps, code and buttons ----------
-function play(L, k, steps, lines, keyLine, mark) {
-  let at = 0, asked = -1, tries = 0, right = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage');
-  const parts = [[$('#view'), s => s.view], [$('#mem'), (s, i) => L.nc ? '' : site.mem ? site.mem(s, i, steps) : s.mem], [$('#note'), s => md(s.note)]];
+function play(L, steps, lines, glow) {
+  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage'), view = $('#view'), mem = $('#mem'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
   steps.forEach((s, i) => { const n = steps[i + 1]; if (n && lineOf(n.tag)) (after[s.tag] ||= new Set()).add(n.tag); });
   const fork = i => { const n = steps[i + 1], o = n && lineOf(n.tag) ? [...after[steps[i].tag]] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
-  const forks = steps.filter((_, i) => fork(i)).length;
-  $('.scrub').insertAdjacentHTML('afterend', forks ? '<div class="guess"><button id="guess"></button><div id="quiz" aria-live="polite"></div></div>' : '');
-  const label = () => { const b = $('#guess'); if (b) { b.setAttribute('aria-pressed', guess); b.textContent = guess ? '🔮 Guess mode is on' : '🔮 Guess the next step'; } };
-  const score = () => tries ? ` ${right} of ${tries} so far.` : '';
+  const guessB = $('#guess'); guessB.hidden = !steps.some((_, i) => fork(i));
+  const label = () => { guessB.setAttribute('aria-pressed', guess); guessB.textContent = guess ? '🔮 Guessing: on' : '🔮 Guess mode'; };
   // Returns true if there's a question now. A second "Next" skips it.
   function quiz() {
     const o = guess && asked !== at && fork(at); if (!o) return false;
     asked = at; stop(); const n = steps[at + 1].tag, seen = new Set([n]); for (const t of o) if (seen.size < 4) seen.add(t);
     const opts = lines.map(l => l[1]).filter((t, i, a) => seen.has(t) && a.indexOf(t) === i); // in the order of the code
     $('#quiz').innerHTML = `<p><b>Which line comes next?</b> Look at the picture first.</p>${opts.map(t => `<button data-t="${t}"><code>${paint(lineOf(t))}</code></button>`).join('')}`;
-    $('#quiz').querySelectorAll('button').forEach(b => b.onclick = () => { const ok = b.dataset.t === n; tries++; if (ok) right++; show(at + 1); $('#quiz').innerHTML = `<p class="pen${ok ? '' : ' no'}">${ok ? '✓ Right!' : 'Not this time. The yellow line was next.'}${score()}</p>`; $('#fwd').focus({ preventScroll: true }); });
-    const r = $('#quiz').getBoundingClientRect(); if (r.bottom > innerHeight) $('#quiz').scrollIntoView({ block: 'nearest' });
+    $('#quiz').querySelectorAll('button').forEach(b => b.onclick = () => { const ok = b.dataset.t === n; tries++; if (ok) right++; show(at + 1); $('#quiz').innerHTML = `<p class="pen${ok ? '' : ' no'}">${ok ? '✓ Right!' : 'Not this time. The yellow line was next.'} ${right} of ${tries} so far.</p>`; $('#fwd').focus({ preventScroll: true }); });
+    const r = $('#quiz').getBoundingClientRect(); if (innerWidth < 900 && r.bottom > innerHeight - 90) $('#quiz').scrollIntoView({ block: 'end' });
     return true;
   }
   const ahead = () => { if (!quiz()) show(at + 1); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
-  function show(i) {
-    at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at]; here = { id: L.id, at }; asked = -1; if ($('#quiz')) $('#quiz').textContent = '';
-    const settle = L.nc ? null : site.keep?.($); for (const [el, html] of parts) el.innerHTML = html(s, at); settle?.(s);
-    rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
-    const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight) pre.scrollTop = on.offsetTop - pre.offsetTop - pre.clientHeight / 2;
-    $('#scrub').value = at; $('#count').textContent = `${at + 1} of ${steps.length}`;
-    $('#back').disabled = !at; $('#fwd').disabled = at === steps.length - 1; $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
-    if (at === steps.length - 1) { stop(); if (L.nc && !solved[L.id]) { solved[L.id] = 1; save(); $('nav [aria-current]').classList.add('ok'); } }
-    circle();
-  }
-  const answer = () => { const b = [...stage.querySelectorAll('.facts b,.big b')].at(-1); if (b) return [b];
-    const cells = [...stage.querySelectorAll('#view :is(.hit,.win)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
-  // The red pen: circle the answer on the last step, or whatever this lesson's note points at.
-  function circle() {
-    stage.querySelectorAll('.penloop,.say').forEach(e => e.remove());
-    const last = at === steps.length - 1, hits = mark?.at === at ? mark.on.map(n => stage.querySelectorAll(mark.in)[n]) : last ? answer() : [];
-    if (!hits.length || !hits.every(Boolean)) return;
-    const o = stage.getBoundingClientRect(), r = hits.map(e => { const g = document.createRange(); g.selectNodeContents(e); return (e.matches('.facts b,.big b') ? g : e).getBoundingClientRect(); });
-    const x = Math.min(...r.map(b => b.left)) - o.left, y = Math.min(...r.map(b => b.top)) - o.top, w = Math.max(...r.map(b => b.right)) - o.left - x, h = Math.max(...r.map(b => b.bottom)) - o.top - y;
-    if (!w || w > o.width * .8) return;
-    const px = 9, py = hits[0].matches('b') ? 4 : 7;
-    stage.insertAdjacentHTML('beforeend', loopSvg(x - px, y - py, w + 2 * px, h + 2 * py) + (mark?.at === at ? `<p class="pen say" aria-hidden="true" style="left:${x + w + 18}px;top:${y - 4}px">${mark.say}</p>` : ''));
-  }
-  // Put the note next to the underlined line if there is room, otherwise under the code.
-  function pin() {
-    pre.querySelector('.keynote')?.remove(); $('.codebox>.keynote')?.remove();
-    const box = pre.getBoundingClientRect(), end = i => { if (!rows[i]) return 1e9; const g = document.createRange(); g.selectNodeContents(rows[i]); return g.getBoundingClientRect().right - box.left + pre.scrollLeft; };
-    const long = ['this line is the whole trick', 'the trick lives right here', 'this one does all the work'][k % 3];
-    for (const say of [long, 'the trick!']) for (const [d, arrow] of [[0, '←'], [1, '↑'], [-1, '↓']]) {
-      const i = keyLine + d, n = document.createElement('span'); if (!rows[i]) continue;
-      n.className = 'pen keynote'; n.textContent = `${arrow} ${say}`; pre.append(n);
-      const left = Math.max(end(i) + 12, d ? Math.min(end(keyLine) - 60, pre.clientWidth - n.offsetWidth - 8) : 0);
-      if (left + n.offsetWidth <= pre.clientWidth - 4) { n.style.left = left + 'px'; n.style.top = rows[i].offsetTop + 'px'; return; }
-      n.remove();
-    }
-    $('.codebox').insertAdjacentHTML('beforeend', '<span class="pen keynote below">↑ the underlined line is the whole trick</span>');
-  }
-  // Reserve the tallest step's height so the buttons never move while stepping.
-  function reserve() {
-    for (const [el, html] of parts) { el.style.minHeight = ''; let h = 0; steps.forEach((s, i) => { el.innerHTML = html(s, i); h = Math.max(h, el.getBoundingClientRect().height); }); el.style.minHeight = Math.ceil(h) + 'px'; }
-  }
   const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = setInterval(ahead, 3600 / (1 + speed * .5)); };
+  function show(i, still) {
+    at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
+    const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
+    MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
+    note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
+    rows.forEach((r, j) => r.classList.toggle('on', lines[j][1] === s.tag));
+    const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
+    dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
+    $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
+    $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
+    if (at === end) { stop(); if (L.nc && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
+    for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
+    buttons();
+  }
+  // The answer: the last number card, or the green cells of the last picture.
+  const answer = () => { const b = [...stage.querySelectorAll('.facts b,.big b')].at(-1); if (b) return [b.closest('.facts') ? b.parentElement : b];
+    const cells = [...stage.querySelectorAll('#view :is(.hit,.win):not(path,circle)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
+  function buttons() {
+    const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? at < end ? 'Next step' : L.last : L.next[1];
+    f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn';
+  }
+  function open(t, quiet) {
+    if (t !== 'steps') stop(); tab = root.dataset.tab = t;
+    app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
+    if (!sized && view.offsetParent) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
+    if (innerWidth < 900 && quiet !== 2) scrollTo({ top: t === 'learn' ? 0 : $('.tabs').offsetTop - $('#bar').offsetHeight - 6, behavior: 'instant' });
+  }
+  // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
+  function size() {
+    if (!view.offsetParent) { sized = 0; return; } sized = 1;
+    const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), touch = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); if (p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1))) el.classList.add('slimptr'); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
+    view.classList.remove('slimptr'); mem.classList.remove('slimptr'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
+    mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : '';
+    view.style.flex = 'none';
+    let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
+    measure(); let z = 1;
+    if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
+    view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
+  }
   const go = i => { stop(); show(i); };
-  $('#back').onclick = () => go(at - 1); $('#fwd').onclick = () => { stop(); ahead(); }; label();
-  if (forks) $('#guess').onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
-  $('#jump').onclick = () => go(steps.findIndex((x, j) => j > at && (x.g || x.win)));
-  $('#play').onclick = () => { if (timer) return stop(); if (at === steps.length - 1) show(0); start(); };
+  $('#back').onclick = () => { if (tab === 'more') return open('steps'); if (!at) return open('learn'); go(at - 1); };
+  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return void (location.hash = L.next[0]); stop(); at === end ? open('more') : ahead(); }; label();
+  guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
+  $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
+  $('#play').onclick = () => { if (timer) return stop(); if (tab !== 'steps') open('steps', 1); if (at === end) show(0); start(); };
   $('#speed').oninput = e => { speed = +e.target.value; if (timer) start(); };
-  $('#scrub').oninput = e => go(+e.target.value);
+  $('#scrub').oninput = e => { if (tab !== 'steps') open('steps', 1); go(+e.target.value); };
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
-  keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { stop(); ahead(); } if (e.key === 'ArrowLeft') go(at - 1); };
+  $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.tab); };
+  $('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.stopPropagation(); const all = [...e.currentTarget.children], b = all[(all.indexOf(document.activeElement) + d + 3) % 3]; open(b.dataset.tab); b.focus(); };
+  keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { if (tab === 'learn') open('steps'); else if (tab === 'steps') { stop(); ahead(); } } if (e.key === 'ArrowLeft') $('#back').disabled || $('#back').click(); };
   app.querySelectorAll('.q').forEach(box => {
     const i = +box.dataset.q, q = L.quiz[i], bs = [...box.querySelectorAll('button')], why = box.querySelector('.why');
     const win = () => { bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', j === q[2]); }); why.innerHTML = '✓ ' + md(q[3]); };
     if (solved[L.id + i]) win();
     bs.forEach((b, j) => b.onclick = () => {
-      if (j === q[2]) { solved[L.id + i] = 1; save(); win(); if (isDone(L)) $('nav [aria-current]').classList.add('ok'); }
+      if (j === q[2]) { solved[L.id + i] = 1; save(); win(); if (L.done(L)) ticked(); }
       else { b.classList.add('w'); b.disabled = true; why.textContent = 'Not quite. Have another go. 🤔'; }
     });
   });
-  reserve(); show(resume?.id === L.id ? resume.at : 0); resume = null; pin(); sizer = () => { reserve(); show(at); pin(); };
-  document.fonts?.ready.then(() => { if (pre.isConnected) sizer(); });
-  const cur = $('nav [aria-current]'); $('nav').scrollLeft = cur.offsetLeft - innerWidth / 2;
+  if (resume?.id === L.id) at = resume.at; const first = resume?.id === L.id && resume.tab || 'learn'; resume = null;
+  open(first, 2); if (!sized) show(at, true); sizer = size; document.fonts?.ready.then(() => { if (pre.isConnected) size(); });
 }
-let width = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; sizer?.(); } });
+let width = innerWidth, height = innerHeight, wait;
+addEventListener('resize', () => { if (innerWidth === width && (innerWidth < 900 || innerHeight === height)) return; width = innerWidth; height = innerHeight; clearTimeout(wait); wait = setTimeout(() => sizer?.(), 60); });
 addEventListener('keydown', e => keys?.(e));
 function route() {
-  clearInterval(timer); timer = keys = sizer = here = null;
+  clearInterval(timer); timer = keys = sizer = here = null; solved = stored(KEY);
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
   k >= 0 ? lesson(LESSONS[k], k) : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', route); wire(HUB);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ game: site.game(), speed, here }));
