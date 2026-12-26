@@ -75,11 +75,11 @@ take: Take the smallest original
 pair: Take its double, too
 done: Everyone found a partner
 #own-order
-init: Compare neighbors our own way
-cmp ~ already does: The order is right
-cmp: The order is wrong
-swap: Swap them
-done: Nobody wants to swap
+init: Tell Python who goes first
+cmp ~ Yes: It goes further to the front
+cmp: The order is right
+put: Put it in its place
+done: Everyone is in order
 #difference
 init: Write down only the changes
 on: Write + at the start

@@ -551,7 +551,7 @@ class Solution:
   code: `def lengthOfLIS(nums):
     tails = []¤init
     for x in nums:¤next
-        lo, hi = 0, len(tails)¤range
+        lo, hi = 0, len(tails)¤next
         while lo < hi:
             mid = (lo + hi) // 2¤mid
             if tails[mid] >= x:

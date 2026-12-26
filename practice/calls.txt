@@ -1,0 +1,482 @@
+# The call of each trick's animation: practice/steps.py really runs it and compares.
+# L([…]) makes a linked list and T([…]) a tree. do(object, [method, arguments…], …) collects what the methods return. The other helpers are in steps.py.
+# After a second | come notes about single steps, counted from 0:
+#   quiet 0 11      steps 0 and 11 only explain something, so no line lights up
+#   3 at 8          step 3 is about line 8, which runs before the next step
+#   4 if 5 6        step 4 is about the whole block, lines 5 and 6
+#   4 never 6       step 4 is about a line that would run with another example
+#   split grow      each round of the loop with the tag “grow” is a step of its own
+#   fine Best       “Best” in the picture isn’t the variable best (nothing behind it: the same for all names)
+
+## advanced-graphs
+it-only-gets-worse | maxProbability(4, [[0,1],[0,2],[1,2],[1,3],[2,3]], [.9,.7,.8,.5,.9], 0, 3)
+count-the-ways-too | countPaths(5, [[0,1,1],[0,2,3],[1,2,1],[1,3,3],[2,3,2],[2,4,4],[3,4,2]])
+let-the-second-one-in | secondMinimum(5, [[1,2],[1,3],[1,4],[3,4],[4,5]], 3, 5)
+step-back-and-forth | minimumTime([[0,1,3],[5,1,6],[3,2,5]])
+cheap-or-fast | minCost(20, [[0,1,10],[1,2,10],[0,3,2],[3,2,3],[2,4,10]], [1,1,2,6,3])
+how-far-from-each-side | reachableNodes([[0,1,10],[0,2,1],[1,2,2]], 6, 3)
+is-this-road-on-the-way | findAnswer(5, [[0,1,1],[0,2,3],[1,2,2],[1,3,5],[2,3,1],[2,4,4],[3,4,2]])
+they-meet-somewhere | minimumWeight(5, [[0,2,2],[1,2,3],[2,4,3],[0,4,4],[1,3,1],[3,4,5]], 0, 1, 4)
+the-alphabet-is-a-map | minimumCost('abad', 'cdad', ['a','b','a','c','a'], ['b','c','c','d','d'], [2,2,7,1,9])
+what-does-a-new-road-change | do(Graph(4, [[0,2,5],[0,1,2],[1,2,1],[3,0,3]]), ['shortestPath',3,2], ['shortestPath',0,3], ['addEdge',[1,3,4]], ['shortestPath',0,3])
+the-well-is-a-house-too | minCostToSupplyWater(4, [4,1,6,3], [[1,2,2],[2,3,3],[3,4,4],[1,4,6]])
+with-you-and-without-you | findCriticalAndPseudoCriticalEdges(4, [[0,1,1],[1,2,2],[0,2,2],[2,3,3],[1,3,5]])
+shared-roads-first | maxNumEdgesToRemove(4, [[1,1,2],[3,1,2],[3,2,3],[3,1,3],[1,3,4],[2,1,4],[2,2,4]]) | 4 if 15 16
+sort-the-questions-too | distanceLimitedPathsExist(5, [[0,1,2],[1,2,4],[0,2,8],[2,3,6],[3,4,3]], [[1,4,7],[0,2,4],[0,2,5]])
+the-largest-comes-last | numberOfGoodPaths([3,1,3,2,2,3], [[0,1],[1,2],[1,3],[3,4],[3,5]])
+primes-are-meeting-places | canTraverseAllPairs([6, 35, 10, 33])
+is-there-another-way-back | criticalConnections(6, [[0,1],[1,2],[2,0],[1,3],[3,4],[4,5],[5,3]])
+two-are-always-enough | minDays([[0,0,0,0,0],[0,1,1,1,0],[0,1,1,1,0],[0,0,0,0,0]])
+stuck-means-the-end | validArrangement([[1,2],[2,3],[3,1],[2,5],[5,2],[1,4]])
+the-overlap-is-the-node | crackSafe(3, 2)
+only-the-odd-ones-matter | isPossible(5, [[1,2],[3,4],[1,3],[1,5],[3,5]])
+begin-in-the-middle | maximumScore([5,2,9,8,4], [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4]])
+
+## arrays-hashing
+prefix-map | subarraySum([1, -1, 3, 1, 2, -3], 3)
+first-sighting | findMaxLength([0, 1, 1, 1, 1, 0, 0])
+remainders | subarraysDivByK([4, 5, 0, -2, -3, 1], 5)
+switches | findTheLongestSubstring('icecream') | fine i
+same-key | maxEqualRowsAfterFlips([[0,1,1,0],[1,0,0,1],[0,0,1,1],[0,1,1,0],[1,1,0,0]])
+rearrange | countNicePairs([13, 10, 35, 24, 76])
+meet-in-middle | fourSumCount([1, 2], [-2, -1], [-1, 1], [1, 2])
+buckets | containsNearbyAlmostDuplicate([8,20,3,15,27,17], 3, 3)
+rolling-hash | findRepeatedDnaSequences('GACGACGT', 3)
+loop | fractionToDecimal(7, 22)
+stock | findOriginalArray([2, 6, 1, 4, 2, 3])
+own-order | largestNumber([3, 30, 34, 5, 9])
+difference | corpFlightBookings([[1, 2, 10], [2, 3, 20], [2, 5, 25]], 5)
+rectangles | do(NumMatrix([[3,0,1,4],[5,6,3,2],[1,2,0,1],[4,1,0,1]]), ['sumRegion',1,1,2,2])[0]
+ring | maxSubarraySumCircular([4, -1, -6, 2, -3, 5])
+shares | uniqueLetterString('LEETCODE')
+both-ends | maxChunksToSorted([2, 1, 3, 6, 4, 5, 7])
+seats | firstMissingPositive([4, 1, 7, -2, 3, 2, 1]) | fine seat
+voting | majorityElement([1, 1, 2, 1, 3, 2, 3, 4])
+three-zones | after(sortColors, [1,2,0,1,2,0,1,0])
+next-order | after(nextPermutation, [2,3,6,5,4,1])
+two-in-one | after(gameOfLife, [[0,1,0],[0,1,0],[0,1,0]])
+swap-delete | it(RandomizedSet(), ['insert',10], ['insert',20], ['insert',30], ['insert',40], ['insert',20], ['remove',20], ['remove',20], ['insert',50], ['remove',50], ['getRandom'])
+piles | do(FreqStack(), ['push',5], ['push',7], ['push',5], ['push',7], ['push',4], ['push',5], ['pop'], ['pop'], ['pop'], ['pop'])
+
+## backtracking
+leave-no-trace | getMaximumGold([[0, 6, 0], [5, 8, 7], [0, 9, 0]])
+twins-stand-in-line | permuteUnique([1, 1, 2])
+a-list-per-floor | findSubsequences([4, 7, 6, 7])
+pick-a-kind | numTilePossibilities('AAB')
+know-the-damage | removeInvalidParentheses('()())()')
+can-it-still-work | combinationSum3(3, 22)
+one-empty-bucket | canPartitionKSubsets([6, 4, 4, 4, 2, 1], 3)
+big-ones-first | makesquare([1, 1, 2, 3, 3, 4, 5, 5])
+beat-the-best | distributeCookies([8, 7, 6, 5, 4], 2)
+tightest-spot-first | after(solveSudoku, [list(x) for x in '534678912 672195348 198342567 ..9.6142. ..6.53791 .13924856 961537284 ..7419635 345286179'.split()])
+fill-the-first-hole | tilingRectangle(5, 6)
+first-hit-wins | constructDistancedSequence(5)
+two-decide-everything | splitIntoFibonacci('1121315') | 3 at 8; 6 at 8; 8 at 8
+skip-whole-branches | getPermutation(4, 9)
+carry-the-last-term | addOperators('232', 8) | fine
+three-rows-of-lamps | totalNQueens(4) | fine
+a-word-is-a-number | maxLength(['see','cha','r','act','ers'])
+every-step-counts | uniquePathsIII([[0,1,-1],[0,2,0],[0,0,0]])
+same-leftovers | shoppingOffers([3,4], [[1,1,6],[2,0,4]], [3,2]) | 10 if 1
+make-them-lose | canIWin(4, 7)
+remember-the-endings | wordBreak('catsanddog', ['cat','cats','and','sand','dog'])
+meet-in-the-middle | minAbsDifference([7, -9, 15, -2], -5)
+
+## binary-search
+first-true | searchRange([5, 7, 7, 8, 8, 8, 10], 8)
+minimize-max | splitArray([7, 2, 5, 10, 8], 2)
+maximize-min | maxDistance([1, 2, 4, 8, 9], 3)
+kth-count | kthSmallest([[1,5,9],[10,11,13],[12,13,15]], 8)
+slope | findPeakElement([1, 3, 5, 4, 2, 6, 8, 7])
+parity | singleNonDuplicate([1, 1, 2, 3, 3, 4, 4, 8, 8])
+duplicates | findMin([2, 2, 2, 0, 1, 2])
+window | findClosestElements([1, 3, 4, 7, 8, 9, 12, 15], 3, 8)
+partition | findMedianSortedArrays([1, 3, 8, 9, 15], [7, 11, 18, 19, 21, 25])
+prefix | dice('randint', [12]) or do(Solution([3,1,4,2,5,1,3]), ['pickIndex'])[0]
+patience | lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])
+dp-lookup | jobScheduling([1,2,4,6,3], [3,5,6,9,10], [20,20,70,60,100])
+graph-check | swimInWater([[0,2,7,10],[1,13,3,11],[9,4,12,14],[15,5,6,8]])
+real-numbers | kthSmallestPrimeFraction([1, 2, 3, 5, 7], 5)
+guess-average | findMaxAverage([1, 12, -5, -6, 50, 3], 4)
+
+## bits
+split-them-by-one-bit | singleNumber([1,2,1,3,2,5]) | quiet 0
+count-to-three | singleNumber([6, 5, 6, 6])
+equal-means-zero | countTriplets([2, 3, 1, 6, 7])
+take-it-out-of-the-brackets | getXORSum([1,6], [5,3]) | quiet 0
+keep-only-whats-new | maxXorSubsequences([5, 6, 3, 2])
+one-column-at-a-time | totalHammingDistance([4, 14, 2, 3])
+only-the-common-front | rangeBitwiseAnd(18, 23)
+when-was-it-last-here | smallestSubarrays([1, 0, 2, 1, 3])
+they-only-ever-grow | subarrayBitwiseORs([4, 1, 2, 1])
+dare-the-highest-bit-first | minOrAfterOperations([3, 5, 3, 2, 7], 2)
+pour-it-into-the-gaps | minEnd(6, 9)
+double-and-double-again | divide(43, 3)
+jump-over-the-ones | minOperations(55)
+guess-how-many-steps | makeTheIntegerZero(3, -2)
+change-from-the-smallest-coin | minOperations([1, 32, 1, 2], 12)
+the-columns-have-a-rhythm | findMaximumNumber(9, 1)
+all-numbers-in-a-line | minimumOneBitOperations(6)
+every-subset-in-turn | findNumOfValidWords(['abba','dabb','bbbb','addd','cabb'], ['bad'])
+pass-it-on-bit-by-bit | countTriplets([2, 1, 3])
+let-the-hats-choose | numberWays([[1,2],[1,2,3],[3]]) | fine Hat
+turn-the-meaning-around | do(Bitset(5), ['fix',3], ['fix',1], ['flip'], ['unfix',0], ['fix',4], ['flip'], ['count'], ['toString'])
+what-and-and-or-share | countExcellentPairs([1, 2, 3, 1], 3)
+
+## dp-1
+turn-it-into-houses | deleteAndEarn([2, 2, 3, 3, 3, 4, 6]) | fine Points
+one-joker | maximumSum([3, -4, 5, -6, 7])
+hold-or-not | maxProfit([1, 3, 2, 8, 4, 9], 2)
+swapped-or-not | minSwap([1, 3, 5, 4, 9], [1, 2, 3, 7, 8])
+only-the-remainder | maxSumDivThree([3, 6, 5, 1, 8])
+start-at-the-end | mostPoints([[2,1],[5,3],[4,1],[6,2],[3,1],[4,0]]) | fine Points
+days-not-tickets | mincostTickets([1, 3, 4, 5, 6, 10], [2, 7, 15])
+the-last-piece | maxSumAfterPartitioning([1, 6, 4, 8, 3], 3)
+lowest-first | maxJumps([6, 3, 5, 8, 2, 7, 4], 2)
+only-the-lead | stoneGameIII([2, 4, -3, 5])
+order-or-no-order | combinationSum4([1, 2, 3], 4)
+subtract-the-last-time | distinctSubseqII('abab')
+the-ragged-edge | numTilings(4)
+best-and-how-many | findNumberOfLIS([1, 4, 3, 5, 2, 6])
+what-does-the-new-one-add | appealSum('abba')
+a-running-count | canReach('01001010', 2, 3)
+ask-the-dictionary | longestSubsequence([7, 1, 5, 8, 3, 5, 1], -2)
+shift-the-whole-row | lastStoneWeightII([2, 1, 6])
+jump-in-powers-of-two | countVowelPermutation(6)
+leave-a-trail | largestDivisibleSubset([8, 3, 2, 9, 1, 4])
+grow-from-the-middle | minCut('abacca')
+digit-by-digit | atMostNGivenDigitSet(['1','3','5'], 352) | quiet 0; 8 if 7
+
+## dp-2
+walk-back-through-the-table | shortestCommonSupersequence('bac', 'abcd')
+the-star-stays | isMatch('adceb', 'a*?b')
+at-least-one-pair | maxDotProduct([2, -2, 5], [3, 0, -6])
+count-the-columns-first | numWays(['acca', 'bbbb', 'caca'], 'aba')
+ask-from-the-end | calculateMinimumHP([[-2,-3,3],[-5,-10,1],[10,30,-5]])
+two-walk-at-once | cherryPickup([[0,1,-1],[1,0,-1],[1,1,1]])
+the-best-and-the-runner-up | minFallingPathSum([[1,5,4],[2,9,3],[4,1,6]])
+lose-one-per-step | maxPoints([[6,1,1,4],[1,2,7,1],[1,1,1,5]])
+the-smallest-of-three | countSquares([[0,1,1,1],[1,1,1,1],[0,1,1,1]])
+short-pieces-first | minInsertions('mbadm')
+who-is-the-third | minScoreTriangulation([3, 1, 4, 2, 5])
+share-the-first-stroke | strangePrinter('abcba')
+wait-for-your-friends | removeBoxes([3, 2, 2, 3, 1, 3])
+expect-the-worst | getMoneyAmount(5)
+make-a-price-list-first | minDistance([1, 4, 8, 10, 20], 3)
+enough-is-enough | profitableSchemes(5, 3, [2, 2, 3], [2, 3, 1])
+only-the-difference | tallestBillboard([1, 2, 3, 4])
+turn-the-question-around | superEggDrop(3, 14)
+a-window-in-the-row-above | kInversePairs(4, 3)
+only-the-rank-counts | numPermsDISequence('DID')
+which-ones-and-whos-last | shortestSuperstring(['tomb', 'cat', 'atom'])
+a-column-is-one-state | colorTheGrid(3, 3)
+
+## graphs
+name-the-islands | largestIsland([[1, 1, 0], [1, 0, 0], [0, 1, 0]]) | 8 if 25 26 27
+zoom-in | regionsBySlashes(['/\\', '\\/'])
+grow-until-you-touch | shortestBridge([[1,1,0,0],[1,0,0,0],[0,0,0,1],[0,0,1,1]])
+the-place-isnt-enough | shortestPath([[0,1,0,1,0,0],[0,0,0,1,1,0]], 1)
+keys-in-your-pocket | shortestPathAllKeys(['bA@.a'])
+free-rides-first | minCost([[1,2,3],[4,1,2]])
+dig-from-both-sides | openLock(['0110','0101'], '0111')
+the-bus-is-a-node | numBusesToDestination([[1,2,4],[4,5,6],[2,5]], 1, 6)
+use-the-shortcut-once | minJumps([5, 2, 2, 8, 2, 5, 4, 8])
+walk-the-arrows-backward | eventualSafeNodes([[1, 2], [2, 3], [5], [0], [5], []])
+the-last-one-decides | minimumTime(4, [[1,3],[2,3],[2,4],[3,4]], [3,2,4,1])
+sort-the-boxes-too | sortItems(5, 2, [0,1,0,1,-1], [[],[],[4],[0,1],[]]) | quiet 0
+what-lies-on-top | isPrintable([[1,1,2,2],[1,3,3,2],[4,3,3,2],[4,4,1,1]])
+leave-a-timestamp | longestCycle([1, 2, 3, 1, 5, 4, 2])
+the-round-table | maximumInvitations([1, 0, 0, 2, 1, 6, 7, 5])
+carry-the-ratio | calcEquation([['a','b'],['c','d'],['b','d']], [2.0,4.0,3.0], [['a','d'],['a','c'],['a','x']])
+rows-meet-columns | removeStones([[0,0],[0,2],[1,1],[2,0],[2,2]])
+rewind-time | hitBricks([[1,0,0],[1,1,0],[0,1,1]], [[1,1],[0,0]])
+forget-the-meeting | findAllPeople(6, [[3,4,1],[1,2,2],[2,3,2],[4,5,3]], 1)
+count-the-rings | minSwapsCouples([0, 3, 2, 5, 4, 1, 6, 7])
+the-opposite-side | possibleBipartition(4, [[1,2],[3,4],[2,4],[2,3]])
+two-suspects | findRedundantDirectedConnection([[2,1],[3,1],[4,2],[1,4]])
+
+## greedy
+swap-two-neighbors | minimumEffort([[1, 3], [5, 6], [2, 7], [3, 4]]) | quiet 0 1
+sort-by-the-difference | twoCitySchedCost([[7, 3], [3, 8], [5, 6], [4, 7]]) | quiet 0
+tallest-first | reconstructQueue([[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]])
+only-the-cuts-count | putMarbles([1, 3, 5, 1, 4], 3) | quiet 0 1
+try-every-border | smallestRangeII([6, 1, 9, 3], 2)
+as-long-as-it-helps | maxSatisfaction([-1, -8, 0, 5, -9])
+only-the-climbs | minNumberOperations([2, 3, 1, 4, 4, 2])
+only-the-largest-matters | numberOfWeeks([2, 5, 1])
+what-must-pass-through | findMinMoves([0, 0, 8, 0, 2])
+collect-them-all | shortestSequence([4, 2, 1, 2, 3, 3, 2, 4, 1], 4)
+the-middle-wins | minMoves([1, 0, 1, 0, 0, 1, 1, 0, 1], 3)
+once-from-each-side | candy([2, 4, 3, 2, 5, 1])
+go-backward | brokenCalc(3, 13) | fine Steps
+as-equal-as-possible | minimumReplacement([5, 12, 9, 4])
+the-first-one-decides | minOperations([0, 1, 1, 1, 0, 0])
+close-the-first-gap | minPatches([1, 2, 9, 10], 30)
+extend-before-you-start | isPossible([1, 2, 3, 4, 4, 5, 6])
+the-next-free-place | minIncrementForUnique([3, 2, 1, 2, 1, 7])
+fill-it-up | restoreMatrix([5, 7, 10], [8, 6, 8])
+one-big-beats-all-small | matrixScore([[0,0,1,1],[1,0,1,0],[1,1,0,0]]) | quiet 0
+swap-with-the-last-one | maximumSwap(98638)
+remove-as-little-as-possible | largestMultipleOfThree([8, 6, 7, 1, 0])
+
+## heap
+let-it-sink | sortArray([3, 9, 2, 7, 5, 8])
+worst-on-top | topKFrequent('fig pea fig yam pea oat yam fig'.split(), 2)
+ignore-the-ghosts | do(FoodRatings(['ramen','sushi','udon'], ['Japanese']*3, [8,9,5]), ['changeRating','sushi',4], ['highestRated','Japanese'], ['changeRating','ramen',3], ['highestRated','Japanese'], ['changeRating','sushi',7], ['highestRated','Japanese'])
+move-the-border | do(SORTracker(), ['add','Bath',2], ['add','Cairo',3], ['get'], ['add','Delhi',2], ['get'], ['add','Essen',3], ['get'], ['get']) | quiet 11; 10 if 16 17 18
+locked-and-ready | findMaximizedCapital(3, 0, [1,2,3,4,9], [0,1,1,3,9])
+free-and-busy | mostBooked(2, [[0, 3], [1, 8], [4, 6], [5, 7], [6, 9]])
+sweep-from-both-sides | minimumDifference([7, 9, 5, 8, 1, 3])
+pay-when-you-must | minRefuelStops(100, 30, [[10,20],[20,50],[60,30],[70,10]])
+swap-out-the-worst | scheduleCourse([[3,3],[5,9],[4,10],[2,11],[6,12]])
+best-tool-for-the-worst | furthestBuilding([4, 2, 5, 3, 9, 11, 16], 5, 1)
+fix-the-weakest | maxScore([1, 3, 3, 2], [2, 1, 3, 4], 3)
+biggest-gain-next | maxAverageRatio([[1,2],[3,5],[2,6]], 3)
+most-urgent-first | maxEvents([[1, 4], [1, 1], [2, 2], [2, 2], [2, 3]])
+invite-the-neighbors | kSmallestPairs([1, 4, 6], [2, 3, 8], 5)
+one-from-each | smallestRange([[4,10,15],[1,9,12],[5,13,18]])
+add-or-swap | kSum([3, -1, 5], 5)
+lowest-wall-first | trapRainWater([[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]])
+bench-the-last-one | reorganizeString('aaabbc') | fine
+glue-the-smallest | connectSticks([2, 4, 3, 1, 6])
+one-way-only | minimumDeviation([4, 1, 5, 20, 3])
+play-it-backward | isPossible([17, 3, 5])
+draw-the-skyline | getSkyline([[1,6,3],[2,4,5],[5,8,4]])
+
+## intervals
+the-tie-decides | removeCoveredIntervals([[1, 4], [3, 6], [2, 8], [1, 6], [7, 9]])
+two-nails | intersectionSizeTwo([[1, 3], [3, 7], [8, 9], [2, 5]])
+cover-the-line | videoStitching([[0,2],[4,6],[8,10],[1,9],[1,5],[5,9]], 10)
+grow-until-it-closes | maxNumOfSubstrings('adefaddaccc')
+everything-is-an-interval | numberOfGoodPartitions([1, 2, 1, 3, 4, 3, 5])
+the-furthest-end | countDays(10, [[8, 9], [2, 6], [3, 4]])
+three-are-enough | maxFreeTime(10, [0,3,7,9], [1,4,8,10])
+the-best-one-thats-over | maxTwoEvents([[1,3,4],[2,5,6],[4,6,3],[5,9,8],[6,8,5]])
+start-at-an-edge | maximumWhiteTiles([[1,2],[5,6],[8,11],[14,14]], 6)
+plus-one-minus-one | do(MyCalendarThree(), *[['book',a,b] for a,b in [[2,4],[10,12],[2,8],[1,3],[1,2],[5,11]]]) | 12 if 8 9 10 11
+cut-at-every-edge | splitPainting([[1,4,1],[1,4,6],[4,8,2],[4,8,5],[9,11,3]])
+begun-minus-ended | fullBloomFlowers([[1,6],[3,7],[9,12],[4,13]], [2,3,7,11])
+ask-each-target | minMoves([1, 2, 4, 3], 4)
+around-the-corner | bestRotation([2, 3, 1, 4, 0])
+only-when-you-need-it | minZeroArray([2, 3, 1, 3], [[0,1,1],[1,3,2],[0,2,1],[2,3,1],[0,0,1]])
+keep-the-overlaps | do(MyCalendarTwo(), *[['book',a,b] for a,b in [[2,5],[8,10],[4,9],[3,6],[9,12],[5,8]]])
+one-list-of-edges | do(RangeModule(), ['addRange',2,7], ['addRange',9,12], ['queryRange',3,6], ['addRange',5,10], ['removeRange',4,6], ['queryRange',5,8])
+only-the-ends-know | do(SummaryRanges(), *[['addNum',x] for x in [1,3,7,2,6,2]], ['getIntervals'])[-1]
+jump-over-the-paint | amountPainted([[1, 4], [5, 7], [2, 8], [3, 9]])
+look-from-one-side | checkValidCuts(5, [[0,0,2,2],[2,1,4,2],[0,2,3,3],[4,2,5,3],[0,3,4,5]])
+sweep-the-plane | rectangleArea([[0,0,3,2],[1,1,4,4],[2,3,6,5]])
+corners-cancel | isRectangleCover([[1,1,3,3],[3,1,4,2],[3,2,4,4],[1,3,2,4],[2,3,3,4]])
+
+## linked-list
+dummy-in-front | deleteDuplicates(L([1, 1, 2, 3, 3, 4]))
+pull-to-the-front | reverseBetween(L([1,2,3,4,5]), 2, 4)
+count-then-flip | reverseEvenLengthGroups(L([1,2,3,4,5,6,7,8]))
+two-ropes | partition(L([1,4,3,2,5,2]), 3) | fine a b
+close-the-ring | rotateRight(L([1,2,3,4,5]), 12)
+become-your-neighbor | (h := L([4,5,1,9]), deleteNode(h.next))[0] | quiet 0
+stop-one-early | deleteMiddle(L([1, 3, 4, 7, 1, 2])) | fine slow fast
+keep-the-distance | swapNodes(L([1,2,3,4,5,6]), 2)
+fair-pieces | [judge.from_list(x) for x in splitListToParts(L([1,2,3,4,5,6,7]), 3)]
+cut-and-merge | sortList(L([4, 2, 6, 1, 5, 3]))
+list-sets-the-pace | sortedListToBST(L([1, 2, 4, 6, 7, 9])) | fine size
+build-from-the-back | addTwoNumbers(L([9,2,4,3]), L([8,6,4]))
+peek-ahead | doubleIt(L([6, 2, 9, 4, 7]))
+reverse-solve-reverse | removeNodes(L([5, 2, 13, 3, 8]))
+same-total | removeZeroSumSublists(L([5, 2, -3, 1, 4]))
+count-the-endings | numComponents(L([4,0,2,5,1,3]), [0,3,4,5])
+weave-the-copies | arrows(copyRandomList(woven([7,3,9],[2,0,1]))) | quiet 0
+pick-one-fairly | dice('randrange', [0,1,0,2,3]) or do(Solution(L([10,20,30,40,50])), ['getRandom'])[0]
+unfold-the-branches | judge.from_list(flatten(branches()))
+list-without-nodes | minimumPairRemoval([4, 5, 2, 3, 1])
+list-for-every-count | ['found' if x > 0 else str(x) for x in do(LFUCache(3), ['put','A',1], ['put','B',1], ['put','C',1], ['get','A'], ['get','B'], ['put','D',1], ['get','C'], ['get','D'], ['put','E',1])] | fine C
+express-lanes | lanes(Skiplist, Node)
+
+## math
+a-direction-without-fractions | maxPoints([[3,2],[1,1],[5,3],[4,1],[2,3],[1,4]])
+walk-to-the-nearest-point | checkOverlap(2, 1, 5, 2, 1, 6, 4) | quiet 0
+always-turn-left | outerTrees([[1,1],[2,0],[2,2],[2,4],[3,3],[4,2]])
+the-diagonals-know | minAreaFreeRect([[1,0],[4,1],[0,3],[3,4],[4,4]]) | quiet 0
+turn-the-map | minimumDistance([[3,10],[5,15],[10,2],[4,4]]) | quiet 0; 1 if 1 2
+unfold-the-mirrors | mirrorReflection(3, 2) | quiet 0; fine Wide High
+cross-out-from-the-square | countPrimes(30)
+ask-the-multiples | countDifferentSubsequenceGCDs([6, 4, 3])
+only-the-gcd-with-k | countPairs([4, 9, 5, 12, 2], 6)
+what-the-gcd-can-build | isGoodArray([6, 10, 15])
+count-the-fives | preimageSizeFZF(5) | 0 if 2 3 4 5 6; 1 if 2 3 4 5 6; 2 if 2 3 4 5 6; 3 if 2 3 4 5 6; 4 if 2 3 4 5 6; 5 if 2 3 4 5 6; 6 if 2 3 4 5 6
+there-is-only-one-way-back | reachingPoints(2, 3, 45, 19) | quiet 0
+who-has-no-partner | bulbSwitch(12)
+skip-whole-blocks | findNthDigit(254)
+peel-off-the-exponent | superPow(2, [1,3,5])
+divide-by-multiplying | countAnagrams('too hot')
+bars-between-the-balls | waysToFillArray([[3,12]])
+only-five-candidates | nearestPalindromic('1283')
+give-everybody-a-new-number | findTheWinner(5, 2)
+throw-it-away-and-roll-again | dice('rand7', [6,7,3,5]) or rand10() | quiet 0
+how-many-stories-can-they-tell | poorPigs(9, 15, 30)
+too-far-then-turn | reachNumber(5) | fine Place
+
+## sliding-window
+one-in-one-out | maximumSubarraySum([1, 5, 2, 2, 9, 4, 3], 3)
+whats-left | maxScore([9, 2, 7, 1, 3, 8, 4], 3)
+around-the-corner | minSwaps([1, 1, 0, 0, 0, 1, 0, 1])
+word-by-word | findSubstring('abcdcdabef', ['ab', 'cd'])
+rolling-code | hasAllCodes('00001011100', 3)
+two-baskets | totalFruit([1, 2, 1, 3, 3, 1, 3, 2])
+never-shrink | longestOnes([1, 1, 0, 0, 1, 1, 0, 1, 1], 1)
+look-outside | balancedString('WWEQRQQW')
+sort-then-slide | maxFrequency([9, 1, 6, 4, 5], 4)
+light-switches | longestNiceSubarray([5, 2, 8, 3, 16, 4]) | fine used
+fix-the-kinds | longestSubstring('cabab', 2)
+count-by-end | numSubarrayProductLessThanK([2, 5, 3, 4, 1], 30)
+count-by-start | numberOfSubstrings('aabcba')
+exactly-k | subarraysWithKDistinct([1, 2, 1, 3, 1], 2)
+last-seen | countSubarrays([3, 1, 5, 2, 7, 5, 1], 1, 5)
+two-queues | longestSubarray([4, 2, 5, 9, 7, 6], 4)
+negatives | shortestSubarray([2, -1, 4, -3, 5, 2], 6)
+feed-a-dp | maxResult([3, -2, -5, 4, -1, -6, 2], 2)
+sorted-window | medianSlidingWindow([5, 2, 8, 1, 9, 4], 3)
+two-windows | minSumOfLengths([1, 2, 1, 1, 5, 1, 3, 1], 4)
+
+## stack
+store-positions | minRemoveToMakeValid('(a))b(c')
+wall-at-the-bottom | longestValidParentheses('())(()())')
+two-counters | checkValidString('(*))(*')
+save-your-place | decodeString('2[a3[b]]c') | fine Text
+wait-with-the-plus | calculate('14-5/2*3+1')
+who-is-running | exclusiveTime(3, ['0:start:0','1:start:2','1:end:4','2:start:5','2:end:5','0:end:7'])
+count-the-run | removeDuplicates('abbcccbd', 3)
+let-them-fight | asteroidCollision([4, 7, -5, -7, -6, 3])
+just-play-it | validateStackSequences([1, 2, 3, 4, 5], [2, 4, 3, 1, 5])
+throw-out-the-bigger | removeKdigits('5283417', 3)
+only-if-it-returns | removeDuplicateLetters('bcabdbc')
+go-around-twice | nextGreaterElements([3, 1, 2, 5, 4])
+swallow-the-smaller | do(StockSpanner(), *[['next',x] for x in [7,3,4,2,6,8]])
+last-one-thrown-out | find132pattern([2, 7, 4, 5, 6])
+count-the-kingdom | sumSubarrayMins([2, 4, 3, 1])
+widest-pair | maxWidthRamp([5, 2, 1, 8, 6, 3, 4])
+row-by-row | maximalRectangle([list(x) for x in ['1011','1111','0111']])
+jump-to-the-smaller | maximumSumOfHeights([4, 2, 5, 3, 3])
+stack-of-stacks | do(FreqStack(), *[['push',x] for x in [4,8,4,8,4,1]], *[['pop']]*4)
+pour-it-over | do(MyQueue(), ['push',1], ['push',2], ['push',3], ['pop'], ['push',4], ['pop'], ['pop'], ['pop'])
+leave-a-note | do(CustomStack(5), ['push',1], ['push',2], ['push',3], ['increment',2,10], ['pop'], ['push',4], ['increment',5,100], ['pop'], ['pop'], ['pop'])
+
+## trees
+return-two-answers | rob(T([3,4,5,1,3,None,1]))
+count-the-crossings | distributeCoins(T([0, 3, 0, 0, 2]))
+leaves-first | minCameraCover(T(['A','B','C','D',None,None,'E','F','G','H']))
+full-report | maxSumBST(T([1,4,3,2,4,2,5,None,None,None,None,None,None,4,6]))
+pass-it-down | maxAncestorDiff(T([8,3,10,1,6,None,14,None,None,4,7,13])) | quiet 0
+undo-on-the-way-out | pathSum(T([10,5,-3,3,None,None,11,3,None,5]), 8)
+who-hears-both | (t := T([3,5,1,6,2,0,8,None,None,7,4]), lowestCommonAncestor(t, node(t,6), node(t,4)))[1].val
+walk-in-all-directions | (t := T([3,5,1,6,2,0,8,None,None,7,4]), distanceK(t, node(t,5), 3))[1]
+three-regions | btreeGameWinningMove(T([*range(1,12)]), 11, 3)
+move-the-root | sumOfDistancesInTree(6, [[0,1],[0,2],[2,3],[2,4],[2,5]])
+peel-the-leaves | findMinHeightTrees(8, [[0,1],[1,2],[2,6],[2,3],[3,7],[3,4],[4,5]])
+jump-in-powers | do(TreeAncestor(8, [-1,0,1,2,3,4,5,6]), ['getKthAncestor',7,5])[0]
+a-subtree-is-a-range | treeQueries(T([1,3,4,2,None,6,5,None,None,None,None,None,7]), [4,3])
+number-the-seats | widthOfBinaryTree(T([1,3,2,5,None,None,9,6,None,7]))
+use-the-finished-level | chained(connect(nexted(T([1,2,3,4,5,None,7,8,None,None,None,None,9])))) | fine tail
+compare-the-slopes | countNodes(T([*range(1,11)]))
+spot-the-dips | (t := T([4,6,2,1,3,5,7]), recoverTree(t), inorder(t))[2]
+borrow-the-next | inorder(deleteNode(T([20,10,30,5,15,None,None,None,None,12,18,None,13]), 10))
+press-pause | pauses(BSTIterator(T([7,3,15,1,5,9,20])))
+leave-a-thread | inorderTraversal(T([4, 2, 6, 1, 3, 5, 7]))
+let-the-limits-decide | bstFromPreorder([8,5,1,7,10,12]) | fine limit
+name-every-subtree | [x.val for x in findDuplicateSubtrees(T([1,2,3,4,None,2,4,None,None,4]))]
+count-the-open-places | isValidSerialization('9,3,#,#,2,#,6,#,#')
+
+## tries
+count-at-every-door | sumPrefixScores(['tea','ten','to','in'])
+stop-at-the-first-flag | replaceWords(['cat','ca','be'], 'cattle been barking') | fine Sentence
+send-the-difference | do(MapSum(), ['insert','ape',3], ['sum','ap'], ['insert','apt',4], ['sum','ap'], ['insert','ape',1], ['sum','ap'])
+keep-the-best-three | suggestedProducts(['box','bat','bus','bag','bed'], 'bat')
+write-it-backward | minimumLengthEncoding(['time','me','lime','bell'])
+glue-end-to-front | do(WordFilter(['ape','ace']), ['f','a','e'], ['f','ap','pe'], ['f','c','e']) | quiet 11
+two-letters-in-one | countPrefixSuffixPairs(['a','ban','ana','anana'])
+a-name-is-a-letter | removeSubfolders(['/a/b','/c/d/e','/a','/ab','/c/d'])
+write-down-the-shape | deleteDuplicateFolder([['a'],['c'],['d'],['a','b'],['c','b'],['d','a']])
+carry-your-mistakes | (d := MagicDictionary(), d.buildDict(['cat','car','dog']), [d.search('cat'), d.search('cow')])[2]
+the-rest-is-a-mirror | palindromePairs(['a','abb','bba'])
+newest-letter-first | do(StreamChecker(['ten','an']), *[['query',x] for x in 'teninan']) | quiet 12
+one-walk-all-words | minExtraChar('anteat', ['an','ant','tea','eat','at'])
+saw-off-the-branch | findWords([list('cat'), list('ors')], ['cat','cars','rat','sea'])
+opposites-attract | findMaximumXOR([2, 3, 9, 11])
+answer-in-another-order | maximizeXor([6,1,4,3], [[5,2],[5,7],[1,0]])
+take-the-whole-side | countPairs([1, 4, 2, 7], 4, 6)
+come-in-go-out | maxGeneticDifference([-1,0,1,1], [[0,2],[3,2],[2,5]])
+a-set-is-a-flat-trie | longestCommonPrefix([123, 1205, 18], [1209, 56, 13])
+the-trie-of-all-numbers | findKthNumber(25, 15)
+
+## two-pointers
+fix-and-squeeze | fourSum([1, 0, -1, 0, -2, 2], 0)
+whole-batch | triangleNumber([4, 8, 3, 6, 5])
+heaviest-first | numRescueBoats([2, 5, 3, 6, 4, 1, 3], 6)
+horse-race | advantageCount([12, 24, 8, 32], [13, 25, 32, 11])
+one-pardon | validPalindrome('eabcbdae') | fine left right
+fill-from-back | (a := [1,4,6,0,0,0], merge(a, 3, [2,3,7], 3))[0]
+right-corner | searchMatrix([[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]], 13)
+grow-outward | maximumScore([1, 4, 3, 7, 4, 5], 3)
+read-backward | backspaceCompare('xy#z', 'xzz#') | fine
+read-and-write | (a := [1,1,1,2,2,3,3,3], a[:removeDuplicates(a)])[1]
+chase | findPairs([3, 1, 4, 1, 5], 2)
+two-calendars | intervalIntersection([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]])
+subsequence | findLongestWord('abpcplea', ['ale', 'places', 'apple']) | fine
+skip-blanks | canChange('_L__R__R_', 'L______RR')
+run-by-run | expressiveWords('heeellooo', ['hello', 'hi', 'helo'])
+glue | findLengthOfShortestSubarray([1, 2, 3, 10, 4, 2, 3, 5])
+many-pointers | nthUglyNumber(10)
+tortoise | place(detectCycle, 7, 2) | fine slow walker fast
+fold-in-half | isPalindrome(L([1, 2, 3, 3, 2, 1]))
+switch-tracks | shared(getIntersectionNode) | fine
+
+# The NeetCode pages have their call in classics.js ("test"). These need more.
+
+## arrays-hashing
+lc-271 | decode(encode(['we', '4#', 'say']))
+lc-242 | | fine s t
+
+## backtracking
+lc-79 | | 3 if 7 8 9 10 11; 4 if 7 8 9 10 11; 5 if 7 8 9 10 11
+lc-131 | | 12 if 7; 13 if 7
+lc-90 | | 2 if 4 8 9; 3 if 4 8 9; 4 if 4 8 9; 6 if 4 8 9; 7 if 4 8 9
+lc-40 | | 10 if 11 12
+
+## dp-1
+lc-647 | | split grow
+
+## dp-2
+lc-329 | | quiet 0; 1 if 2 5 6 7 8 10; 4 if 5 6 7 8 9 10; 5 if 5 6 7 8 9 10
+
+## graphs
+lc-127 | | 4 if 10 11 12 13 14
+lc-133 | | 4 if 4 5 6; 5 if 4 5 6
+
+## greedy
+lc-763 | | fine c
+
+## heap
+lc-215 | dice('choice', [2, 5, 4]) or findKthLargest([3, 2, 8, 5, 6, 4], 4)
+
+## intervals
+lc-252 | | quiet 0
+lc-56 | | quiet 0
+
+## linked-list
+lc-141 | hasCycle(looped([1, 2, 3, 4, 5], 1))
+
+## math
+lc-66 | | 4 never 6
+lc-202 | | 4 if 5 6
+
+## sliding-window
+lc-76 | | fine c
+lc-239 | | 5 if 3 4 5 6 8 9
+
+## trees
+lc-297 | deserialize(serialize(T([1, 2, 3, None, None, 4, 5])))
+lc-102 | | 2 if 4 5 6 7 8 9
+lc-1448 | | 3 if 3 4 5 6
+lc-104 | | quiet 0; 4 if 3 4 5; 5 if 3 4 5
+lc-226 | | quiet 0
+lc-543 | | 2 if 5 6 7; 4 if 5 6 7
+lc-124 | | 4 if 5 6 7 8; 5 if 5 6 7 8

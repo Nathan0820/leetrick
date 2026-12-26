@@ -697,7 +697,7 @@ const LESSONS = [
   run(add) {
     const a = [1, 2, 3, 10, 4, 2, 3, 5], n = 8; let r = 7, best = '–', at;
     const m = () => panel('✂️', 'Shortest block to remove', chips([['best', best]]));
-    const view = (l = -1, c) => row(a, { label: 'Blue front, pink back. Dark is removed', names: range(0, 7), cls: x => x === c ? 'now' : x <= l ? 'a' : x >= r ? 'b' : best === '–' ? '' : 'dim', ptr: { left: l, right: r }, bars: best !== '–' && r - l > 1 ? [[l + 1, r - 1, 'soft2', r - l - 1]] : [], room: 1 });
+    const view = (l = -1, c) => row(a, { label: 'Blue front, pink back. Dark is removed', names: range(0, 7), cls: x => x === c ? 'now' : x <= l ? 'a' : x >= r ? 'b' : best === '–' ? '' : 'dim', ptr: c === 'end' ? {} : { left: c ?? l, right: r }, bars: best !== '–' && r - l > 1 ? [[l + 1, r - 1, 'soft2', r - l - 1]] : [], room: 1 });
     add('init', 'First find the sorted tail. Start at the last number.', view(), m());
     while (a[r - 1] <= a[r]) { r--; add('tail', `${a[r]} is at most ${a[r + 1]}, so the tail grows.`, view(), m()); }
     best = r; at = [-1, r];
@@ -709,7 +709,7 @@ const LESSONS = [
       const c = r - l - 1, more = c < best; if (more) { best = c; at = [l, r]; }
       add('fit', r < n ? `${a[l]} then ${a[r]} fits. Between them we remove **${c}**${more ? ', a new best' : ''}.` : `Only the front is left. That removes ${c}.`, view(l), m(), first ? { g: 1 } : {});
     }
-    r = at[1]; add('done', `Removing **${best}** numbers is enough. 🎉`, view(at[0]), m(), { win: 1 });
+    r = at[1]; add('done', `Removing **${best}** numbers is enough. 🎉`, view(at[0], 'end'), m(), { win: 1 });
     return best;
   }, expect: 3,
   quiz: [['What does this return for an array that’s already sorted?', ['1', '0', 'n'], 1, 'The tail reaches all the way to index 0, so there’s nothing to remove.'],

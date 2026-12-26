@@ -97,11 +97,11 @@ const LESSONS = [
   run(add) {
     const a = [9, 2, 7, 1, 3, 8, 4], k = 3, z = 4, sum = 34; let rest = 19, least = 19, at = 0;
     const m = l => panel('🃏', 'In your hand, and on the table', chips([['you get', sum - rest], ['left behind', rest], ['cheapest so far', least]]));
-    const view = l => strip(a, l, l + z - 1, { text: 'stays, ' + rest, out: 'g2' });
+    const view = (l, o) => strip(a, l, l + z - 1, { text: 'stays, ' + rest, out: 'g2', ...o });
     add('init', 'Seven cards, and you take three. So a block of **four** stays. First, leave the first four, worth 19. Green cards are yours.', view(0), m());
     for (let r = z; r < 7; r++) { const o = r - z; rest += a[r] - a[o]; const more = rest < least; if (more) { least = rest; at = o + 1; }
       add('slide', `Leave the ${a[r]} instead of the ${a[o]}. The block is now worth ${rest}${more ? ', **the cheapest so far**' : ', which isn’t cheaper'}.`, view(o + 1), m(), { g: 1 }); }
-    rest = least; add('done', `Leave the block worth ${least}. All cards are worth ${sum}, so you get ${sum} − ${least} = **${sum - least}**. 🎉`, view(at), m(), { win: 1 });
+    rest = least; add('done', `Leave the block worth ${least}. All cards are worth ${sum}, so you get ${sum} − ${least} = **${sum - least}**. 🎉`, view(at, { ptr: {} }), m(), { win: 1 });
     return sum - least;
   }, expect: 21,
   quiz: [['Minimum Operations to Reduce X to Zero (LC 1658) removes numbers from both ends until they add up to x. What do you search for in the middle?', ['The longest block with sum total − x', 'The shortest block with sum x', 'The block with the smallest sum'], 0, 'The fewest removals means the most numbers stay. And what stays must add up to total − x.'],
@@ -128,7 +128,7 @@ const LESSONS = [
   run(add) {
     const a = [1, 1, 0, 0, 0, 1, 0, 1], n = 8, z = 4; let ones = 2, best = 2, at = 0;
     const m = () => panel('🎡', 'Ones inside the window', chips([['now', ones], ['zeros to swap', z - ones], ['best', best]]));
-    const view = (s, c = 'a') => row(a, { label: 'After index 7 comes index 0 again', names: range(0, 7), cls: x => (x - s + n) % n < z ? c : 'dim', ptr: { start: s, end: (s + z - 1) % n } });
+    const view = (s, c = 'a') => row(a, { label: 'After index 7 comes index 0 again', names: range(0, 7), cls: x => (x - s + n) % n < z ? c : 'dim', ptr: c === 'hit' ? {} : { start: s, end: (s + z - 1) % n } });
     add('init', 'There are four 1s, so the window has length **4**. The first one holds two 1s.', view(0), m());
     for (let s = 1; s < n; s++) { const e = (s + z - 1) % n; ones += a[e] - a[s - 1]; const more = ones > best; if (more) { best = ones; at = s; }
       add('slide', `A ${a[s - 1]} goes out, and a ${a[e]} comes in${e === 0 ? ' **from the front**, because the window wraps around' : ''}. That makes ${s1(ones, 'one')}${more ? ', **a new best**' : ''}.`, view(s), m(), { g: 1 }); }
@@ -251,7 +251,7 @@ def findSubstring(s, words):
       while (Object.keys(c).length > 2) { const y = a[l]; if (!--c[y]) delete c[y]; l++; d++; add('drop', `Drop ${F[y]} from the left. ${c[y] ? `There’s still another ${F[y]}, so keep going.` : `That was the last ${F[y]}, and its basket is free.`}`, view(r, { tone: c[y] ? 'bad' : 'a' }), m()); }
       if (r - l + 1 > best || d) { const more = r - l + 1 > best; if (more) { best = r - l + 1; at = [l, r]; } add('fit', more ? `This stretch has length **${best}**, a new best.` : `This stretch has length ${r - l + 1}. The best is still ${best}.`, view(r, { tone: more ? 'hit' : 'a' }), m()); }
     });
-    l = at[0]; add('done', `The longest stretch has **${best}** fruits. 🎉`, view(at[1], { tone: 'hit' }), m(), { win: 1 });
+    l = at[0]; add('done', `The longest stretch has **${best}** fruits. 🎉`, view(at[1], { tone: 'hit', ptr: {} }), m(), { win: 1 });
     return best;
   }, expect: 5,
   quiz: [['There’s a `while` inside a `for`. Why is it still O(n)?', ['The inner loop runs at most twice per fruit', 'The window never gets longer than k', 'The left edge moves n times at most'], 2, 'It never goes back. So all the shrinking together costs n steps, not n per fruit.'],
@@ -324,7 +324,7 @@ def balancedString(s):
       add('take', `**${s[r]}** moves into the window. Outside, ${v.length ? `${v.join(' and ')} ${v.length > 1 ? 'are' : 'is'} still over the limit.` : 'everything is within the limit. **Good window!**'}`, view(r, { fresh: r, tone: v.length ? 'a' : 'hit' }), m(), { g: 1 });
       while (l < n && !over().length) { const z = r - l + 1, more = z < best; if (more) { best = z; at = [l, r]; } const y = s[l]; o[y]++; l++; add('good', `Length ${z} works${more ? ', **a new best**' : ''}. Can it be shorter? Let the ${y} go. ${over().length ? `Now ${y} is over the limit outside again.` : 'Still good!'}`, view(r, { tone: over().length ? 'a' : 'hit' }), m()); }
     }
-    l = at[0]; o.Q = 2; o.W = 2; add('done', `It’s enough to replace **${best}** letters: ${s.slice(at[0], at[1] + 1).join('')} could become ER. 🎉`, view(at[1], { tone: 'hit' }), m(), { win: 1 });
+    l = at[0]; o.Q = 2; o.W = 2; add('done', `It’s enough to replace **${best}** letters: ${s.slice(at[0], at[1] + 1).join('')} could become ER. 🎉`, view(at[1], { tone: 'hit', ptr: {} }), m(), { win: 1 });
     return best;
   }, expect: 2,
   quiz: [['You want the **shortest** good window. When do you measure it?', ['Inside the loop that shrinks', 'After the loop that shrinks', 'Only once, at the very end'], 0, 'Every time the window is still good, it’s a candidate. After the loop it’s already too short.'],
@@ -447,7 +447,7 @@ def longestSubstring(s, k):
         if (Object.values(c).every(v => v >= k)) { best = Math.max(best, r - l + 1); at = [l, r]; add('good', `Every letter appears at least twice. **Length ${r - l + 1}** works!`, view(r, K, { tone: 'hit' }), m()); }
       });
     }
-    l = at[0]; c = { a: 2, b: 2 }; add('done', `The longest one is **${s.slice(at[0], at[1] + 1).join('')}**, with length ${best}. 🎉`, strip(s, at[0], at[1], { tone: 'hit' }) + facts({ Best: best }), m(), { win: 1 });
+    l = at[0]; c = { a: 2, b: 2 }; add('done', `The longest one is **${s.slice(at[0], at[1] + 1).join('')}**, with length ${best}. 🎉`, strip(s, at[0], at[1], { tone: 'hit', ptr: {} }) + facts({ Best: best }), m(), { win: 1 });
     return best;
   }, expect: 4,
   quiz: [['The string has a million letters, but only a, b and c. How many rounds do you need?', ['3', '26', 'A million'], 0, 'A window can’t have more kinds than the whole string. That’s what `len(set(s))` is for.'],

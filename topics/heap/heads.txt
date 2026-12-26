@@ -142,9 +142,9 @@ add ~ The top always: The top knows the answer
 add: Push it, drop the smallest
 #lc-1046
 init: The heaviest is on top
-go ~ Take the two: Take the two heaviest
-go ~ left over: Push back what’s left
-go: Both are gone
+go: Take the two heaviest
+push ~ left over: Push back what’s left
+push: Both are gone
 done: The last stone
 #lc-973
 init: Keep only the closest ones

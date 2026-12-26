@@ -194,7 +194,7 @@ const LESSONS = [
     return min(map(largest, outer))¤done`, jump: 'Next point ⏭',
   run(add) {
     const A = [[3, 10], [5, 15], [10, 2], [4, 4]], N = 'ABCD', U = A.map(([x, y]) => x + y), V = A.map(([x, y]) => x - y), R = {}, sp = (L, s) => { const r = L.filter((_, i) => i !== s); return Math.max(...r) - Math.min(...r); };
-    const view = (st, s = -1, ends = []) => plot([0, 0, 15, 15], A.map((p, i) => ({ dot: p, c: i === s ? 'bad' : ends.includes(i) ? 'a' : '', t: N[i] })), { h: 130, every: 3 }) + [['x + y', U], ['x − y', V]].map(([l, L], k) => row(L.map(v => st ? num(v) : ''), { label: l, max: 52, names: k ? [...N] : undefined, cls: i => !st ? 'ghost slim' : i === s ? 'bad slim' : s >= 0 && [Math.max, Math.min].some(f => L[i] === f(...L.filter((_, q) => q !== s))) ? 'now slim' : ends.length && [Math.max, Math.min].some(f => L[i] === f(...L)) ? 'a slim' : 'slim' })).join('') + facts({ Best: Object.keys(R).length ? Math.min(...Object.values(R)) : '–' });
+    const view = (st, s = -1, ends = []) => plot([0, 0, 15, 15], A.map((p, i) => ({ dot: p, c: i === s ? 'bad' : ends.includes(i) ? 'a' : '', t: N[i] })), { h: 130, every: 3 }) + [['x + y', U], ['x − y', V]].map(([l, L], k) => row(L.map(v => st ? num(v) : ''), { label: l, max: 52, names: k ? [...N] : undefined, cls: i => !st ? 'ghost slim' : i === s ? 'bad slim' : s >= 0 && [Math.max, Math.min].some(f => L[i] === f(...L.filter((_, q) => q !== s))) ? 'now slim' : ends.length && [Math.max, Math.min].some(f => L[i] === f(...L)) ? 'a slim' : 'slim' })).join('') + facts({ 'Smallest so far': Object.keys(R).length ? Math.min(...Object.values(R)) : '–' });
     add('turn', 'Four points in the city. Which two are farthest apart, if you walk only along the streets?', view(0), '');
     add('turn', 'Turn the map: for each point, calculate **x + y** and **x − y**. A is 3 + 10 = 13, and 3 − 10 = −7.', view(1), '', { g: 1 });
     add('outer', 'Only the outermost ones count (blue). In the first row, that’s D and B, and in the second one, B and C. So we never have to try A.', view(1, -1, [1, 2, 3]), '', { g: 1 });
@@ -683,12 +683,12 @@ const LESSONS = [
     return pigs¤done`, jump: 'Next step ⏭',
   run(add) {
     const G = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
-    const view = (cls, o) => lab('The nine buckets') + grid(G, cls, 56) + facts(o === 1 ? { Stories: 9, Pigs: 2 } : { Pigs: 0, Stories: 1, ...o });
+    const view = (cls, o) => lab('The nine buckets') + grid(G, cls, 56) + facts(o === 1 ? { 'Stories in all': 9, Pigs: 2 } : { 'Stories in all': 1, Pigs: 0, ...o });
     add('init', 'In 30 minutes, there are two rounds. So each pig has **three** stories: dead after round 1, dead after round 2, or alive.', view(() => ''), '');
-    add('count', '**One pig** has three stories, but there are nine buckets. That’s not enough: it can only find the row.', view(r => ['a', 'nb', ''][r], { Pigs: 1, Stories: 3 }), '', { g: 1 });
-    add('count', '**Two pigs** have 3 · 3 = **9** stories. That’s exactly one for each bucket!', view(() => 'hit', { Pigs: 2, Stories: 9 }), '', { g: 1 });
-    add('count', 'Here’s the plan. **Round 1**: pig A drinks from the first row, and pig B from the first column. Both survive.', view((r, c) => !r && !c ? 'now' : !r ? 'a' : !c ? 'nb' : '', { Pigs: 2, Stories: 9 }), '', { g: 1 });
-    add('count', '**Round 2**: A drinks from the second row, and B from the second column. Now A dies, and B survives.', view((r, c) => r < 1 || c < 1 ? 'dim' : r === 1 && c === 1 ? 'now' : r === 1 ? 'a' : c === 1 ? 'nb' : '', { Pigs: 2, Stories: 9 }), '', { g: 1 });
+    add('count', '**One pig** has three stories, but there are nine buckets. That’s not enough: it can only find the row.', view(r => ['a', 'nb', ''][r], { Pigs: 1, 'Stories in all': 3 }), '', { g: 1 });
+    add('count', '**Two pigs** have 3 · 3 = **9** stories. That’s exactly one for each bucket!', view(() => 'hit', { Pigs: 2, 'Stories in all': 9 }), '', { g: 1 });
+    add('count', 'Here’s the plan. **Round 1**: pig A drinks from the first row, and pig B from the first column. Both survive.', view((r, c) => !r && !c ? 'now' : !r ? 'a' : !c ? 'nb' : '', { Pigs: 2, 'Stories in all': 9 }), '', { g: 1 });
+    add('count', '**Round 2**: A drinks from the second row, and B from the second column. Now A dies, and B survives.', view((r, c) => r < 1 || c < 1 ? 'dim' : r === 1 && c === 1 ? 'now' : r === 1 ? 'a' : c === 1 ? 'nb' : '', { Pigs: 2, 'Stories in all': 9 }), '', { g: 1 });
     add('done', 'So the poison is in the second row, and in the **third** column: bucket 6. **2** pigs are enough. 🎉', view((r, c) => r === 1 && c === 2 ? 'bad' : 'dim', 1), '', { win: 1 });
     return 2;
   }, expect: 2,

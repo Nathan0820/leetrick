@@ -12,6 +12,16 @@ for (const { slug } of SITES) {
   for (const L of LESSONS) codes.push({ id: `${slug}/${L.id}`, n: L.lc[0], code: clean(L.code), key: NOTES[L.id][0], cost: L.cost, ...CLASSICS.some(([p]) => PAGES[p[0]] === L.id) && { nc: 1 } });
   for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) codes.push({ id: `${slug}/lc-${p[0]}`, n: p[0], code: clean(X.code), key: X.code.split('\n').findIndex(l => l.endsWith('!')), cost: X.cost, nc: 1 }); }
 }
+// Every step of every animation, for practice/steps.py: it runs the codes and looks up which lines run in each step.
+const stepPages = () => { const pages = [], cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/cases.json'), 'utf8')), split = code => code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return b.replace('!', '') ? [a, b.replace('!', '')] : [a]; });
+  // The named values in a picture: number cards, chips, and the pointers under a row of cells (with their place, and with what's in the cell).
+  const strip = h => h.replace(/<[^>]+>/g, '').trim(), seen = h => { const o = []; for (const m of h.matchAll(/<span>([^<]*) <b>([^<]*)<\/b><\/span>/g)) o.push(['card', m[1], m[2]]); for (const m of h.matchAll(/<b>([^<]*)<\/b><i>([^<]*)<\/i>/g)) o.push(['chip', m[1], m[2]]);
+    for (const part of h.split(/<div class="(?:row|kr)[ "]/).slice(1)) { const cells = [...part.matchAll(/<div class="cell[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => strip(m[1])); [...part.matchAll(/<div class="(?:ptrs|kp)[^"]*">((?:<i[^>]*>[^<]*<\/i>)*)<\/div>/g)].forEach((p, k) => { for (const i of p[1].matchAll(/<i[^>]*>([^<]*)<\/i>/g)) o.push(['pointer', i[1], k, cells[k] ?? '']); }); } return o; };
+  for (const { slug } of SITES) { const read = f => fs.readFileSync(path.join(__dirname, 'topics', slug, f), 'utf8'), { LESSONS, CLASSICS = [] } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
+    for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', code: split(L.code), steps, answer }); }
+    for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view)]), answer: S.answer }); } } }
+  return pages; };
+if (process.argv.includes('--steps')) { process.stdout.write(JSON.stringify(stepPages())); return; }
 if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true });
@@ -30,8 +40,13 @@ function heads(slug, LESSONS, KIT, PAGES) {
   for (const n in PAGES) if (PAGES[n].under) check('lc-' + n, KIT.steps(PAGES[n]).map(s => [s.tag, s.note]));
   for (const id in H) for (const x of H[id]) if (!used.has(x)) wrong.push(`never used: ${id}, ${x}`);
   if (wrong.length) throw Error(`topics/${slug}/heads.txt\n${wrong.join('\n')}`);
-  return `// Made by build.js from heads.txt.\nconst HEADS = ${JSON.stringify(H)};\n`;
+  return `// Made by build.js from heads.txt and steps.json.\nconst HEADS = ${JSON.stringify(H)};\nconst RAN = ${JSON.stringify(ran[slug])};\n`;
 }
+// steps.json: which lines really run in each step. steps.py recorded it, so it must belong to the codes and steps as they are now.
+const RAN = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/steps.json'), 'utf8')), sha = s => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10), ran = {};
+if (!process.env.WIP) { const pages = stepPages(), old = pages.filter(d => RAN[d.id]?.sum !== sha(JSON.stringify([d.code, d.steps.map(s => s.slice(0, 2))]))).map(d => d.id);
+  if (old.length || pages.length !== Object.keys(RAN).length) throw Error(`steps.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/steps.py`); }
+for (const id in RAN) { const [slug, page] = id.split('/'); (ran[slug] ||= {})[page] = RAN[id].on.map((on, i) => `${on}|${RAN[id].via[i]}`); }
 const tricks = [], classics = [], texts = {};
 for (const s of SITES) {
   const from = path.join(__dirname, 'topics', s.slug), to = path.join(out, s.slug), read = f => fs.readFileSync(path.join(from, f), 'utf8');

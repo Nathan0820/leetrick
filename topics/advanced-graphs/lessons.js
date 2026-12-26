@@ -573,7 +573,7 @@ const LESSONS = [
     return len(edges) - shared - alice - bob¤done`, jump: 'Next road ⏭',
   run(add) {
     const P = { 1: [36, 40], 2: [132, 104], 3: [132, 196], 4: [228, 40] }, E = [[1, 1, 2, 26], [3, 1, 2, -14], [3, 2, 3, 0], [3, 1, 3, 26], [1, 3, 4, 26], [2, 1, 4, 0], [2, 2, 4, 0]], T = { 1: 'A', 2: 'B', 3: 'AB' }, st = []; let kept = 0, both = union(5); const pairs = [];
-    const view = (i = -1) => net(P, E.map(([t, a, b, c], k) => [a, b, k === i ? st[k] ? 'hot' : 'bad' : st[k] === 1 ? 'good' : st[k] === 0 ? 'soft' : '', T[t], c]), { h: 220, cls: n => i >= 0 && E[i].slice(1, 3).includes(+n) ? 'now' : '' }) + facts({ Keep: kept, Remove: st.filter(x => x === 0).length });
+    const view = (i = -1) => net(P, E.map(([t, a, b, c], k) => [a, b, k === i ? st[k] ? 'hot' : 'bad' : st[k] === 1 ? 'good' : st[k] === 0 ? 'soft' : '', T[t], c]), { h: 220, cls: n => i >= 0 && E[i].slice(1, 3).includes(+n) ? 'now' : '' }) + facts({ 'Roads to keep': kept, Remove: st.filter(x => x === 0).length });
     add('road', 'Seven roads. Alice’s road from 1 to 2 comes first in the list, but we begin with the ones marked **AB**.', view(), '');
     const go = (kind, U, who) => E.forEach(([t, a, b], i) => { if (t !== kind) return; const ok = U.join(a, b); st[i] = +ok; if (ok) { kept++; if (kind === 3) pairs.push([a, b]); } add('road', ok ? `The road ${a}–${b} for ${who}: it connects something new. **Keep it**${kind === 3 ? ', it counts for two' : ''}.` : `The road ${a}–${b} for ${who}: they can already get there. **Remove it.**`, view(i), '', { g: 1 }); });
     const copy = () => { const U = union(5); pairs.forEach(([a, b]) => U.join(a, b)); return U; };

@@ -11,7 +11,7 @@ const NOTES = {
   'rolling-hash': [7, 'The window, read as one number', 'drop the first digit, shift, add the new one', '🧬', 'Four letters for all of life, and I still misspell things.'],
   'loop': [6, 'Long division, and the remainders seen', 'same state again = the loop is closed', '🌀', 'Woke up, copied, slept. Woke up, copied, slept. I found the loop.'],
   'stock': [11, 'The shelf, and what is still in stock', 'the smallest one left has no choice', '🧀', 'Counted the cheese twice. The mouse counted it too.'],
-  'own-order': [4, 'Two neighbors, glued both ways', 'try ab and ba, and keep the larger', '🥇', '9 stands before 34. Rank is not about size here.'],
+  'own-order': [4, 'Two numbers, glued both ways', 'try ab and ba, and keep the larger', '🥇', '9 stands before 34. Rank is not about size here.'],
   'difference': [4, 'The changes, and the total that reads them', '+ at the start, − just after the end', '✍️', 'I write only what changes. My abbot calls it lazy.'],
   'rectangles': [14, 'The grid, and the four corners', 'big − top − left + the corner you cut twice', '🧇', 'Cut the waffle twice, pay the corner back once.'],
   'ring': [11, 'The ring, and the two best stretches', 'to take the most, skip the least', '🍩', 'The hole is not the best part. Skip it.'],

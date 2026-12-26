@@ -23,10 +23,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
     heapify(heap)¤init
     while len(heap) > 1:
         a, b = -heappop(heap), -heappop(heap)¤go!
-        if a > b:¤go
-            heappush(heap, b - a)¤go
+        if a > b:¤push
+            heappush(heap, b - a)¤push
     return -heap[0] if heap else 0¤done`,
-  run(s) { const H = [8, 7, 4, 2, 1, 1]; const v = is => chips('The stones, the heaviest on top (left)', H, { is }); s('init', 'The heaviest stone is on top.', v()); while (H.length > 1) { s('go', `Take the two heaviest: **${H[0]}** and **${H[1]}**.`, v({ now: [0, 1] })); const d = H.shift() - H.shift(); if (d) { H.push(d); H.sort((a, b) => b - a); } s('go', d ? `A stone with **${d}** is left over. Push it back.` : 'They weigh the same, so both are gone.', v({ hit: d ? H.indexOf(d) : -1 })); } s('done', `The last stone weighs **${H[0]}**. 🎉`, v({ hit: 0 })); return H[0]; } },
+  run(s) { const H = [8, 7, 4, 2, 1, 1]; const v = is => chips('The stones, the heaviest on top (left)', H, { is }); s('init', 'The heaviest stone is on top.', v()); while (H.length > 1) { s('go', `Take the two heaviest: **${H[0]}** and **${H[1]}**.`, v({ now: [0, 1] })); const d = H.shift() - H.shift(); if (d) { H.push(d); H.sort((a, b) => b - a); } s('push', d ? `A stone with **${d}** is left over. Push it back.` : 'They weigh the same, so both are gone.', v({ hit: d ? H.indexOf(d) : -1 })); } s('done', `The last stone weighs **${H[0]}**. 🎉`, v({ hit: 0 })); return H[0]; } },
 973: { under: 'worst-on-top', emoji: '📍', test: 'kClosest([[3, 3], [5, -1], [-2, 4], [1, 1]], 2)', cost: 'O(n log k) time and O(k) memory.',
   ask: 'Which k points are closest to the point (0, 0)? Any order is fine.',
   idea: ['Keep only the **k best points** so far. When a new one comes, you ask: is it better than the **worst** of them? So the farthest one must be on top of the heap.', 'For comparing, you don’t need a square root. If x² + y² is smaller, the distance is smaller, too. And for a max heap in Python, store it **with a minus**.'],

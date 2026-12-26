@@ -150,7 +150,9 @@ function home() {
 const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
 const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
-function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, ways = '', remember = '💡 <b>Remember:</b>', keynote = 'The <u>underlined</u> line does the trick.' }) {
+// Which lines light up: RAN is recorded from the running code (practice/steps.py). "5,6|3": 5 and 6 run in this step, and 3 ran on the way there.
+const RUNS = '<span><i></i>runs now</span><span><i class="by"></i>ran on the way</span>';
+function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, ways = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
   put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>
     <div class="panel stage"><div class="tools"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
@@ -184,7 +186,7 @@ function lesson(L, k) {
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && PATTERN_OF[L.id] ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
-  play({ id: L.id, quiz: L.quiz, last: 'Take the quiz 🧠', next: nextOf(L.id), done: isDone }, steps, lines, glow);
+  play({ id: L.id, ran: RAN[L.id], quiz: L.quiz, last: 'Take the quiz 🧠', next: nextOf(L.id), done: isDone }, steps, lines, glow);
 }
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
@@ -192,7 +194,7 @@ function classic(c) {
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
     learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
-  play({ id: c.href, nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
+  play({ id: c.href, ran: RAN[c.href], nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
 
 // The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
@@ -247,12 +249,13 @@ function race(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
-  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
-  if (!L.slow) steps.forEach((s, i) => { const n = steps[i + 1]; if (n && lineOf(n.tag)) (after[s.tag] ||= new Set()).add(n.tag); });
-  const fork = i => { const n = steps[i + 1], o = n && lineOf(n.tag) ? [...after[steps[i].tag] || []] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
+  const asks = i => i <= end && lineOf(steps[i].tag) && (!ran || ran[i][0].size);
+  if (!L.slow) steps.forEach((s, i) => { const n = steps[i + 1]; if (asks(i + 1)) (after[s.tag] ||= new Set()).add(n.tag); });
+  const fork = i => { const o = asks(i + 1) ? [...after[steps[i].tag] || []] : []; return new Set(o.map(lineOf)).size === o.length && o.length > 1 ? o : null; };
   const guessB = $('#guess'); guessB.hidden = !steps.some((_, i) => fork(i));
   const label = () => { guessB.setAttribute('aria-pressed', guess); guessB.textContent = guess ? '🔮 Guessing: on' : '🔮 Guess mode'; };
   // Returns true if there's a question now. A second "Next" skips it.
@@ -273,7 +276,7 @@ function play(L, steps, lines, glow) {
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
-    rows.forEach((r, j) => r.classList.toggle('on', !!s.tag && lines[j][1] === s.tag));
+    rows.forEach((r, j) => { r.classList.toggle('on', ran ? ran[at][0].has(j) : !!s.tag && lines[j][1] === s.tag); r.classList.toggle('by', !!ran && ran[at][1].has(j)); });
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;

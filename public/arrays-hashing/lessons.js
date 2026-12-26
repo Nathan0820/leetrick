@@ -501,23 +501,25 @@ def largestNumber(nums):
     def order(a, b):
         return -1 if a + b > b + a else 1¤cmp
     words = [str(x) for x in nums]¤init
-    words.sort(key=cmp_to_key(order))¤swap
+    words.sort(key=cmp_to_key(order))¤put
     if words[0] == "0":
         return "0"
     return "".join(words)¤done`,
   run(add) {
+    // Python's sort: first look how far the list is in order already, then put each next number in, always asking the middle one.
     const w = ['3', '30', '34', '5', '9'];
     const m = (a, b) => panel('No map, just one question: which way round is larger?', a === undefined ? chips([]).replace('Empty so far', 'Nothing to compare yet') : chips([[`${a}, ${b}`, a + b], [`${b}, ${a}`, b + a]], { hit: a + b > b + a ? `${a}, ${b}` : `${b}, ${a}` }));
-    const view = (j, i, c = '') => row(w, { label: 'The numbers in their current order', max: 74, cls: x => x === j || x === j + 1 ? (c || 'now') : x > i ? 'dim' : '' }) + `<div class="big">Together <b>${w.join('')}</b></div>`;
-    add('init', 'We’ll use a simple sort that swaps neighbors, so you can follow it. Python’s sort is smarter, but it asks the same question.', view(-5, 9), m());
-    for (let i = 1; i < w.length; i++) for (let j = i - 1; j >= 0; j--) {
-      const [a, b] = [w[j], w[j + 1]], keep = a + b > b + a;
-      add('cmp', `${a} then ${b} makes ${a + b}. ${b} then ${a} makes ${b + a}. **${keep ? a : b}** should go first${keep ? ', and it already does' : ''}.`, view(j, i), m(a, b), j === i - 1 ? { g: 1 } : {});
-      if (keep) break;
-      const o = w.join(''); [w[j], w[j + 1]] = [b, a];
-      add('swap', `Swap them. The whole number grows from ${o} to **${w.join('')}**.`, view(j, i, 'hit'), m(a, b));
+    const view = (x, y, done, c = '') => row(w, { label: 'The numbers in their current order', max: 74, cls: i => i === x ? c || 'now' : i === y ? 'a' : i < done ? '' : 'dim' }) + `<div class="big">Together <b>${w.join('')}</b></div>`;
+    const ask = (x, y, done, o) => { const [a, b] = [w[x], w[y]], first = a + b > b + a; add('cmp', `${o.again ? 'Now Python looks for its place, and asks the middle one: does' : 'Does'} **${a}** go before ${b}? ${a} then ${b} makes ${a + b}, and ${b} then ${a} makes ${b + a}. **${first ? 'Yes' : 'No'}**${first ? '' : ', so they’re in the right order'}.`, view(x, y, done), m(a, b), o); return first; };
+    add('init', 'The numbers become text. Python can sort them for us, but it has to know which of two goes first. So it asks our function.', view(-1, -1, 9), m());
+    let n = 1; while (n < w.length && !ask(n, n - 1, n + 1, { g: 1 })) n++;
+    for (; n < w.length; n++) {
+      let lo = 0, hi = n;
+      while (lo < hi) { const mid = lo + hi >> 1; ask(n, mid, n + 1, hi === n ? { g: 1, again: 1 } : {}) ? hi = mid : lo = mid + 1; }
+      const o = w.join(''), [x] = w.splice(n, 1); w.splice(lo, 0, x);
+      add('put', `So the **${x}** moves ${lo ? `to place ${lo + 1}` : 'to the front'}. The whole number grows from ${o} to **${w.join('')}**.`, view(lo, -1, n + 1, 'hit'), m());
     }
-    add('done', `Nobody wants to swap any more, so **${w.join('')}** is the largest. 🎉`, view(-5, 9), m(), { win: 1 });
+    add('done', `All five are in order, so **${w.join('')}** is the largest. 🎉`, view(-1, -1, 9), m(), { win: 1 });
     return w.join('');
   }, expect: '9534330',
   quiz: [['In LC 1029, half the people fly to city A and half to city B, each at their own two prices. What do you sort by?', ['The cheaper of each person’s two prices', 'The price to A minus the price to B', 'The price to A plus the price to B'], 1, 'The difference tells you how much you save by sending someone to A. Send the half that saves the most.'],

@@ -73,7 +73,7 @@ const LESSONS = [
                for c in range(C))¤start`, jump: 'Next path end ⏭',
   run(add) {
     const G = [[0, 6, 0], [5, 8, 7], [0, 9, 0]], g = G.map(r => [...r]), D = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let path = [], best = 0;
-    const view = win => grid(g.map(r => r.map(num)), (r, c) => win ? win.includes(r * 3 + c) ? 'hit' : G[r][c] ? '' : 'dim' : r * 3 + c === path.at(-1) ? 'now' : path.includes(r * 3 + c) ? 'a' : G[r][c] ? '' : 'dim') + facts({ Best: best });
+    const view = win => grid(g.map(r => r.map(num)), (r, c) => win ? win.includes(r * 3 + c) ? 'hit' : G[r][c] ? '' : 'dim' : r * 3 + c === path.at(-1) ? 'now' : path.includes(r * 3 + c) ? 'a' : G[r][c] ? '' : 'dim') + facts({ 'Best bag': best });
     const m = () => panel('👣', 'Your bag', chips(path.map(p => [G[Math.floor(p / 3)][p % 3]]), 'Empty'));
     const sum = () => path.reduce((a, p) => a + G[Math.floor(p / 3)][p % 3], 0);
     const dig = (r, c, loud) => {
