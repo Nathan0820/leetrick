@@ -1,19 +1,20 @@
-// The practice page: five mixed problems and two questions about speed a day, drills, and the pages of Patterns: the pattern book, the clue guide and the input sizes.
+// The practice page: five mixed problems, two questions about speed and up to two old tricks a day, drills, and the pages of Patterns: the pattern book, the clue guide and the input sizes.
 {
 document.getElementById('app').innerHTML = frame('../', 'practice', document.getElementById('app').innerHTML); wire('../');
 const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', WAIT = [1, 3, 7, 21];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+const today = dayNo;
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q])), name = k => `${PATTERNS[k][0]} ${PATTERNS[k][1]}`, when = k => md(PATTERNS[k][2]);
+const page = id => Q[id] || REST[id]; // some tricks have no question about their pattern
 const side = x => typeof x === 'string' ? Q[x] : { ...x, lc: x.lc, away: `https://leetcode.com/problems/${x.lc[2]}/` };
 const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on LeetCode</a>` : `<a href="../${q.id.replace('/', '/#')}">${q.trick ? `${q.trick} (LC ${q.lc[0]})` : `LC ${q.lc[0]}. ${q.lc[1]}`}</a>`;
 
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
-// star: 0 to 3 per pattern, for how little help you need. now: today's practice. run: a drill. best: the speed round. slow: how slow may it be?
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, code: {}, mocks: [], mock: null });
+// star: 0 to 3 per pattern, for how little help you need. now: today's practice. run: a drill. best: the speed round. slow: how slow may it be? old: the tricks that come back.
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : k.startsWith('slow:') ? slow.has(k.slice(5)) : Q[k]));
@@ -35,7 +36,7 @@ const back = id => { const d = S.due[id]; if (!d) return ''; const n = d.d - tod
 // ---------- sessions ----------
 const item = q => ({ q: q.id, o: mix([q.pat, ...q.no]), lv: mode(q.pat) }), pool = () => QUESTIONS.filter(q => !S.only || q.nc);
 const pairOk = i => !S.only || PAIRS[i].slice(0, 2).every(x => side(x).nc), whatOk = i => !S.only || TWISTS[i].see.some(id => Q[id].nc);
-const idOf = x => 'p' in x ? `pair:${x.p}` : 't' in x ? `what:${x.t}` : 's' in x ? `slow:${x.s}` : x.q;
+const idOf = x => 'p' in x ? `pair:${x.p}` : 't' in x ? `what:${x.t}` : 's' in x ? `slow:${x.s}` : 'r' in x ? `old:${x.r}` : x.q;
 function deal(kind) {
   const due = mix(dueNow()), items = due.filter(k => !k.startsWith('slow:')).slice(0, 3).map(k => k.startsWith('pair:') ? { p: +k.slice(5) } : k.startsWith('what:') ? { t: +k.slice(5) } : item(Q[k]));
   // One of the five puts two problems next to each other: look-alikes, or a small change.
@@ -47,6 +48,8 @@ function deal(kind) {
     for (const q of P) { if (items.length >= 5) break; if (!used.has(q.id) && rule(q)) { items.push(item(q)); used.add(q.id); pats.add(q.pat); } }
   // Two quick questions about speed go in between, and it always starts with a problem.
   const list = mix(items); slow.pick(due.filter(k => k.startsWith('slow:')).map(k => k.slice(5))).forEach((x, i) => list.splice(i * 3 + 1 + Math.floor(Math.random() * 3), 0, x));
+  // Tricks that you've finished come back, too.
+  recall.pick().forEach((x, i) => list.splice(i * 4 + 2, 0, x));
   S.now = { kind, d: today(), items: list, at: 0, res: [] }; save();
 }
 const drill = (kind, items, k) => { S.run = { kind, k, items, at: 0, res: [] }; save(); };
@@ -82,7 +85,7 @@ function session(s) {
   const go = () => { s.at++; save(); route(); };
   const keep = r => { s.res[s.at] = r; save(); }, args = [kick, s.res[s.at], next, go, keep];
   const show = () => { const h = $('.head>div:last-child'); h.querySelector('.prog')?.remove(); h.insertAdjacentHTML('beforeend', bar(s.items.length, s.at, i => isDone(s.res[i]) ? s.res[i].ok : undefined)); }; args[4] = r => { keep(r); show(); };
-  if ('p' in it) pair(it.p, ...args); else if ('t' in it) what(it.t, ...args); else if ('s' in it) speedy(it, ...args); else if (s.kind === 'spot') yesNo(s.k, it, ...args); else question(it, ...args); show();
+  if ('p' in it) pair(it.p, ...args); else if ('t' in it) what(it.t, ...args); else if ('s' in it) speedy(it, ...args); else if ('r' in it) recall.show(it, ...args); else if (s.kind === 'spot') yesNo(s.k, it, ...args); else question(it, ...args); show();
 }
 // Cuts a text into pieces that you can tap. The words that give it away stay in one piece.
 function cut(q) {
@@ -184,20 +187,21 @@ function speedy(it, kick, res, next, go, keep) {
 }
 // The settings stay closed, but they say what they are.
 let openSet = false; view.addEventListener('toggle', e => { if (e.target.matches('.set')) openSet = e.target.open; }, true);
+const sort = x => 's' in x ? 's' : 'r' in x ? 'r' : '';
 const from = () => `<section><details class="set"${openSet ? ' open' : ''}><summary>Settings<small>${S.easy ? 'always four choices' : 'the help fades'}, ${S.only ? 'only NeetCode 150' : `all ${QUESTIONS.length} problems`}</small></summary><div class="from"><span>Help:</span><button data-easy="0" aria-pressed="${!S.easy}">Fades as you learn</button><button data-easy="1" aria-pressed="${!!S.easy}">Always four choices</button></div><div class="from"><span>Questions from:</span><button data-only="0" aria-pressed="${!S.only}">All ${QUESTIONS.length} problems</button><button data-only="1" aria-pressed="${!!S.only}">Only NeetCode 150</button></div></details></section>`;
 view.addEventListener('click', e => { const b = e.target.closest('[data-easy]'); if (!b || +b.dataset.easy === S.easy) return; S.easy = +b.dataset.easy; const s = S.now; s?.items.forEach((x, i) => { if (x.q && !isDone(s.res[i])) { x.lv = mode(Q[x.q].pat); delete s.res[i]; } }); save(); route(true); });
 view.addEventListener('click', e => { const b = e.target.closest('[data-only]'); if (!b || +b.dataset.only === S.only) return; S.only = +b.dataset.only;
   // Keep what's already answered, and deal the rest again.
-  const old = S.now, n = old ? old.res.filter(isDone).length : 0; if (old && n < old.items.length) { deal(old.kind); const items = old.items.slice(0, n), ids = new Set(items.map(idOf)); for (const x of S.now.items) if (!ids.has(idOf(x)) && items.filter(y => 's' in y === 's' in x).length < ('s' in x ? 2 : 5)) items.push(x); S.now = { ...old, res: old.res.slice(0, n), at: Math.min(old.at, n), items }; } save(); route(true); });
+  const old = S.now, n = old ? old.res.filter(isDone).length : 0; if (old && n < old.items.length) { deal(old.kind); const items = old.items.slice(0, n), ids = new Set(items.map(idOf)); for (const x of S.now.items) if (!ids.has(idOf(x)) && items.filter(y => sort(y) === sort(x)).length < (sort(x) ? 2 : 5)) items.push(x); S.now = { ...old, res: old.res.slice(0, n), at: Math.min(old.at, n), items }; } save(); route(true); });
 function finish(s) {
   const ok = s.res.filter(r => r.ok && !r.h).length, n = s.items.length, daily = s.kind === 'day' || s.kind === 'more';
   if (s.kind === 'day' && S.last !== s.d) { S.last = s.d; S.days++; save(); }
   const say = ok === n ? 'All of them! That’s a perfect round. 🔔' : s.kind === 'spot' ? 'Look at the missed ones again. What made them look alike?' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard round. That’s where you learn the most.';
   const C = s.items.map((x, i) => x.lv && s.res[i].c !== undefined ? s.res[i].c === cut(Q[x.q])?.right : null).filter(x => x !== null), line = (icon, sr, html) => `<li><div class="line"><span class="e">${icon}<span class="sr">${sr}</span></span><span>${html}</span></div></li>`;
   view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} ${s.kind === 'duel' ? 'recognized' : 'right'}`, say)}</section>
-  <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const r = s.res[i], t = TWISTS[it.t], c = 's' in it && slow.card(it.s, it.seed), html = c ? `🐢 ${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small>` : t ? `${t.see.length ? linkTo(Q[t.see.at(-1)]) : `LC ${t.n}`}<small>${t.was === t.now ? `Still ${name(t.now)}` : `${name(t.was)} → ${name(t.now)}`}</small>` : ('p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]]).map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('');
+  <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const r = s.res[i], t = TWISTS[it.t], c = 's' in it && slow.card(it.s, it.seed), html = it.r ? `🔁 ${linkTo(page(it.r))}<small>${it.k === 'line' ? 'The line that does the trick' : 'The clue of the trick'}</small>` : c ? `🐢 ${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small>` : t ? `${t.see.length ? linkTo(Q[t.see.at(-1)]) : `LC ${t.n}`}<small>${t.was === t.now ? `Still ${name(t.now)}` : `${name(t.was)} → ${name(t.now)}`}</small>` : ('p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]]).map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('');
     return line(...(r.ok ? r.h ? ['🙂', 'with a hint'] : ['💪', 'recognized'] : ['🔁', 'missed']), html); }).join('')}</ul></div>
-  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => !('s' in x) && !s.res[i].ok) ? 'Watch the animation of each problem that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' ? 'Another round' : 'Practice more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
+  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => sort(x) !== 's' && !s.res[i].ok) ? 'Watch the animation of each one that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' ? 'Another round' : 'Practice more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
   $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
 }
 
@@ -277,7 +281,8 @@ function patterns(k) {
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
-const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs });
+const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs }),
+  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) });
 // Two places of the site live on this page. Each one has its own tabs.
 const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['limits', 'Input size']] };
 function route(stay) {
@@ -293,7 +298,7 @@ function route(stay) {
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
   else if (tab === 'run' && S.run) session(S.run);
-  else { if (!S.now || S.now.d !== today() || !TITLE[S.now.kind] || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : 't' in x ? TWISTS[x.t] : 's' in x ? slow.has(x.s) : Q[x.q])) deal('day'); session(S.now); }
+  else { if (!S.now || S.now.d !== today() || !TITLE[S.now.kind] || !S.now.items.every(x => 'p' in x ? PAIRS[x.p] : 't' in x ? TWISTS[x.t] : 's' in x ? slow.has(x.s) : 'r' in x ? page(x.r) : Q[x.q])) deal('day'); session(S.now); }
   if (stay !== true) scrollTo({ top: 0, behavior: 'instant' });
 }
 // A, B, C, D or 1, 2, 3, 4 on the keyboard.

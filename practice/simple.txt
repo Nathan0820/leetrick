@@ -1,0 +1,154 @@
+# The simple way of the NeetCode 150: what you would try first. One line for each problem:
+# number | how it works | what it wastes, or where it goes wrong
+# or: number | = why there's no slower way that's worth showing
+# If limits.txt has a simple idea with its cost, the page adds the numbers.
+1 | Take each number, and compare it with all the others until two of them add up to the target. | For each number, you search the whole list again, although you know exactly which partner you need.
+2 | Turn both lists into numbers, add them, and make a new list from the result. | In Python, that works. But in most languages, a number with 100 digits doesn’t fit anywhere.
+3 | Begin at every letter, and go to the right until one appears twice. | If you begin one letter further, you read almost the same piece again.
+4 | Merge both lists into one, and take the middle. | You read every number, although you only want the middle.
+5 | Take every possible piece, and compare it letter by letter with its mirror image. | “cat” isn’t a palindrome, so “xcatx” can’t be one, either. But this way, you check it anyway.
+7 | Turn the number into a text, reverse it, and turn it back. | With at most 10 digits, that’s fast enough. But most interviewers want to see it without a text, only with numbers.
+10 | For each star, try every number of repeats, and check the rest each time. | The same question comes up again and again: does this rest of the text fit this rest of the pattern?
+11 | Take every pair of walls, and calculate the water between them. | Most of these pairs can’t win: they’re narrower than one that you already know, and not any higher.
+15 | Take every group of three numbers, and add them up. | As soon as two numbers are fixed, you know the third one. So you don’t have to try them all.
+17 | Write one loop for each digit, one inside of the other. | You don’t know how many digits there will be, so you don’t know how many loops to write.
+19 | Walk to the end, and count the nodes. Then walk again, to the node that has to go. | That’s fast, too. But the next question in an interview is: can you do it in a single walk?
+20 | Look for a pair like () that stands side by side, take it out, and begin again at the front. | You read the beginning again each time, although the next pair can only appear where you’ve just taken one out.
+21 | Put all the values into one list, sort it, and build a new chain. | Both lists are already sorted! If you sort again, you throw that away.
+22 | Write down all the texts with 16 brackets, and keep the valid ones. | That’s 65,536 texts, and only 1,430 of them are valid. A text that begins with ) is wrong from the start, but you still write it to the end.
+23 | Compare the first nodes of all the lists, take the smallest one, and begin again. | For each node, you compare all the lists again, although only one of them has changed.
+25 | Put all the nodes into a normal list, turn it around in pieces of k, and tie them together again. | That’s just as fast. But you need memory for all the nodes, although you only have to change the arrows.
+33 | Walk through the list until you find the target. | The list is almost sorted, but you don’t use that.
+36 | Check all the rows, then all the columns, and then all the boxes. | The board is so small that this is fast enough. But you walk over it three times, and once is enough.
+39 | Write down every list of numbers that isn’t larger than the target, in every order. Keep the ones with the right sum. | You find 2 + 2 + 3, and also 2 + 3 + 2 and 3 + 2 + 2. That’s a lot of work for a single result.
+40 | Try all the subsets, and keep the ones with the right sum. | With 100 numbers, that’s hopeless: there are 2¹⁰⁰ subsets. Most of them get too large after a few numbers, so you should stop right there.
+42 | For each bar, search for the highest one on its left, and for the highest one on its right. | For the next bar, you search almost the same places again.
+43 | Turn both texts into numbers, and multiply them. | That’s exactly what the problem doesn’t allow. And in most languages, a number with 200 digits doesn’t fit anywhere.
+45 | From every place, try every jump, and write down the fewest jumps for each place that you reach. | You write down a number for each place, although whole groups of places need the same number of jumps.
+46 | = You need all the orders, and there are n! of them. So nobody can be much faster. The only question is how to forget none, and write none down twice.
+48 | Make a second grid, and write each cell to its new place. | That’s just as fast. But the problem wants you to turn the grid itself, without a second one.
+49 | Take each word, and compare its letters with every other word. | You compare all the words of a group with each other, although it’s enough to find out which group a word belongs to.
+50 | Begin with 1, and multiply by x again and again, n times. | You always go on by a single x, although you already have much larger pieces, like x⁴.
+51 | Try every way to put 9 queens on the 81 cells, and check each board at the end. | That’s about 260 billion boards, and most of them are already wrong after two queens. So check each queen as soon as you place it.
+53 | Add up every possible piece of the list. | You also try all the pieces with a bad beginning, although it only pulls the sum down.
+54 | Mark each cell that you’ve visited. Walk straight on, and turn right when you can’t go any further. | That’s just as fast. But you need a second grid for the marks, and it also works without one.
+55 | From every place that you can reach, mark all the places that you can reach from there. | You mark the same places many times, although only the farthest one matters.
+56 | Compare every interval with every other one, and join the ones that touch. | Most of them are far away from each other, but in a mess, you can’t see that.
+57 | Put the new interval into the list, sort it, and merge everything. | That works, and it’s fast enough. But the list is already sorted, so a single walk will do.
+62 | Walk every single way, and count them. | With up to 2 billion ways, that takes about 2 minutes. Many of them meet in the same cell, and from there, you walk the same rest again and again.
+66 | Turn the digits into a number, add 1, and turn it back. | In Python, that works. But in most languages, a number with 100 digits doesn’t fit anywhere.
+70 | Try every way: take one stair or two, and go on from there. | For 45 stairs, that’s about 1.8 billion ways, so about 2 minutes. And from each stair, you count the same rest again, no matter how you got there.
+72 | At every place, try every change: replace, delete or insert. | Different changes often lead to the same place in both words. But then you try the whole rest again.
+73 | Make a copy. Whenever you find a 0 in the grid, clear its row and its column in the copy. | If a row has ten zeros, you clear it ten times. And you need a second grid.
+74 | Look at every cell until you find the target. | Everything is sorted, but you don’t use that.
+76 | Begin at every letter, and go to the right until everything is inside. | If you begin one letter further, you read almost the same letters again.
+78 | = You need all the subsets, and there are 2ⁿ of them. So nobody can be much faster. The only question is how to forget none, and write none down twice.
+79 | Write down every path that’s as long as the word, and then look for the word. | That could be 500 million paths. But most of them are wrong after one or two letters, so you should stop right there.
+84 | From every bar, walk to the left and to the right until a lower one stops you. | You walk over the same high bars again and again.
+90 | Write down all the subsets, and take out the doubles at the end. | With ten equal numbers, you write down 1,024 subsets, and keep only 11. It’s better if no double is ever made.
+91 | Try every way: read one digit or two, and go on with the rest. | From each place, the rest can always be read in the same number of ways. But you count them again each time.
+97 | Take a letter from one of the texts. If both of them fit, try both. | That can double the work at each letter, so it’s hopeless. But there are only about 100 · 100 = 10,000 different situations: how many letters are used from each text?
+98 | For each node, check that everything on its left is smaller, and everything on its right is larger. | You check the lower nodes again for every node above them.
+100 | = You have to compare the nodes of both trees once, and that’s all this solution does. There’s nothing to save.
+102 | For each floor, start at the root, and go down to exactly this depth. | You walk through the upper floors again for each floor below them.
+104 | = Every node could be the deepest one, so you have to visit all of them. That’s all this solution does.
+105 | The first value of preorder is the root. Search for it in inorder, and cut there. Do the same with both parts. | You search through the list again for every root, although the places never change.
+110 | For each node, measure how deep both sides are. | You measure the lower nodes again for every node above them.
+115 | For each letter, try both: use it, or leave it out. Count how often you get the second text. | For the rest, only one thing matters: how many letters of the second text you already have. But you try everything again each time.
+121 | Take every pair of days: buy on the first one, and sell on the second one. | If you sell today, only one earlier day matters: the cheapest one. But you try them all.
+124 | Start at every node, and try all the paths from there. | You walk through the same branches again and again.
+125 | Throw out everything that isn’t a letter or a digit, turn the text around, and compare. | That’s just as fast. But you need memory for two more texts, and it also works without any.
+127 | Compare every pair of words, and draw a line if they differ in one letter. | Almost all of these pairs have nothing to do with each other.
+128 | Take a number, and search the whole list for the next one. Then for the one after that, and so on. | Each time, you read the whole list, although you only ask: is this number there?
+130 | For each O, start a search, and see whether it reaches the border. | All the O’s of a group have the same answer, but you search for it again each time.
+131 | Try every way to cut the text, and check all the pieces at the end. | If the first piece isn’t a palindrome, everything that begins with it is lost. So check each piece before you go on.
+133 | Walk along the lines, and make a new node wherever you come. | That never ends! The graph has rings, so you copy the same nodes forever. You have to remember what you’ve already copied.
+134 | Start at every station, and drive around once. | If you run out of gas after ten stations, you begin again just one station further, and drive almost the same way.
+136 | For each number, search the list for its twin. | For each number, you read the whole list again. A set would be fast, too, but it needs memory.
+138 | Copy the list first. Then count for each random arrow how far it goes, and walk just as far in the copy. | You count the same nodes again for every arrow.
+139 | Try every way to cut the text, and check whether all the pieces are words. | From each place, the rest can be cut, or it can’t. That never changes, but you find it out again each time.
+141 | Compare each node with all the ones that you’ve already seen. | You go through the old nodes again for each new one. A set would fix that, but it needs memory.
+143 | Walk to the last node, and put it behind the first one. Walk to the new last node, and so on. | You walk the whole way to the end again and again.
+146 | Write down for each entry when it was used. When it’s full, search for the oldest one. | You look at all the entries each time, although the order hardly changes: only the entry that’s used moves to the end.
+150 | Look for the first operator, and calculate it with the two numbers before it. Put the result there, and begin again. | You read the beginning again each time, although an operator always needs the last two numbers.
+152 | Multiply every possible piece of the list. | A piece and the next longer one differ by one number, but you begin again at every place.
+153 | Walk through the list, and remember the smallest number. | The list is almost sorted, but you don’t use that.
+155 | When someone asks for the minimum, search the whole stack. | The stack hardly changes between two questions, but you search all of it again.
+167 | Take every pair of numbers, and check the sum. | The list is sorted, but you don’t use that.
+190 | Turn the number into a text with 32 digits, reverse it, and turn it back. | It’s fast enough, because there are always 32 digits. But the problem wants to see whether you can move single bits.
+191 | Look at all the bits, one after the other. | That’s at most 31 steps, so it’s fast enough. But you also stop at every 0.
+198 | For each house, try both: take it, or skip it. | From each house, the best result for the rest of the street is always the same. But you calculate it again each time.
+199 | = The last node of a floor can be anywhere, so you have to look at every node once. That’s all this solution does.
+200 | = You have to look at every cell, and this solution does hardly anything else. The only danger is to count the same island twice.
+202 | Write down every number that you meet, and stop when one of them comes back. | That’s fast, because after the first step, no number is larger than 730. But you need memory, and it also works without any.
+206 | Put all the values on a stack, and build a new list from it. | That’s just as fast. But you need memory for all the nodes, although you only have to turn the arrows around.
+207 | Try every order of the courses until one of them works. | Most orders are already wrong at the first course, because it needs another one.
+208 | Keep the words in a list, and compare with all of them in each call. | With 30,000 calls, that’s up to 900 million comparisons. Many words begin the same, but you read this beginning again for each of them.
+210 | Try every order of the courses until one of them works. | You also try all the orders that begin with a course that you can’t take yet.
+211 | Keep the words in a list, and compare the pattern with each of them. | You look at every word in every call, even if its first letter is already wrong.
+212 | Take one word after the other, and search the whole grid for it. | With 30,000 words, that’s 30,000 searches. And words with the same beginning walk the same paths again.
+213 | For each house, try both: take it, or skip it. In the end, throw out the plans with both the first and the last house. | From each house, the best result for the rest of the street is always the same. But you calculate it again each time.
+215 | Sort the whole list, and count from the end. | You put all the numbers in order, although you only want a single one.
+217 | Compare every number with every other one. | For each number, you read the whole list again, although you only ask: have I seen this one before?
+226 | = Each node has two sides that must be swapped, so you have to visit all of them. That’s all this solution does.
+230 | Collect all the values of the tree, and sort them. | The tree is already sorted, if you read it in the right order. And you only need the first k values.
+235 | Write down the way from the root to p, and the way to q. The last node that’s on both is the answer. | That’s fast enough. But in a search tree, you don’t have to write anything down: each node tells you where p and q must be.
+238 | For each place, multiply all the other numbers. | From one place to the next, almost all the numbers are the same. But you multiply them all again.
+239 | For each window, look at all its numbers, and take the largest one. | Two windows side by side share almost all their numbers, but you read them all again.
+242 | Take each letter of the first word, search for it in the second one, and cross it out. | You search through the word again for each letter, although the places don’t matter.
+252 | Compare every meeting with every other one. | Most of them are far apart. If they were in order, you’d only have to look at neighbors.
+253 | For each meeting, count how many others are running when it starts. | You go through all the meetings again for each start. But each time, the number of rooms only changes by one.
+261 | For each line, search whether its two ends are already connected. Then add it. | Each search walks through the whole group again, although you only ask: same group, or not?
+268 | For each number from 0 to n, search the list. | You read the whole list again for each number.
+269 | Try all the orders of the 26 letters, and check whether the words fit. | That’s about 4 · 10²⁶ alphabets. But two words side by side already tell you which letter comes first.
+271 | Put a comma between the words, and cut at the commas later. | That’s fast, but it’s wrong as soon as there’s a comma inside of a word.
+286 | From each room, search for the nearest gate. | Rooms side by side walk almost the same way to the same gate.
+287 | Compare every number with every other one. | You read the whole list again for each number. A set would fix that, but the problem doesn’t allow extra memory.
+295 | Put all the numbers into a list, and sort it again for every median. | You put everything in order again, although you only need the middle.
+297 | Write down only the values, for example floor by floor. | That’s fast, but it’s wrong: different trees can give the same text, so nobody knows which one it was.
+300 | For each number, try both: take it, or leave it out. | What can still come after a number depends only on this number. But you try it again for every way that leads there.
+309 | On each day, try everything that’s allowed: buy, sell or wait. | In the evening, only one thing matters: do you have a stock, did you just sell one, or are you free? But you try the rest of the days again for every way that leads there.
+312 | Try every order in which the balloons can burst. | Many orders leave the same balloons behind, and then you calculate the same rest again.
+322 | Try every coin, and then every coin again for the rest. | That explodes, because the same rest comes up again and again: 1 + 2 and 2 + 1 lead to the same place. But there are only 10,000 different amounts.
+323 | For each line, search whether its two ends are already connected. Then add it. | Each search walks through the whole group again, although you only ask: same group, or not?
+329 | From each cell, walk every path that goes up. | Many paths go through the same cells, so their number explodes. But from each cell, the longest way up is always the same.
+332 | Try every order of the tickets. | Most orders don’t fit together: a flight has to start where you’ve just landed.
+338 | For each number, count its bits one by one. | You begin from zero each time, although you already know the answers for all the smaller numbers.
+347 | For each number, count how often it’s in the list. | You read the whole list again for each number, although you could count all of them in a single walk.
+355 | For each feed, collect all the tweets of these people, and sort them by time. | You sort thousands of tweets, although the feed only shows 10 of them.
+371 | Add 1 to a, and do that b times. | With numbers up to 1,000, that’s fast enough. But you’ve used a plus again, and that’s the one thing you may not do.
+416 | Try all the subsets, and look for one with half of the sum. | Many subsets have the same sum, and for the rest, only the sum matters.
+417 | From each cell, let the water run, and see whether it reaches both oceans. | The water from cells side by side runs the same way, but you follow it again each time.
+424 | Begin at every letter, go to the right, and count the letters until you’d have to change too many. | If you begin one letter further, you count almost the same letters again.
+435 | Sort them. Then look back from each interval at all the ones before it, to see how many you can keep. | You look at all of them again each time, although only one thing matters: when does the last one that you kept end?
+494 | For each number, try both: plus and minus. | Many ways lead to the same sum, and then only the sum matters. But you try the rest again for each of them.
+518 | Try every coin, and then every coin again for the rest. | That explodes, and it also counts 1 + 2 and 2 + 1 as two different ways.
+543 | For each node, measure how deep both sides are. | You measure the lower nodes again for every node above them.
+567 | For each window, count all its letters. | From one window to the next, only two letters change. But you count them all again.
+572 | = To compare at every node already is the simple way, and here it’s good enough: that’s at most 2 million steps.
+621 | Write down every possible order of the tasks, and take the shortest one. | There are far too many orders. But at each moment, you only have to ask: which task is the most dangerous one?
+647 | Take every possible piece, and compare it letter by letter with its mirror image. | “abcba” can only be a palindrome because “bcb” is one. But you check the inside again each time.
+678 | For each star, try all three meanings. | For the rest, only one thing matters: how many brackets are open. But you try the rest again for each way that leads there.
+684 | Leave out one line, and check whether the rest is a tree. Then try the next one. | You build almost the same graph again for every line.
+695 | = You have to look at every cell, and this solution does hardly anything else. There’s nothing to save.
+703 | Put each new number into the list, and sort it again. | You put all the numbers in order again, although only one of them is new.
+704 | Walk through the list until you find the number. | The list is sorted, but you don’t use that.
+739 | From each day, look ahead until a warmer one comes. | After many cold days, everybody walks over the same days to the same warm one.
+743 | Go over all the arrows, and improve the times. Do that again and again, until nothing changes. | You look at every arrow in every round, even if nobody has reached its beginning yet.
+746 | Try every way up, and add up the prices. | From each stair, the cheapest way up is always the same. But you search for it again each time.
+763 | For each letter in the piece, search the text for its last place. | You search for the last “a” again for every single “a”.
+778 | Try the times 0, 1, 2 and so on. For each one, search for a way through the water. | A minute later, almost nothing has changed. But you begin the search from the start again.
+787 | Try every route that doesn’t have too many stops. | Many routes come to the same city with the same number of flights, and then only the cheapest one matters.
+846 | Take the smallest card, and search all the cards for the next one. Go on until all the groups are full. | You read all the cards again for every card that you need.
+853 | Compare each car with all the ones in front of it: does it catch up? | You look at all of them, although only one group matters: the one right in front of you.
+875 | Try speed 1, then 2, then 3, until it’s fast enough. | If 100 is too slow, then so are 1 to 99. But you try every single one.
+973 | Sort all the points by their distance, and take the first k. | That’s only about 130,000 steps, so it’s fast enough. But you put all the points in order, although you only want k of them.
+981 | For each question, look at all the older values of this key, and take the latest one that fits. | The times are already in order, but you don’t use that.
+994 | Every minute, look at the whole grid, and let each rotten orange infect its neighbors. | You look at all the oranges again, although only the new rotten ones can change anything.
+1046 | Sort the stones, smash the two heaviest, put back what’s left, and sort again. | You put all the stones in order again, although only one of them is new.
+1143 | For each letter, try both: use it, or leave it out. | Many choices leave the same two rests behind, but you compare them again each time.
+1448 | From each node, walk back up to the root, and look for a larger value. | You walk over the same upper nodes again for every node below them.
+1584 | Write down the lines between all the points, and sort them by their price. Take each one that doesn’t close a ring. | That’s up to 499,500 lines to sort, although you only need 999 of them.
+1851 | For each question, look at all the intervals, and take the shortest one that fits. | For the next question, you begin again with all of them, even with the ones that ended long ago.
+1899 | Try every choice of triplets, and merge them. | You don’t have to choose! A triplet that isn’t too large anywhere can never hurt.
+2013 | For each question, try every pair of points, and see whether they make a square with yours. | If you know the corner across from yours, the other two are fixed. So you don’t have to search for them.

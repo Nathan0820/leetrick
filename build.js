@@ -91,6 +91,12 @@ for (const part of slowCode.trim().split('\n\n')) {
 // limits.txt: how large the input of each NeetCode problem can be. Our solution must be fast enough for it.
 const LIMIT = Object.fromEntries(rows('limits.txt').map(line => { const [n, t, c, w, ...more] = line.split(' | '), two = w?.split(' ~ '), lim = c.startsWith('= ') ? { t, x: c.slice(2) } : { t, c, ...w && { w: two } };
   if (more.length || two && two.length !== 2 || lim.x && w || !lim.x && !STEPS.fits(STEPS.count(c, STEPS.read(t))) || two && STEPS.count(two[1], STEPS.read(t)) <= STEPS.count(c, STEPS.read(t))) wrong.push('limits.txt: ' + line); return [n, lim]; }));
+// simple.txt: the simple way of each NeetCode problem. SIMPLE[n] = [how it works, what it wastes, its cost, what the solution costs here], or just [why there's none].
+const SIMPLE = Object.fromEntries(rows('simple.txt').map(line => { const [n, way, waste, ...more] = line.split(' | '), lim = LIMIT[n], alone = way.startsWith('= '); if (!lim || more.length || alone === !!waste || alone && lim.w) wrong.push('simple.txt: ' + line);
+  if (alone || !lim?.w) return [n, alone ? [way.slice(2)] : [way, waste]];
+  const v = STEPS.read(lim.t), [y, x] = [lim.w[1], lim.c].map(c => STEPS.count(c, v)), steps = x => `${x >= 1e300 ? '' : 'up to '}${STEPS.say(x < 1000 ? x : +x.toPrecision(2))} steps`, time = STEPS.time(y);
+  return [n, [way, waste, [`O(${lim.w[1]})`, `With ${lim.t}, that’s ${steps(y)}.`, STEPS.fits(y) ? 'That’s fast enough here. But can you do better?' : `It takes ${/^(longer|thousands|millions)/.test(time) ? time : 'about ' + time}, so it’s ${y < 2e8 ? 'risky' : 'too slow'}.`, STEPS.fits(y) ? 1 : 0], `Here, that’s ${steps(x)}${STEPS.say(y) === STEPS.say(x) ? '' : ` instead of ${y >= 1e300 ? STEPS.say(y) : STEPS.say(y < 1000 ? y : +y.toPrecision(2))}`}.`]]; }));
+for (const n in LIMIT) if (!SIMPLE[n]) wrong.push('simple.txt: nothing for ' + n);
 for (const q of questions) if (q.nc && !(q.lim = LIMIT[q.lc[0]])) wrong.push('limits.txt: nothing for ' + q.lc[0]);
 if (wrong.length) throw Error(wrong.join('\n'));
 PAIRS.forEach(p => p.slice(0, 2).forEach((x, i, two) => { const pat = x => typeof x === 'string' ? questions.find(q => q.id === x.replace(/\/(?=\d+$)/, '/lc-'))?.pat : x.pat; if (!PATTERNS[pat(x)] || pat(two[0]) === pat(two[1])) throw Error('pairs.js: ' + JSON.stringify(two)); }));
@@ -116,13 +122,28 @@ const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d
   const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--t>+--=') throw Error('mock.txt: ' + n);
   return { n: +n, id, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(5, 8).map(l => l.slice(2)), why: get('=')[0] };
 });
-fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
-fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\nconst IDEAS = ${JSON.stringify(ideas)};\nconst SNIPS = ${JSON.stringify(snips)};\n`);
+fs.mkdirSync(to); fs.cpSync(path.join(from, 'python-314'), path.join(to, 'python-314'), { recursive: true }); for (const f of ['coding.js', 'slow.js', 'recall.js', 'runner.js', 'judge.py', 'index.html', 'app.js', 'patterns.js', 'pairs.js', 'guide.js']) fs.copyFileSync(path.join(from, f), path.join(to, f));
+fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt and the chapters.\nconst QUESTIONS = ${JSON.stringify(questions)};\nconst REST = ${JSON.stringify(Object.fromEntries(Object.entries(texts).filter(([id]) => !questions.some(q => q.id === id)).map(([id, T]) => [id, { id, trick: T.trick, lc: T.lc }])))};\nconst TWISTS = ${JSON.stringify(twists)};\nconst CLUES = ${JSON.stringify(clues)};\nconst SKELETONS = ${JSON.stringify(skeletons)};\nconst IDEAS = ${JSON.stringify(ideas)};\nconst SNIPS = ${JSON.stringify(snips)};\n`);
 fs.writeFileSync(path.join(to, 'code.js'), `// Made by build.js: the code exercises and the mock interviews.\nconst CODE = ${JSON.stringify(CODE)};\nconst MOCK = ${JSON.stringify(MOCK)};\n`);
+// Finished tricks come back: the clue, and the line that does the trick next to three plain lines of the same code.
+// Here, a second line is just as important, so there's only the question about the clue.
+const TWO_LINES = 'first-sighting seats next-order three-zones horse-race fill-from-back two-windows worst-on-top fill-the-first-hole two-decide-everything name-the-islands dig-from-both-sides leave-a-timestamp turn-it-into-houses best-and-how-many swap-with-the-last-one count-the-ways-too begin-in-the-middle take-it-out-of-the-brackets guess-how-many-steps how-many-stories-can-they-tell'.split(' ');
+const OLD = {}, open = l => [...l].reduce((n, c) => n + ('([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0), 0) !== 0;
+const plainness = l => /^(from|import|def|class|@|#|else|elif|try|continue|break|pass)\b|^$/.test(l) || open(l) ? 99 : /^return\b/.test(l) || /^[\w., [\]]+ = [^()]*$/.test(l) && !/\bfor\b/.test(l) ? 1 : /^for \w+(, \w+)* in |^if not |^if len/.test(l) ? 2 : / = /.test(l) ? 3 : /^(if|while)\b/.test(l) ? 4 : 5;
+for (const { slug } of SITES) {
+  const { LESSONS } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), NOTES = new Function(fs.readFileSync(path.join(__dirname, 'topics', slug, 'notes.js'), 'utf8') + '\nreturn NOTES')();
+  for (const L of LESSONS) {
+    const T = L.code.split('\n').map(l => l.split('¤')), bare = i => T[i][0].trim().replace(/\s+#.*$/, ''), [key, , tip] = NOTES[L.id], rate = i => plainness(bare(i)) + (T[i][1] === T[key][1] ? 3 : 0), seen = new Set([bare(key)]);
+    const no = T.map((_, i) => i).filter(i => plainness(bare(i)) < 99).sort((a, b) => rate(a) - rate(b)).filter(i => !seen.has(bare(i)) && seen.add(bare(i))).slice(0, 3);
+    OLD[`${slug}/${L.id}`] = { e: L.emoji, name: L.name, g: L.group, clue: L.signal, tip, code: T.map(l => l[0].trimEnd()), key, ...no.length === 3 && !open(bare(key)) && !TWO_LINES.includes(L.id) && { no } };
+  }
+}
+for (const id of TWO_LINES) if (!Object.keys(OLD).some(k => k.endsWith('/' + id))) throw Error('build.js: no trick ' + id);
+fs.writeFileSync(path.join(to, 'old.js'), `// Made by build.js from the chapters: the tricks that come back.\nconst OLD = ${JSON.stringify(OLD)};\n`);
 // Every lesson links to its pattern: is it easy to mix up with others (then there's a yes-or-no drill), or not?
 for (const s of SITES) {
-  const of = {}; for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
-  for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\n`);
+  const of = {}, simple = Object.fromEntries(classics.filter(c => c.site === s.slug).map(c => [c.lc[0], SIMPLE[c.lc[0]]])); for (const q of questions) { const [slug, id] = q.id.split('/'); if (slug === s.slug) of[id] = [q.pat, PATTERNS[q.pat][0], PATTERNS[q.pat][1]]; }
+  for (const dir of [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)]) fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\n`);
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 console.log('public/ ready:', tricks.length, 'tricks');
