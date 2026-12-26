@@ -58,13 +58,16 @@ const LESSONS = [
   problem: 'Take nodes with the largest possible sum, but never a node together with its parent. Here: `[3, 4, 5, 1, 3, null, 1]`.',
   trap: 'If you skip a node, you may still **skip its children too**. So use the larger of the child’s two answers, not always the one with the child.',
   code: `def rob(root):
-    def go(node):
-        if not node: return 0, 0
-        a, b = go(node.left), go(node.right)
-        take = node.val + a[1] + b[1]¤take
-        skip = max(a) + max(b)¤skip
+    def take_or_skip(node):
+        if not node:
+            return 0, 0
+        left_take, left_skip = take_or_skip(node.left)
+        right_take, right_skip = take_or_skip(node.right)
+        take = node.val + left_skip + right_skip¤take
+        skip = (max(left_take, left_skip)¤skip
+                + max(right_take, right_skip))¤skip
         return take, skip¤skip
-    return max(go(root))¤done`, jump: 'Next node ⏭',
+    return max(take_or_skip(root))¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([3, 4, 5, 1, 3, null, 1]), R = {};
     const view = (n, o = {}) => tree(T, { cls: i => i === n ? 'now' : R[i] ? 'a' : '', sub: i => R[i] ? R[i].join(' / ') : '', ...o });
@@ -93,13 +96,16 @@ const LESSONS = [
   trap: 'Return the **signed** number, but add the **absolute** one. A surplus on one side can pay for a shortage on the other.',
   code: `def distributeCoins(root):
     moves = 0¤init
-    def go(node):
+    def extra_coins(node):
         nonlocal moves
-        if not node: return 0
-        extra = node.val - 1 + go(node.left) + go(node.right)¤count
+        if not node:
+            return 0
+        extra = node.val - 1  # one coin stays here¤count
+        extra += extra_coins(node.left)¤count
+        extra += extra_coins(node.right)¤count
         moves += abs(extra)¤cross
         return extra¤cross
-    go(root)
+    extra_coins(root)
     return moves¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([0, 3, 0, 0, 2]), E = {}; let moves = 0;
@@ -132,16 +138,19 @@ const LESSONS = [
 
 def minCameraCover(root):
     cameras = 0¤init
-    def go(node):
+    def state(node):
         nonlocal cameras
-        if not node: return LIT
-        kids = go(node.left), go(node.right)
+        if not node:
+            return LIT
+        kids = state(node.left), state(node.right)
         if DARK in kids:
             cameras += 1¤camera
             return CAMERA¤camera
-        if CAMERA in kids: return LIT¤lit
+        if CAMERA in kids:¤lit
+            return LIT¤lit
         return DARK¤dark
-    if go(root) == DARK: cameras += 1¤root
+    if state(root) == DARK:¤root
+        cameras += 1¤root
     return cameras¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin(['A', 'B', 'C', 'D', null, null, 'E', 'F', 'G', 'H']), S = {}; let cams = 0;
@@ -171,19 +180,24 @@ def minCameraCover(root):
   up: 'A report: is it a search tree, its smallest and largest value, and its sum.', down: 'Nothing.', why: 'Left’s largest and right’s smallest are the only two values that could break the rule here.', cost: 'O(n) time, and O(height) space for the calls.',
   problem: 'Find the largest sum of any subtree that is a **search tree**. Here: `[1, 4, 3, 2, 4, 2, 5, null, null, null, null, null, null, 4, 6]`.',
   trap: 'Compare with the **largest** value on the left, not with the left child. And an empty tree reports smallest = ∞ and largest = −∞, so it never gets in the way.',
-  code: `def maxSumBST(root):
+  code: `from collections import namedtuple
+Report = namedtuple("Report", "is_bst low high total")
+def maxSumBST(root):
     best = 0¤init
-    def go(node):
+    def report(node):
         nonlocal best
-        if not node: return True, inf, -inf, 0
-        a, b = go(node.left), go(node.right)
-        if a[0] and b[0] and a[2] < node.val < b[1]:
-            low, high = min(a[1], node.val), max(b[2], node.val)¤yes
-            total = a[3] + node.val + b[3]¤yes
+        if not node:
+            return Report(True, inf, -inf, 0)
+        left, right = report(node.left), report(node.right)
+        if (left.is_bst and right.is_bst
+                and left.high < node.val < right.low):
+            low = min(left.low, node.val)¤yes
+            high = max(right.high, node.val)¤yes
+            total = left.total + node.val + right.total¤yes
             best = max(best, total)¤yes
-            return True, low, high, total¤yes
-        return False, 0, 0, 0¤no
-    go(root)
+            return Report(True, low, high, total)¤yes
+        return Report(False, 0, 0, 0)¤no
+    report(root)
     return best¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([1, 4, 3, 2, 4, 2, 5, null, null, null, null, null, null, 4, 6]), R = {}; let best = 0, at = -1; const none = [true, Infinity, -Infinity, 0];
@@ -214,12 +228,13 @@ def minCameraCover(root):
   problem: 'Find the largest difference between a node and one of its ancestors. Here: `[8, 3, 10, 1, 6, null, 14, null, null, 4, 7, 13]`.',
   trap: 'Pass the values as **arguments**, not as shared variables. Then each branch has its own bag, and there’s nothing to undo when you come back.',
   code: `def maxAncestorDiff(root):
-    def go(node, low, high):
-        if not node: return high - low¤end
+    def widest_gap(node, low, high):
+        if not node:¤end
+            return high - low¤end
         low, high = min(low, node.val), max(high, node.val)¤down
-        return max(go(node.left, low, high),
-                   go(node.right, low, high))
-    return go(root, root.val, root.val)¤done`, jump: 'Next path end ⏭',
+        return max(widest_gap(node.left, low, high),
+                   widest_gap(node.right, low, high))
+    return widest_gap(root, root.val, root.val)¤done`, jump: 'Next path end ⏭',
   run(add) {
     const T = bin([8, 3, 10, 1, 6, null, 14, null, null, 4, 7, 13]), B = {}; let best = 0, w = 0;
     const view = (n, o = {}) => { const p = above(T, n); return tree(T, { cls: i => i === n ? 'now' : p.includes(i) ? 'a' : B[i] ? 'dim' : '', sub: i => p.includes(i) ? `${B[i][0]} to ${B[i][1]}` : '', line: i => p.includes(i) ? 'hot' : '', ...o }); };
@@ -249,15 +264,17 @@ def minCameraCover(root):
   trap: 'Look up **before** you add your own total. If the target is 0, you’d count an empty path otherwise.',
   code: `def pathSum(root, target):
     seen = Counter([0])¤init
-    def go(node, total):
-        if not node: return 0
+    def count_paths(node, total):
+        if not node:
+            return 0
         total += node.val¤look
         found = seen[total - target]¤look
         seen[total] += 1¤look
-        found += go(node.left, total) + go(node.right, total)
+        found += count_paths(node.left, total)
+        found += count_paths(node.right, total)
         seen[total] -= 1¤undo
         return found¤undo
-    return go(root, 0)¤done`, jump: 'Next node ⏭',
+    return count_paths(root, 0)¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([10, 5, -3, 3, null, null, 11, 3, null, 5]), S = {}, left = new Set(), seen = [[0, 'start']]; let c = 0;
     const view = (n, path = []) => { const p = above(T, n); return tree(T, { cls: i => path.includes(i) ? 'hit' : i === n ? 'now' : left.has(i) ? 'dim' : p.includes(i) ? 'a' : '', sub: i => i in S && !left.has(i) ? `= ${S[i]}` : '' }); };
@@ -288,10 +305,12 @@ def minCameraCover(root):
   problem: 'Find the lowest node that has both `p` and `q` in its subtree. Here: `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]` with `p = 6` and `q = 4`.',
   trap: 'This relies on both nodes being **in the tree**. If one might be missing, a returned `p` could mean “found p, but no q”. Then you have to count.',
   code: `def lowestCommonAncestor(root, p, q):
-    if root in (None, p, q): return root¤found
+    if root in (None, p, q):¤found
+        return root¤found
     left = lowestCommonAncestor(root.left, p, q)
     right = lowestCommonAncestor(root.right, p, q)
-    if left and right: return root¤both
+    if left and right:¤both
+        return root¤both
     return left or right¤pass`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]), H = {}; const name = x => x === null ? '–' : `“${x}”`;
@@ -321,21 +340,23 @@ def minCameraCover(root):
   problem: 'Return all nodes that are exactly `k` edges away from `target`. Here: `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]` with `target = 5` and `k = 3`.',
   trap: 'Remember where you’ve been. Without `seen`, the ring runs straight back to where it came from.',
   code: `def distanceK(root, target, k):
-    near = defaultdict(list)¤init
-    def go(node, parent):
-        if not node: return
+    neighbors = defaultdict(list)¤init
+    def link(node, parent):
+        if not node:
+            return
         if parent:
-            near[node].append(parent)¤link
-            near[parent].append(node)¤link
-        go(node.left, node)
-        go(node.right, node)
-    go(root, None)¤link
+            neighbors[node].append(parent)¤link
+            neighbors[parent].append(node)¤link
+        link(node.left, node)
+        link(node.right, node)
+    link(root, None)¤link
     ring, seen = [target], {target}¤start
     for _ in range(k):
-        ring = [y for x in ring for y in near[x]¤ring
-                if y not in seen]¤ring
+        ring = [near for node in ring¤ring
+                for near in neighbors[node]¤ring
+                if near not in seen]¤ring
         seen.update(ring)¤ring
-    return [x.val for x in ring]¤done`, jump: 'Next ring ⏭',
+    return [node.val for node in ring]¤done`, jump: 'Next ring ⏭',
   run(add) {
     const T = bin([3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]), D = {}; let rg = [], k = 0;
     const near = i => [T[i].p, T[i].l, T[i].r].filter(j => j >= 0);
@@ -364,11 +385,13 @@ def minCameraCover(root):
   code: `def btreeGameWinningMove(root, n, x):
     parts = []¤init
     def size(node):
-        if not node: return 0
-        a, b = size(node.left), size(node.right)
+        if not node:
+            return 0
+        left, right = size(node.left), size(node.right)
         if node.val == x:
-            parts.extend([a, b, n - 1 - a - b])¤split
-        return a + 1 + b¤count
+            above = n - 1 - left - right¤split
+            parts.extend([left, right, above])¤split
+        return left + 1 + right¤count
     size(root)
     return max(parts) > n // 2¤done`, jump: 'Next step ⏭',
   run(add) {
@@ -390,28 +413,31 @@ def minCameraCover(root):
   id: 'move-the-root', emoji: '🪴', name: 'Move the root', group: 'Find your way around',
   signal: 'The same question for every node', lc: [834, 'Sum of Distances in Tree', 'sum-of-distances-in-tree', 'Hard'],
   idea: ['For one node, the sum of all distances is easy: one walk through the tree. For all of them, that’s O(n²). But neighbors have **almost the same answer**. So calculate it once, and then only the difference.',
-    'Move from a parent to its child `x`. Everybody in the subtree of `x` gets **one step closer**, and everybody else gets one step further away. So the sum changes by `− size[x] + (n − size[x])`.',
+    'Move from a parent to its child `node`. Everybody in the subtree of `node` gets **one step closer**, and everybody else gets one step further away. So the sum changes by `− size[node] + (n − size[node])`.',
     'That gives you two passes. The first goes **up** and collects sizes and the answer for the root. The second goes **down** and turns each parent’s answer into the child’s. It’s called rerooting.'],
   up: 'First pass: the size, and the sum of distances inside the subtree.', down: 'Second pass: the finished answer of the parent.', why: 'Crossing one edge changes every distance by exactly 1.', cost: 'O(n) time and space.',
   problem: 'For every node, return the sum of its distances to all the others. Here: 6 nodes, with the edges `0–1`, `0–2`, `2–3`, `2–4` and `2–5`.',
   trap: 'In the second pass, go from **top to bottom**. The parent’s answer must be final before the child uses it.',
   code: `def sumOfDistancesInTree(n, edges):
-    near = [[] for _ in range(n)]
+    neighbors = [[] for _ in range(n)]
     for a, b in edges:
-        near[a].append(b)
-        near[b].append(a)
+        neighbors[a].append(b)
+        neighbors[b].append(a)
     order, parent = [0], [-1] * n
-    for x in order:
-        for y in near[x]:
-            if y != parent[x]:
-                parent[y] = x
-                order.append(y)
+    for node in order:
+        for child in neighbors[node]:
+            if child != parent[node]:
+                parent[child] = node
+                order.append(child)
     size, total = [1] * n, [0] * n¤init
-    for x in reversed(order[1:]):
-        size[parent[x]] += size[x]¤up
-        total[parent[x]] += total[x] + size[x]¤up
-    for x in order[1:]:
-        total[x] = total[parent[x]] - size[x] + (n - size[x])¤move
+    for node in reversed(order[1:]):
+        above = parent[node]¤up
+        size[above] += size[node]¤up
+        total[above] += total[node] + size[node]¤up
+    for node in order[1:]:
+        closer = size[node]¤move
+        farther = n - size[node]¤move
+        total[node] = total[parent[node]] - closer + farther¤move
     return total¤done`, jump: 'Next node ⏭',
   run(add) {
     const P = [-1, 0, 0, 2, 2, 2], T = nary(P), n = 6, size = Array(n).fill(1), tot = Array(n).fill(0), ready = new Set(), sub = x => [x, ...range(0, 5).filter(j => P[j] === x).flatMap(sub)];
@@ -438,20 +464,23 @@ def minCameraCover(root):
   problem: 'Any node can be the root. Return all roots that make the tree as flat as possible. Here: 8 nodes, with the edges `0–1`, `1–2`, `2–6`, `2–3`, `3–7`, `3–4` and `4–5`.',
   trap: 'Stop when **two or fewer** nodes are left, not when no leaves are left. Two connected nodes are both leaves, and they’d remove each other.',
   code: `def findMinHeightTrees(n, edges):
-    if n == 1: return [0]
-    near = [set() for _ in range(n)]
+    if n == 1:
+        return [0]
+    neighbors = [set() for _ in range(n)]
     for a, b in edges:
-        near[a].add(b)
-        near[b].add(a)
-    leaves = [x for x in range(n) if len(near[x]) == 1]¤init
+        neighbors[a].add(b)
+        neighbors[b].add(a)
+    leaves = [node for node in range(n)¤init
+              if len(neighbors[node]) == 1]¤init
     while n > 2:
         n -= len(leaves)¤peel
-        new = []¤peel
-        for x in leaves:
-            p = near[x].pop()¤peel
-            near[p].remove(x)¤peel
-            if len(near[p]) == 1: new.append(p)¤peel
-        leaves = new¤next
+        next_leaves = []¤peel
+        for node in leaves:
+            neighbor = neighbors[node].pop()¤peel
+            neighbors[neighbor].remove(node)¤peel
+            if len(neighbors[neighbor]) == 1:¤peel
+                next_leaves.append(neighbor)¤peel
+        leaves = next_leaves¤next
     return leaves¤done`, jump: 'Next layer ⏭',
   run(add) {
     const P = [1, 2, -1, 2, 3, 4, 2, 3], T = nary(P), E = P.map((p, i) => [i, p]).filter(e => e[1] >= 0), gone = {}; let round = 0;
@@ -484,14 +513,17 @@ def minCameraCover(root):
         self.up = [parent]¤one
         for _ in range(n.bit_length()):
             last = self.up[-1]¤double
-            twice = [-1 if p < 0 else last[p] for p in last]¤double
+            twice = [-1 if halfway < 0 else last[halfway]¤double
+                     for halfway in last]¤double
             self.up.append(twice)¤double
 
     def getKthAncestor(self, node, k):
         jump = 0¤ask
         while k and node >= 0:
-            if k & 1: node = self.up[jump][node]¤jump
-            k, jump = k >> 1, jump + 1¤bit
+            if k & 1:¤jump
+                node = self.up[jump][node]¤jump
+            k >>= 1¤bit
+            jump += 1¤bit
         return node¤done`, jump: 'Next step ⏭',
   run(add) {
     const N = 8, up = [range(-1, N - 2)]; let node = -1, bars = [];
@@ -525,18 +557,19 @@ def minCameraCover(root):
   trap: 'The end of the range is the position **after** the last node of the subtree. Mix that up, and you’ll be off by one everywhere.',
   code: `def treeQueries(root, queries):
     depths, span = [], {}¤init
-    def go(node, depth):
-        if not node: return
+    def visit(node, depth):
+        if not node:
+            return
         start = len(depths)¤enter
         depths.append(depth)¤enter
-        go(node.left, depth + 1)
-        go(node.right, depth + 1)
+        visit(node.left, depth + 1)
+        visit(node.right, depth + 1)
         span[node.val] = start, len(depths)¤leave
-    go(root, 0)
+    visit(root, 0)
     left = [0, *accumulate(depths, max)]¤best
     right = [*accumulate(depths[::-1], max)][::-1] + [0]¤best
-    return [max(left[a], right[b])¤query
-            for a, b in map(span.get, queries)]¤query`, jump: 'Next node ⏭',
+    return [max(left[start], right[end])¤query
+            for start, end in map(span.get, queries)]¤query`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([1, 3, 4, 2, null, 6, 5, null, null, null, null, null, 7]), A = [], span = {}, out = [];
     const view = (n, o = {}) => tree(T, { cls: i => o.off && o.off.includes(i) ? 'off' : i === n ? 'now' : A.includes(i) ? 'a' : '', cut: i => o.off && o.off.includes(i) }) + row(range(0, 6).map(k => k in A ? T[A[k]].d : ''), { label: 'Depths, in the order of the visit', names: range(0, 6).map(k => k in A ? `(${T[A[k]].v})` : ''), cls: k => !(k in A) ? 'ghost' : o.off && o.off.includes(A[k]) ? 'off' : o.best && o.best.includes(k) ? 'hit' : A[k] === n ? 'now' : '', room: 1, bars: o.bar ? [o.bar] : [] });
@@ -576,8 +609,10 @@ def minCameraCover(root):
         below = []¤down
         for node, seat in level:¤down
             seat = 2 * (seat - first)¤down
-            if node.left: below.append((node.left, seat))¤down
-            if node.right: below.append((node.right, seat + 1))¤down
+            if node.left:¤down
+                below.append((node.left, seat))¤down
+            if node.right:¤down
+                below.append((node.right, seat + 1))¤down
         level = below¤down
     return best¤done`, jump: 'Next level ⏭',
   run(add) {
@@ -644,7 +679,7 @@ def minCameraCover(root):
 {
   id: 'compare-the-slopes', emoji: '⛷️', name: 'Compare two slopes', group: 'Level by level',
   signal: 'A complete tree, faster than O(n)', lc: [222, 'Count Complete Tree Nodes', 'count-complete-tree-nodes', 'Medium'],
-  idea: ['In a complete tree, every level is full, except maybe the last, and that one is filled from the left. So most of the tree is **perfectly regular**, and regular things don’t need to be counted. A perfect tree of height `h` has 2ʰ − 1 nodes.',
+  idea: ['In a complete tree, every level is full, except maybe the last, and that one is filled from the left. So most of the tree is **perfectly regular**, and regular things don’t need to be counted. A perfect tree with h `levels` has 2ʰ − 1 nodes.',
     'Slide down the **left edge** of both children and compare the heights. If they’re equal, the last level reaches into the right part, so the **left part is perfect**. If not, the **right part is perfect**, just one level shorter.',
     'Either way, you know half of the tree without looking at it. Add it, and go on in the other half. That’s binary search on a tree.'],
   up: 'Nothing. It’s a loop.', down: 'The half that isn’t perfect.', why: 'The last level has just one place where it stops, and it’s in one of the halves.', cost: 'O(log² n) time: log n rounds with a slide of log n each. O(1) space.',
@@ -652,17 +687,20 @@ def minCameraCover(root):
   trap: 'A perfect half has 2ʰ − 1 nodes, and the node you stand on makes it exactly **2ʰ**. Forget that one, and you lose a node per round.',
   code: `def countNodes(root):
     def height(node):
-        h = 0
-        while node: node, h = node.left, h + 1
-        return h
+        levels = 0
+        while node:
+            levels += 1
+            node = node.left
+        return levels
     total = 0¤init
     while root:
-        a, b = height(root.left), height(root.right)¤measure
-        if a == b:
-            total += 1 << a¤left
+        left_height = height(root.left)¤measure
+        right_height = height(root.right)¤measure
+        if left_height == right_height:
+            total += 1 << left_height¤left
             root = root.right¤left
         else:
-            total += 1 << b¤right
+            total += 1 << right_height¤right
             root = root.left¤right
     return total¤done`, jump: 'Next round ⏭',
   run(add) {
@@ -695,17 +733,17 @@ def minCameraCover(root):
   problem: 'Exactly two values of a search tree were swapped by mistake. Put them back, without changing the shape. Here: `[4, 6, 2, 1, 3, 5, 7]`.',
   trap: 'At the first dip, set **both**: `first` and `second`. If you wait for a second dip, you’ll fail when the two are neighbors.',
   code: `def recoverTree(root):
-    first = second = last = None¤init
+    first = second = previous = None¤init
     stack, node = [], root¤init
     while stack or node:
         while node:
             stack.append(node)
             node = node.left
         node = stack.pop()¤visit
-        if last and last.val > node.val:
-            first = first or last¤dip
+        if previous and previous.val > node.val:
+            first = first or previous¤dip
             second = node¤dip
-        last, node = node, node.right¤visit
+        previous, node = node, node.right¤visit
     first.val, second.val = second.val, first.val¤swap`, jump: 'Next dip ⏭',
   run(add) {
     const T = bin([4, 6, 2, 1, 3, 5, 7]), O = inorder(T); let f = -1, s = -1, seen = 0;
@@ -735,16 +773,20 @@ def minCameraCover(root):
   problem: 'Delete the node with the given key, and keep it a search tree. Here: `[20, 10, 30, 5, 15, null, null, null, null, 12, 18, null, 13]` with `key = 10`.',
   trap: 'Always **store the result**: `root.left = …`. If you just call the function and drop what it returns, the parent still points at the old node.',
   code: `def deleteNode(root, key):
-    if not root: return None
+    if not root:
+        return None
     if key < root.val:
         root.left = deleteNode(root.left, key)¤left
     elif key > root.val:
         root.right = deleteNode(root.right, key)¤right
-    elif not root.left: return root.right¤one
-    elif not root.right: return root.left
+    elif not root.left:¤one
+        return root.right¤one
+    elif not root.right:
+        return root.left
     else:
         heir = root.right¤heir
-        while heir.left: heir = heir.left¤heir
+        while heir.left:¤heir
+            heir = heir.left¤heir
         root.val = heir.val¤copy
         root.right = deleteNode(root.right, heir.val)¤again
     return root¤done`, jump: 'Next step ⏭',
@@ -817,10 +859,10 @@ def minCameraCover(root):
   problem: 'Return the values in the order left, root, right. Here: `[4, 2, 6, 1, 3, 5, 7]`.',
   trap: 'When you search for the last node on the left, stop **at the thread** too: `back.right is not node`. Otherwise you’ll run in a circle.',
   code: `def inorderTraversal(root):
-    out, node = [], root¤init
+    answer, node = [], root¤init
     while node:
         if not node.left:
-            out.append(node.val)¤read
+            answer.append(node.val)¤read
             node = node.right¤read
             continue
         back = node.left
@@ -831,9 +873,9 @@ def minCameraCover(root):
             node = node.left¤tie
         else:
             back.right = None¤cut
-            out.append(node.val)¤cut
+            answer.append(node.val)¤cut
             node = node.right¤cut
-    return out¤done`, jump: 'Next thread ⏭',
+    return answer¤done`, jump: 'Next thread ⏭',
   run(add) {
     const T = bin([4, 2, 6, 1, 3, 5, 7]), th = {}, out = []; const V = i => T[i].v;
     const view = (n, hot = -1, win) => tree(T, { cls: i => win ? 'hit' : i === n ? 'now' : out.includes(V(i)) ? 'dim' : '', more: Object.entries(th).map(([a, b]) => [+a, b, +a === hot ? 'thread hot' : 'thread', T[a].x < T[b].x ? .55 : -.55]) }) + facts({ 'Read so far': out.join(' ') || '–' });
@@ -862,13 +904,13 @@ def minCameraCover(root):
   problem: 'Build the search tree that gives this list when you read root, left, right. Here: `[8, 5, 1, 7, 10, 12]`.',
   trap: 'The right part gets the limit of its **parent call**, not `inf`. The 7 is right of the 5, but it still has to stay below 8.',
   code: `def bstFromPreorder(preorder):
-    at = 0¤init
+    index = 0¤init
     def build(limit):
-        nonlocal at
-        if at == len(preorder) or preorder[at] > limit:
+        nonlocal index
+        if index == len(preorder) or preorder[index] > limit:
             return None¤stop
-        root = TreeNode(preorder[at])¤take
-        at += 1¤take
+        root = TreeNode(preorder[index])¤take
+        index += 1¤take
         root.left = build(root.val)
         root.right = build(limit)
         return root
@@ -902,17 +944,20 @@ def minCameraCover(root):
   problem: 'Find all kinds of subtrees that appear more than once, and return one of each. Here: `[1, 2, 3, 4, null, 2, 4, null, null, 4]`.',
   trap: 'Add a kind when you see it for the **second** time, not every time after the first. A third copy must not be added again.',
   code: `def findDuplicateSubtrees(root):
-    ids, count, out = {}, Counter(), []¤init
+    ids, count, twins = {}, Counter(), []¤init
     def name(node):
-        if not node: return 0
+        if not node:
+            return 0
         key = node.val, name(node.left), name(node.right)
-        if key not in ids: ids[key] = len(ids) + 1¤new
-        me = ids[key]
-        count[me] += 1¤old
-        if count[me] == 2: out.append(node)¤twin
-        return me
+        if key not in ids:¤new
+            ids[key] = len(ids) + 1¤new
+        my_id = ids[key]
+        count[my_id] += 1¤old
+        if count[my_id] == 2:¤twin
+            twins.append(node)¤twin
+        return my_id
     name(root)
-    return out¤done`, jump: 'Next node ⏭',
+    return twins¤done`, jump: 'Next node ⏭',
   run(add) {
     const T = bin([1, 2, 3, 4, null, 2, 4, null, null, 4]), ids = {}, cnt = {}, me = {}, out = [];
     const view = (n, same = []) => tree(T, { cls: i => i === n ? 'now' : same.includes(i) ? 'hit' : i in me ? 'a' : '', sub: i => i in me ? `#${me[i]}` : '' });
@@ -940,10 +985,12 @@ def minCameraCover(root):
   trap: 'Check for 0 **before** each entry, not only at the end. In `"1,#,#,1"`, the tree is already finished, and then more text follows.',
   code: `def isValidSerialization(preorder):
     places = 1¤init
-    for x in preorder.split(","):
-        if places == 0: return False
+    for value in preorder.split(","):
+        if places == 0:
+            return False
         places -= 1¤empty
-        if x != "#": places += 2¤node
+        if value != "#":¤node
+            places += 2¤node
     return places == 0¤done`, jump: 'Next entry ⏭',
   run(add) {
     const S = '9,3,#,#,2,#,6,#,#'.split(','), T = bin([9, 3, 2, '#', '#', '#', 6, null, null, null, null, null, null, '#', '#']); const O = []; (function pre(i) { if (i < 0) return; O.push(i); pre(T[i].l); pre(T[i].r); })(0); let p = 1, k = 0;

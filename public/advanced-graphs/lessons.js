@@ -57,18 +57,20 @@ const LESSONS = [
   trap: 'Python’s heap gives you the **smallest** one. So store the values as negative numbers.',
   code: `def maxProbability(n, edges, prob, start, end):
     graph = defaultdict(list)
-    for (a, b), p in zip(edges, prob):
-        graph[a].append((b, p))
-        graph[b].append((a, p))
+    for (node, neighbor), chance in zip(edges, prob):
+        graph[node].append((neighbor, chance))
+        graph[neighbor].append((node, chance))
     heap, done = [(-1, start)], set()¤init
     while heap:
-        p, a = heappop(heap)¤take
-        if a == end: return -p¤done
-        if a in done: continue¤old
-        done.add(a)¤take
-        for b, q in graph[a]:¤take
-            if b not in done:¤take
-                heappush(heap, (p * q, b))¤take
+        chance, node = heappop(heap)¤take
+        if node == end:¤done
+            return -chance¤done
+        if node in done:¤old
+            continue¤old
+        done.add(node)¤take
+        for neighbor, next_chance in graph[node]:¤take
+            if neighbor not in done:¤take
+                heappush(heap, (chance * next_chance, neighbor))¤take
     return 0`, jump: 'Next node ⏭',
   run(add) {
     const E = [[0, 1, .9], [0, 2, .7], [1, 2, .8], [1, 3, .5], [2, 3, .9]], r3 = x => Math.round(x * 1000) / 1000, best = {}, done = new Set(); let H = [[1, 0]];
@@ -95,21 +97,24 @@ const LESSONS = [
   trap: 'If a **shorter** way comes, set the number, and don’t add. The old ways don’t count any more.',
   code: `def countPaths(n, roads):
     graph = defaultdict(list)
-    for a, b, w in roads:
-        graph[a].append((b, w))
-        graph[b].append((a, w))
-    dist, ways = [inf] * n, [0] * n¤init
-    dist[0], ways[0] = 0, 1¤init
+    for node, neighbor, length in roads:
+        graph[node].append((neighbor, length))
+        graph[neighbor].append((node, length))
+    shortest, ways = [inf] * n, [0] * n¤init
+    shortest[0], ways[0] = 0, 1¤init
     heap = [(0, 0)]¤init
     while heap:
-        d, a = heappop(heap)¤take
-        if d > dist[a]: continue¤old
-        for b, w in graph[a]:
-            if d + w < dist[b]:¤short
-                dist[b], ways[b] = d + w, ways[a]¤short
-                heappush(heap, (d + w, b))¤short
-            elif d + w == dist[b]:¤equal
-                ways[b] += ways[a]¤equal
+        distance, node = heappop(heap)¤take
+        if distance > shortest[node]:¤old
+            continue¤old
+        for neighbor, length in graph[node]:
+            total = distance + length
+            if total < shortest[neighbor]:¤short
+                shortest[neighbor] = total¤short
+                ways[neighbor] = ways[node]¤short
+                heappush(heap, (total, neighbor))¤short
+            elif total == shortest[neighbor]:¤equal
+                ways[neighbor] += ways[node]¤equal
     return ways[-1] % (10**9 + 7)¤done`, jump: 'Next node ⏭',
   run(add) {
     const E = [[0, 1, 1], [0, 2, 3], [1, 2, 1], [1, 3, 3], [2, 3, 2], [2, 4, 4], [3, 4, 2]], D = Array(5).fill(inf), W = Array(5).fill(0), done = new Set(); let H = [[0, 0]]; D[0] = 0; W[0] = 1;
@@ -138,18 +143,19 @@ const LESSONS = [
   trap: '**Strictly** larger: if the same number of steps comes again, it doesn’t count.',
   code: `def secondMinimum(n, edges, time, change):
     graph = defaultdict(list)
-    for a, b in edges:
-        graph[a].append(b); graph[b].append(a)
+    for node, neighbor in edges:
+        graph[node].append(neighbor)
+        graph[neighbor].append(node)
     steps = [[] for _ in range(n + 1)]¤init
     steps[1], queue = [0], deque([(1, 0)])¤init
     while len(steps[n]) < 2:
-        a, s = queue.popleft()¤take
-        for b in graph[a]:¤take
-            seen = steps[b]¤take
+        node, taken = queue.popleft()¤take
+        for neighbor in graph[node]:¤take
+            seen = steps[neighbor]¤take
             if not seen or (¤take
-                    len(seen) == 1 and s + 1 > seen[0]):¤take
-                seen.append(s + 1)¤take
-                queue.append((b, s + 1))¤take
+                    len(seen) == 1 and taken + 1 > seen[0]):¤take
+                seen.append(taken + 1)¤take
+                queue.append((neighbor, taken + 1))¤take
     now = 0¤walk
     for _ in range(steps[n][1]):
         if now // change % 2:  # red: wait for green¤walk
@@ -181,20 +187,28 @@ const LESSONS = [
   problem: 'You start at the top left at time 0 and take one step each second. You may enter a cell only if the time is at least its number. When do you get to the bottom right at the earliest? The grid is in the picture.',
   trap: 'At the very beginning, you **can’t** step back and forth if both neighbors are still closed. Then the answer is −1.',
   code: `def minimumTime(grid):
-    if grid[0][1] > 1 and grid[1][0] > 1: return -1¤init
-    m, n = len(grid), len(grid[0])
+    if grid[0][1] > 1 and grid[1][0] > 1:¤init
+        return -1¤init
+    rows, cols = len(grid), len(grid[0])
     heap, seen = [(0, 0, 0)], {(0, 0)}¤init
     while heap:
-        t, i, j = heappop(heap)¤take
-        if (i, j) == (m - 1, n - 1): return t¤done
-        for x, y in ((i+1, j), (i-1, j),
-                     (i, j+1), (i, j-1)):
-            if (x, y) in seen: continue
-            if not (0 <= x < m and 0 <= y < n): continue
-            seen.add((x, y))¤take
-            wait = max(0, grid[x][y] - t - 1)¤take
+        time, row, col = heappop(heap)¤take
+        if (row, col) == (rows - 1, cols - 1):¤done
+            return time¤done
+        neighbors = ((row + 1, col), (row - 1, col),
+                     (row, col + 1), (row, col - 1))
+        for near_row, near_col in neighbors:
+            if (near_row, near_col) in seen:
+                continue
+            if not (0 <= near_row < rows
+                    and 0 <= near_col < cols):
+                continue
+            seen.add((near_row, near_col))¤take
+            opens = grid[near_row][near_col]¤take
+            wait = max(0, opens - time - 1)¤take
             wait += wait % 2  # only in steps of two¤take
-            heappush(heap, (t + 1 + wait, x, y))¤take`, jump: 'Next cell ⏭',
+            arrival = time + 1 + wait¤take
+            heappush(heap, (arrival, near_row, near_col))¤take`, jump: 'Next cell ⏭',
   run(add) {
     const G = [[0, 1, 3], [5, 1, 6], [3, 2, 5]], T = [[0, null, null], [null, null, null], [null, null, null]], done = []; let H = [[0, 0, 0]];
     const is = (L, a, b) => L.some(c => c[0] === a && c[1] === b);
@@ -220,20 +234,23 @@ const LESSONS = [
   code: `def minCost(maxTime, edges, passingFees):
     n = len(passingFees)
     graph = defaultdict(list)
-    for a, b, w in edges:
-        graph[a].append((b, w))
-        graph[b].append((a, w))
+    for node, neighbor, minutes in edges:
+        graph[node].append((neighbor, minutes))
+        graph[neighbor].append((node, minutes))
     heap = [(passingFees[0], 0, 0)]¤init
     fastest = [inf] * n¤init
     while heap:
-        cost, t, a = heappop(heap)¤take
-        if a == n - 1: return cost¤done
-        if t >= fastest[a]: continue¤drop
-        fastest[a] = t¤take
-        for b, w in graph[a]:¤take
-            if t + w <= maxTime:¤take
-                pay = cost + passingFees[b]¤take
-                heappush(heap, (pay, t + w, b))¤take
+        cost, time, node = heappop(heap)¤take
+        if node == n - 1:¤done
+            return cost¤done
+        if time >= fastest[node]:¤drop
+            continue¤drop
+        fastest[node] = time¤take
+        for neighbor, minutes in graph[node]:¤take
+            later = time + minutes¤take
+            if later <= maxTime:¤take
+                pay = cost + passingFees[neighbor]¤take
+                heappush(heap, (pay, later, neighbor))¤take
     return -1`, jump: 'Next visit ⏭',
   run(add) {
     const P = { 0: [30, 90], 1: [92, 34], 2: [156, 90], 3: [92, 146], 4: [234, 90] }, E = [[0, 1, 10], [1, 2, 10], [0, 3, 2], [3, 2, 3], [2, 4, 10]], fee = [1, 1, 2, 6, 3], F = Array(5).fill(inf), M = 20; let H = [[1, 0, 0]];
@@ -261,21 +278,23 @@ const LESSONS = [
   trap: 'The two parts can **overlap**. So don’t forget the min with cnt.',
   code: `def reachableNodes(edges, maxMoves, n):
     graph = defaultdict(list)
-    for a, b, cnt in edges:
-        graph[a].append((b, cnt + 1))¤init
-        graph[b].append((a, cnt + 1))¤init
-    dist, heap = {}, [(0, 0)]¤dist
+    for node, neighbor, inside in edges:
+        graph[node].append((neighbor, inside + 1))¤init
+        graph[neighbor].append((node, inside + 1))¤init
+    shortest, heap = {}, [(0, 0)]¤dist
     while heap:
-        d, a = heappop(heap)¤dist
-        if a in dist: continue¤dist
-        dist[a] = d¤dist
-        for b, w in graph[a]:¤dist
-            heappush(heap, (d + w, b))¤dist
-    rest = [max(0, maxMoves - dist.get(x, inf))¤rest
-            for x in range(n)]¤rest
-    total = sum(d <= maxMoves for d in dist.values())¤rest
-    for a, b, cnt in edges:
-        total += min(cnt, rest[a] + rest[b])¤road
+        distance, node = heappop(heap)¤dist
+        if node in shortest:¤dist
+            continue¤dist
+        shortest[node] = distance¤dist
+        for neighbor, length in graph[node]:¤dist
+            heappush(heap, (distance + length, neighbor))¤dist
+    rest = [max(0, maxMoves - shortest.get(node, inf))¤rest
+            for node in range(n)]¤rest
+    total = sum(distance <= maxMoves¤rest
+                for distance in shortest.values())¤rest
+    for node, neighbor, inside in edges:
+        total += min(inside, rest[node] + rest[neighbor])¤road
     return total¤done`, jump: 'Next road ⏭',
   run(add) {
     const P = { 0: [40, 40], 1: [224, 40], 2: [132, 150] }, E = [[0, 1, 10], [0, 2, 1], [1, 2, 2]], D = [0, 5, 2], M = 6, R = D.map(d => M - d); let t = 0;
@@ -303,24 +322,28 @@ const LESSONS = [
   trap: 'You can use a road in **both directions**, so test both. And if the end can’t be reached, everything is False.',
   code: `def findAnswer(n, edges):
     graph = defaultdict(list)
-    for a, b, w in edges:
-        graph[a].append((b, w))
-        graph[b].append((a, w))
+    for node, neighbor, length in edges:
+        graph[node].append((neighbor, length))
+        graph[neighbor].append((node, length))
     def dijkstra(start):
-        dist, heap = [inf] * n, [(0, start)]
+        shortest, heap = [inf] * n, [(0, start)]
         while heap:
-            d, a = heappop(heap)
-            if d >= dist[a]: continue
-            dist[a] = d
-            for b, w in graph[a]:
-                heappush(heap, (d + w, b))
-        return dist
+            distance, node = heappop(heap)
+            if distance >= shortest[node]:
+                continue
+            shortest[node] = distance
+            for neighbor, length in graph[node]:
+                heappush(heap, (distance + length, neighbor))
+        return shortest
     front = dijkstra(0)¤front
     back = dijkstra(n - 1)¤back
     best = front[n - 1]¤back
-    return [best < inf and best == w + min(¤road
-        front[a] + back[b], front[b] + back[a])¤road
-        for a, b, w in edges]¤road`, jump: 'Next road ⏭',
+    answer = []¤road
+    for node, neighbor, length in edges:¤road
+        there = front[node] + length + back[neighbor]¤road
+        other = front[neighbor] + length + back[node]¤road
+        answer.append(best < inf and best in (there, other))¤road
+    return answer¤road`, jump: 'Next road ⏭',
   run(add) {
     const E = [[0, 1, 1], [0, 2, 3], [1, 2, 2], [1, 3, 5], [2, 3, 1], [2, 4, 4], [3, 4, 2]], out = [];
     const dj = s => { const D = Array(5).fill(inf); D[s] = 0; for (let k = 0; k < 5; k++) for (const [a, b, w] of E) { D[b] = Math.min(D[b], D[a] + w); D[a] = Math.min(D[a], D[b] + w); } return D; }, F = dj(0), B = dj(4), best = F[4];
@@ -347,18 +370,19 @@ const LESSONS = [
   code: `def minimumWeight(n, edges, src1, src2, dest):
     graph = defaultdict(list)
     turned = defaultdict(list)
-    for a, b, w in edges:
-        graph[a].append((b, w))
-        turned[b].append((a, w))¤goal
+    for node, neighbor, weight in edges:
+        graph[node].append((neighbor, weight))
+        turned[neighbor].append((node, weight))¤goal
     def dijkstra(start, graph):
-        dist, heap = [inf] * n, [(0, start)]
+        shortest, heap = [inf] * n, [(0, start)]
         while heap:
-            d, a = heappop(heap)
-            if d >= dist[a]: continue
-            dist[a] = d
-            for b, w in graph[a]:
-                heappush(heap, (d + w, b))
-        return dist
+            distance, node = heappop(heap)
+            if distance >= shortest[node]:
+                continue
+            shortest[node] = distance
+            for neighbor, weight in graph[node]:
+                heappush(heap, (distance + weight, neighbor))
+        return shortest
     one = dijkstra(src1, graph)¤one
     two = dijkstra(src2, graph)¤two
     goal = dijkstra(dest, turned)¤goal
@@ -393,16 +417,17 @@ const LESSONS = [
   code: `def minimumCost(source, target,
                 original, changed, cost):
     price = defaultdict(lambda: inf)¤init
-    for a, b, c in zip(original, changed, cost):
-        price[a, b] = min(price[a, b], c)¤init
+    for old, new, fee in zip(original, changed, cost):
+        price[old, new] = min(price[old, new], fee)¤init
     letters = set(original) | set(changed)
-    for a in letters: price[a, a] = 0¤init
-    for k, i, j in product(letters, repeat=3):¤via
-        via = price[i, k] + price[k, j]¤via
-        price[i, j] = min(price[i, j], via)¤via
-    total = sum(price[a, b]¤sum
-                for a, b in zip(source, target)¤sum
-                if a != b)¤sum
+    for old in letters:¤init
+        price[old, old] = 0¤init
+    for middle, start, end in product(letters, repeat=3):¤via
+        via = price[start, middle] + price[middle, end]¤via
+        price[start, end] = min(price[start, end], via)¤via
+    total = sum(price[old, new]¤sum
+                for old, new in zip(source, target)¤sum
+                if old != new)¤sum
     return total if total < inf else -1¤sum`, jump: 'Next stopover ⏭',
   run(add) {
     const P = { a: [44, 40], b: [220, 40], c: [220, 146], d: [44, 146] }, E = [['a', 'b', 2], ['b', 'c', 2], ['a', 'c', 7], ['c', 'd', 1], ['a', 'd', 9]], L = [...'abcd'], D = {}; for (const x of L) for (const y of L) D[x + y] = x === y ? 0 : inf; E.forEach(([x, y, c]) => D[x + y] = c);
@@ -427,21 +452,24 @@ const LESSONS = [
   trap: 'This only works if a road is **added**. If one is removed or gets longer, you have to calculate again.',
   code: `class Graph:
     def __init__(self, n, edges):
-        d = self.dist = [[inf] * n for _ in range(n)]¤init
-        for i in range(n): d[i][i] = 0¤init
-        for a, b, w in edges: d[a][b] = w¤init
-        for k, i, j in product(range(n), repeat=3):¤init
-            if d[i][k] + d[k][j] < d[i][j]:¤init
-                d[i][j] = d[i][k] + d[k][j]¤init
+        self.dist = [[inf] * n for _ in range(n)]¤init
+        dist = self.dist¤init
+        for i in range(n):¤init
+            dist[i][i] = 0¤init
+        for start, end, length in edges:¤init
+            dist[start][end] = length¤init
+        for middle, i, j in product(range(n), repeat=3):¤init
+            via = dist[i][middle] + dist[middle][j]¤init
+            dist[i][j] = min(dist[i][j], via)¤init
     def addEdge(self, edge):
-        a, b, w = edge¤add
+        start, end, length = edge¤add
         for row in self.dist:¤add
-            there = row[a] + w¤add
-            for j, rest in enumerate(self.dist[b]):¤add
+            there = row[start] + length¤add
+            for j, rest in enumerate(self.dist[end]):¤add
                 row[j] = min(row[j], there + rest)¤add
-    def shortestPath(self, a, b):
-        d = self.dist[a][b]¤ask
-        return d if d < inf else -1¤ask`, jump: 'Next call ⏭',
+    def shortestPath(self, start, end):
+        distance = self.dist[start][end]¤ask
+        return distance if distance < inf else -1¤ask`, jump: 'Next call ⏭',
   run(add) {
     const n = 4, P = { 0: [40, 92], 1: [132, 34], 2: [224, 92], 3: [132, 150] }, E = [[0, 2, 5], [0, 1, 2], [1, 2, 1], [3, 0, 3]], D = range(0, 3).map(i => range(0, 3).map(j => i === j ? 0 : inf)), out = []; E.forEach(([a, b, w]) => D[a][b] = w);
     for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
@@ -470,20 +498,21 @@ const LESSONS = [
   problem: 'At each house, a well costs a certain price, and so does a pipe between two houses. What’s the lowest price for water in **every** house? Here: the wells cost 4, 1, 6 and 3. 💧 is the extra house.',
   trap: 'You need n pipes now, and not n − 1, because there’s one more house.',
   code: `def minCostToSupplyWater(n, wells, pipes):
-    edges = [(c, a, b) for a, b, c in pipes]¤init
-    for house, c in enumerate(wells, 1):¤init
-        edges.append((c, 0, house))  # 0 = groundwater¤init
+    edges = [(cost, house, other)¤init
+             for house, other, cost in pipes]¤init
+    for house, cost in enumerate(wells, 1):¤init
+        edges.append((cost, 0, house))  # 0 = groundwater¤init
     root = list(range(n + 1))
-    def find(x):
-        while root[x] != x:
-            root[x] = x = root[root[x]]
-        return x
+    def find(node):
+        while root[node] != node:
+            root[node] = node = root[root[node]]
+        return node
     total = 0
-    for c, a, b in sorted(edges):¤take
-        a, b = find(a), find(b)
-        if a != b:¤skip
-            root[a] = b¤take
-            total += c¤take
+    for cost, house, other in sorted(edges):¤take
+        house, other = find(house), find(other)
+        if house != other:¤skip
+            root[house] = other¤take
+            total += cost¤take
     return total¤done`, jump: 'Next pipe ⏭',
   run(add) {
     const W = '💧', P = { [W]: [132, 100], 1: [36, 36], 2: [228, 36], 3: [228, 164], 4: [36, 164] }, U = union(5), took = new Set();
@@ -509,25 +538,27 @@ const LESSONS = [
   trap: 'Test “without it” **first**. A road that’s in every net would pass the second test, too.',
   code: `def findCriticalAndPseudoCriticalEdges(n, edges):
     order = sorted(range(len(edges)),¤init
-                   key=lambda i: edges[i][2])¤init
+                   key=lambda index: edges[index][2])¤init
     def price(without=None, first=()):
         root, total, left = list(range(n)), 0, n - 1
-        def find(x):
-            while root[x] != x: x = root[x]
-            return x
-        for i in [*first, *order]:
-            a, b, w = edges[i]
-            a, b = find(a), find(b)
-            if i != without and a != b:
-                root[a] = b
-                total, left = total + w, left - 1
+        def find(node):
+            while root[node] != node:
+                node = root[node]
+            return node
+        for index in [*first, *order]:
+            node, other, weight = edges[index]
+            node, other = find(node), find(other)
+            if index != without and node != other:
+                root[node] = other
+                total += weight
+                left -= 1
         return inf if left else total
     best, always, some = price(), [], []¤init
-    for i in range(len(edges)):
-        if price(without=i) > best:¤out
-            always.append(i)¤out
-        elif price(first=[i]) == best:¤force
-            some.append(i)¤force
+    for index in range(len(edges)):
+        if price(without=index) > best:¤out
+            always.append(index)¤out
+        elif price(first=[index]) == best:¤force
+            some.append(index)¤force
     return [always, some]¤done`, jump: 'Next road ⏭',
   run(add) {
     const E = [[0, 1, 1], [1, 2, 2], [0, 2, 2], [2, 3, 3], [1, 3, 5]], S = [0, 1, 2, 3, 4], kind = [], out = [[], []];
@@ -553,23 +584,24 @@ const LESSONS = [
   problem: 'Type 1 is only for Alice, type 2 only for Bob, and type 3 is for both. How many roads can you remove at most, so that both can still get everywhere? In the picture, the roads are marked with A, B, and AB.',
   trap: 'At the end, check if **both** of them get everywhere. If not, the answer is −1.',
   code: `def maxNumEdgesToRemove(n, edges):
-    def find(root, x):
-        while root[x] != x:
-            root[x] = x = root[root[x]]
-        return x
+    def find(root, node):
+        while root[node] != node:
+            root[node] = node = root[root[node]]
+        return node
     def build(root, kind):  # how many roads we keep
-        keep = 0
-        for t, a, b in edges:
-            a, b = find(root, a), find(root, b)
-            if t == kind and a != b:¤road
-                root[a] = b¤road
-                keep += 1¤road
-        return keep
+        kept = 0
+        for road_kind, node, other in edges:
+            node, other = find(root, node), find(root, other)
+            if road_kind == kind and node != other:¤road
+                root[node] = other¤road
+                kept += 1¤road
+        return kept
     both = list(range(n + 1))
     shared = build(both, 3)¤road
     alice = build(both[:], 1)  # each gets a copy¤copy
     bob = build(both[:], 2)¤copy
-    if min(alice, bob) + shared < n - 1: return -1¤done
+    if min(alice, bob) + shared < n - 1:¤done
+        return -1¤done
     return len(edges) - shared - alice - bob¤done`, jump: 'Next road ⏭',
   run(add) {
     const P = { 1: [36, 40], 2: [132, 104], 3: [132, 196], 4: [228, 40] }, E = [[1, 1, 2, 26], [3, 1, 2, -14], [3, 2, 3, 0], [3, 1, 3, 26], [1, 3, 4, 26], [2, 1, 4, 0], [2, 2, 4, 0]], T = { 1: 'A', 2: 'B', 3: 'AB' }, st = []; let kept = 0, both = union(5); const pairs = [];
@@ -597,20 +629,21 @@ const LESSONS = [
   trap: 'The answers must come back in the **original** order. So sort the numbers of the questions.',
   code: `def distanceLimitedPathsExist(n, edgeList, queries):
     root = list(range(n))
-    def find(x):
-        while root[x] != x:
-            root[x] = x = root[root[x]]
-        return x
-    edges = sorted(edgeList, key=lambda e: -e[2])¤init
+    def find(node):
+        while root[node] != node:
+            root[node] = node = root[root[node]]
+        return node
+    edges = sorted(edgeList, reverse=True,¤init
+                   key=lambda edge: edge[2])¤init
     order = sorted(range(len(queries)),¤init
                    key=lambda i: queries[i][2])¤init
     answer = [False] * len(queries)¤init
     for i in order:
-        a, b, limit = queries[i]¤ask
+        start, end, limit = queries[i]¤ask
         while edges and edges[-1][2] < limit:¤open
-            x, y, _ = edges.pop()  # the shortest one¤open
-            root[find(x)] = find(y)¤open
-        answer[i] = find(a) == find(b)¤ask
+            node, other, _ = edges.pop()  # the shortest one¤open
+            root[find(node)] = find(other)¤open
+        answer[i] = find(start) == find(end)¤ask
     return answer¤done`, jump: 'Next question ⏭',
   run(add) {
     const E = [[0, 1, 2], [1, 2, 4], [0, 2, 8], [2, 3, 6], [3, 4, 3]], Q = [[1, 4, 7], [0, 2, 4], [0, 2, 5]], ord = [1, 2, 0], A = ['', '', ''], on = new Set(), U = union(5);
@@ -635,21 +668,22 @@ const LESSONS = [
   trap: 'If one side has the larger maximum, **its** count stays. The smaller values are blocked from now on.',
   code: `def numberOfGoodPaths(vals, edges):
     root = list(range(len(vals)))  # the largest¤init
-    top = [1] * len(vals)  # how often it's there¤init
-    def find(x):
-        while root[x] != x:
-            root[x] = x = root[root[x]]
-        return x
+    times = [1] * len(vals)  # how often it's there¤init
+    def find(node):
+        while root[node] != node:
+            root[node] = node = root[root[node]]
+        return node
     good = len(vals)¤init
     def larger(edge):¤join
-        return max(vals[x] for x in edge)¤join
+        return max(vals[node] for node in edge)¤join
     for a, b in sorted(edges, key=larger):¤join
-        a, b = find(a), find(b)¤join
-        if vals[a] < vals[b]: a, b = b, a¤join
-        if vals[a] == vals[b]:¤equal
-            good += top[a] * top[b]¤equal
-            top[a] += top[b]¤equal
-        root[b] = a¤join
+        high, low = find(a), find(b)¤join
+        if vals[high] < vals[low]:¤join
+            high, low = low, high¤join
+        if vals[high] == vals[low]:¤equal
+            good += times[high] * times[low]¤equal
+            times[high] += times[low]¤equal
+        root[low] = high¤join
     return good¤done`, jump: 'Next edge ⏭',
   run(add) {
     const V = [3, 1, 3, 2, 2, 3], P = { 0: [36, 36], 1: [100, 84], 2: [36, 146], 3: [172, 84], 4: [232, 36], 5: [232, 146] }, E = [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5]], U = range(0, 5), top = Array(6).fill(1), find = x => U[x] === x ? x : find(U[x]), on = new Set(); let g = 6;
@@ -675,26 +709,32 @@ const LESSONS = [
   track: 'The groups of numbers and primes together.', step: 'Connect each number with each of its prime factors.', why: 'Two numbers with a common divisor also have a common prime.', cost: 'O(n · number of primes up to √max).',
   problem: 'You may go from one number to another if their greatest common divisor is larger than 1. Can you get from each number to every other one? Here: `[6, 35, 10, 33]`.',
   trap: 'The number **1** has no primes. So it’s connected to nobody, and it’s only fine when it’s alone.',
-  code: `PRIMES = [p for p in range(2, 317)
-          if all(p % q for q in range(2, p))]
+  code: `def is_prime(number):
+    return all(number % divisor for divisor in range(2, number))
+PRIMES = list(filter(is_prime, range(2, 317)))
 def canTraverseAllPairs(nums):
-    if len(nums) == 1: return True
+    if len(nums) == 1:
+        return True
     root = {}
-    def find(x):
-        while root.setdefault(x, x) != x:
-            root[x] = x = root[root[x]]
-        return x
+    def find(num):
+        while root.setdefault(num, num) != num:
+            root[num] = num = root[root[num]]
+        return num
     numbers = set(nums)¤init
-    if 1 in numbers: return False¤init
-    for x in numbers:
-        rest = x¤join
-        for p in PRIMES:
-            if p * p > rest: break
-            if rest % p == 0:¤join
-                root[find(-p)] = find(x)  # the place¤join
-                while rest % p == 0: rest //= p
-        if rest > 1: root[find(-rest)] = find(x)¤join
-    return len({find(x) for x in numbers}) == 1¤done`, jump: 'Next number ⏭',
+    if 1 in numbers:¤init
+        return False¤init
+    for num in numbers:
+        rest = num¤join
+        for prime in PRIMES:
+            if prime * prime > rest:
+                break
+            if rest % prime == 0:¤join
+                root[find(-prime)] = find(num)  # the place¤join
+                while rest % prime == 0:
+                    rest //= prime
+        if rest > 1:¤join
+            root[find(-rest)] = find(num)¤join
+    return len({find(num) for num in numbers}) == 1¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [6, 35, 10, 33], R = [2, 3, 5, 7, 11], P = {}, E = [], U = union(9); A.forEach((x, i) => P[x] = [36 + 64 * i, 36]); R.forEach((p, i) => P['p' + p] = [28 + 52 * i, 150]);
     const view = (x, f = []) => net(P, E.map(([a, b]) => [a, b, a === x ? 'hot' : 'good']), { h: 186, cls: n => n[0] === 'p' ? `sq ${f.includes(+n.slice(1)) ? 'a' : ''}` : +n === x ? 'now' : '' }).replace(/>p(\d+)</g, '>$1<') + facts({ Groups: new Set(A.map((_, i) => U.find(i))).size });
@@ -718,24 +758,27 @@ def canTraverseAllPairs(nums):
   track: 'For each node: its number, and the oldest number it can get back to.', step: 'low[b] > number of a? Then a–b is a bridge.', why: 'An edge is a bridge exactly when it isn’t on any circle.', cost: 'O(nodes + edges), with one single DFS.',
   problem: 'Servers are connected with each other. Which connections are critical, so that some servers can’t reach each other any more without them? The network is in the picture.',
   trap: 'Leave out the edge to the **parent**. Otherwise, each node could “get back”, and you’d find no bridges.',
-  code: `import sys; sys.setrecursionlimit(200_000)
+  code: `import sys
+sys.setrecursionlimit(200_000)
 def criticalConnections(n, connections):
     graph = defaultdict(list)
-    for a, b in connections:
-        graph[a].append(b); graph[b].append(a)
+    for node, neighbor in connections:
+        graph[node].append(neighbor)
+        graph[neighbor].append(node)
     number, low, bridges = {}, {}, []
-    def go(a, parent):
-        number[a] = low[a] = len(number)¤go
-        for b in graph[a]:
-            if b == parent: continue
-            if b in number:  # an old acquaintance¤back
-                low[a] = min(low[a], number[b])¤back
+    def explore(node, parent):
+        number[node] = low[node] = len(number)¤go
+        for neighbor in graph[node]:
+            if neighbor == parent:
+                continue
+            if neighbor in number:  # an old acquaintance¤back
+                low[node] = min(low[node], number[neighbor])¤back
             else:
-                go(b, a)
-                low[a] = min(low[a], low[b])¤up
-                if low[b] > number[a]:¤up
-                    bridges.append([a, b])¤up
-    go(0, None)
+                explore(neighbor, node)
+                low[node] = min(low[node], low[neighbor])¤up
+                if low[neighbor] > number[node]:¤up
+                    bridges.append([node, neighbor])¤up
+    explore(0, None)
     return bridges¤done`, jump: 'Next node ⏭',
   run(add) {
     const P = { 0: [32, 36], 1: [96, 92], 2: [32, 148], 3: [168, 92], 4: [232, 36], 5: [232, 148] }, E = [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3]], G = range(0, 5).map(a => E.filter(e => e.includes(a)).map(([x, y]) => x === a ? y : x)), N = {}, L = {}, br = [], used = []; const is = (e, a, b) => e[0] === a && e[1] === b || e[0] === b && e[1] === a;
@@ -760,27 +803,31 @@ def criticalConnections(n, connections):
   problem: 'Each day, you may turn one cell of land into water. After how many days is there no longer **exactly one** island? Here, the island has 2 × 3 cells.',
   trap: 'An island with a **single cell** needs 1 day: then there are 0 islands, and that isn’t exactly one either.',
   code: `def minDays(grid):
-    m, n = len(grid), len(grid[0])
+    rows, cols = len(grid), len(grid[0])
     def islands():
-        land = {(i, j) for i in range(m)¤count
-                for j in range(n) if grid[i][j]}¤count
+        land = {(row, col) for row in range(rows)¤count
+                for col in range(cols) if grid[row][col]}¤count
         count = 0¤count
         while land:
-            count, stack = count + 1, [land.pop()]¤count
+            cell = land.pop()¤count
+            count, stack = count + 1, [cell]¤count
             while stack:
-                i, j = stack.pop()
-                for c in ((i+1, j), (i-1, j),
-                          (i, j+1), (i, j-1)):
-                    if c in land:
-                        land.remove(c)
-                        stack.append(c)
+                row, col = stack.pop()
+                neighbors = ((row + 1, col), (row - 1, col),
+                             (row, col + 1), (row, col - 1))
+                for cell in neighbors:
+                    if cell in land:
+                        land.remove(cell)
+                        stack.append(cell)
         return count
-    if islands() != 1: return 0¤count
-    for i, j in product(range(m), range(n)):
-        if grid[i][j]:
-            grid[i][j] = 0¤try
-            if islands() != 1: return 1¤try
-            grid[i][j] = 1¤try
+    if islands() != 1:¤count
+        return 0¤count
+    for row, col in product(range(rows), range(cols)):
+        if grid[row][col]:
+            grid[row][col] = 0¤try
+            if islands() != 1:¤try
+                return 1¤try
+            grid[row][col] = 1¤try
     return 2¤done`, jump: 'Next cell ⏭',
   run(add) {
     const G = [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]], is = (L, i, j) => L.some(c => c[0] === i && c[1] === j);
@@ -806,11 +853,11 @@ def criticalConnections(n, connections):
   trap: 'Write a node down only when you’re **stuck**, and not when you arrive. And at the end, turn everything around.',
   code: `def validArrangement(pairs):
     graph, extra = defaultdict(list), Counter()¤init
-    for a, b in pairs:
-        graph[a].append(b)¤init
-        extra[a] += 1  # one more goes out¤init
-        extra[b] -= 1¤init
-    start = next((a for a in extra if extra[a] == 1),¤init
+    for node, after in pairs:
+        graph[node].append(after)¤init
+        extra[node] += 1  # one more goes out¤init
+        extra[after] -= 1¤init
+    start = next((node for node in extra if extra[node] == 1),¤init
                  pairs[0][0])¤init
     stack, walk = [start], []¤init
     while stack:
@@ -820,7 +867,7 @@ def criticalConnections(n, connections):
         else:
             walk.append(stack.pop())¤stuck
     walk.reverse()¤done
-    return [[a, b] for a, b in pairwise(walk)]¤done`, jump: 'Next step ⏭',
+    return [[node, after] for node, after in pairwise(walk)]¤done`, jump: 'Next step ⏭',
   run(add) {
     const P = { 1: [40, 92], 2: [150, 36], 3: [110, 160], 4: [40, 176], 5: [232, 100] }, E = [[1, 2], [2, 3], [3, 1], [2, 5], [5, 2], [1, 4]], used = new Set(), S = [1], W = [];
     const view = (i = -1, cur) => net(P, E.map(([a, b], k) => [a, b, k === i ? 'hot' : used.has(k) ? 'soft' : '', undefined, a + b === 7 ? 16 : 0]), { h: 210, dir: 1, cls: n => +n === cur ? 'now' : '' });
@@ -879,16 +926,17 @@ def criticalConnections(n, connections):
   code: `def isPossible(n, edges):
     graph = [set() for _ in range(n + 1)]¤odd
     for a, b in edges:
-        graph[a].add(b); graph[b].add(a)¤odd
-    odd = [x for x in range(1, n + 1)¤odd
-           if len(graph[x]) % 2]¤odd
+        graph[a].add(b)¤odd
+        graph[b].add(a)¤odd
+    odd = [node for node in range(1, n + 1)¤odd
+           if len(graph[node]) % 2]¤odd
     def free(a, b):
         return b not in graph[a]
     if len(odd) == 2:
         a, b = odd
         return free(a, b) or any(
-            free(a, x) and free(x, b)
-            for x in range(1, n + 1) if x not in odd)
+            free(a, node) and free(node, b)
+            for node in range(1, n + 1) if node not in odd)
     if len(odd) == 4:
         a, b, c, d = odd¤pair
         return (free(a, b) and free(c, d) or¤pair
@@ -918,16 +966,18 @@ def criticalConnections(n, connections):
   trap: 'Test all three: a isn’t c, d isn’t b, **and** a isn’t d.',
   code: `def maximumScore(scores, edges):
     graph = [[] for _ in scores]
-    for a, b in edges:
-        graph[a].append(b); graph[b].append(a)
-    best = [nlargest(3, g, key=scores.__getitem__)¤top
-            for g in graph]¤top
+    for first, second in edges:
+        graph[first].append(second)
+        graph[second].append(first)
+    best = [nlargest(3, near, key=lambda node: scores[node])¤top
+            for near in graph]¤top
     answer = -1¤top
-    for b, c in edges:¤mid
-        for a, d in product(best[b], best[c]):¤mid
-            if a != c and d != b and a != d:¤mid
-                total = (scores[a] + scores[b]¤mid
-                         + scores[c] + scores[d])¤mid
+    for second, third in edges:¤mid
+        pairs = product(best[second], best[third])¤mid
+        for first, fourth in pairs:¤mid
+            if len({first, second, third, fourth}) == 4:¤mid
+                total = (scores[first] + scores[second]¤mid
+                         + scores[third] + scores[fourth])¤mid
                 answer = max(answer, total)¤mid
     return answer¤done`, jump: 'Next middle ⏭',
   run(add) {

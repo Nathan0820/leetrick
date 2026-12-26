@@ -8,10 +8,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   code: `def isValid(s):
     partner = {')': '(', ']': '[', '}': '{'}¤init
     stack = []¤init
-    for c in s:
-        if c not in partner:¤push
-            stack.append(c)¤push
-        elif not stack or stack.pop() != partner[c]:¤pop!
+    for char in s:
+        if char not in partner:¤push
+            stack.append(char)¤push
+        elif not stack or stack.pop() != partner[char]:¤pop!
             return False¤pop
     return not stack¤done`,
   run(s) { const T = [...'([]{})'], S = [], P = { ')': '(', ']': '[', '}': '{' }; const v = (i, is = {}) => [row(T, { is: { now: i, dim: j => j < i } }), chips('Stack, the top is on the right', S, { is })]; s('init', 'The stack is empty.', ...v(-1)); T.forEach((c, i) => { if (!P[c]) { S.push(c); s('push', `**${c}** opens. Push it.`, ...v(i, { now: S.length - 1 })); } else { S.pop(); s('pop', `**${c}** closes. The top was **${P[c]}**, and they fit. Both are gone.`, ...v(i)); } }); s('done', 'Nobody is left on the stack, so it’s valid. 🎉', ...v(9)); return true; } },
@@ -21,10 +21,11 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   code: `class MinStack:
     def __init__(self):
         self.stack = []  # (value, smallest so far)¤init
-    def push(self, x):
-        low = x¤push
-        if self.stack: low = min(x, self.getMin())¤push!
-        self.stack.append((x, low))¤push
+    def push(self, val):
+        smallest = val¤push
+        if self.stack:¤push
+            smallest = min(val, self.getMin())¤push!
+        self.stack.append((val, smallest))¤push
     def pop(self):
         self.stack.pop()¤pop
     def top(self):
@@ -38,35 +39,35 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   trap: 'The first number that you pop is the **right** one. For − and /, that matters. And / is rounded toward 0.',
   code: `def evalRPN(tokens):
     stack = []¤init
-    for t in tokens:
-        if t not in '+-*/':
-            stack.append(int(t))¤push
+    for token in tokens:
+        if token not in '+-*/':
+            stack.append(int(token))¤push
         else:
-            b, a = stack.pop(), stack.pop()¤op!
-            stack.append(a + b if t == '+' else¤op
-                         a - b if t == '-' else¤op
-                         a * b if t == '*' else¤op
-                         int(a / b))¤op
+            second, first = stack.pop(), stack.pop()¤op!
+            stack.append(first + second if token == '+' else¤op
+                         first - second if token == '-' else¤op
+                         first * second if token == '*' else¤op
+                         int(first / second))¤op
     return stack[0]¤done`,
   run(s) { const T = ['4', '3', '+', '2', '*', '9', '-'], S = [], F = { '+': (a, b) => a + b, '*': (a, b) => a * b, '-': (a, b) => a - b }, W = { '+': '+', '*': '·', '-': '−' }; const v = i => [row(T.map(t => W[t] || t), { is: { now: i, dim: j => j < i } }), chips('Stack, the top is on the right', S, { is: { now: S.length - 1 } })]; s('init', 'The stack is empty.', ...v(-1)); T.forEach((t, i) => { if (F[t]) { const b = S.pop(), a = S.pop(); S.push(F[t](a, b)); s('op', `**${W[t]}** takes the last two numbers: ${a} ${W[t]} ${b} = **${S.at(-1)}**.`, ...v(i)); } else { S.push(+t); s('push', `**${t}** is a number. It waits on the stack.`, ...v(i)); } }); s('done', `One number is left: **${S[0]}**. 🎉`, ...v(9)); return S[0]; } },
 22: { under: 'store-positions', emoji: '🌿', test: 'generateParenthesis(3)', cost: 'About 4ⁿ / √n results, with n steps each.',
   ask: 'Write down all the valid ways to arrange n pairs of brackets.',
   idea: ['Build the text letter by letter. You could try both brackets at each place, and throw away the bad ones at the end. But it’s better **not to go wrong at all**.', 'Two rules are enough: an open bracket is allowed if you have one left. A closing one is allowed if there’s an **open one to close**. Every path that follows these rules ends in a valid text.'],
   code: `def generateParenthesis(n):
-    result, path = [], []¤init
-    def go(open_, close):
-        if len(path) == 2 * n:¤full
-            result.append(''.join(path))¤full
+    result, text = [], []¤init
+    def build(opened, closed):
+        if len(text) == 2 * n:¤full
+            result.append(''.join(text))¤full
             return¤full
-        if open_ < n:¤open
-            path.append('(')¤open
-            go(open_ + 1, close)¤open
-            path.pop()¤back
-        if close < open_:¤close!
-            path.append(')')¤close
-            go(open_, close + 1)¤close
-            path.pop()¤back
-    go(0, 0)
+        if opened < n:¤open
+            text.append('(')¤open
+            build(opened + 1, closed)¤open
+            text.pop()¤back
+        if closed < opened:¤close!
+            text.append(')')¤close
+            build(opened, closed + 1)¤close
+            text.pop()¤back
+    build(0, 0)
     return result¤done`,
   run(s) { const R = [], P = []; const v = is => [row([...P, ...Array(6 - P.length).fill('')], { is: is || { now: P.length - 1, ghost: i => i >= P.length } }), chips('Finished', R, { none: 'None yet' })]; s('init', 'Three pairs, so six places.', ...v()); let back = 0; const go = (o, c) => { if (P.length === 6) { R.push(P.join('')); s('full', `Full: **${P.join('')}** is valid. Write it down.`, ...v({ hit: () => 1 })); back = 1; return; } const say = (t, n) => { if (back) { s('back', `Go back, and take the other way at place ${P.length}: **${n}**.`, ...v()); back = 0; } else if (!R.length) s(t, n === '(' ? 'We still have open brackets, so take one.' : `${o} opened, ${c} closed: we may close one.`, ...v()); }; if (o < 3) { P.push('('); say('open', '('); go(o + 1, c); P.pop(); } if (c < o) { P.push(')'); say('close', ')'); go(o, c + 1); P.pop(); } }; go(0, 0); s('done', `There are **${R.length}** ways. 🎉`, ...v()); return R; } },
 739: { under: 'jump-to-the-smaller', emoji: '🌡️', test: 'dailyTemperatures([73, 74, 71, 69, 72, 76])', cost: 'O(n), because each day goes in once and out once.',
@@ -75,10 +76,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   code: `def dailyTemperatures(temps):
     wait = [0] * len(temps)¤init
     stack = []  # days without an answer¤init
-    for day, t in enumerate(temps):
-        while stack and temps[stack[-1]] < t:¤pop!
-            old = stack.pop()¤pop
-            wait[old] = day - old¤pop
+    for day, temp in enumerate(temps):
+        while stack and temps[stack[-1]] < temp:¤pop!
+            colder_day = stack.pop()¤pop
+            wait[colder_day] = day - colder_day¤pop
         stack.append(day)¤push
     return wait¤done`,
   run(s) { const A = [73, 74, 71, 69, 72, 76], S = [], W = Array(6).fill(0); const v = (i, is = {}) => [row(A, { names: true, is: { ...is, now: i, a: S } }), row(W, { label: 'Days to wait', is: { hit: is.hit ?? -1 } }), chips('Waiting days', S.map(d => [d, A[d] + '°']))]; s('init', 'Nobody is waiting yet.', ...v(-1)); A.forEach((t, i) => { while (S.length && A[S.at(-1)] < t) { const o = S.pop(); W[o] = i - o; s('pop', `${t}° is warmer than day ${o} with ${A[o]}°. So day ${o} waited **${s1(i - o, 'day')}**.`, ...v(i, { hit: o })); } S.push(i); s('push', `Day ${i} with **${t}°** waits for something warmer.`, ...v(i)); }); s('done', 'Whoever is still waiting keeps the 0. 🎉', ...v(-1)); return W; } },
@@ -88,8 +89,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   code: `def carFleet(target, position, speed):
     cars = sorted(zip(position, speed), reverse=True)¤init
     fleets, slowest = 0, 0¤init
-    for p, v in cars:
-        time = (target - p) / v¤go
+    for start, pace in cars:
+        time = (target - start) / pace¤go
         if time > slowest:  # never catches up¤go!
             fleets += 1¤go
             slowest = time¤go
@@ -102,12 +103,12 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
   code: `def largestRectangleArea(heights):
     stack, best = [-1], 0¤init
     heights = heights + [0]¤init
-    for i, h in enumerate(heights):
+    for i, height in enumerate(heights):
         while (stack[-1] >= 0 and¤pop
-               heights[stack[-1]] >= h):¤pop!
-            high = heights[stack.pop()]¤pop
+               heights[stack[-1]] >= height):¤pop!
+            tall = heights[stack.pop()]¤pop
             width = i - stack[-1] - 1¤pop
-            best = max(best, high * width)¤pop
+            best = max(best, tall * width)¤pop
         stack.append(i)¤push
     return best¤done`,
   run(s) { const A = [2, 1, 5, 6, 2, 3, 0], S = [-1]; let best = 0; const v = is => [hills(A, { is, names: range(0, 6) }), chips('Waiting bars', S.slice(1).map(i => A[i])), facts({ Best: best })]; s('init', 'We add a bar with height 0 at the end, so that everybody gets finished.', ...v({})); A.forEach((h, i) => { while (S.at(-1) >= 0 && A[S.at(-1)] >= h) { const k = S.pop(), w = i - S.at(-1) - 1, x = A[k] * w, L = S.at(-1) + 1; best = Math.max(best, x); s('pop', `The new bar stops the **${A[k]}**. It reaches over ${s1(w, 'bar')}: ${A[k]} · ${w} = **${x}**.`, ...v({ now: i, hit: j => j >= L && j < i })); } S.push(i); if (i < 6) s('push', `**${h}** is higher than the one below it, so it waits.`, ...v({ now: i, a: j => S.includes(j) })); }); s('done', `The largest rectangle has the area **${best}**: the 5 and the 6, both with height 5. 🎉`, ...v({ hit: [2, 3] })); return best; } },

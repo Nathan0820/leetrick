@@ -41,28 +41,31 @@ const LESSONS = [
     'Sorting also solves the duplicates problem. Equal numbers stand side by side, so at every level you skip a number that equals the one you **just used there**.'],
   start: 'Right after the fixed numbers, and at the end.', move: 'Total too small: left. Too big: right. A match: both.', why: 'If the smallest number left is too small even with the largest partner, no partner can save it.', cost: 'O(n³) time for four numbers, instead of O(n⁴).',
   problem: 'Return all different sets of four numbers that add up to `target`. Here: `nums = [1,0,-1,0,-2,2]`, `target = 0`.',
-  trap: 'Write `b > a + 1`, not `b > 0`, when you skip duplicates. The first choice at each level may equal the number before it, or you’d miss sets like `[2,2,2,2]`.',
+  trap: 'Write `second > first + 1`, not `second > 0`, when you skip duplicates. The first choice at each level may equal the number before it, or you’d miss sets like `[2,2,2,2]`.',
   code: `def fourSum(nums, target):
     nums.sort()¤init
     n, answer = len(nums), []¤init
-    for a in range(n - 3):
-        if a > 0 and nums[a] == nums[a - 1]:
+    for first in range(n - 3):
+        if first > 0 and nums[first] == nums[first - 1]:
             continue
-        for b in range(a + 1, n - 2):
-            if b > a + 1 and nums[b] == nums[b - 1]:¤dup
+        for second in range(first + 1, n - 2):
+            if second > first + 1 and nums[second] == nums[second - 1]:¤dup
                 continue¤dup
-            left, right = b + 1, n - 1¤fix
+            left, right = second + 1, n - 1¤fix
             while left < right:
-                total = nums[a] + nums[b] + nums[left] + nums[right]
+                total = (nums[first] + nums[second]
+                         + nums[left] + nums[right])
                 if total < target:
                     left += 1¤small
                 elif total > target:
                     right -= 1¤big
                 else:
-                    answer.append([nums[a], nums[b], nums[left], nums[right]])¤hit
+                    answer.append([nums[first], nums[second],¤hit
+                                   nums[left], nums[right]])¤hit
                     left += 1¤hit
                     right -= 1¤hit
-                    while left < right and nums[left] == nums[left - 1]:
+                    while (left < right
+                           and nums[left] == nums[left - 1]):
                         left += 1
     return answer¤done`, jump: 'Next pair ⏭',
   run(add) {
@@ -100,10 +103,10 @@ const LESSONS = [
   code: `def triangleNumber(nums):
     nums.sort()¤init
     count = 0¤init
-    for k in range(len(nums) - 1, 1, -1):
-        left, right = 0, k - 1¤fix
+    for longest in range(len(nums) - 1, 1, -1):
+        left, right = 0, longest - 1¤fix
         while left < right:
-            if nums[left] + nums[right] > nums[k]:
+            if nums[left] + nums[right] > nums[longest]:
                 count += right - left¤batch
                 right -= 1¤batch
             else:
@@ -178,20 +181,22 @@ const LESSONS = [
   trap: 'The answer has to line up with `nums2` in its **original** order. So sort the positions of `nums2`, not the values.',
   code: `def advantageCount(nums1, nums2):
     mine = sorted(nums1)¤init
-    low, high = 0, len(mine) - 1¤init
+    slowest, fastest = 0, len(mine) - 1¤init
     answer = [0] * len(mine)
-    for i in sorted(range(len(nums2)), key=lambda i: -nums2[i]):¤next
-        if mine[high] > nums2[i]:
-            answer[i] = mine[high]¤win
-            high -= 1¤win
+    rivals = sorted(range(len(nums2)),¤next
+                    key=lambda i: nums2[i], reverse=True)¤next
+    for i in rivals:  # the fastest one first¤next
+        if mine[fastest] > nums2[i]:
+            answer[i] = mine[fastest]¤win
+            fastest -= 1¤win
         else:
-            answer[i] = mine[low]¤lose
-            low += 1¤lose
+            answer[i] = mine[slowest]¤lose
+            slowest += 1¤lose
     return answer¤done`, jump: 'Next duel ⏭',
   run(add) {
     const a = [8, 12, 24, 32], b = [13, 25, 32, 11], ans = Array(4).fill(''), res = Array(4).fill(''); let l = 0, h = 3;
     const m = () => panel('🏁', 'Duels won so far', chips([['won', res.filter(x => x === 'hit').length], ['lost', res.filter(x => x === 'bad').length]]));
-    const view = i => row(a, { label: 'My numbers, sorted', cls: x => x < l || x > h ? 'dim' : x === h ? 'b' : x === l ? 'a' : '', ptr: l <= h ? { low: l, high: h } : {} }) + row(b, { label: 'nums2, the opponents', cls: x => x === i ? 'now' : '' }) + row(ans, { label: 'My answer', cls: x => res[x] || 'ghost' });
+    const view = i => row(a, { label: 'My numbers, sorted', cls: x => x < l || x > h ? 'dim' : x === h ? 'b' : x === l ? 'a' : '', ptr: l <= h ? { slowest: l, fastest: h } : {} }) + row(b, { label: 'nums2, the opponents', cls: x => x === i ? 'now' : '' }) + row(ans, { label: 'My answer', cls: x => res[x] || 'ghost' });
     add('init', 'Sort my numbers. Then take on the opponents from strongest to weakest.', view(), m());
     for (const i of [2, 1, 0, 3]) {
       add('next', `The strongest opponent left is **${b[i]}**. My best is ${a[h]}.`, view(i), m(), { g: 1 });
@@ -215,7 +220,7 @@ const LESSONS = [
   problem: 'Can the string become a palindrome if you delete **at most one** letter? Here: `s = "eabcbdae"`.',
   trap: 'Try **both** skips. Many wrong solutions only look at which neighbor matches, and that can send you down the wrong branch.',
   code: `def validPalindrome(s):
-    def clean(left, right):
+    def is_palindrome(left, right):
         while left < right:
             if s[left] != s[right]:
                 return False¤bad
@@ -226,7 +231,8 @@ const LESSONS = [
     left, right = 0, len(s) - 1¤init
     while left < right:
         if s[left] != s[right]:
-            return clean(left + 1, right) or clean(left, right - 1)¤fork
+            return (is_palindrome(left + 1, right)¤fork
+                    or is_palindrome(left, right - 1))¤fork
         left += 1¤match
         right -= 1¤match
     return True`, jump: 'Next pair ⏭',
@@ -261,21 +267,22 @@ const LESSONS = [
     'Can the writer ever catch up with an unread number? No. The gap between them is exactly how many numbers of `nums2` are still waiting.'],
   start: 'At the last number of each list, and at the last free cell.', move: 'The larger number is written, and its pointer steps left.', why: 'The writer always has as much free space as there are numbers left in `nums2`.', cost: 'O(m + n) time and O(1) space.',
   problem: 'Merge `nums2` into `nums1`, which has free cells at its end. Here: `nums1 = [1,4,6,0,0,0]` with `m = 3`, and `nums2 = [2,3,7]`.',
-  trap: 'Loop while `b >= 0`, not while both lists have numbers. Leftovers in `nums1` are already in place, but leftovers in `nums2` still have to be copied.',
+  trap: 'Loop while `last2 >= 0`, not while both lists have numbers. Leftovers in `nums1` are already in place, but leftovers in `nums2` still have to be copied.',
   code: `def merge(nums1, m, nums2, n):
-    a, b, write = m - 1, n - 1, m + n - 1¤init
-    while b >= 0:¤done
-        if a >= 0 and nums1[a] > nums2[b]:
-            nums1[write] = nums1[a]¤one
-            a -= 1¤one
+    last1, last2 = m - 1, n - 1¤init
+    write = m + n - 1¤init
+    while last2 >= 0:¤done
+        if last1 >= 0 and nums1[last1] > nums2[last2]:
+            nums1[write] = nums1[last1]¤one
+            last1 -= 1¤one
         else:
-            nums1[write] = nums2[b]¤two
-            b -= 1¤two
+            nums1[write] = nums2[last2]¤two
+            last2 -= 1¤two
         write -= 1`,
   run(add) {
     const x = [1, 4, 6, 0, 0, 0], y = [2, 3, 7]; let a = 2, b = 2, w = 5;
     const m = () => panel('🧳', 'Is there room?', chips([['free cells', w - a], ['still in nums2', b + 1]]));
-    const view = c => row(x, { label: 'nums1', cls: i => i === c ? 'hit' : i > w ? 'g2' : i === a ? 'a' : i > a ? 'ghost' : '', ptr: { a, '': -1, write: w } }) + row(y, { label: 'nums2', cls: i => i === b ? 'b' : i > b ? 'dim' : '', ptr: { b }, tone: 1 });
+    const view = c => row(x, { label: 'nums1', cls: i => i === c ? 'hit' : i > w ? 'g2' : i === a ? 'a' : i > a ? 'ghost' : '', ptr: { last1: a, '': -1, write: w } }) + row(y, { label: 'nums2', cls: i => i === b ? 'b' : i > b ? 'dim' : '', ptr: { last2: b }, tone: 1 });
     add('init', 'Three pointers: the last number of each list, and the last free cell.', view(), m());
     while (b >= 0) {
       const p = a >= 0 ? x[a] : null, q = y[b], first = p !== null && p > q;
@@ -336,16 +343,18 @@ const LESSONS = [
   trap: 'At an edge, treat the missing neighbor as 0. Then the other side always wins, and you never step outside.',
   code: `def maximumScore(nums, k):
     left = right = k¤init
-    low = best = nums[k]¤init
+    lowest = best = nums[k]¤init
     while left > 0 or right < len(nums) - 1:
-        a = nums[left - 1] if left > 0 else 0
-        b = nums[right + 1] if right < len(nums) - 1 else 0
-        if a > b:
+        left_value = nums[left - 1] if left > 0 else 0
+        right_value = 0
+        if right < len(nums) - 1:
+            right_value = nums[right + 1]
+        if left_value > right_value:
             left -= 1¤left
         else:
             right += 1¤right
-        low = min(low, nums[left], nums[right])¤score
-        best = max(best, low * (right - left + 1))¤score
+        lowest = min(lowest, nums[left], nums[right])¤score
+        best = max(best, lowest * (right - left + 1))¤score
     return best¤done`, jump: 'Next step out ⏭',
   run(add) {
     const a = [1, 4, 3, 7, 4, 5], n = 6; let l = 3, r = 3, low = 7, best = 7, at = [3, 3];
@@ -376,16 +385,16 @@ const LESSONS = [
   problem: 'A `#` is a backspace. Do both strings look the same after typing? Here: `s = "xy#z"`, `t = "xzz#"`.',
   trap: 'One backspace can meet another: in `ab##`, both letters go. That’s why you need a counter, not a yes/no flag.',
   code: `def backspaceCompare(s, t):
-    def settle(text, i):
-        skip = 0
-        while i >= 0 and (text[i] == "#" or skip):
-            skip += 1 if text[i] == "#" else -1¤skip
+    def next_letter(text, i):
+        to_delete = 0
+        while i >= 0 and (text[i] == "#" or to_delete):
+            to_delete += 1 if text[i] == "#" else -1¤skip
             i -= 1¤skip
         return i¤land
 
     i, j = len(s) - 1, len(t) - 1¤init
     while True:
-        i, j = settle(s, i), settle(t, j)
+        i, j = next_letter(s, i), next_letter(t, j)
         if i < 0 or j < 0:
             return i == j¤done
         if s[i] != t[j]:
@@ -427,14 +436,14 @@ const LESSONS = [
   trap: 'Compare with `nums[write - 2]`, not `nums[read - 2]`. The reader’s neighbors may include copies you’ve decided to drop.',
   code: `def removeDuplicates(nums):
     write = 0¤init
-    for x in nums:
-        if write < 2 or x != nums[write - 2]:¤skip
-            nums[write] = x¤keep
+    for num in nums:
+        if write < 2 or num != nums[write - 2]:¤skip
+            nums[write] = num¤keep
             write += 1¤keep
     return write¤done`,
   run(add) {
     const a = [1, 1, 1, 2, 2, 3, 3, 3], n = 8; let w = 0;
-    const m = x => panel('✍️', 'What we compare', chips([['x', x ?? '–'], ['nums[write − 2]', w < 2 ? 'none yet' : a[w - 2]]]));
+    const m = x => panel('✍️', 'What we compare', chips([['num', x ?? '–'], ['nums[write − 2]', w < 2 ? 'none yet' : a[w - 2]]]));
     const view = (r, c) => row(a, { label: 'Green is kept', names: range(0, 7), cls: x => (x === c ? 'hit' : x < w ? 'g2' : x < r ? 'dim' : '') + (x === r ? ' ring' : '') + (x === w - 2 && c === undefined && r !== undefined ? ' edge' : ''), ptr: { write: w, read: r } });
     add('init', 'The writer starts at index 0. Everything before it is what we keep, so nothing yet.', view(), m());
     for (let r = 0; r < n; r++) {
@@ -462,15 +471,17 @@ const LESSONS = [
     nums.sort()¤init
     left, right, count = 0, 1, 0¤init
     while right < len(nums):
-        if left == right or nums[right] - nums[left] < k:
+        gap = nums[right] - nums[left]
+        if left == right or gap < k:
             right += 1¤small
-        elif nums[right] - nums[left] > k:
+        elif gap > k:
             left += 1¤big
         else:
             count += 1¤hit
             left += 1¤hit
             right += 1¤hit
-            while right < len(nums) and nums[right] == nums[right - 1]:
+            while (right < len(nums)
+                   and nums[right] == nums[right - 1]):
                 right += 1
     return count¤done`, jump: 'Next look ⏭',
   run(add) {
@@ -498,17 +509,17 @@ const LESSONS = [
     'Drop the interval that **ends first**. Everything that comes later in the other list starts even later, so this one can’t overlap with anything new.',
     'The overlap itself runs from the later start to the earlier end. If that comes out backward, there is no overlap.'],
   start: 'At the first interval of each list.', move: 'The one whose interval ends first.', why: 'The interval that ends first has already met everyone it could ever meet.', cost: 'O(n + m) time.',
-  problem: 'Two people each have a list of busy times, sorted and without overlaps. Return the times when both are busy. Here: `A = [[0,2],[5,10],[13,23]]`, `B = [[1,5],[8,12],[15,24]]`.',
+  problem: 'Two people each have a list of busy times, sorted and without overlaps. Return the times when both are busy. Here: `first_list = [[0,2],[5,10],[13,23]]`, `second_list = [[1,5],[8,12],[15,24]]`.',
   trap: 'Compare with `start <= end`. Intervals that just touch, like `[0,5]` and `[5,9]`, share the single point 5.',
-  code: `def intervalIntersection(A, B):
+  code: `def intervalIntersection(first_list, second_list):
     i = j = 0¤init
     answer = []
-    while i < len(A) and j < len(B):
-        start = max(A[i][0], B[j][0])¤look
-        end = min(A[i][1], B[j][1])¤look
+    while i < len(first_list) and j < len(second_list):
+        start = max(first_list[i][0], second_list[j][0])¤look
+        end = min(first_list[i][1], second_list[j][1])¤look
         if start <= end:
             answer.append([start, end])¤hit
-        if A[i][1] < B[j][1]:
+        if first_list[i][1] < second_list[j][1]:
             i += 1¤dropa
         else:
             j += 1¤dropb
@@ -541,21 +552,22 @@ const LESSONS = [
     'To find the longest word, sort the candidates first: longer before shorter, and alphabetical on a tie. Then the first word that fits is the answer.'],
   start: 'At the first letter of `s` and of the word.', move: 'The pointer in `s` always moves. The one in the word moves on a match.', why: 'Matching as early as possible keeps the most options open.', cost: 'O(words × length of `s`) time, plus the sort.',
   problem: 'Return the longest word you can make by deleting letters from `s`. On a tie, return the one that comes first in the alphabet. Here: `s = "abpcplea"`, `dictionary = ["ale","places","apple"]`.',
-  trap: 'Sort by `(-len(w), w)`. Reversing a normal sort would flip the alphabetical order as well.',
+  trap: 'Sort by `(-len(word), word)`. Reversing a normal sort would flip the alphabetical order as well.',
   code: `def findLongestWord(s, dictionary):
-    dictionary.sort(key=lambda w: (-len(w), w))¤init
+    dictionary.sort(key=lambda word: (-len(word), word))¤init
     for word in dictionary:
-        i = 0¤word
-        for ch in s:¤miss
-            if i < len(word) and ch == word[i]:
-                i += 1¤match
-        if i == len(word):¤check
+        matched = 0¤word
+        for letter in s:¤miss
+            if (matched < len(word)
+                    and letter == word[matched]):
+                matched += 1¤match
+        if matched == len(word):¤check
             return word¤done
     return ""`, jump: 'Next word ⏭',
   run(add) {
     const s = [...'abpcplea'], W = ['places', 'apple', 'ale'], tried = [];
     const m = () => panel('🔤', 'Words, longest first', chips(W.map(w => [w, tried.find(t => t[0] === w)?.[1] ?? '?'])));
-    const view = (w, i, k, used = [], c) => row(s, { label: 's', cls: x => used.includes(x) ? 'g2' : x === k ? c || 'now' : x < k ? 'dim' : '', ptr: { s: k } }) + row(pad(w ? [...w] : [], 6), { label: 'The word', cls: x => !w || x >= w.length ? 'none' : x < i ? 'g2' : x === i ? 'b' : '', ptr: { i }, tone: 1 });
+    const view = (w, i, k, used = [], c) => row(s, { label: 's', cls: x => used.includes(x) ? 'g2' : x === k ? c || 'now' : x < k ? 'dim' : '', ptr: { s: k } }) + row(pad(w ? [...w] : [], 6), { label: 'The word', cls: x => !w || x >= w.length ? 'none' : x < i ? 'g2' : x === i ? 'b' : '', ptr: { matched: i }, tone: 1 });
     add('init', 'Sort the words: longest first, then alphabetical. The first one that fits wins.', view(), m());
     for (const w of W) {
       let i = 0; const used = [];
@@ -636,16 +648,17 @@ const LESSONS = [
         while i < len(s) and j < len(word):
             if s[i] != word[j]:
                 return False¤diff
-            a, b = i, j
-            while i < len(s) and s[i] == s[a]:
+            s_start, word_start = i, j
+            while i < len(s) and s[i] == s[s_start]:
                 i += 1¤run
-            while j < len(word) and word[j] == word[b]:
+            while (j < len(word)
+                   and word[j] == word[word_start]):
                 j += 1¤run
-            big, small = i - a, j - b
-            if big < small or (big > small and big < 3):
+            s_run, word_run = i - s_start, j - word_start
+            if s_run < word_run or word_run < s_run < 3:
                 return False¤short
         return i == len(s) and j == len(word)¤end
-    return sum(stretchy(w) for w in words)¤done`, jump: 'Next word ⏭',
+    return sum(stretchy(word) for word in words)¤done`, jump: 'Next word ⏭',
   run(add) {
     const s = [...'heeellooo'], W = ['hello', 'hi', 'helo'], v = {}; let count = 0;
     const m = () => panel('🐛', 'Stretchy or not?', chips(W.map(w => [w, v[w] ?? '?'])));
@@ -667,7 +680,7 @@ const LESSONS = [
     return count;
   }, expect: 1,
   quiz: [['In String Compression (LC 443), `aaab` becomes `a3b`. How can that be done in place?', ['The result never overtakes the reader', 'The string is reversed before writing', 'Every run is longer than two letters'], 0, 'A run of n letters needs at most n cells. So a write pointer behind the reader is safe.'],
-    ['`s = "aa"`, word `"a"`. Stretchy?', ['Yes, one letter was added', 'No, a stretched run has at least 3', 'Only if the word is repeated'], 1, 'That’s the `big < 3` check.']],
+    ['`s = "aa"`, word `"a"`. Stretchy?', ['Yes, one letter was added', 'No, a stretched run has at least 3', 'Only if the word is repeated'], 1, 'That’s the `s_run < 3` check.']],
   practice: [[443, 'String Compression', 'string-compression', 'Medium'], [925, 'Long Pressed Name', 'long-pressed-name', 'Easy'], [1446, 'Consecutive Characters', 'consecutive-characters', 'Easy'], [2414, 'Length of the Longest Alphabetical Continuous Substring', 'length-of-the-longest-alphabetical-continuous-substring', 'Medium']],
 },
 {
@@ -729,12 +742,17 @@ const LESSONS = [
     ugly = [1]¤init
     i2 = i3 = i5 = 0¤init
     while len(ugly) < n:
-        a, b, c = ugly[i2] * 2, ugly[i3] * 3, ugly[i5] * 5¤offer
-        x = min(a, b, c)¤take
-        ugly.append(x)¤take
-        if x == a: i2 += 1¤take
-        if x == b: i3 += 1¤take
-        if x == c: i5 += 1¤take
+        double = ugly[i2] * 2¤offer
+        triple = ugly[i3] * 3¤offer
+        fivefold = ugly[i5] * 5¤offer
+        smallest = min(double, triple, fivefold)¤take
+        ugly.append(smallest)¤take
+        if smallest == double:¤take
+            i2 += 1¤take
+        if smallest == triple:¤take
+            i3 += 1¤take
+        if smallest == fivefold:¤take
+            i5 += 1¤take
     return ugly[-1]¤done`,
   run(add) {
     const u = [1], I = [0, 0, 0], F = [2, 3, 5];
@@ -809,11 +827,15 @@ const LESSONS = [
         fast = fast.next.next¤run
     back = None¤half
     while slow:
-        slow.next, back, slow = back, slow, slow.next¤flip
+        following = slow.next¤flip
+        slow.next = back¤flip
+        back = slow¤flip
+        slow = following¤flip
     while back:
         if head.val != back.val:
             return False
-        head, back = head.next, back.next¤same
+        head = head.next¤same
+        back = back.next¤same
     return True¤done`, jump: 'Next phase ⏭',
   run(add) {
     const a = [1, 2, 3, 3, 2, 1], n = 6, ar = ['→', '→', '→', '→', '→', '∅'], ok = new Set(); let P = { slow: 0, fast: 0 };
@@ -842,15 +864,15 @@ const LESSONS = [
   problem: 'Return the node where two linked lists join, or nothing. Here: `4 → 1` and `5 → 6 → 1` both lead into the shared part `8 → 4 → 5`.',
   trap: 'Compare the **nodes**, not their values. Two different nodes can both hold a 1, as you’ll see here.',
   code: `def getIntersectionNode(headA, headB):
-    a, b = headA, headB¤init
-    while a is not b:
-        a = a.next if a else headB¤walk
-        b = b.next if b else headA¤walk
-    return a¤done`, jump: 'Next step ⏭',
+    walker_a, walker_b = headA, headB¤init
+    while walker_a is not walker_b:
+        walker_a = walker_a.next if walker_a else headB¤walk
+        walker_b = walker_b.next if walker_b else headA¤walk
+    return walker_a¤done`, jump: 'Next step ⏭',
   run(add) {
     const A = ['4', '1', '8', '4', '5'], B = ['5', '6', '1', '8', '4', '5'], one = [...A, '∅', ...B], two = [...B, '∅', ...A], N = 12; let k = 0;
     const m = () => panel('🛤️', 'Steps taken', chips([['walker a', k], ['walker b', k]]));
-    const view = c => row(one, { label: 'Walker a: list A, then list B', cls: x => x === k ? c || 'a' : x < k ? 'dim' : x > 8 ? 'edge' : '', ptr: { a: k } }) + row(two, { label: 'Walker b: list B, then list A', cls: x => x === k ? c || 'b' : x < k ? 'dim' : x > 8 ? 'edge' : '', ptr: { b: k }, tone: 1 });
+    const view = c => row(one, { label: 'Walker a: list A, then list B', cls: x => x === k ? c || 'a' : x < k ? 'dim' : x > 8 ? 'edge' : '', ptr: { walker_a: k } }) + row(two, { label: 'Walker b: list B, then list A', cls: x => x === k ? c || 'b' : x < k ? 'dim' : x > 8 ? 'edge' : '', ptr: { walker_b: k }, tone: 1 });
     add('init', 'Here are both routes in full. ∅ is the end of a list. Notice how the outlined shared part lines up at the end.', view(), m());
     const same = i => i > 8;
     while (!same(k)) {
@@ -860,7 +882,7 @@ const LESSONS = [
     add('done', `Both step onto the **same node**, ${one[k]}, at the same moment. That’s the joint. 🎉`, view('hit'), m(), { win: 1 });
     return one[k];
   }, expect: '8',
-  quiz: [['The two lists **never** join. What happens?', ['Both reach the end together', 'The walkers go around and around forever', 'The first walker crashes'], 0, 'After A + B steps, both are `None` at the same time. So `a is b`, and the loop stops.'],
+  quiz: [['The two lists **never** join. What happens?', ['Both reach the end together', 'The walkers go around and around forever', 'The first walker crashes'], 0, 'After A + B steps, both are `None` at the same time. So `walker_a is walker_b`, and the loop stops.'],
     ['What’s another way to do it with O(1) memory?', ['Put all the nodes of one list in a set', 'Sort both lists by value first', 'Measure both, and give the longer a head start'], 2, 'Skip as many nodes as the longer list has extra. It’s the same idea, just with more code.']],
   practice: [[19, 'Remove Nth Node From End of List', 'remove-nth-node-from-end-of-list', 'Medium'], [61, 'Rotate List', 'rotate-list', 'Medium'], [1721, 'Swapping Nodes in a Linked List', 'swapping-nodes-in-a-linked-list', 'Medium'], [1650, 'Lowest Common Ancestor of a Binary Tree III', 'lowest-common-ancestor-of-a-binary-tree-iii', 'Medium', 1]],
 },

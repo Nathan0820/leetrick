@@ -14,10 +14,11 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
   ask: 'Each stair has a price that you pay when you step on it. From there, you climb 1 or 2 stairs. You may begin at stair 0 or 1. What does it cost to get to the top?',
   idea: ['Ask for each stair: what do I have to pay **in total**, if I step on it? Its own price, plus the cheaper one of the two stairs before.', 'The top is behind the last stair. You get there from the last or from the second to last one, so take the cheaper one of these two.'],
   code: `def minCostClimbingStairs(cost):
-    a, b = 0, 0  # total for the last two stairs¤init
+    two_back, one_back = 0, 0  # total for the last two stairs¤init
     for price in cost:
-        a, b = b, price + min(a, b)¤go!
-    return min(a, b)¤done`,
+        total = price + min(two_back, one_back)¤go!
+        two_back, one_back = one_back, total¤go
+    return min(two_back, one_back)¤done`,
   run(s) { const C = [10, 15, 20, 5, 10], T = ['', '', '', '', '']; const v = is => [row(C, { label: 'Price', names: true, is: { now: is.now ?? -1 } }), row(T, { label: 'Total, if you step on it', is: { ...is, ghost: i => T[i] === '' } })]; s('init', 'Before the first stair, we haven’t paid anything.', ...v({})); C.forEach((p, i) => { const a = T[i - 2] || 0, b = T[i - 1] || 0, m = i < 2 ? 0 : Math.min(a, b); T[i] = p + m; s('go', i < 2 ? `You may begin at stair ${i}, so it costs just **${p}**.` : `Stair ${i}: ${p} + the cheaper one of ${a} and ${b} = **${T[i]}**.`, ...v({ now: i, a: i < 2 ? [] : [i - 1, i - 2] })); }); s('done', `To the top: the cheaper one of ${T[3]} and ${T[4]}, so **${Math.min(T[3], T[4])}**. 🎉`, ...v({ hit: T[3] < T[4] ? 3 : 4, a: [3, 4] })); return Math.min(T[3], T[4]); } },
 198: { under: 'turn-it-into-houses', emoji: '🏠', test: 'rob([2, 7, 9, 3, 1])', cost: 'O(n) time and O(1) memory.',
   ask: 'You’re a burglar in a street. In each house there’s money, but if you rob two neighbors, the alarm goes off. What’s the most you can get?',
@@ -39,7 +40,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
             take = before + money¤street
             before, best = best, max(best, take)¤street
         return best¤street
-    if len(nums) == 1: return nums[0]
+    if len(nums) == 1:
+        return nums[0]
     return max(street(nums[:-1]), street(nums[1:]))¤done!`,
   run(s) { const A = [4, 1, 2, 7, 5], R = []; s('done', 'The 4 and the 5 are neighbors, because the street is a circle.', row(A, { is: { bad: [0, 4] } })); for (const [a, b, t] of [[0, 3, 'without the last house'], [1, 4, 'without the first house']]) { const T = ['', '', '', '', ''], v = (is = {}) => [row(A, { label: 'Money, ' + t, is: { dim: i => i < a || i > b, now: is.now ?? -1 } }), row(T, { label: 'The best up to here', is: { ...is, ghost: i => T[i] === '' } })]; for (let i = a; i <= b; i++) { const p = T[i - 1] || 0, q = T[i - 2] || 0; T[i] = Math.max(p, q + A[i]); s('street', i === a ? `The street **${t}**. The first one is easy: ${A[i]}.` : `Skip: ${p}. Take: ${q} + ${A[i]} = ${q + A[i]}. The better one is **${T[i]}**.`, ...v({ now: i })); } R.push(T[b]); } s('done', `${R[0]} or ${R[1]}? The better one is **${Math.max(...R)}**. 🎉`, chips('Without the last | without the first', R, { is: { hit: R[0] >= R[1] ? 0 : 1 } })); return Math.max(...R); } },
 5: { under: 'grow-from-the-middle', emoji: '🪞', test: 'longestPalindrome("cabbad")', cost: 'O(n²) time and O(1) memory.',
@@ -49,12 +51,13 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
     best = ''¤init
     for i in range(len(s)):
         for j in (i, i + 1):  # a letter, or a gap¤grow!
-            lo, hi = i, j¤grow
-            while (lo >= 0 and hi < len(s)¤grow
-                   and s[lo] == s[hi]):¤grow
-                lo, hi = lo - 1, hi + 1¤grow
-            if hi - lo - 1 > len(best):¤best
-                best = s[lo + 1:hi]¤best
+            left, right = i, j¤grow
+            while (left >= 0 and right < len(s)¤grow
+                   and s[left] == s[right]):¤grow
+                left -= 1¤grow
+                right += 1¤grow
+            if right - left - 1 > len(best):¤best
+                best = s[left + 1:right]¤best
     return best¤done`,
   run(s) { const T = [...'cabbad']; let best = ''; const v = is => [row(T, { names: true, is }), facts({ Best: best || '–' })]; s('init', 'We try each middle.', ...v({})); for (let i = 0; i < 6; i++) for (const j of [i, i + 1]) { let a = i, b = j, n = 0; while (a >= 0 && b < 6 && T[a] === T[b]) { a--; b++; n++; } const w = T.slice(a + 1, b).join(''); if (i === 2 && j === 3) { s('grow', 'The middle is the gap between the two **b**’s. They’re the same!', ...v({ hit: [2, 3] })); s('grow', 'Grow: on both sides, there’s an **a**.', ...v({ hit: [1, 2, 3, 4] })); s('grow', 'Grow again: **c** and **d** are different. Stop.', ...v({ hit: [1, 2, 3, 4], bad: [0, 5] })); } else if (i === j) s('grow', `The middle is the letter **${T[i]}**. ${a >= 0 && b < 6 ? `Next to it are ${T[a]} and ${T[b]}. They’re different.` : 'It’s at the edge, so it can’t grow.'}`, ...v({ now: i, bad: a >= 0 && b < 6 ? [a, b] : [] })); if (w.length > best.length) { best = w; if (n > 1) s('best', `“**${w}**” is the longest one so far.`, ...v({ hit: range(a + 1, b - 1) })); } } s('done', `The longest one is “**${best}**”. 🎉`, ...v({ hit: [1, 2, 3, 4] })); return best; } },
 647: { under: 'grow-from-the-middle', emoji: '🔢', test: 'countSubstrings("abba")', cost: 'O(n²) time and O(1) memory.',
@@ -64,11 +67,12 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
     count = 0¤init
     for i in range(len(s)):
         for j in (i, i + 1):  # a letter, or a gap
-            lo, hi = i, j¤grow
-            while (lo >= 0 and hi < len(s)¤grow
-                   and s[lo] == s[hi]):¤grow
+            left, right = i, j¤grow
+            while (left >= 0 and right < len(s)¤grow
+                   and s[left] == s[right]):¤grow
                 count += 1¤grow!
-                lo, hi = lo - 1, hi + 1¤grow
+                left -= 1¤grow
+                right += 1¤grow
     return count¤done`,
   run(s) { const T = [...'abba']; let n = 0; const v = is => [row(T, { is }), facts({ Count: n })]; s('init', 'Nothing is counted yet.', ...v({})); for (let i = 0; i < 4; i++) for (const j of [i, i + 1]) { let a = i, b = j; while (a >= 0 && b < 4 && T[a] === T[b]) { n++; s('grow', `“**${T.slice(a, b + 1).join('')}**” is a palindrome. That’s number ${n}.`, ...v({ hit: k => k >= a && k <= b })); a--; b++; } } s('done', `There are **${n}** palindromes. 🎉`, ...v({})); return n; } },
 91: { under: 'the-last-piece', emoji: '🔐', test: 'numDecodings("2261")', cost: 'O(n) time and O(1) memory.',
@@ -76,9 +80,9 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
   idea: ['Look at the **last letter**. It was made either from one digit, or from two. So add up both possibilities: the ways up to the digit before, and the ways up to the one before that.', 'But both have to be allowed. A single digit can’t be **0**, and two digits must be between **10 and 26**.'],
   code: `def numDecodings(s):
     before, now = 0, 1  # the empty text: one way¤init
-    for i, c in enumerate(s):
+    for i, digit in enumerate(s):
         ways = 0
-        if c != '0':¤go
+        if digit != '0':¤go
             ways += now             # one digit¤go!
         if i and 10 <= int(s[i - 1:i + 1]) <= 26:¤go
             ways += before          # two digits¤go
@@ -89,35 +93,36 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
   ask: 'You can use each coin as often as you like. What’s the smallest number of coins for exactly this amount? If it’s impossible, return −1.',
   idea: ['Always taking the largest coin doesn’t work: for 6, that would be 4 + 1 + 1, but **3 + 3** is better.', 'Look at the **last coin** instead. If it was a 4, you had 2 before that, and you already know the best answer for 2. So try every coin as the last one, and take the best: one coin more than before.'],
   code: `def coinChange(coins, amount):
-    best = [0] + [inf] * amount¤init
-    for a in range(1, amount + 1):
-        for c in coins:¤go
-            if c <= a:¤go
-                with_c = best[a - c] + 1¤go!
-                best[a] = min(best[a], with_c)¤go
-    return best[amount] if best[amount] < inf else -1¤done`,
+    fewest = [0] + [inf] * amount¤init
+    for total in range(1, amount + 1):
+        for coin in coins:¤go
+            if coin <= total:¤go
+                with_coin = fewest[total - coin] + 1¤go!
+                fewest[total] = min(fewest[total], with_coin)¤go
+    return fewest[amount] if fewest[amount] < inf else -1¤done`,
   run(s) { const C = [1, 3, 4], B = [0, '', '', '', '', '', '']; const v = is => row(B, { label: 'The fewest coins for each amount', names: true, is: { ...is, ghost: i => B[i] === '' } }); s('init', 'For the amount 0, you need 0 coins.', v({ now: 0 }), chips('Coins', C)); for (let a = 1; a <= 6; a++) { const O = C.filter(c => c <= a); B[a] = Math.min(...O.map(c => B[a - c])) + 1; s('go', `Amount **${a}**: ${list(O.map(c => `with a ${c}, ${B[a - c]} + 1`))}. The best is **${B[a]}**.`, v({ now: a, a: O.map(c => a - c) }), chips('Coins', C, { is: { hit: O.findIndex(c => B[a - c] + 1 === B[a]) } })); } s('done', `**${B[6]}** coins: 3 + 3. 🎉`, v({ hit: 6 }), chips('Coins', C)); return B[6]; } },
 152: { under: 'swapped-or-not', emoji: '✖️', test: 'maxProduct([2, -3, 4, -1, 0, 3])', cost: 'O(n) time and O(1) memory.',
   ask: 'Which part of the list, without gaps, has the largest product?',
   idea: ['With sums, you’d only keep the best so far. With products, there’s a surprise: a **negative** number turns the smallest one into the largest one.', 'So keep **both**: the largest and the smallest product that ends here. For the next number x, there are three candidates: x alone, x · largest and x · smallest.'],
   code: `def maxProduct(nums):
-    best = high = low = nums[0]¤init
-    for x in nums[1:]:
-        options = (x, x * high, x * low)¤go!
-        high, low = max(options), min(options)¤go
-        best = max(best, high)¤go
+    best = largest = smallest = nums[0]¤init
+    for num in nums[1:]:
+        options = (num, num * largest, num * smallest)¤go!
+        largest, smallest = max(options), min(options)¤go
+        best = max(best, largest)¤go
     return best¤done`,
   run(s) { const A = [2, -3, 4, -1, 0, 3], H = [2], L = [2]; let b = 2; const p = X => A.map((_, i) => X[i] === undefined ? '' : X[i]), v = i => [row(A, { label: 'Numbers', is: { now: i } }), row(p(H), { label: 'The largest that ends here', is: { hit: i, ghost: j => j >= H.length } }), row(p(L), { label: 'The smallest that ends here', is: { bad: i, ghost: j => j >= L.length } }), facts({ Best: b })]; s('init', 'The first number is the largest and the smallest at the same time.', ...v(0)); for (let i = 1; i < 6; i++) { const x = A[i], O = [x, x * H[i - 1], x * L[i - 1]].map(y => y || 0); H.push(Math.max(...O)); L.push(Math.min(...O)); b = Math.max(b, H[i]); s('go', `**${num(x)}**: the candidates are ${list(O.map(num))}.${x === -1 ? ' The minus turns the smallest one into the largest one!' : x === 0 ? ' The 0 deletes everything before it.' : ''}`, ...v(i)); } s('done', `The largest product is **${b}** = 2 · −3 · 4 · −1. 🎉`, ...v(-1)); return b; } },
 139: { under: 'the-last-piece', emoji: '🔡', test: 'wordBreak("catsand", ["cat", "cats", "and", "sand"])', cost: 'O(n · words) comparisons.',
   ask: 'Can you cut the text into pieces that are all in the word list? You may use a word several times.',
   idea: ['Ask for each place: “can the text **up to here** be cut?” For the empty text, the answer is yes.', 'For a place i, look at the last word. If a word from the list ends exactly here, and the place **where it begins** is a yes, then this one is a yes, too.'],
   code: `def wordBreak(s, words):
-    ok = [True] + [False] * len(s)¤init
+    can_build = [True] + [False] * len(s)¤init
     for i in range(1, len(s) + 1):
-        for w in words:¤go
-            if s[:i].endswith(w) and ok[i - len(w)]:¤go!
-                ok[i] = True¤go
-    return ok[-1]¤done`,
+        for word in words:¤go
+            start = i - len(word)¤go
+            if s[:i].endswith(word) and can_build[start]:¤go!
+                can_build[i] = True¤go
+    return can_build[-1]¤done`,
   run(s) { const T = 'catsand', W = ['cat', 'cats', 'and', 'sand'], O = ['✓', '', '', '', '', '', '', '']; const v = (i, a = [], w) => [row(['', ...T], { label: 'Text', max: 38, is: { now: j => a.length && j > a[0] && j <= i, none: 0 } }), row(O, { label: 'Can it be cut up to here?', max: 38, is: { now: i, a, hit: j => O[j] === '✓', ghost: j => O[j] === '' } }), chips('Words', W, { is: { hit: W.indexOf(w) } })]; s('init', 'The empty text is always a yes.', ...v(0)); for (let i = 1; i <= 7; i++) { const w = W.filter(w => T.slice(0, i).endsWith(w) && O[i - w.length] === '✓')[0]; O[i] = w ? '✓' : '✗'; s('go', w ? `“${T.slice(0, i)}” ends with **${w}**, and before that there’s a ✓. So yes!` : `“${T.slice(0, i)}”: no word ends here.`, ...v(i, w ? [i - w.length] : [], w)); } s('done', 'The last place is a ✓. For example: cats + and. 🎉', ...v(7)); return true; } },
 300: { under: 'best-and-how-many', emoji: '📈', test: 'lengthOfLIS([5, 2, 3, 7, 4, 6])', cost: 'O(n²) time. With binary search, it even works in O(n log n).',
   ask: 'You may leave out numbers, but you can’t change the order. How long is the longest list that always goes up?',
@@ -135,10 +140,11 @@ const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
   idea: ['Both groups together are the whole sum. So each one has **half** of it. If the sum is odd, it’s impossible right away.', 'The question is now: can some of the numbers reach exactly this half? Keep a **set of all the sums** that you can reach. Each new number adds itself to all of them, and the old ones stay.'],
   code: `def canPartition(nums):
     half, odd = divmod(sum(nums), 2)¤init
-    if odd: return False¤init
+    if odd:¤init
+        return False¤init
     sums = {0}¤init
-    for x in nums:
-        sums |= {s + x for s in sums}¤go!
+    for num in nums:
+        sums |= {total + num for total in sums}¤go!
     return half in sums¤done`,
   run(s) { let S = [0]; const v = N => row(range(0, 12), { max: 30, label: 'Which sums can we reach?', is: { now: i => N && N.includes(i), hit: i => S.includes(i), ghost: () => 1, ptr: 0 }, ptr: { half: 6 } }); s('init', 'The sum is 12, so each group needs **6**. With nothing, you reach the 0.', v()); for (const x of [1, 5, 3, 3]) { const N = S.map(y => y + x).filter(y => !S.includes(y)); S = [...S, ...N]; s('go', `**${x}**: add it to all the sums so far. New: ${list(N.sort((a, b) => a - b))}.${N.includes(6) ? ' The 6 is there!' : ''}`, v(N)); } s('done', 'We can reach the 6: 1 + 5 on one side, 3 + 3 on the other. 🎉', v()); return true; } },
 }))(KIT);

@@ -35,27 +35,29 @@ num | Is n a prime number? | n ≤ 1,000,000,000 | Try the divisors up to the sq
 roll | Is a word with m letters somewhere in a text with n letters? | n ≤ 100,000, m ≤ 50,000 | Turn the window into a number, and update it ~ n + m | Compare the word at each place, letter by letter ~ n·m | Write down every part of the text ~ n² | In the worst case, only the last letter is different, like “aaaaab” in “aaaaaaaa”.
 
 ## code
-no | n ≤ 100,000 | n² | `x in seen` looks like one step. But `seen` is a list, so Python walks through it each time. | Use a set: `seen = set()`.
+no | n ≤ 100,000 | n² | `num in seen` looks like one step. But `seen` is a list, so Python walks through it each time. | Use a set: `seen = set()`.
 def has_twin(nums):
     seen = []
-    for x in nums:
-        if x in seen: return True
-        seen.append(x)
+    for num in nums:
+        if num in seen:
+            return True
+        seen.append(num)
     return False
 
-yes | n ≤ 100,000 | n | `seen` is a set, so `x in seen` is one step, no matter how many numbers are in it.
+yes | n ≤ 100,000 | n | `seen` is a set, so `num in seen` is one step, no matter how many numbers are in it.
 def has_twin(nums):
     seen = set()
-    for x in nums:
-        if x in seen: return True
-        seen.add(x)
+    for num in nums:
+        if num in seen:
+            return True
+        seen.add(num)
     return False
 
 yes | n ≤ 100,000 | n | There’s a loop inside of a loop, but `left` never goes back. Each number comes in once and leaves once, so that’s 2n steps.
 def longest(nums, limit):
     left = total = best = 0
-    for right, x in enumerate(nums):
-        total += x
+    for right, num in enumerate(nums):
+        total += num
         while total > limit:
             total -= nums[left]
             left += 1
@@ -81,8 +83,8 @@ def best_trade(prices):
 yes | n ≤ 100,000, k ≤ 1,000 | n log k | The heap never holds more than k + 1 numbers, so each push and pop takes about 10 steps.
 def k_largest(nums, k):
     heap = []
-    for x in nums:
-        heappush(heap, x)
+    for num in nums:
+        heappush(heap, num)
         if len(heap) > k:
             heappop(heap)
     return heap
@@ -105,95 +107,102 @@ def count_ones(n):
 no | n ≤ 1,000,000,000 | n | It’s only one loop, but it has a billion rounds. | Divisors come in pairs, so stop at the square root.
 def count_divisors(n):
     count = 0
-    for d in range(1, n + 1):
-        if n % d == 0:
+    for divisor in range(1, n + 1):
+        if n % divisor == 0:
             count += 1
     return count
 
-yes | n ≤ 1,000,000,000 | √n | The loop stops as soon as d · d is larger than n. That’s after 31,623 rounds.
+yes | n ≤ 1,000,000,000 | √n | The loop stops as soon as divisor · divisor is larger than n. That’s after 31,623 rounds.
 def is_prime(n):
-    d = 2
-    while d * d <= n:
-        if n % d == 0: return False
-        d += 1
+    divisor = 2
+    while divisor * divisor <= n:
+        if n % divisor == 0:
+            return False
+        divisor += 1
     return n > 1
 
 no | n ≤ 100 | 2ⁿ | Each call starts two new ones, and the same numbers are calculated again and again. | Remember the results: write `@cache` above the function.
 def climb(n):
-    if n <= 2: return n
+    if n <= 2:
+        return n
     return climb(n - 1) + climb(n - 2)
 
 yes | n ≤ 100 | n | `@cache` remembers each result. So there are only 100 different calls that do any work.
 @cache
 def climb(n):
-    if n <= 2: return n
+    if n <= 2:
+        return n
     return climb(n - 1) + climb(n - 2)
 
 no | n ≤ 100,000 | n² | `min` and `remove` both walk through the whole list, and that happens n times. | Use a heap, or just sort the list once.
 def in_order(nums):
-    out = []
+    result = []
     while nums:
-        low = min(nums)
-        nums.remove(low)
-        out.append(low)
-    return out
+        lowest = min(nums)
+        nums.remove(lowest)
+        result.append(lowest)
+    return result
 
 yes | n ≤ 100,000 | n | The `while` can run many times in one round. But each day is only pushed once, so it can only be popped once.
 def warmer(temps):
-    wait, out = [], [0] * len(temps)
-    for i, t in enumerate(temps):
-        while wait and temps[wait[-1]] < t:
-            j = wait.pop()
-            out[j] = i - j
-        wait.append(i)
-    return out
+    waiting, answer = [], [0] * len(temps)
+    for day, temp in enumerate(temps):
+        while waiting and temps[waiting[-1]] < temp:
+            colder_day = waiting.pop()
+            answer[colder_day] = day - colder_day
+        waiting.append(day)
+    return answer
 
 yes | n ≤ 200 | n³ | Three loops are fine with a small limit: that’s at most 8 million steps.
-def cheapest(dist):
-    n = len(dist)
-    for k in range(n):
-        for i in range(n):
-            for j in range(n):
-                way = dist[i][k] + dist[k][j]
-                dist[i][j] = min(dist[i][j], way)
-    return dist
+def cheapest(distance):
+    n = len(distance)
+    for stop in range(n):
+        for start in range(n):
+            for goal in range(n):
+                with_stop = distance[start][stop] + distance[stop][goal]
+                distance[start][goal] = min(distance[start][goal], with_stop)
+    return distance
 
 no | n ≤ 2,000 | n³ | Three loops with 2,000 rounds each: that’s 8 billion steps. | With so many cities and one start, use Dijkstra from the start.
-def cheapest(dist):
-    n = len(dist)
-    for k in range(n):
-        for i in range(n):
-            for j in range(n):
-                way = dist[i][k] + dist[k][j]
-                dist[i][j] = min(dist[i][j], way)
-    return dist
+def cheapest(distance):
+    n = len(distance)
+    for stop in range(n):
+        for start in range(n):
+            for goal in range(n):
+                with_stop = distance[start][stop] + distance[stop][goal]
+                distance[start][goal] = min(distance[start][goal], with_stop)
+    return distance
 
 no | n ≤ 100,000, q ≤ 100,000 | n·q | One sum is quick. But there are up to 100,000 questions, and each one can go through the whole list. | Prepare prefix sums once. Then each answer is one subtraction.
 def answer(nums, questions):
-    out = []
-    for i, j in questions:
-        out.append(sum(nums[i:j + 1]))
-    return out
+    result = []
+    for start, end in questions:
+        result.append(sum(nums[start:end + 1]))
+    return result
 
 yes | n ≤ 100,000 | n log n | The sort is the slowest part, and it’s fine at this limit. The loop after it is just one walk.
 def merge(spans):
     spans.sort()
-    out = [spans[0]]
-    for a, b in spans[1:]:
-        if a <= out[-1][1]:
-            out[-1][1] = max(out[-1][1], b)
+    merged = [spans[0]]
+    for start, end in spans[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
         else:
-            out.append([a, b])
-    return out
+            merged.append([start, end])
+    return merged
 
 no | n ≤ 40 | 2ⁿ | Each number is either in or out, and that doubles the work each time. With 40 numbers, that’s about a trillion ways. | Split the list in half, or use a table if the sums are small.
-def reach(nums, t, i=0):
-    if t == 0: return True
-    if i == len(nums): return False
-    return reach(nums, t - nums[i], i + 1) or reach(nums, t, i + 1)
+def reach(nums, target, i=0):
+    if target == 0:
+        return True
+    if i == len(nums):
+        return False
+    return reach(nums, target - nums[i], i + 1) or reach(nums, target, i + 1)
 
 yes | n ≤ 20 | 2ⁿ | Each number is either in or out. With only 20 numbers, that’s about a million ways.
-def reach(nums, t, i=0):
-    if t == 0: return True
-    if i == len(nums): return False
-    return reach(nums, t - nums[i], i + 1) or reach(nums, t, i + 1)
+def reach(nums, target, i=0):
+    if target == 0:
+        return True
+    if i == len(nums):
+        return False
+    return reach(nums, target - nums[i], i + 1) or reach(nums, target, i + 1)

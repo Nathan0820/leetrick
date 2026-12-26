@@ -1,20 +1,20 @@
 ## 62
 def uniquePaths(m, n):
-    def ways(r, c):
-        if r == m or c == n:¤ask!
+    def ways(row, col):
+        if row == m or col == n:¤ask!
             return 0
-        if r == m - 1 and c == n - 1:
+        if row == m - 1 and col == n - 1:
             return 1¤goal
-        return ways(r + 1, c) + ways(r, c + 1)
+        return ways(row + 1, col) + ways(row, col + 1)
 
     return ways(0, 0)
 ---
-@ draw_grid([['🏁' if (y, x) == (top.m - 1, top.n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(top.n)] for y in range(top.m)], now=[(r, c)], bad=[(y, x) for y in range(top.m) for x in range(top.n) if times('ways', y, x) > 1 and (y, x) != (top.m - 1, top.n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
-ask ?r == m or c == n? Over the edge | There’s no cell here, so go back.
-ask ?r == m - 1 and c == n - 1? -
-ask ?times('ways', r, c) > 1? Here again | You’ve already counted all the ways from this cell. That’s time number **{times('ways', r, c)}**.
+@ draw_grid([['🏁' if (y, x) == (top.m - 1, top.n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(top.n)] for y in range(top.m)], now=[(row, col)], bad=[(y, x) for y in range(top.m) for x in range(top.n) if times('ways', y, x) > 1 and (y, x) != (top.m - 1, top.n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
+ask ?row == m or col == n? Over the edge | There’s no cell here, so go back.
+ask ?row == m - 1 and col == n - 1? -
+ask ?times('ways', row, col) > 1? Here again | You’ve already counted all the ways from this cell. That’s time number **{times('ways', row, col)}**.
 ask A new cell | How many ways lead to the goal from here? First go down, and later go right.
-!goal At the goal | That’s way number **{N.goal}**. @@ draw_grid([['🏁' if (y, x) == (m - 1, n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(n)] for y in range(m)], hit=[(r, c)], bad=[(y, x) for y in range(m) for x in range(n) if times('ways', y, x) > 1 and (y, x) != (m - 1, n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
+!goal At the goal | That’s way number **{N.goal}**. @@ draw_grid([['🏁' if (y, x) == (m - 1, n - 1) else f"{times('ways', y, x)}×" if times('ways', y, x) else '' for x in range(n)] for y in range(m)], hit=[(row, col)], bad=[(y, x) for y in range(m) for x in range(n) if times('ways', y, x) > 1 and (y, x) != (m - 1, n - 1)], label='How often you’ve been in each cell') && facts({'Ways': N.goal, 'Questions': N.ask})
 end All the ways are walked | You asked {N.ask} questions for a grid with {m * n} cells. @@ draw_grid([['🏁' if (y, x) == (m - 1, n - 1) else f"{times('ways', y, x)}×" for x in range(n)] for y in range(m)], bad=[(y, x) for y in range(m) for x in range(n) if times('ways', y, x) > 1 and (y, x) != (m - 1, n - 1)], label='How often you’ve been in each cell') && facts({'Questions': N.ask})
 ## 1143
 def longestCommonSubsequence(text1, text2):
@@ -112,23 +112,24 @@ ask Nobody fits | You need “{s3[i + j]}”, but no text has it now. Go back, a
 end It doesn’t work | You asked {N.ask} questions, and many of them more than once. If more letters are the same, that explodes. @@ row(s1, label='The first text') && row(s2, label='The second text') && row(s3, label='The text to build') && facts({'Questions': N.ask}) && asks('fits', 'How often you ask: letters used from each text')
 ## 329
 def longestIncreasingPath(matrix):
-    high = {(r, c): x for r, row in enumerate(matrix)
-            for c, x in enumerate(row)}
+    high = {(row, col): value for row, line in enumerate(matrix)
+            for col, value in enumerate(line)}
 
-    def climb(r, c):
+    def climb(row, col):
         best = 1¤ask!
-        near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
-        for x in near:
-            if high.get(x, -1) > high[r, c]:
-                best = max(best, 1 + climb(*x))
+        near = ((row - 1, col), (row, col + 1),
+                (row + 1, col), (row, col - 1))
+        for cell in near:
+            if high.get(cell, -1) > high[row, col]:
+                best = max(best, 1 + climb(*cell))
         return best
 
-    return max(climb(r, c) for r, c in high)
+    return max(climb(row, col) for row, col in high)
 ---
-@ draw_grid(top.matrix, now=[(r, c)], a=[(y, x) for y, x in open_calls('climb')], label='The path that you’re on') && draw_grid([[f"{times('climb', y, x)}×" if times('climb', y, x) else '' for x in range(len(top.matrix[0]))] for y in range(len(top.matrix))], bad=[(y, x) for y in range(len(top.matrix)) for x in range(len(top.matrix[0])) if times('climb', y, x) > 1], label='How often you’ve been there') && facts({'Questions': N.ask})
-ask ?times('climb', r, c) > 1? The {high[r, c]} again | You already know the longest way up from this cell. But you walk it again. That’s time number **{times('climb', r, c)}**.
-ask ?deep('climb') == 1? Start at this {high[r, c]} | Walk to every neighbor that’s larger.
-ask Climb to the {high[r, c]} | It’s larger than the cell before it. How far can you get from here?
+@ draw_grid(top.matrix, now=[(row, col)], a=[(y, cell) for y, cell in open_calls('climb')], label='The path that you’re on') && draw_grid([[f"{times('climb', y, cell)}×" if times('climb', y, cell) else '' for cell in range(len(top.matrix[0]))] for y in range(len(top.matrix))], bad=[(y, cell) for y in range(len(top.matrix)) for cell in range(len(top.matrix[0])) if times('climb', y, cell) > 1], label='How often you’ve been there') && facts({'Questions': N.ask})
+ask ?times('climb', row, col) > 1? The {high[row, col]} again | You already know the longest way up from this cell. But you walk it again. That’s time number **{times('climb', row, col)}**.
+ask ?deep('climb') == 1? Start at this {high[row, col]} | Walk to every neighbor that’s larger.
+ask Climb to the {high[row, col]} | It’s larger than the cell before it. How far can you get from here?
 end Every start is tried | {N.ask} questions for {len(high)} cells. In a large grid with many ways up, that explodes. @@ draw_grid(matrix, hit=[(2, 1), (2, 0), (1, 0), (0, 0)], label='The longest path') && facts({'Questions': N.ask})
 ## 115
 def numDistinct(s, t):
@@ -183,7 +184,8 @@ def maxCoins(nums):
             left = balls[i - 1] if i > 0 else 1
             right = balls[i + 1] if i + 1 < len(balls) else 1
             coins = left * balls[i] * right
-            most = max(most, coins + best(balls[:i] + balls[i + 1:]))¤pop
+            rest = balls[:i] + balls[i + 1:]
+            most = max(most, coins + best(rest))¤pop
         return most
 
     return best(nums)

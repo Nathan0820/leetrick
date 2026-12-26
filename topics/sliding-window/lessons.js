@@ -47,9 +47,9 @@ const LESSONS = [
   trap: 'Delete a key when its count drops to 0. Otherwise `len(count)` still counts numbers that left long ago.',
   code: `def maximumSubarraySum(nums, k):
     count, total, best = {}, 0, 0¤init
-    for right, x in enumerate(nums):
-        count[x] = count.get(x, 0) + 1¤in
-        total += x¤in
+    for right, num in enumerate(nums):
+        count[num] = count.get(num, 0) + 1¤in
+        total += num¤in
         if right >= k:
             old = nums[right - k]¤out
             total -= old¤out
@@ -89,11 +89,11 @@ const LESSONS = [
   trap: 'Taking the larger end each time looks tempting, but it’s wrong. With `[1,100,2,3]` and `k = 2`, it takes 3 and 2 and never sees the 100.',
   code: `def maxScore(cards, k):
     size = len(cards) - k¤init
-    rest = least = sum(cards[:size])¤init
+    left_behind = cheapest = sum(cards[:size])¤init
     for right in range(size, len(cards)):
-        rest += cards[right] - cards[right - size]¤slide
-        least = min(least, rest)¤slide
-    return sum(cards) - least¤done`, jump: 'Next block ⏭',
+        left_behind += cards[right] - cards[right - size]¤slide
+        cheapest = min(cheapest, left_behind)¤slide
+    return sum(cards) - cheapest¤done`, jump: 'Next block ⏭',
   run(add) {
     const a = [9, 2, 7, 1, 3, 8, 4], k = 3, z = 4, sum = 34; let rest = 19, least = 19, at = 0;
     const m = l => panel('🃏', 'In your hand, and on the table', chips([['you get', sum - rest], ['left behind', rest], ['cheapest so far', least]]));
@@ -122,7 +122,8 @@ const LESSONS = [
     ones = best = sum(nums[:size])¤init
     for start in range(1, n):
         ones -= nums[start - 1]¤slide
-        ones += nums[(start + size - 1) % n]¤slide
+        end = (start + size - 1) % n¤slide
+        ones += nums[end]¤slide
         best = max(best, ones)¤slide
     return size - best¤done`, jump: 'Next window ⏭',
   run(add) {
@@ -151,16 +152,16 @@ const LESSONS = [
   code: `from collections import Counter
 
 def findSubstring(s, words):
-    size, need, answer = len(words[0]), Counter(words), []¤init
-    for offset in range(size):
-        left, have = offset, Counter()¤start
-        for right in range(offset, len(s) - size + 1, size):
-            word = s[right:right + size]¤take
-            have[word] += 1¤take
-            while have[word] > need[word]:
-                have[s[left:left + size]] -= 1¤drop
-                left += size¤drop
-            if right + size - left == size * len(words):
+    width, need, answer = len(words[0]), Counter(words), []¤init
+    for offset in range(width):
+        left, window = offset, Counter()¤start
+        for right in range(offset, len(s) - width + 1, width):
+            word = s[right:right + width]¤take
+            window[word] += 1¤take
+            while window[word] > need[word]:
+                window[s[left:left + width]] -= 1¤drop
+                left += width¤drop
+            if right + width - left == width * len(words):
                 answer.append(left)¤hit
     return answer¤done`, jump: 'Next offset ⏭',
   run(add) {
@@ -269,8 +270,8 @@ def findSubstring(s, words):
   trap: 'The window you end with may itself be bad. Only its **length** is right. If you need the actual window, use the version with `while`.',
   code: `def longestOnes(nums, k):
     left = zeros = 0¤init
-    for right, x in enumerate(nums):
-        zeros += x == 0¤take
+    for right, num in enumerate(nums):
+        zeros += num == 0¤take
         if zeros > k:
             zeros -= nums[left] == 0¤slide
             left += 1¤slide
@@ -308,7 +309,8 @@ def balancedString(s):
     best, left = len(s), 0¤init
     for right, letter in enumerate(s):
         outside[letter] -= 1¤take
-        while left < len(s) and all(outside[c] <= limit for c in "QWER"):
+        while (left < len(s)
+               and all(outside[c] <= limit for c in "QWER")):
             best = min(best, right - left + 1)¤good
             outside[s[left]] += 1¤good
             left += 1¤good
@@ -345,10 +347,12 @@ def balancedString(s):
     left = total = best = 0¤init
     for right, target in enumerate(nums):
         total += target¤take
-        while target * (right - left + 1) - total > k:
+        window = right - left + 1¤take
+        while target * window - total > k:
             total -= nums[left]¤drop
             left += 1¤drop
-        best = max(best, right - left + 1)¤fit
+            window -= 1¤drop
+        best = max(best, window)¤fit
     return best¤done`, jump: 'Next target ⏭',
   run(add) {
     const a = [1, 4, 5, 6, 9], k = 4; let l = 0, t = 0, best = 0, at;
@@ -374,24 +378,24 @@ def balancedString(s):
   id: 'light-switches', emoji: '💡', name: 'Track bits in one number', group: 'Stretch and shrink',
   signal: 'No two numbers may share a bit', lc: [2401, 'Longest Nice Subarray', 'longest-nice-subarray', 'Medium'],
   idea: ['Think of every number as a row of light switches. Two numbers can live together only if no switch is on in **both**. So in a good window, each switch is on at most once.',
-    'Then a single number can remember everything: `used`, with every switch that’s taken. `used & x` tells you if x clashes. `used | x` adds it.',
-    'And here’s the lovely part. Because nobody shares a switch, you can take a number out again with `used ^ x`. Normally, OR can’t be undone.'],
-  good: 'No bit is on twice.', move: 'While the new number clashes with `used`.', why: 'If two numbers clash, they clash in every window that has both.', cost: 'O(n) time and O(1) space.',
+    'Then a single number can remember everything: `used_bits`, with every switch that’s taken. `used_bits & num` tells you if `num` clashes. `used_bits | num` adds it.',
+    'And here’s the lovely part. Because nobody shares a switch, you can take a number out again with `used_bits ^ num`. Normally, OR can’t be undone.'],
+  good: 'No bit is on twice.', move: 'While the new number clashes with `used_bits`.', why: 'If two numbers clash, they clash in every window that has both.', cost: 'O(n) time and O(1) space.',
   problem: 'A subarray is nice if no two of its numbers share a bit. Return the length of the longest one. Here: `nums = [5,2,8,3,16,4]`.',
   trap: 'Taking out with `^` only works while the bits don’t overlap. If they may, as in LC 3097, keep a **count for each bit** instead.',
   code: `def longestNiceSubarray(nums):
-    used = left = best = 0¤init
-    for right, x in enumerate(nums):
-        while used & x:¤clash
-            used ^= nums[left]¤drop
+    used_bits = left = best = 0¤init
+    for right, num in enumerate(nums):
+        while used_bits & num:¤clash
+            used_bits ^= nums[left]¤drop
             left += 1¤drop
-        used |= x¤take
+        used_bits |= num¤take
         best = max(best, right - left + 1)¤take
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
     const a = [5, 2, 8, 3, 16, 4], B = [16, 8, 4, 2, 1]; let u = 0, l = 0, best = 0, at;
     const bin = x => x.toString(2).padStart(5, '0');
-    const m = () => panel('💡', 'Switches in use', chips([['used', bin(u)], ['longest', best]]));
+    const m = () => panel('💡', 'Switches in use', chips([['used_bits', bin(u)], ['longest', best]]));
     const view = (r, y, clash) => grid([['', ...B], ...a.map(x => [x, ...B.map(b => x & b ? 1 : 0)])], (i, j) => { if (!i || !j) return 'head slim' + (i && i - 1 >= l && i - 1 <= r ? ' lit' : ''); const x = a[i - 1], on = x & B[j - 1], w = i - 1 >= l && i - 1 <= r; return 'slim ' + (i - 1 === y ? on ? clash && u & B[j - 1] ? 'bad' : 'now' : '' : w ? on ? clash && a[y] & B[j - 1] ? 'bad' : 'a' : '' : 'dim'); }, 54);
     add('init', 'Each row is a number, and each column a switch. No switch has been used yet.', view(-1), m());
     a.forEach((x, r) => {
@@ -430,7 +434,7 @@ def longestSubstring(s, k):
                 if count[s[left]] == 0:¤drop
                     del count[s[left]]¤drop
                 left += 1¤drop
-            if all(c >= k for c in count.values()):
+            if all(times >= k for times in count.values()):
                 best = max(best, right - left + 1)¤good
     return best¤done`, jump: 'Next round ⏭',
   run(add) {
@@ -468,8 +472,8 @@ def longestSubstring(s, k):
     if k <= 1:
         return 0
     product, left, answer = 1, 0, 0¤init
-    for right, x in enumerate(nums):
-        product *= x¤take
+    for right, num in enumerate(nums):
+        product *= num¤take
         while product >= k:
             product //= nums[left]¤drop
             left += 1¤drop
@@ -542,12 +546,13 @@ def longestSubstring(s, k):
   code: `def subarraysWithKDistinct(nums, k):
     def at_most(k):
         count, left, total = {}, 0, 0¤start
-        for right, x in enumerate(nums):
-            count[x] = count.get(x, 0) + 1
+        for right, num in enumerate(nums):
+            count[num] = count.get(num, 0) + 1
             while len(count) > k:
-                count[nums[left]] -= 1¤drop
-                if count[nums[left]] == 0:¤drop
-                    del count[nums[left]]¤drop
+                old = nums[left]¤drop
+                count[old] -= 1¤drop
+                if count[old] == 0:¤drop
+                    del count[old]¤drop
                 left += 1¤drop
             total += right - left + 1¤add
         return total¤back
@@ -583,18 +588,21 @@ def longestSubstring(s, k):
   problem: 'Count the subarrays whose smallest number is `minK` and whose largest is `maxK`. Here: `nums = [3,1,5,2,7,5,1]`, `minK = 1`, `maxK = 5`.',
   trap: 'The difference can be negative, when a needed number lies before the forbidden one. That’s what `max(0, …)` is for.',
   code: `def countSubarrays(nums, minK, maxK):
-    bad = low = high = -1¤init
+    last_bad = last_min = last_max = -1¤init
     answer = 0¤init
-    for i, x in enumerate(nums):
-        if x < minK or x > maxK: bad = i¤see
-        if x == minK: low = i¤see
-        if x == maxK: high = i¤see
-        answer += max(0, min(low, high) - bad)¤add
+    for i, num in enumerate(nums):
+        if num < minK or num > maxK:¤see
+            last_bad = i¤see
+        if num == minK:¤see
+            last_min = i¤see
+        if num == maxK:¤see
+            last_max = i¤see
+        answer += max(0, min(last_min, last_max) - last_bad)¤add
     return answer¤done`, jump: 'Next end ⏭',
   run(add) {
     const a = [3, 1, 5, 2, 7, 5, 1]; let b = -1, lo = -1, hi = -1, ans = 0;
-    const m = () => panel('📌', 'Last positions', chips([['bad', b], ['low', lo], ['high', hi]]));
-    const view = (i, g) => row(a, { label: 'Yellow is the current end. Green cells are good starts', names: range(0, 6), cls: x => g && x > b && x <= Math.min(lo, hi) ? 'hit' + (x === i ? ' ring' : '') : x === i ? 'now' : x > i ? 'dim' : '', ptr: { low: lo, high: hi, bad: b } }) + facts({ Counted: ans });
+    const m = () => panel('📌', 'Last positions', chips([['last_bad', b], ['last_min', lo], ['last_max', hi]]));
+    const view = (i, g) => row(a, { label: 'Yellow is the current end. Green cells are good starts', names: range(0, 6), cls: x => g && x > b && x <= Math.min(lo, hi) ? 'hit' + (x === i ? ' ring' : '') : x === i ? 'now' : x > i ? 'dim' : '', ptr: { last_min: lo, last_max: hi, last_bad: b } }) + facts({ Counted: ans });
     add('init', 'We haven’t seen anything yet, so all three positions are −1.', view(-1), m());
     a.forEach((x, i) => {
       if (x < 1 || x > 5) b = i; if (x === 1) lo = i; if (x === 5) hi = i;
@@ -622,16 +630,20 @@ def longestSubstring(s, k):
   code: `from collections import deque
 
 def longestSubarray(nums, limit):
-    big, small, left, best = deque(), deque(), 0, 0¤init
-    for right, x in enumerate(nums):
-        while big and nums[big[-1]] < x: big.pop()¤push
-        while small and nums[small[-1]] > x: small.pop()¤push
-        big.append(right)¤push
-        small.append(right)¤push
-        while nums[big[0]] - nums[small[0]] > limit:
+    largest, smallest, left, best = deque(), deque(), 0, 0¤init
+    for right, num in enumerate(nums):
+        while largest and nums[largest[-1]] < num:¤push
+            largest.pop()¤push
+        while smallest and nums[smallest[-1]] > num:¤push
+            smallest.pop()¤push
+        largest.append(right)¤push
+        smallest.append(right)¤push
+        while nums[largest[0]] - nums[smallest[0]] > limit:
             left += 1¤drop
-            if big[0] < left: big.popleft()¤drop
-            if small[0] < left: small.popleft()¤drop
+            if largest[0] < left:¤drop
+                largest.popleft()¤drop
+            if smallest[0] < left:¤drop
+                smallest.popleft()¤drop
         best = max(best, right - left + 1)¤fit
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
@@ -668,13 +680,13 @@ from itertools import accumulate
 
 def shortestSubarray(nums, k):
     prefix = [0, *accumulate(nums)]¤init
-    line, best = deque(), len(nums) + 1¤init
-    for i, p in enumerate(prefix):
-        while line and p - prefix[line[0]] >= k:
-            best = min(best, i - line.popleft())¤hit
-        while line and prefix[line[-1]] >= p:
-            line.pop()¤pop
-        line.append(i)¤push
+    starts, best = deque(), len(nums) + 1¤init
+    for end, total in enumerate(prefix):
+        while starts and total - prefix[starts[0]] >= k:
+            best = min(best, end - starts.popleft())¤hit
+        while starts and prefix[starts[-1]] >= total:
+            starts.pop()¤pop
+        starts.append(end)¤push
     return best if best <= len(nums) else -1¤done`, jump: 'Next prefix ⏭',
   run(add) {
     const a = [2, -1, 4, -3, 5, 2], k = 6, P = [0]; a.forEach(x => P.push(P.at(-1) + x)); const q = []; let best = 7;
@@ -706,14 +718,15 @@ def shortestSubarray(nums, k):
   code: `from collections import deque
 
 def maxResult(nums, k):
-    score, line = [nums[0]], deque([0])¤init
+    score, candidates = [nums[0]], deque([0])¤init
     for i in range(1, len(nums)):
-        if line[0] < i - k:
-            line.popleft()¤old
-        score.append(nums[i] + score[line[0]])¤jump
-        while line and score[line[-1]] <= score[i]:
-            line.pop()¤push
-        line.append(i)¤push
+        if candidates[0] < i - k:
+            candidates.popleft()¤old
+        score.append(nums[i] + score[candidates[0]])¤jump
+        while (candidates¤push
+               and score[candidates[-1]] <= score[i]):¤push
+            candidates.pop()¤push
+        candidates.append(i)¤push
     return score[-1]¤done`, jump: 'Next position ⏭',
   run(add) {
     const a = [3, -2, -5, 4, -1, -6, 2], k = 2, n = 7, S = [3], q = [0];
@@ -747,13 +760,14 @@ def maxResult(nums, k):
 
 def medianSlidingWindow(nums, k):
     window, answer = [], []¤init
-    for right, x in enumerate(nums):
-        insort(window, x)¤in
+    for right, num in enumerate(nums):
+        insort(window, num)¤in
         if right >= k:
             old = nums[right - k]¤out
             del window[bisect_left(window, old)]¤out
         if right >= k - 1:
-            answer.append((window[k // 2] + window[~(k // 2)]) / 2)¤mid
+            middle = window[k // 2] + window[~(k // 2)]¤mid
+            answer.append(middle / 2)¤mid
     return answer¤done`, jump: 'Next median ⏭',
   run(add) {
     const a = [5, 2, 8, 1, 9, 4], k = 3, W = [], out = [];
@@ -776,44 +790,45 @@ def medianSlidingWindow(nums, k):
   id: 'two-windows', emoji: '👯', name: 'Two windows, no overlap', group: 'Give the window a memory',
   signal: 'Pick two separate subarrays with the best total', lc: [1477, 'Find Two Non-overlapping Sub-arrays Each With Target Sum', 'find-two-non-overlapping-sub-arrays-each-with-target-sum', 'Medium'],
   idea: ['Two windows that must not touch: trying all pairs is slow. So let one window slide, and have the other one **wait in a list**.',
-    'For every position, remember the shortest good window that ends **before** it. When you find a new good window starting at `left`, its best partner is already written down at `best[left]`.',
+    'For every position, remember the shortest good window that ends **before** it. When you find a new good window starting at `left`, its best partner is already written down at `best_until[left]`.',
     'The list never looks past `left`, so the two can’t overlap. This works for sums, lengths and values, and it’s how you handle three windows as well.'],
   good: 'Its sum is exactly the target.', move: 'While the sum is too large.', why: 'Of the two windows, one comes second. When you reach that one, the best first one is already known.', cost: 'O(n) time and space.',
   problem: 'Find two subarrays that don’t overlap, each with sum `target`. Return the smallest total length, or −1. All numbers are positive. Here: `arr = [1,2,1,1,5,1,3,1]`, `target = 4`.',
-  trap: 'Look up `best[left]`, not `best[right]`. The second one may contain a window that overlaps yours.',
+  trap: 'Look up `best_until[left]`, not `best_until[right]`. The second one may contain a window that overlaps yours.',
   code: `def minSumOfLengths(arr, target):
-    inf = float("inf")¤init
-    best = [inf] * (len(arr) + 1)¤init
+    INF = float("inf")¤init
+    best_until = [INF] * (len(arr) + 1)¤init
     left = total = 0¤init
-    answer = inf¤init
-    for right, x in enumerate(arr):
-        total += x¤take
+    answer = INF¤init
+    for right, num in enumerate(arr):
+        total += num¤take
         while total > target:
             total -= arr[left]¤drop
             left += 1¤drop
-        best[right + 1] = best[right]¤copy
+        best_until[right + 1] = best_until[right]¤copy
         if total == target:
             size = right - left + 1¤hit
-            answer = min(answer, size + best[left])¤hit
-            best[right + 1] = min(best[right], size)¤hit
-    return answer if answer < inf else -1¤done`, jump: 'Next number ⏭',
+            answer = min(answer, size + best_until[left])¤hit
+            shorter = min(best_until[right], size)¤hit
+            best_until[right + 1] = shorter¤hit
+    return answer if answer < INF else -1¤done`, jump: 'Next number ⏭',
   run(add) {
     const a = [1, 2, 1, 1, 5, 1, 3, 1], n = 8, I = Infinity, B = [I]; let l = 0, t = 0, ans = I, f = x => x === I ? '–' : x;
     const m = () => panel('👯', 'What we know', chips([['sum', t], ['target', 4], ['answer', f(ans)]]));
     const view = (r, o, p = -1) => strip(a, l, r, { text: r >= l ? 'sum ' + t : '', ...o }) + row(pad(B.map(f), n + 1), { label: 'best: the shortest good window in the first i numbers', names: range(0, n), cls: x => x >= B.length ? 'ghost' : x === p ? 'now' : 'g4', max: 52 });
-    add('init', 'The first 0 numbers contain no window, so `best[0]` is empty.', view(-1), m());
+    add('init', 'The first 0 numbers contain no window, so `best_until[0]` is empty.', view(-1), m());
     a.forEach((x, r) => {
       t += x; const over = t > 4, y = l; add('take', `Take ${x}. The sum is ${t}${over ? ', too large' : ''}.`, view(r, { fresh: r, tone: over ? 'bad' : 'a' }), m(), { g: 1 });
       while (t > 4) t -= a[l++];
       if (l > y) add('drop', `Drop ${a.slice(y, l).join(' and ')} from the left. The sum is ${t}${l > r ? ', and the window is empty' : ''}.`, view(r), m());
       B.push(B[r]);
-      if (t === 4) { const z = r - l + 1, c = z + B[l], more = c < ans; ans = Math.min(ans, c); B[r + 1] = Math.min(B[r], z); add('hit', `**Sum 4** with length ${z}. The window starts at ${l}, so its partner is \`best[${l}]\`: ${B[l] === I ? 'there isn’t one yet' : `${B[l]}, and ${z} + ${B[l]} = **${c}**${more ? '' : ', no better'}`}.`, view(r, { tone: 'hit' }, l), m()); }
+      if (t === 4) { const z = r - l + 1, c = z + B[l], more = c < ans; ans = Math.min(ans, c); B[r + 1] = Math.min(B[r], z); add('hit', `**Sum 4** with length ${z}. The window starts at ${l}, so its partner is \`best_until[${l}]\`: ${B[l] === I ? 'there isn’t one yet' : `${B[l]}, and ${z} + ${B[l]} = **${c}**${more ? '' : ', no better'}`}.`, view(r, { tone: 'hit' }, l), m()); }
       else add('copy', `No good window ends here, so copy the last value: ${B[r] === I ? 'still nothing' : B[r]}.`, view(r), m());
     });
     add('done', `The smallest total length is **${ans}**. 🎉`, view(7), m(), { win: 1 });
     return ans;
   }, expect: 5,
-  quiz: [['The two windows [1, 3] and [3, 1] would give 2 + 2 = 4. Why isn’t that the answer?', ['They don’t have the same sum', 'They share the 3', 'Two windows can’t have equal length'], 1, 'Both use the same 3. Looking up `best[left]` rules that out automatically.'],
+  quiz: [['The two windows [1, 3] and [3, 1] would give 2 + 2 = 4. Why isn’t that the answer?', ['They don’t have the same sum', 'They share the 3', 'Two windows can’t have equal length'], 1, 'Both use the same 3. Looking up `best_until[left]` rules that out automatically.'],
     ['How do you find **three** separate windows of size k with the largest sum (LC 689)?', ['Run the same loop three times', 'Take the three largest windows', 'Fix the middle one, and look up the best on each side'], 2, 'One list with the best window to the left, and one with the best to the right.']],
   practice: [[1031, 'Maximum Sum of Two Non-Overlapping Subarrays', 'maximum-sum-of-two-non-overlapping-subarrays', 'Medium'], [689, 'Maximum Sum of 3 Non-Overlapping Subarrays', 'maximum-sum-of-3-non-overlapping-subarrays', 'Hard'], [2555, 'Maximize Win From Two Segments', 'maximize-win-from-two-segments', 'Medium']],
 },

@@ -48,15 +48,15 @@ def lowestCommonAncestor(root, p, q):
         return path
 
     to_p, to_q = way(p), way(q)
-    for a, b in zip(to_p, to_q):
-        if a is b:¤cmp
-            lowest = a
+    for node_p, node_q in zip(to_p, to_q):
+        if node_p is node_q:¤cmp
+            lowest = node_p
     return lowest
 ---
 @ tree(top.root, now=node, a=path) && chips('The way', [x.val for x in [*path, node]])
 walk Down to the {goal.val} | The {goal.val} is {'smaller' if goal.val < path[-1].val else 'larger'} than the {path[-1].val}, so go {'left' if goal.val < path[-1].val else 'right'}. Write down the {node.val}.
-cmp ?a is b? Both ways are the same here | Both ways go through the {a.val}. @@ tree(top.root, hit=a, a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], now=to_p.index(a)) && chips(f'To the {q.val}', [x.val for x in to_q], now=to_q.index(b))
-cmp Here, they part | One goes to the {a.val}, and the other one to the {b.val}. @@ tree(top.root, bad=[a, b], a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], bad=to_p.index(a)) && chips(f'To the {q.val}', [x.val for x in to_q], bad=to_q.index(b))
+cmp ?node_p is node_q? Both ways are the same here | Both ways go through the {node_p.val}. @@ tree(top.root, hit=node_p, a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], now=to_p.index(node_p)) && chips(f'To the {q.val}', [x.val for x in to_q], now=to_q.index(node_q))
+cmp Here, they part | One goes to the {node_p.val}, and the other one to the {node_q.val}. @@ tree(top.root, bad=[node_p, node_q], a=[p, q]) && chips(f'To the {p.val}', [x.val for x in to_p], bad=to_p.index(node_p)) && chips(f'To the {q.val}', [x.val for x in to_q], bad=to_q.index(node_q))
 end The last one on both ways | That’s fast. But you wrote down two whole ways, although a single walk is enough. @@ tree(top.root, hit=lowest, a=[p, q])
 ## 102
 def levelOrder(root):
@@ -110,8 +110,8 @@ def isValidBST(root):
     if not root:
         return True
     left, right = values(root.left), values(root.right)
-    small = all(x < root.val for x in left)
-    large = all(x > root.val for x in right)
+    small = all(value < root.val for value in left)
+    large = all(value > root.val for value in right)
     if not (small and large):¤check
         return False
     return isValidBST(root.left) and isValidBST(root.right)
@@ -119,9 +119,9 @@ def isValidBST(root):
 case: [8, 4, 10, 1, 3, 9, 12]
 @ tree(top.root, now=node, a=by('isValidBST').root, sub={k: f'{v}×' for k, v in visits('read').items()}) && facts({'Nodes read': N.read})
 read Read the {node.val} | You need all the values below the {by('isValidBST').root.val}, so read them one by one.
-!check ?not (small and large)? That’s wrong | On the right of the {root.val}, there’s a **{L([x for x in right if x <= root.val])}**. But everything there must be larger. @@ tree(top.root, bad=[x for x in under(root.right) if x.val <= root.val], a=root) && facts({'Nodes read': N.read})
+!check ?not (small and large)? That’s wrong | On the right of the {root.val}, there’s a **{L([value for value in right if value <= root.val])}**. But everything there must be larger. @@ tree(top.root, bad=[value for value in under(root.right) if value.val <= root.val], a=root) && facts({'Nodes read': N.read})
 !check The {root.val} is fine | On its left are {L(left) or 'no nodes'}, and on its right are {L(right) or 'no nodes'}. @@ tree(top.root, hit=root) && facts({'Nodes read': N.read})
-end It isn’t a search tree | The 3 is on the right of the 4, but it’s smaller. You read {N.read} values for {len(level(top.root))} nodes, because you read the lower ones again for every node above them. @@ tree(top.root, bad=[x for x in level(top.root) if x.val == 3], a=[x for x in level(top.root) if x.val == 4]) && facts({'Nodes read': N.read})
+end It isn’t a search tree | The 3 is on the right of the 4, but it’s smaller. You read {N.read} values for {len(level(top.root))} nodes, because you read the lower ones again for every node above them. @@ tree(top.root, bad=[value for value in level(top.root) if value.val == 3], a=[value for value in level(top.root) if value.val == 4]) && facts({'Nodes read': N.read})
 ## 230
 def kthSmallest(root, k):
     values, line = [], [root]
@@ -169,14 +169,15 @@ def maxPathSum(root):
     for start in line:
         around = start.val + down(start.left) + down(start.right)¤start
         best = max(best, around)
-        line += [x for x in (start.left, start.right) if x]
+        line += [child for child in (start.left, start.right)
+                 if child]
     return best
 ---
 @ tree(top.root, now=node, a=top.start, sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Best': top.best, 'Nodes visited': N.down})
 !start Start at the {T(start.val)} | What’s the best path with the {T(start.val)} at its top? Search for the best way down on both sides. @@ tree(top.root, now=start, sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Best': best, 'Nodes visited': N.down})
 down ?visits('down')[id(node)] > 1? The {T(node.val)} again | You’ve already been at the {T(node.val)}. This is time number **{visits('down')[id(node)]}**.
 down Down to the {T(node.val)} | How much can you collect from here on down?
-end Every start is tried | The best path is 15 + 20 + 7 = **{best}**. But you walked through the lower nodes again for each start above them. @@ tree(top.root, hit=[x for x in level(top.root) if x.val in (15, 20, 7)], sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Nodes visited': N.down})
+end Every start is tried | The best path is 15 + 20 + 7 = **{best}**. But you walked through the lower nodes again for each start above them. @@ tree(top.root, hit=[child for child in level(top.root) if child.val in (15, 20, 7)], sub={k: f'{v}×' for k, v in visits('down').items()}) && facts({'Nodes visited': N.down})
 ## 297 wrong
 def serialize(root):
     values, line = [], [root]
@@ -188,7 +189,7 @@ def serialize(root):
 
 def deserialize(text):
     values = text.split(',')
-    nodes = [TreeNode(int(x)) for x in values if x]
+    nodes = [TreeNode(int(value)) for value in values if value]
     for i in range(1, len(nodes)):
         parent = nodes[(i - 1) // 2]
         if i % 2:

@@ -11,29 +11,29 @@ look Not yet | {nums[i]} isn’t {target}. Go on to the next one. {'The list is 
 end+ Found it | {N.look} looks. That’s fine for a short list. But for the last one of 10,000 numbers, it would be 10,000 looks. @@ row(nums, now=i, names=True, ptr={'i': i}) && facts({'Looks': N.look})
 ## 74
 def searchMatrix(matrix, target):
-    for r in range(len(matrix)):
-        for c in range(len(matrix[0])):
-            if matrix[r][c] == target:¤look!
+    for row in range(len(matrix)):
+        for col in range(len(matrix[0])):
+            if matrix[row][col] == target:¤look!
                 return True
     return False
 ---
-@ grid(matrix, now=[(r, c)], dim=[(y, x) for y in range(len(matrix)) for x in range(len(matrix[0])) if (y, x) < (r, c)]) && facts({'Target': target, 'Looks': N.look})
-!look ?matrix[r][c] == target? There it is | {matrix[r][c]} is what you’re looking for.
-look ?c == 0 and r? The next row | {matrix[r][c]} isn’t {target}. The whole grid is sorted, but this code doesn’t use that.
-look Not yet | {matrix[r][c]} isn’t {target}. Go on.
-end+ Found it | {N.look} looks for {len(matrix) * len(matrix[0])} cells. In the worst case, you look at every single cell. @@ grid(matrix, hit=[(r, c)]) && facts({'Looks': N.look})
+@ grid(matrix, now=[(row, col)], dim=[(y, x) for y in range(len(matrix)) for x in range(len(matrix[0])) if (y, x) < (row, col)]) && facts({'Target': target, 'Looks': N.look})
+!look ?matrix[row][col] == target? There it is | {matrix[row][col]} is what you’re looking for.
+look ?col == 0 and row? The next row | {matrix[row][col]} isn’t {target}. The whole grid is sorted, but this code doesn’t use that.
+look Not yet | {matrix[row][col]} isn’t {target}. Go on.
+end+ Found it | {N.look} looks for {len(matrix) * len(matrix[0])} cells. In the worst case, you look at every single cell. @@ grid(matrix, hit=[(row, col)]) && facts({'Looks': N.look})
 ## 875
 from math import ceil
 
 def minEatingSpeed(piles, h):
     speed = 1
     while True:
-        hours = sum(ceil(p / speed) for p in piles)
+        hours = sum(ceil(pile / speed) for pile in piles)
         if hours <= h:¤try!
             return speed
         speed += 1
 ---
-@ row(piles, label='The piles') && row([ceil(p / speed) for p in piles], label=f'Hours for each pile, at speed {speed}', **{'hit' if hours <= h else 'bad': range(len(piles))}) && facts({'Speed': speed, 'Hours': hours, 'Allowed': h})
+@ row(piles, label='The piles') && row([ceil(pile / speed) for pile in piles], label=f'Hours for each pile, at speed {speed}', **{'hit' if hours <= h else 'bad': range(len(piles))}) && facts({'Speed': speed, 'Hours': hours, 'Allowed': h})
 !try ?hours <= h? Fast enough | At speed {speed}, it takes {hours} hours. That’s allowed, and every slower speed was too slow.
 try Speed {speed} is too slow | It takes {hours} hours, but only {h} are allowed. Try the next speed.
 end The slowest speed that works | You tried {P(speed, 'speed')}, one after the other. But a pile can have a billion bananas, and then the answer can be huge.
@@ -66,7 +66,9 @@ def findMedianSortedArrays(nums1, nums2):
     merged = []
     i = j = 0
     while i < len(nums1) or j < len(nums2):
-        if j == len(nums2) or i < len(nums1) and nums1[i] <= nums2[j]:
+        use_first = i < len(nums1) and (
+            j == len(nums2) or nums1[i] <= nums2[j])
+        if use_first:
             merged.append(nums1[i])¤one!
             i += 1
         else:
@@ -86,20 +88,20 @@ end The middle | You put all {len(merged)} numbers in order, although you only w
 ## 981
 class TimeMap:
     def __init__(self):
-        self.old = {}
+        self.history = {}
 
     def set(self, key, value, timestamp):
-        self.old.setdefault(key, []).append((timestamp, value))¤set
+        self.history.setdefault(key, []).append((timestamp, value))¤set
 
     def get(self, key, timestamp):
         best = ''
-        for time, value in self.old.get(key, []):
+        for time, value in self.history.get(key, []):
             if time <= timestamp:¤look!
                 best = value
         return best
 ---
-@ chips('All the values of “mood”, with their times', [[t, v] for t, v in self.old.get('mood', [])], now=[t for t, v in self.old.get('mood', [])].index(time)) && facts({'Call': op.replace('mood, ', ''), 'Best so far': value if time <= timestamp else best, 'Looks': N.look})
-set Write it down | At time {timestamp}, the value is “{value}”. Put it at the end. @@ chips('All the values of “mood”, with their times', [*[[t, v] for t, v in self.old.get('mood', [])], [timestamp, value]], now=len(self.old.get('mood', []))) && facts({'Call': op.replace('mood, ', '')})
+@ chips('All the values of “mood”, with their times', [[t, v] for t, v in self.history.get('mood', [])], now=[t for t, v in self.history.get('mood', [])].index(time)) && facts({'Call': op.replace('mood, ', ''), 'Best so far': value if time <= timestamp else best, 'Looks': N.look})
+set Write it down | At time {timestamp}, the value is “{value}”. Put it at the end. @@ chips('All the values of “mood”, with their times', [*[[t, v] for t, v in self.history.get('mood', [])], [timestamp, value]], now=len(self.history.get('mood', []))) && facts({'Call': op.replace('mood, ', '')})
 look ?time <= timestamp? This one fits | Time {time} isn’t later than {timestamp}, so “{value}” is the best one so far.
 look Too late | Time {time} is later than {timestamp}, so it doesn’t count. All the ones after it are even later, but you look at them, too.
-end Every value, every time | For each question, you looked at all the old values, although their times are already in order. @@ chips('All the values of “mood”, with their times', [[t, v] for t, v in self.old.get('mood', [])]) && facts({'Looks': N.look})
+end Every value, every time | For each question, you looked at all the old values, although their times are already in order. @@ chips('All the values of “mood”, with their times', [[t, v] for t, v in self.history.get('mood', [])]) && facts({'Looks': N.look})

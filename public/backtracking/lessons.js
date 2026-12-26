@@ -59,18 +59,19 @@ const LESSONS = [
   problem: 'Walk through the gold, up, down, left or right, without using a cell twice. You may start and stop anywhere. How much can you get? Here: `[0, 6, 0], [5, 8, 7], [0, 9, 0]`.',
   trap: 'In a flood fill, a visited cell stays visited. Here it must be **free again**, because another path may need it.',
   code: `def getMaximumGold(grid):
-    R, C = len(grid), len(grid[0])
-    def dig(r, c):
-        inside = 0 <= r < R and 0 <= c < C
-        if not inside or not grid[r][c]: return 0
-        gold = grid[r][c]¤take
-        grid[r][c] = 0¤take
-        best = max(dig(r + 1, c), dig(r - 1, c),
-                   dig(r, c + 1), dig(r, c - 1))
-        grid[r][c] = gold¤undo
+    rows, cols = len(grid), len(grid[0])
+    def dig(row, col):
+        inside = 0 <= row < rows and 0 <= col < cols
+        if not inside or not grid[row][col]:
+            return 0
+        gold = grid[row][col]¤take
+        grid[row][col] = 0¤take
+        best = max(dig(row + 1, col), dig(row - 1, col),
+                   dig(row, col + 1), dig(row, col - 1))
+        grid[row][col] = gold¤undo
         return gold + best¤undo
-    return max(dig(r, c) for r in range(R)
-               for c in range(C))¤start`, jump: 'Next path end ⏭',
+    return max(dig(row, col) for row in range(rows)
+               for col in range(cols))¤start`, jump: 'Next path end ⏭',
   run(add) {
     const G = [[0, 6, 0], [5, 8, 7], [0, 9, 0]], g = G.map(r => [...r]), D = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let path = [], best = 0;
     const view = win => grid(g.map(r => r.map(num)), (r, c) => win ? win.includes(r * 3 + c) ? 'hit' : G[r][c] ? '' : 'dim' : r * 3 + c === path.at(-1) ? 'now' : path.includes(r * 3 + c) ? 'a' : G[r][c] ? '' : 'dim') + facts({ 'Best bag': best });
@@ -105,23 +106,25 @@ const LESSONS = [
   trap: 'Without sorting, the twins aren’t neighbors, and the rule doesn’t see them.',
   code: `def permuteUnique(nums):
     nums.sort()¤init
-    out, path = [], []¤init
+    result, path = [], []¤init
     used = [False] * len(nums)¤init
     def build():
         if len(path) == len(nums):
-            out.append(path[:])¤full
+            result.append(path[:])¤full
             return
-        for i, x in enumerate(nums):
-            if used[i]: continue
-            twin = i > 0 and nums[i - 1] == x
-            if twin and not used[i - 1]: continue¤twin
+        for i, num in enumerate(nums):
+            if used[i]:
+                continue
+            twin = i > 0 and nums[i - 1] == num
+            if twin and not used[i - 1]:¤twin
+                continue¤twin
             used[i] = True
-            path.append(x)¤pick
+            path.append(num)¤pick
             build()
             path.pop()¤back
             used[i] = False¤back
     build()
-    return out¤done`, jump: 'Next result ⏭',
+    return result¤done`, jump: 'Next result ⏭',
   run(add) {
     const N = [1, 1, 2], L = ['1a', '1b', '2'], g = grow(add), used = [0, 0, 0], path = [], out = [], root = g.node('•');
     const m = () => panel('📜', 'Results', chips(out.map(o => [o.join(' ')])));
@@ -153,20 +156,23 @@ const LESSONS = [
   problem: 'Return all different subsequences with at least two numbers that never go down. Here: `[4, 7, 6, 7]`.',
   trap: 'Don’t undo `seen` after the call. It belongs to the floor and not to the path, so it must remember.',
   code: `def findSubsequences(nums):
-    out, path = [], []¤init
+    result, path = [], []¤init
     def build(start):
-        if len(path) > 1: out.append(path[:])¤keep
+        if len(path) > 1:¤keep
+            result.append(path[:])¤keep
         seen = set()
         for i in range(start, len(nums)):
-            x = nums[i]
-            if path and x < path[-1]: continue¤small
-            if x in seen: continue¤twin
-            seen.add(x)
-            path.append(x)¤pick
+            num = nums[i]
+            if path and num < path[-1]:¤small
+                continue¤small
+            if num in seen:¤twin
+                continue¤twin
+            seen.add(num)
+            path.append(num)¤pick
             build(i + 1)
             path.pop()
     build(0)
-    return out¤done`, jump: 'Next result ⏭',
+    return result¤done`, jump: 'Next result ⏭',
   run(add) {
     const N = [4, 7, 6, 7], g = grow(add), path = [], out = [], root = g.node('•');
     const m = s => panel('🏢', 'Tried on this floor', chips([...s].map(x => [x]), 'Nothing yet')) + panel('📜', 'Results', chips(out.map(o => [o.join(' ')])));
@@ -204,7 +210,8 @@ const LESSONS = [
     def words():
         total = 0
         for kind in left:
-            if not left[kind]: continue
+            if not left[kind]:
+                continue
             left[kind] -= 1¤pick
             total += 1 + words()¤pick
             left[kind] += 1¤back
@@ -233,25 +240,32 @@ const LESSONS = [
   trap: 'After removing position `i`, everything moves up. So go on at **i**, and not at `i + 1`.',
   code: `def removeInvalidParentheses(s):
     def damage(s):
-        left = right = 0  # too many ( and )
-        for c in s:
-            if c == '(': left += 1¤count
-            elif c == ')' and left: left -= 1¤count
-            elif c == ')': right += 1¤extra
-        return left, right¤budget
+        opens = closes = 0  # too many ( and )
+        for char in s:
+            if char == '(':¤count
+                opens += 1¤count
+            elif char == ')' and opens:¤count
+                opens -= 1¤count
+            elif char == ')':¤extra
+                closes += 1¤extra
+        return opens, closes¤budget
 
-    out = []
-    def cut(s, start, left, right):
-        if left == right == 0:
-            if damage(s) == (0, 0): out.append(s)¤check
+    result = []
+    def cut(s, start, opens, closes):
+        if opens == closes == 0:
+            if damage(s) == (0, 0):¤check
+                result.append(s)¤check
             return
         for i in range(start, len(s)):
-            if i > start and s[i] == s[i - 1]: continue¤twin
+            if i > start and s[i] == s[i - 1]:¤twin
+                continue¤twin
             rest = s[:i] + s[i + 1:]
-            if s[i] == '(' and left: cut(rest, i, left - 1, right)
-            if s[i] == ')' and right: cut(rest, i, left, right - 1)¤cut
+            if s[i] == '(' and opens:
+                cut(rest, i, opens - 1, closes)
+            if s[i] == ')' and closes:¤cut
+                cut(rest, i, opens, closes - 1)¤cut
     cut(s, 0, *damage(s))
-    return out¤done`, jump: 'Next try ⏭',
+    return result¤done`, jump: 'Next try ⏭',
   run(add) {
     const s = '()())()', out = []; const valid = t => { let d = 0; for (const c of t) if ((d += c === '(' ? 1 : -1) < 0) return false; return !d; };
     const view = (cls, open, extra, rest = '') => row([...s], { label: 'The string', cls, names: range(0, 6) }) + row(rest ? [...rest] : Array(6).fill(''), { label: 'What’s left', cls: () => rest ? valid(rest) ? 'hit' : 'bad' : 'ghost' }) + facts(open === 'end' ? { Results: out.length } : { '( too many': open, ') too many': extra });
@@ -283,21 +297,24 @@ const LESSONS = [
   problem: 'Find all sets of `k` different digits from 1 to 9 with the sum `n`. Here: `k = 3` and `n = 22`.',
   trap: 'A bound has to be **optimistic**. If the largest possible sum is guessed too low, you’ll cut off real answers.',
   code: `def combinationSum3(k, n):
-    out, path = [], []¤init
+    result, path = [], []¤init
     def build(start, k, need):
         if k == 0:
-            if need == 0: out.append(path[:])¤full
+            if need == 0:¤full
+                result.append(path[:])¤full
             return
-        for x in range(start, 10):
-            low = sum(range(x, x + k))¤look
-            high = x + sum(range(11 - k, 10))¤look
-            if high < need: continue¤small
-            if low > need: break¤large
-            path.append(x)¤pick
-            build(x + 1, k - 1, need - x)
+        for num in range(start, 10):
+            smallest = sum(range(num, num + k))¤look
+            largest = num + sum(range(11 - k, 10))¤look
+            if largest < need:¤small
+                continue¤small
+            if smallest > need:¤large
+                break¤large
+            path.append(num)¤pick
+            build(num + 1, k - 1, need - num)
             path.pop()
     build(1, k, n)
-    return out¤done`, jump: 'Next decision ⏭',
+    return result¤done`, jump: 'Next decision ⏭',
   run(add) {
     const path = [], out = [], S = (a, b) => range(a, b).reduce((x, y) => x + y, 0); let calls = 0;
     const view = (x, c, lo, hi) => row(range(1, 9), { label: 'The digits', cls: i => path.includes(i + 1) ? 'a' : i + 1 === x ? c : '' }) + facts(x === 'end' ? { Results: out.length } : { 'Still needed': 22 - path.reduce((a, b) => a + b, 0), 'From here': lo === undefined ? '–' : `${lo} to ${hi}` });
@@ -330,17 +347,22 @@ const LESSONS = [
   trap: 'Compare the **current** sums, while the number isn’t in any bucket. If you forget to take it out first, you compare the wrong things.',
   code: `def canPartitionKSubsets(nums, k):
     goal, rest = divmod(sum(nums), k)¤init
-    if rest: return False
+    if rest:
+        return False
     nums.sort(reverse=True)¤init
     sums = [0] * k¤init
     def place(i):
-        if i == len(nums): return True
-        for b in range(k):
-            if sums[b] + nums[i] > goal: continue¤full
-            if sums[b] in sums[:b]: continue¤same
-            sums[b] += nums[i]¤put
-            if place(i + 1): return True
-            sums[b] -= nums[i]¤back
+        if i == len(nums):
+            return True
+        for bucket in range(k):
+            if sums[bucket] + nums[i] > goal:¤full
+                continue¤full
+            if sums[bucket] in sums[:bucket]:¤same
+                continue¤same
+            sums[bucket] += nums[i]¤put
+            if place(i + 1):
+                return True
+            sums[bucket] -= nums[i]¤back
         return False¤fail
     return place(0)¤done`, jump: 'Next move ⏭',
   run(add) {
@@ -378,17 +400,22 @@ const LESSONS = [
   trap: 'Check the easy things first: is the total divisible by 4? Is the longest stick longer than a side? Then you don’t need a search at all.',
   code: `def makesquare(sticks):
     side, rest = divmod(sum(sticks), 4)¤init
-    if rest or max(sticks) > side: return False¤init
+    if rest or max(sticks) > side:¤init
+        return False¤init
     sticks.sort(reverse=True)¤sort
-    sides = [0] * 4¤sort
+    lengths = [0] * 4¤sort
     def place(i):
-        if i == len(sticks): return True¤done
-        for s in range(4):
-            if sides[s] + sticks[i] > side: continue
-            if sides[s] in sides[:s]: continue
-            sides[s] += sticks[i]¤put
-            if place(i + 1): return True
-            sides[s] -= sticks[i]¤back
+        if i == len(sticks):¤done
+            return True¤done
+        for edge in range(4):
+            if lengths[edge] + sticks[i] > side:
+                continue
+            if lengths[edge] in lengths[:edge]:
+                continue
+            lengths[edge] += sticks[i]¤put
+            if place(i + 1):
+                return True
+            lengths[edge] -= sticks[i]¤back
         return False
     return place(0)`, jump: 'Next stick ⏭',
   run(add) {
@@ -417,20 +444,24 @@ const LESSONS = [
   trap: 'Cut with `>=`, not with `>`. An equally good answer doesn’t help you, and it costs a lot of time.',
   code: `def distributeCookies(cookies, k):
     cookies.sort(reverse=True)¤init
-    kids, best = [0] * k, inf¤init
+    amounts, best = [0] * k, inf¤init
     def give(i):
         nonlocal best
         if i == len(cookies):
-            best = max(kids)¤best
+            best = max(amounts)¤best
             return
         last = None
-        for c in sorted(range(k), key=lambda c: kids[c]):
-            if kids[c] == last: continue¤same
-            if kids[c] + cookies[i] >= best: break¤cut
-            last = kids[c]
-            kids[c] += cookies[i]¤give
+        poorest_first = sorted(range(k),
+                               key=lambda kid: amounts[kid])
+        for kid in poorest_first:
+            if amounts[kid] == last:¤same
+                continue¤same
+            if amounts[kid] + cookies[i] >= best:¤cut
+                break¤cut
+            last = amounts[kid]
+            amounts[kid] += cookies[i]¤give
             give(i + 1)
-            kids[c] -= cookies[i]¤back
+            amounts[kid] -= cookies[i]¤back
     give(0)
     return best¤done`, jump: 'Next answer ⏭',
   run(add) {
@@ -464,22 +495,28 @@ const LESSONS = [
   problem: 'Fill in the board. Each row, each column and each 3 × 3 box holds the digits 1 to 9. Here, ten cells are still empty.',
   trap: 'LeetCode wants you to change the board in place. As soon as it’s solved, return `True` all the way up. If you don’t, the undo lines will wipe the solution.',
   code: `def solveSudoku(board):
-    def options(r, c):
-        taken = set(board[r]) | {row[c] for row in board}
-        top, left = r // 3 * 3, c // 3 * 3
-        for row in board[top:top + 3]:
-            taken |= set(row[left:left + 3])
-        return [d for d in '123456789' if d not in taken]
+    def options(row, col):
+        taken = set(board[row])
+        taken |= {line[col] for line in board}
+        top, left = row // 3 * 3, col // 3 * 3
+        for line in board[top:top + 3]:
+            taken |= set(line[left:left + 3])
+        return [digit for digit in '123456789'
+                if digit not in taken]
 
     def solve():
-        empty = [(r, c) for r in range(9) for c in range(9)
-                 if board[r][c] == '.']¤count
-        if not empty: return True¤done
-        r, c = min(empty, key=lambda p: len(options(*p)))¤find
-        for d in options(r, c):
-            board[r][c] = d¤put
-            if solve(): return True
-            board[r][c] = '.'¤back
+        empty = [(row, col) for row in range(9)¤count
+                 for col in range(9)¤count
+                 if board[row][col] == '.']¤count
+        if not empty:¤done
+            return True¤done
+        row, col = min(empty,¤find
+                       key=lambda cell: len(options(*cell)))¤find
+        for digit in options(row, col):
+            board[row][col] = digit¤put
+            if solve():
+                return True
+            board[row][col] = '.'¤back
         return False
     solve()`, jump: 'Next cell ⏭',
   run(add) {
@@ -512,20 +549,25 @@ const LESSONS = [
   problem: 'Cover a rectangle with as few squares as possible. Here: 5 high and 6 wide.',
   trap: 'The greedy way, always the largest square, looks good and is wrong. Here it needs 6 tiles.',
   code: `def tilingRectangle(n, m):
-    best, high = n * m, [0] * m¤init
+    best, heights = n * m, [0] * m¤init
     def fill(used):
         nonlocal best
-        low = min(high)
-        if low == n:
+        lowest = min(heights)
+        if lowest == n:
             best = used¤best
             return
-        if used + 1 >= best: return¤cut
-        a = b = high.index(low)¤hole
-        while b < m and high[b] == low: b += 1
-        for size in range(min(b - a, n - low), 0, -1):
-            for x in range(a, a + size): high[x] += size¤put
+        if used + 1 >= best:¤cut
+            return¤cut
+        left = right = heights.index(lowest)¤hole
+        while right < m and heights[right] == lowest:
+            right += 1
+        widest = min(right - left, n - lowest)
+        for size in range(widest, 0, -1):
+            for col in range(left, left + size):¤put
+                heights[col] += size¤put
             fill(used + 1)
-            for x in range(a, a + size): high[x] -= size¤back
+            for col in range(left, left + size):¤back
+                heights[col] -= size¤back
     fill(0)
     return best¤done`, jump: 'Next square ⏭',
   run(add) {
@@ -560,27 +602,32 @@ const LESSONS = [
   signal: 'The largest or smallest arrangement', lc: [1718, 'Construct the Lexicographically Largest Valid Sequence', 'construct-the-lexicographically-largest-valid-sequence', 'Medium'],
   idea: ['Must you find all sequences and compare them to get the lexicographically largest one? No. Look at how such orders work: **the first place decides**, then the second one, and so on, like in a dictionary.',
     'So fill the places from left to right, and try the **largest number first** in each place. The very first complete result is then the largest one. Stop immediately!',
-    'There’s a bonus here: a number `x` stands in two places, exactly `x` apart. If you fill the first empty place, you know **both places at once**. So one choice fixes two cells, and mistakes show up early.'],
+    'There’s a bonus here: a number `num` stands in two places, exactly `num` apart. If you fill the first empty place, you know **both places at once**. So one choice fixes two cells, and mistakes show up early.'],
   choice: 'The largest number that isn’t used yet, for the first empty place.', stop: 'At the first complete result.', why: 'Everything that comes later in the search is smaller at the first place where it’s different.', cost: 'Exponential in theory, but a result usually shows up very early.',
   problem: 'Each number from 2 to `n` appears twice, and `x` is `x` places away from its twin. The 1 appears once. Return the largest sequence. Here: `n = 5`.',
   trap: 'The **1** is special, because it has no twin. If you treat it like the others, no solution fits.',
   code: `def constructDistancedSequence(n):
     size = 2 * n - 1
-    out, used = [0] * size, set()¤init
-    def fill(i):
-        while i < size and out[i]: i += 1
-        if i == size: return True¤done
-        for x in range(n, 0, -1):
-            j = i + x if x > 1 else i
-            if x in used or j >= size or out[j]: continue¤clash
-            used.add(x)
-            out[i] = out[j] = x¤put
-            if fill(i + 1): return True
-            out[i] = out[j] = 0¤back
-            used.remove(x)
+    result, used = [0] * size, set()¤init
+    def fill(first):
+        while first < size and result[first]:
+            first += 1
+        if first == size:¤done
+            return True¤done
+        for num in range(n, 0, -1):
+            second = first + num if num > 1 else first
+            if (num in used or second >= size¤clash
+                    or result[second]):¤clash
+                continue¤clash
+            used.add(num)
+            result[first] = result[second] = num¤put
+            if fill(first + 1):
+                return True
+            result[first] = result[second] = 0¤back
+            used.remove(num)
         return False¤fail
     fill(0)
-    return out`, jump: 'Next number ⏭',
+    return result`, jump: 'Next number ⏭',
   run(add) {
     const n = 5, size = 9, out = Array(size).fill(0), used = new Set();
     const view = (i, j, c = 'now', win) => row(out.map(v => v || ''), { label: 'Nine places', cls: k => win ? 'hit' : k === i || k === j ? c : out[k] ? 'a' : 'ghost', names: range(0, 8) });
@@ -615,16 +662,21 @@ const LESSONS = [
   trap: 'A number can’t start with a 0, unless it’s the 0 itself. And it must fit into 32 bits.',
   code: `def splitIntoFibonacci(num):
     n = len(num)¤init
-    for i in range(1, n):
-        for j in range(i + 1, n):
-            if max(i, j - i) > n - j: break¤long
-            if num[0] == '0' and i > 1: break
-            if num[i] == '0' and j > i + 1: break
-            seq, k = [int(num[:i]), int(num[i:j])], j¤pick
-            while num.startswith(str(seq[-2] + seq[-1]), k):
+    for end1 in range(1, n):
+        for end2 in range(end1 + 1, n):
+            if max(end1, end2 - end1) > n - end2:¤long
+                break¤long
+            if num[0] == '0' and end1 > 1:
+                break
+            if num[end1] == '0' and end2 > end1 + 1:
+                break
+            seq = [int(num[:end1]), int(num[end1:end2])]¤pick
+            pos = end2¤pick
+            while num.startswith(str(seq[-2] + seq[-1]), pos):
                 seq.append(seq[-2] + seq[-1])¤next
-                k += len(str(seq[-1]))
-            if k == n and seq[-1] < 2 ** 31: return seq¤done
+                pos += len(str(seq[-1]))
+            if pos == n and seq[-1] < 2 ** 31:¤done
+                return seq¤done
     return []`, jump: 'Next pair ⏭',
   run(add) {
     const s = '1121315', n = 7; let tried = 0, long = 0;
@@ -654,14 +706,14 @@ const LESSONS = [
   problem: 'Write down all orders of 1 to `n`, sorted. Return number `k`. Here: `n = 4` and `k = 9`.',
   trap: 'People count from 1, but the division counts from **0**. So start with `k - 1`.',
   code: `def getPermutation(n, k):
-    left = [str(x) for x in range(1, n + 1)]¤init
-    size, out = factorial(n), ''¤init
+    left = [str(num) for num in range(1, n + 1)]¤init
+    size, result = factorial(n), ''¤init
     k -= 1¤init
     while left:
         size //= len(left)¤size
         skip, k = divmod(k, size)¤size
-        out += left.pop(skip)¤pick
-    return out¤done`, jump: 'Next digit ⏭',
+        result += left.pop(skip)¤pick
+    return result¤done`, jump: 'Next digit ⏭',
   run(add) {
     let left = [1, 2, 3, 4], size = 24, k = 8, out = '';
     const view = (skip = -1, c = 'now', cnt) => `<div class="big"><b>${out.padEnd(4, '_').split('').join(' ')}</b></div>` + row(left, { label: 'The next digit', max: 76, cls: i => i === skip ? c : i < skip ? 'off' : '', names: left.map(() => cnt ? s1(cnt, 'way') : '&nbsp;') });
@@ -685,29 +737,34 @@ const LESSONS = [
   signal: 'Put +, − and × between digits', lc: [282, 'Expression Add Operators', 'expression-add-operators', 'Hard'],
   idea: ['Calculate from left to right while you build: 2, then 2 + 3 = 5. Now comes `* 2`. Is that 10? No! Multiplication goes first, so it’s 2 + 6 = **8**. The 5 was too early.',
     'You could store the whole text and calculate it at the end. That’s slow. Better: carry **one more number** in your bag, the last term. Here, that’s the 3.',
-    'When a `*` comes, take the last term out, multiply it, and put it back: `total - last + last * x`. The new last term is `last * x`. For a minus, the last term is **negative**, and then the same formula works.'],
+    'When a `*` comes, take the last term out, multiply it, and put it back: `total - last + last * value`. The new last term is `last * value`. For a minus, the last term is **negative**, and then the same formula works.'],
   choice: 'How many digits the next number has, and the sign before it.', stop: 'When the digits are used up. A number can’t start with 0.', why: 'A later × can only change the last term. Everything before it is final.', cost: 'O(4ⁿ) texts: between two digits, there’s +, −, × or nothing.',
   problem: 'Put `+`, `-` or `*` between the digits, or nothing, so that the result is the target. Here: `232` with target 8.',
-  trap: 'After a `*`, the last term is the **whole product**. If you only keep `x`, then 2 * 3 * 4 goes wrong.',
+  trap: 'After a `*`, the last term is the **whole product**. If you only keep `value`, then 2 * 3 * 4 goes wrong.',
   code: `def addOperators(num, target):
-    out = []
-    def build(i, text, total, last):
-        if i == len(num):
-            if total == target: out.append(text)¤full
+    result = []
+    def build(start, text, total, last):
+        if start == len(num):
+            if total == target:¤full
+                result.append(text)¤full
             return
-        for j in range(i + 1, len(num) + 1):
-            if num[i] == '0' and j > i + 1: break
-            s = num[i:j]
-            x = int(s)
-            if i == 0:
-                build(j, s, x, x)¤first
+        for end in range(start + 1, len(num) + 1):
+            if num[start] == '0' and end > start + 1:
+                break
+            digits = num[start:end]
+            value = int(digits)
+            if start == 0:
+                build(end, digits, value, value)¤first
                 continue
-            build(j, text + '+' + s, total + x, x)¤plus
-            build(j, text + '-' + s, total - x, -x)¤minus
-            new = last * x
-            build(j, text + '*' + s, total - last + new, new)¤times
+            build(end, text + '+' + digits,¤plus
+                  total + value, value)¤plus
+            build(end, text + '-' + digits,¤minus
+                  total - value, -value)¤minus
+            product = last * value
+            build(end, text + '*' + digits,¤times
+                  total - last + product, product)¤times
     build(0, '', 0, 0)
-    return out¤done`, jump: 'Next result ⏭',
+    return result¤done`, jump: 'Next result ⏭',
   run(add) {
     const out = [], sg = { '-': '−', '*': '×' }; let n = 0;
     const calc = t => { let total = 0, last = 0; for (const [, o, x] of t.matchAll(/([+*-]?)(\d+)/g)) { const v = +x; if (o === '*') { total += last * v - last; last *= v; } else { last = o === '-' ? -v : v; total += last; } } return [total, last]; };
@@ -744,7 +801,8 @@ const LESSONS = [
   code: `def totalNQueens(n):
     full = (1 << n) - 1¤init
     def place(cols, left, right):
-        if cols == full: return 1¤full
+        if cols == full:¤full
+            return 1¤full
         count = 0
         free = full & ~(cols | left | right)¤free
         while free:
@@ -788,13 +846,16 @@ const LESSONS = [
   code: `def maxLength(arr):
     masks = [0]¤init
     for word in arr:
-        new = 0
-        for c in word: new |= 1 << ord(c) - ord('a')¤lamps
-        if new.bit_count() < len(word): continue¤twice
-        for old in masks[:]:
-            if old & new: continue¤clash
-            masks.append(old | new)¤join
-    return max(m.bit_count() for m in masks)¤done`, jump: 'Next word ⏭',
+        mask = 0
+        for letter in word:¤lamps
+            mask |= 1 << ord(letter) - ord('a')¤lamps
+        if mask.bit_count() < len(word):¤twice
+            continue¤twice
+        for earlier in masks[:]:
+            if earlier & mask:¤clash
+                continue¤clash
+            masks.append(earlier | mask)¤join
+    return max(mask.bit_count() for mask in masks)¤done`, jump: 'Next word ⏭',
   run(add) {
     const W = ['see', 'cha', 'r', 'act', 'ers'], AB = [...'acehrst'], masks = ['']; let best = 0;
     const view = (w, old = '', c = 'b') => row(AB.map(x => x), { label: 'One lamp for each letter', cls: i => { const a = old.includes(AB[i]), b = w.includes(AB[i]); return a && b ? 'bad' : a ? 'a' : b ? c : ''; } }) + facts({ Longest: best || '0' });
@@ -824,22 +885,27 @@ const LESSONS = [
   problem: 'Walk from the start to the exit, and step on every free cell exactly once. How many ways are there? Here: a 3 × 3 grid with one wall.',
   trap: 'Reaching the exit too early ends the path. You can’t walk over the exit and come back later.',
   code: `def uniquePathsIII(grid):
-    R, C = len(grid), len(grid[0])
-    cells = [(r, c) for r in range(R) for c in range(C)]
-    free = sum(grid[r][c] != -1 for r, c in cells)¤init
-    def walk(r, c, left):
-        inside = 0 <= r < R and 0 <= c < C
-        if not inside or grid[r][c] == -1: return 0
-        if grid[r][c] == 2: return int(left == 1)¤exit
-        old, grid[r][c] = grid[r][c], -1¤step
-        ways = (walk(r, c + 1, left - 1)
-                + walk(r + 1, c, left - 1)
-                + walk(r, c - 1, left - 1)
-                + walk(r - 1, c, left - 1))
-        grid[r][c] = old¤back
+    rows, cols = len(grid), len(grid[0])
+    cells = [(row, col) for row in range(rows)
+             for col in range(cols)]
+    free = sum(grid[row][col] != -1 for row, col in cells)¤init
+    def walk(row, col, steps_left):
+        inside = 0 <= row < rows and 0 <= col < cols
+        if not inside or grid[row][col] == -1:
+            return 0
+        if grid[row][col] == 2:¤exit
+            return int(steps_left == 1)¤exit
+        here = grid[row][col]¤step
+        grid[row][col] = -1¤step
+        ways = (walk(row, col + 1, steps_left - 1)
+                + walk(row + 1, col, steps_left - 1)
+                + walk(row, col - 1, steps_left - 1)
+                + walk(row - 1, col, steps_left - 1))
+        grid[row][col] = here¤back
         return ways
-    r, c = next(p for p in cells if grid[p[0]][p[1]] == 1)
-    return walk(r, c, free)¤done`, jump: 'Next exit ⏭',
+    row, col = next((row, col) for row, col in cells
+                    if grid[row][col] == 1)
+    return walk(row, col, free)¤done`, jump: 'Next exit ⏭',
   run(add) {
     const G = [[0, 1, -1], [0, 2, 0], [0, 0, 0]], g = G.map(r => [...r]), path = [], D = [[0, 1], [1, 0], [0, -1], [-1, 0]]; let ways = 0, win = null, undo = 0;
     const icon = v => v === -1 ? '🧱' : v === 2 ? '🚪' : '';
@@ -874,12 +940,16 @@ const LESSONS = [
   trap: 'Never put the money you’ve **already spent** into the arguments. Then every way looks different, and nothing is ever remembered.',
   code: `def shoppingOffers(price, special, needs):
     @cache¤known
-    def cheapest(need):
-        best = sum(n * p for n, p in zip(need, price))¤alone
+    def cheapest(needed):
+        best = sum(count * each¤alone
+                   for count, each in zip(needed, price))¤alone
         for *pack, cost in special:
-            rest = tuple(n - x for n, x in zip(need, pack))
-            if min(rest) < 0: continue
-            best = min(best, cost + cheapest(rest))¤offer
+            still_needed = tuple(
+                count - packed
+                for count, packed in zip(needed, pack))
+            if min(still_needed) < 0:
+                continue
+            best = min(best, cost + cheapest(still_needed))¤offer
         return best¤keep
     return cheapest(tuple(needs))¤done`, jump: 'Next answer ⏭',
   run(add) {
@@ -914,13 +984,16 @@ const LESSONS = [
   problem: 'Two players take cards from 1 to `n` in turns, and each card can be used once. Whoever makes the sum reach the goal wins. Does the first player win? Here: cards 1 to 4, and the goal is 7.',
   trap: 'If all cards together don’t reach the goal, nobody can win. Check that **before** the search.',
   code: `def canIWin(n, goal):
-    if n * (n + 1) // 2 < goal: return False¤init
+    if n * (n + 1) // 2 < goal:¤init
+        return False¤init
     @cache¤known
     def wins(used, need):
-        for x in range(1, n + 1):
-            if used >> x & 1: continue
-            if x >= need: return True¤reach
-            if not wins(used | 1 << x, need - x):¤move
+        for num in range(1, n + 1):
+            if used >> num & 1:
+                continue
+            if num >= need:¤reach
+                return True¤reach
+            if not wins(used | 1 << num, need - num):¤move
                 return True¤win
         return False¤lose
     return wins(0, goal)¤done`, jump: 'Next result ⏭',
@@ -958,14 +1031,17 @@ const LESSONS = [
   code: `def wordBreak(s, wordDict):
     words = set(wordDict)
     @cache¤known
-    def endings(i):
-        if i == len(s): return ['']¤end
-        out = []
-        for j in range(i + 1, len(s) + 1):
-            if s[i:j] not in words: continue
-            for rest in endings(j):¤word
-                out.append((s[i:j] + ' ' + rest).strip())¤join
-        return out¤keep
+    def endings(start):
+        if start == len(s):¤end
+            return ['']¤end
+        sentences = []
+        for end in range(start + 1, len(s) + 1):
+            word = s[start:end]
+            if word not in words:
+                continue
+            for rest in endings(end):¤word
+                sentences.append((word + ' ' + rest).strip())¤join
+        return sentences¤keep
     return endings(0)¤done`, jump: 'Next ending ⏭',
   run(add) {
     const s = 'catsanddog', W = ['cat', 'cats', 'and', 'sand', 'dog'], M = {}, path = [];
@@ -1000,18 +1076,22 @@ const LESSONS = [
   problem: 'Pick any numbers, also none, so that their sum is as close to the goal as possible. How far away is it? Here: `[7, -9, 15, -2]` with goal −5.',
   trap: 'Look at the limits first. When `n` is between 30 and 45, it’s nearly always this trick. If `n` is 20, you don’t need it.',
   code: `def minAbsDifference(nums, goal):
-    def sums(part):
-        out = [0]
-        for x in part: out += [s + x for s in out]¤sums
-        return sorted(out)¤sort
+    def all_sums(part):
+        totals = [0]
+        for num in part:¤sums
+            totals += [total + num for total in totals]¤sums
+        return sorted(totals)¤sort
     half = len(nums) // 2¤init
-    left, right = sums(nums[:half]), sums(nums[half:])
+    left = all_sums(nums[:half])¤init
+    right = all_sums(nums[half:])¤init
     i, j, best = 0, len(right) - 1, inf
     while i < len(left) and j >= 0:
         total = left[i] + right[j]
         best = min(best, abs(total - goal))¤look
-        if total < goal: i += 1¤low
-        else: j -= 1¤high
+        if total < goal:¤low
+            i += 1¤low
+        else:¤high
+            j -= 1¤high
     return best¤done`, jump: 'Next pair ⏭',
   run(add) {
     const N = [7, -9, 15, -2], goal = -5, sums = p => p.reduce((o, x) => [...o, ...o.map(s => s + x)], [0]), A = sums(N.slice(0, 2)), B = sums(N.slice(2)); let i = -1, j = 9, best = Infinity, hit = [];

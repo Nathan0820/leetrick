@@ -39,7 +39,8 @@ const LESSONS = [
   trap: 'Don’t forget the **empty houses**. There’s no 5 here, so 4 and 6 aren’t neighbors.',
   code: `def deleteAndEarn(nums):
     street = [0] * (max(nums) + 1)¤street
-    for x in nums: street[x] += x¤street
+    for num in nums:¤street
+        street[num] += num¤street
     before, best = 0, 0
     for points in street:
         before, best = best, max(best, before + points)¤rob
@@ -68,9 +69,9 @@ const LESSONS = [
   code: `def maximumSum(arr):
     keep, used = arr[0], float('-inf')¤init
     best = arr[0]¤init
-    for x in arr[1:]:
-        used = max(used + x, keep)¤used
-        keep = max(keep + x, x)¤keep
+    for num in arr[1:]:
+        used = max(used + num, keep)¤used
+        keep = max(keep + num, num)¤keep
         best = max(best, keep, used)¤keep
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
@@ -97,9 +98,9 @@ const LESSONS = [
   trap: 'Pay the fee only **once** for each round, when you buy or when you sell. Here it’s when you sell.',
   code: `def maxProfit(prices, fee):
     cash, stock = 0, -prices[0]¤init
-    for p in prices[1:]:
-        sell = stock + p - fee¤cash
-        buy = cash - p¤stock
+    for price in prices[1:]:
+        sell = stock + price - fee¤cash
+        buy = cash - price¤stock
         cash = max(cash, sell)¤cash
         stock = max(stock, buy)¤stock
     return cash¤done`, jump: 'Next day ⏭',
@@ -127,14 +128,16 @@ const LESSONS = [
   code: `def minSwap(nums1, nums2):
     keep, swap = 0, 1¤init
     for i in range(1, len(nums1)):
-        a, b = nums1[i - 1], nums2[i - 1]
-        c, d = nums1[i], nums2[i]
-        k = s = float('inf')
-        if a < c and b < d:  # both or none¤same
-            k, s = keep, swap + 1¤same
-        if a < d and b < c:  # only one of them¤cross
-            k, s = min(k, swap), min(s, keep + 1)¤cross
-        keep, swap = k, s
+        prev1, prev2 = nums1[i - 1], nums2[i - 1]
+        num1, num2 = nums1[i], nums2[i]
+        new_keep = new_swap = float('inf')
+        if prev1 < num1 and prev2 < num2:  # both or none¤same
+            new_keep = keep¤same
+            new_swap = swap + 1¤same
+        if prev1 < num2 and prev2 < num1:  # only one of them¤cross
+            new_keep = min(new_keep, swap)¤cross
+            new_swap = min(new_swap, keep + 1)¤cross
+        keep, swap = new_keep, new_swap
     return min(keep, swap)¤done`, jump: 'Next place ⏭',
   run(add) {
     const A = [1, 3, 5, 4, 9], B = [1, 2, 3, 7, 8], K = [0, null, null, null, null], S = [1, null, null, null, null];
@@ -161,10 +164,11 @@ const LESSONS = [
   trap: 'Go through a **copy** of the list. Otherwise, you add the same number twice.',
   code: `def maxSumDivThree(nums):
     best = [0, 0, 0]¤init
-    for x in nums:
-        for s in best[:]:  # a copy
-            r = (s + x) % 3¤add
-            best[r] = max(best[r], s + x)¤add
+    for num in nums:
+        for total in best[:]:  # a copy
+            total += num¤add
+            rest = total % 3¤add
+            best[rest] = max(best[rest], total)¤add
     return best[0]¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [3, 6, 5, 1, 8], B = [0, 0, 0];
@@ -192,8 +196,8 @@ const LESSONS = [
     n = len(questions)
     best = [0] * (n + 1)¤init
     for i in reversed(range(n)):
-        points, rest = questions[i]
-        after = min(n, i + rest + 1)¤take
+        points, skipped = questions[i]
+        after = min(n, i + skipped + 1)¤take
         best[i] = max(best[i + 1],¤take
                       points + best[after])¤take
     return best[0]¤done`, jump: 'Next question ⏭',
@@ -221,12 +225,13 @@ const LESSONS = [
   code: `def mincostTickets(days, costs):
     travel = set(days)
     price = [0] * (days[-1] + 1)¤init
-    for d in range(1, len(price)):
-        if d not in travel:
-            price[d] = price[d - 1]¤free
+    for day in range(1, len(price)):
+        if day not in travel:
+            price[day] = price[day - 1]¤free
             continue
-        price[d] = min(price[max(0, d - n)] + c¤trip
-                       for n, c in zip((1, 7, 30), costs))¤trip
+        price[day] = min(¤trip
+            price[max(0, day - length)] + cost¤trip
+            for length, cost in zip((1, 7, 30), costs))¤trip
     return price[-1]¤done`, jump: 'Next trip ⏭',
   run(add) {
     const T = [1, 3, 4, 5, 6, 10], C = [2, 7, 15], P = [0, ...Array(10).fill(null)];
@@ -254,10 +259,10 @@ const LESSONS = [
     n = len(arr)
     best = [0] * (n + 1)¤init
     for i in range(1, n + 1):
-        top = 0
+        largest = 0
         for size in range(1, min(k, i) + 1):
-            top = max(top, arr[i - size])¤size
-            total = best[i - size] + size * top¤size
+            largest = max(largest, arr[i - size])¤size
+            total = best[i - size] + size * largest¤size
             best[i] = max(best[i], total)¤size
     return best[n]¤done`, jump: 'Next number ⏭',
   run(add) {
@@ -321,7 +326,8 @@ const LESSONS = [
             points += values[j]¤take
             best = max(best, points - lead[j + 1])¤take
         lead[i] = best¤take
-    if lead[0] == 0: return 'Tie'
+    if lead[0] == 0:
+        return 'Tie'
     return 'Alice' if lead[0] > 0 else 'Bob'¤done`, jump: 'Next stone ⏭',
   run(add) {
     const A = [2, 4, -3, 5], L = [null, null, null, null, 0];
@@ -347,9 +353,10 @@ const LESSONS = [
   trap: 'There’s exactly **one** way to get the sum 0: take nothing. With a 0 there, everything stays 0.',
   code: `def combinationSum4(nums, target):
     ways = [1] + [0] * target¤init
-    for t in range(1, target + 1):  # the sum is outside
-        for x in nums:
-            if x <= t: ways[t] += ways[t - x]¤add
+    for total in range(1, target + 1):  # the sum is outside
+        for num in nums:
+            if num <= total:¤add
+                ways[total] += ways[total - num]¤add
     return ways[target]¤done`, jump: 'Next sum ⏭',
   run(add) {
     const N = [1, 2, 3], W = [1, null, null, null, null], L = [['']]; let mem = '';
@@ -375,14 +382,15 @@ const LESSONS = [
   problem: 'How many different, non-empty subsequences does the string have? Here: `abab`.',
   trap: 'The empty one helps while you calculate, but it isn’t part of the answer. So take **1 away** at the end.',
   code: `def distinctSubseqII(s):
-    M = 10**9 + 7
+    MOD = 10**9 + 7
     total = 1  # only the empty one¤init
-    last = {}¤init
-    for c in s:
+    last_added = {}¤init
+    for letter in s:
         before = total
-        total = (2 * total - last.get(c, 0)) % M¤add
-        last[c] = before¤note
-    return (total - 1) % M¤done`, jump: 'Next letter ⏭',
+        repeated = last_added.get(letter, 0)¤add
+        total = (2 * total - repeated) % MOD¤add
+        last_added[letter] = before¤note
+    return (total - 1) % MOD¤done`, jump: 'Next letter ⏭',
   run(add) {
     const S = 'abab', T = [1, null, null, null, null], last = {}; let set = [''];
     const view = (i = -1) => row(['', ...S], { label: 'The string', max: 52, cls: k => !k ? 'none' : k === i ? 'now' : k < i ? 'a' : '' }) + line(T, 'Different ones so far, with the empty one', { cur: i, from: i > 0 ? [i - 1] : [], max: 52 });
@@ -406,13 +414,13 @@ const LESSONS = [
   problem: 'In how many ways can you fill a 2 × n board with dominoes and L-shaped pieces? Here: `n = 4`.',
   trap: 'The single cell can stick out at the top **or** at the bottom. So the ragged edge counts twice.',
   code: `def numTilings(n):
-    M = 10**9 + 7
+    MOD = 10**9 + 7
     full = [1, 1]  # a straight edge after i columns¤init
     ragged = [0, 1]  # one more cell, at the top¤init
     for i in range(2, n + 1):
         full.append((full[i-1] + full[i-2]¤full
-                     + 2 * ragged[i-2]) % M)¤full
-        ragged.append((full[i-1] + ragged[i-1]) % M)¤ragged
+                     + 2 * ragged[i-2]) % MOD)¤full
+        ragged.append((full[i-1] + ragged[i-1]) % MOD)¤ragged
     return full[n]¤done`, jump: 'Next column ⏭',
   run(add) {
     const F = [1, 1, null, null, null], R = [0, 1, null, null, null];
@@ -440,16 +448,19 @@ const LESSONS = [
   trap: 'At the end, add up the counts of **all** the places with the best length. There may be more than one.',
   code: `def findNumberOfLIS(nums):
     n = len(nums)
-    size, count = [1] * n, [1] * n¤init
+    length, count = [1] * n, [1] * n¤init
     for i in range(n):
         for j in range(i):
-            if nums[j] >= nums[i]: continue
-            if size[j] + 1 > size[i]:
-                size[i], count[i] = size[j] + 1, count[j]¤more
-            elif size[j] + 1 == size[i]:
+            if nums[j] >= nums[i]:
+                continue
+            if length[j] + 1 > length[i]:
+                length[i] = length[j] + 1¤more
+                count[i] = count[j]¤more
+            elif length[j] + 1 == length[i]:
                 count[i] += count[j]¤same
-    top = max(size)¤done
-    return sum(c for s, c in zip(size, count) if s == top)¤done`, jump: 'Next number ⏭',
+    longest = max(length)¤done
+    return sum(ways for size, ways in zip(length, count)¤done
+               if size == longest)¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [1, 4, 3, 5, 2, 6], S = A.map(() => null), C = A.map(() => null);
     const view = (i = -1, f = [], top) => row(A, { label: 'The numbers', max: 48, cls: k => k === i ? 'now' : f.includes(k) ? 'a' : '' }) + line(S, 'The best length that ends here', { cur: i, from: f, max: 48, cls: k => top && S[k] === top ? 'hit' : '' }) + line(C, 'In how many ways', { cur: i, from: f, max: 48, cls: k => top && S[k] === top ? 'hit' : '' });
@@ -473,12 +484,12 @@ const LESSONS = [
   problem: 'The appeal of a string is the number of different letters in it. Add up the appeal of all substrings. Here: `abba`.',
   trap: 'You need **two sums**: one for the pieces that end here, and one for everything so far.',
   code: `def appealSum(s):
-    last = {}¤init
-    here = total = 0¤init
-    for i, c in enumerate(s):
-        here += i - last.get(c, -1)¤here
-        last[c] = i¤here
-        total += here¤total
+    last_index = {}¤init
+    ending_here = total = 0¤init
+    for i, letter in enumerate(s):
+        ending_here += i - last_index.get(letter, -1)¤here
+        last_index[letter] = i¤here
+        total += ending_here¤total
     return total¤done`, jump: 'Next letter ⏭',
   run(add) {
     const S = 'abba', last = {}, H = [null, null, null, null], T = [null, null, null, null]; let h = 0, t = 0;
@@ -505,15 +516,15 @@ const LESSONS = [
   trap: 'First the one that comes in, and then the one that goes out. Look carefully at the **edges**: i − minJump, and i − maxJump − 1.',
   code: `def canReach(s, minJump, maxJump):
     n = len(s)
-    good = [True] + [False] * (n - 1)¤init
+    reachable = [True] + [False] * (n - 1)¤init
     count = 0
     for i in range(1, n):
         if i >= minJump:
-            count += good[i - minJump]¤good
+            count += reachable[i - minJump]¤good
         if i > maxJump:
-            count -= good[i - maxJump - 1]¤good
-        good[i] = s[i] == '0' and count > 0¤good
-    return good[-1]¤done`, jump: 'Next place ⏭',
+            count -= reachable[i - maxJump - 1]¤good
+        reachable[i] = s[i] == '0' and count > 0¤good
+    return reachable[-1]¤done`, jump: 'Next place ⏭',
   run(add) {
     const S = '01001010', G = [1, ...Array(7).fill(null)]; let c = 0;
     const view = (i = -1, w) => row([...S], { label: 'The string', max: 42, names: range(0, 7), cls: k => k === i ? 'now' : i > 0 && k >= i - 3 && k <= i - 2 ? 'a' : '' }) + line(G.map(g => g === null ? null : g ? '✓' : '–'), 'Can we get here?', { cur: w ? i : -1, from: i > 0 ? range(Math.max(0, i - 3), i - 2) : [], max: 42 }) + facts({ 'Good ones in the range': c || '0' });
@@ -538,8 +549,8 @@ const LESSONS = [
   trap: '**Subtract** the difference. With −2, the number before 5 is 5 − (−2) = 7.',
   code: `def longestSubsequence(arr, difference):
     best = {}¤init
-    for x in arr:
-        best[x] = best.get(x - difference, 0) + 1¤ask
+    for num in arr:
+        best[num] = best.get(num - difference, 0) + 1¤ask
     return max(best.values())¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [7, 1, 5, 8, 3, 5, 1], B = {}, V = A.map(() => null);
@@ -557,19 +568,19 @@ const LESSONS = [
   id: 'shift-the-whole-row', emoji: '🎚️', name: 'Shift the whole row', group: 'Make it fast',
   signal: 'Which sums can you make?', lc: [1049, 'Last Stone Weight II', 'last-stone-weight-ii', 'Medium'],
   idea: ['You know the knapsack: a row of True and False, one for each sum. Each new number x changes the row: whatever was possible before is now also possible **x places further right**. With a loop, that’s one step per sum.',
-    'But look at the whole row at once: you **shift** it by x to the right, and lay it over the old one. Computers have an operation for that! If you write the row as the bits of one large number, it’s simply `bits | bits << x`.',
+    'But look at the whole row at once: you **shift** it by `stone` to the right, and lay it over the old one. Computers have an operation for that! If you write the row as the bits of one large number, it’s simply `sums | sums << stone`.',
     'Python’s numbers can have as many bits as you like. So the inner loop disappears, and 64 sums are done in one go. It’s the same DP, only much faster. And the stones? They’re a **disguised knapsack**: split them into two groups that are as equal as possible.'],
   state: 'Bit k is 1 if you can make the sum k.', step: 'Shift by x, and combine it with the old row.', why: 'Shifting by x adds x to all the sums at the same time.', cost: 'O(n · sum / 64).',
   problem: 'Two stones smash into each other, and only the difference stays. What’s the smallest last stone? That’s the smallest difference between two groups. Here: `[2, 1, 6]`.',
   trap: 'This row only knows **yes or no**. If you need the number of ways, you have to go back to the loop.',
   code: `def lastStoneWeightII(stones):
-    bits = 1  # only the sum 0¤init
-    for x in stones:
-        bits |= bits << x¤shift
+    sums = 1  # only the sum 0¤init
+    for stone in stones:
+        sums |= sums << stone¤shift
     total = sum(stones)¤half
-    return min(abs(total - 2 * k)¤done
-               for k in range(total + 1)¤done
-               if bits >> k & 1)¤done`, jump: 'Next stone ⏭',
+    return min(abs(total - 2 * pile)¤done
+               for pile in range(total + 1)¤done
+               if sums >> pile & 1)¤done`, jump: 'Next stone ⏭',
   run(add) {
     const A = [2, 1, 6]; let B = [1, ...Array(9).fill(0)];
     const r = (v, l, c = 'a', n) => row(v.map(x => x || ''), { label: l, max: 34, names: n && range(0, 9), cls: k => `slim ${v[k] ? typeof c === 'function' ? c(k) : c : ''}` });
@@ -580,7 +591,7 @@ const LESSONS = [
     add('done', 'The closest sum is 3, and the rest is 6. So **3** stays. 🎉', view(B, Z, -1, 1) + facts({ 'Last stone': 3 }), '', { win: 1 });
     return 3;
   }, expect: 3,
-  quiz: [['`bits` is 13, in binary 1101. Which sums are possible?', ['1, 1, 0 and 1', '13', '0, 2 and 3'], 2, 'Bits 0, 2 and 3 are set. You read them from the right.'],
+  quiz: [['`sums` is 13, in binary 1101. Which sums are possible?', ['1, 1, 0 and 1', '13', '0, 2 and 3'], 2, 'Bits 0, 2 and 3 are set. You read them from the right.'],
     ['Why don’t you have to go **backward** here, like in the normal knapsack?', ['The shift uses only the old row', 'The stones are sorted by weight', 'Each stone may be used many times'], 0, 'The new row is calculated from the old one as a whole. So no stone can be used twice.']],
   practice: [[416, 'Partition Equal Subset Sum', 'partition-equal-subset-sum', 'Medium'], [2915, 'Length of the Longest Subsequence That Sums to Target', 'length-of-the-longest-subsequence-that-sums-to-target', 'Medium'], [474, 'Ones and Zeroes', 'ones-and-zeroes', 'Medium'], [3181, 'Maximum Total Reward Using Operations II', 'maximum-total-reward-using-operations-ii', 'Hard']],
 },
@@ -594,21 +605,23 @@ const LESSONS = [
   problem: 'Count the strings of length n made of vowels. After a comes e. After e comes a or i. After i comes anything but i. After o comes i or u. After u comes a. Here: `n = 6`.',
   trap: 'A string of length n has only **n − 1** steps. The first letter is free.',
   code: `def countVowelPermutation(n):
-    M = 10**9 + 7
+    MOD = 10**9 + 7
     after = [[1], [0, 2], [0, 1, 3, 4], [2, 4], [0]]
     step = [[int(j in after[i]) for j in range(5)]¤table
             for i in range(5)]¤table
-    def times(A, B):
-        return [[sum(a * b for a, b in zip(row, col)) % M
-                 for col in zip(*B)] for row in A]
+    def multiply(first, second):
+        return [[sum(a * b for a, b in zip(row, col)) % MOD
+                 for col in zip(*second)] for row in first]
 
-    jump = [[int(i == j) for j in range(5)] for i in range(5)]
+    jump = [[int(i == j) for j in range(5)]
+            for i in range(5)]
     n -= 1¤table
     while n:
-        if n & 1: jump = times(jump, step)¤use
-        step = times(step, step)¤double
+        if n & 1:¤use
+            jump = multiply(jump, step)¤use
+        step = multiply(step, step)¤double
         n >>= 1
-    return sum(map(sum, jump)) % M¤done`, jump: 'Next table ⏭',
+    return sum(map(sum, jump)) % MOD¤done`, jump: 'Next table ⏭',
   run(add) {
     const N = 'aeiou', AF = [[1], [0, 2], [0, 1, 3, 4], [2, 4], [0]], mul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0))); let st = range(0, 4).map(i => range(0, 4).map(j => +AF[i].includes(j))), J = null, k = 1, done = 0;
     const tab = (T, c) => grid([['', ...N], ...range(0, 4).map(i => [N[i], ...(T ? T[i] : Array(5).fill(''))])], (r, x) => !r || !x ? 'slim head' : `slim ${T && T[r - 1][x - 1] ? c : ''}`, 40);
@@ -637,17 +650,19 @@ const LESSONS = [
   code: `def largestDivisibleSubset(nums):
     nums = sorted(nums)¤sort
     n = len(nums)
-    size, came = [1] * n, [-1] * n¤sort
+    length, came_from = [1] * n, [-1] * n¤sort
     for i in range(n):
         for j in range(i):
-            if nums[i] % nums[j] == 0 and size[j] >= size[i]:
-                size[i], came[i] = size[j] + 1, j¤look
-    i = size.index(max(size))¤back
-    out = []
+            fits = nums[i] % nums[j] == 0
+            if fits and length[j] >= length[i]:
+                length[i] = length[j] + 1¤look
+                came_from[i] = j¤look
+    i = length.index(max(length))¤back
+    answer = []
     while i >= 0:
-        out.append(nums[i])¤back
-        i = came[i]¤back
-    return out[::-1]¤done`, jump: 'Next idea ⏭',
+        answer.append(nums[i])¤back
+        i = came_from[i]¤back
+    return answer[::-1]¤done`, jump: 'Next idea ⏭',
   run(add) {
     const A = [1, 2, 3, 4, 8, 9], S = A.map(() => null), C = A.map(() => null); const out = [];
     const view = (i = -1, f = [], on = []) => row(A, { label: 'The numbers, sorted', max: 48, names: range(0, 5), cls: k => on.includes(k) ? 'hit' : k === i ? 'now' : f.includes(k) ? 'a' : '' }) + line(S, 'The largest group that ends here', { cur: i, from: f, max: 48 }) + line(C.map(x => x === -1 ? '–' : x), 'The footprint: which place it came from', { cur: i, max: 48, cls: k => on.includes(k) ? 'hit' : '' });
@@ -674,12 +689,15 @@ const LESSONS = [
   code: `def minCut(s):
     n = len(s)
     cuts = list(range(-1, n))¤init
-    for mid in range(n):
-        for l, r in (mid, mid), (mid, mid + 1):
-            while l >= 0 and r < n and s[l] == s[r]:
-                cuts[r + 1] = min(cuts[r + 1],¤grow
-                                  cuts[l] + 1)¤grow
-                l, r = l - 1, r + 1¤grow
+    for middle in range(n):
+        for left, right in ((middle, middle),
+                            (middle, middle + 1)):
+            while (left >= 0 and right < n
+                   and s[left] == s[right]):
+                cuts[right + 1] = min(cuts[right + 1],¤grow
+                                  cuts[left] + 1)¤grow
+                left -= 1¤grow
+                right += 1¤grow
     return cuts[n]¤done`, jump: 'Next middle ⏭',
   run(add) {
     const S = 'abacca', n = 6, C = range(-1, 5);
@@ -703,13 +721,14 @@ const LESSONS = [
   problem: 'How many numbers from 1 to n can you write with the given digits? You may use each digit as often as you like. Here: the digits 1, 3 and 5, and `n = 352`.',
   trap: 'If you get to the end with equal digits everywhere, then **n itself** is one of the numbers. So add 1.',
   code: `def atMostNGivenDigitSet(digits, n):
-    s, k = str(n), len(digits)
-    size = len(s)
-    total = sum(k**i for i in range(1, size))¤short
-    for i, c in enumerate(s):
-        smaller = sum(d < c for d in digits)¤free
-        total += smaller * k**(size - i - 1)¤free
-        if c not in digits: return total¤stop
+    text, choices = str(n), len(digits)
+    size = len(text)
+    total = sum(choices**i for i in range(1, size))¤short
+    for i, digit in enumerate(text):
+        smaller = sum(option < digit for option in digits)¤free
+        total += smaller * choices**(size - i - 1)¤free
+        if digit not in digits:¤stop
+            return total¤stop
     return total + 1¤done`, jump: 'Next place ⏭',
   run(add) {
     const D = [1, 3, 5], N = [3, 5, 2]; let t = 0;

@@ -20,14 +20,14 @@ function show(it, kick, res, next, go, keep) {
   if (!window.OLD_READY) { const at = location.hash; view.innerHTML = `<section>${head(kick, 'One moment', 'Looking for your old tricks')}</section>`;
     load().then(() => { if (location.hash === at) again(); }, () => { if (location.hash !== at) return; view.innerHTML = `<section>${head(kick, 'Your old trick didn’t load', 'Are you offline?')}<div class="next"><button class="main" id="next">Try again</button></div></section>`; $('#next').onclick = again; }); return; }
   if (!it.o) { answers(it); save(); }
-  const T = OLD[it.r], line = it.k === 'line', right = line ? T.key : it.r, code = i => T.code[i].trim().replace(/\s+#.*$/, '');
+  const T = OLD[it.r], line = it.k === 'line', right = line ? T.key : it.r, code = i => i === T.key && T.all ? T.all[2] : T.code[i].trim().replace(/\s+#.*$/, '');
   view.innerHTML = `<section>${head(kick, line ? 'Which line does the trick?' : 'What was the clue?', `You’ve learned this one: <b>${esc(T.name)}</b>`)}</section>
   <section class="two"><div>${line ? `<div class="panel codebox open">${pre(T.code)}</div>` : ''}<div class="q${line ? ' lines' : ''}" role="group" aria-label="${line ? 'Lines' : 'Clues'}">${it.o.map((o, i) => `<button data-i="${i}"><span>${line ? `<code>${esc(code(o))}</code>` : md(OLD[o].clue)}</span></button>`).join('')}</div><div class="next" id="go"></div></div>
   <div class="recipe" id="why" aria-live="polite"><h2>Before you look at the answers</h2><dl><dt>Say it in one sentence</dt><dd>${line ? 'What does this code do that the simple way doesn’t?' : 'What must a problem say, so that you think of this trick?'}</dd><dt>Why does it come back?</dt><dd>You remember a thing best if you look for it again just before you forget it.</dd></dl></div></section>`;
   view.querySelector('.mini').textContent = T.e; const B = [...view.querySelectorAll('.q button')];
   const reveal = i => { const mine = it.o[i], ok = mine === right;
     B.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', it.o[j] === right); b.classList.toggle('w', j === i && !ok); });
-    if (line) { const rows = view.querySelectorAll('pre div'); rows[right].classList.add('fine'); if (!ok) rows[mine].classList.add('bad'); }
+    if (line) { const rows = view.querySelectorAll('pre div'); const [from, to] = T.all || [right, right]; for (let r = from; r <= to; r++) rows[r].classList.add('fine'); if (!ok) rows[mine].classList.add('bad'); }
     $('#why').innerHTML = `<p class="verdict ${ok ? '' : 'no'}">${ok ? '✓ Yes, you still know it!' : 'Not this time.'}</p><dl>${ok || line ? '' : `<dt>Your answer belongs to</dt><dd><a href="../${mine.replace('/', '/#')}">${trick(mine)}</a></dd>`}<dt>The clue</dt><dd>${md(T.clue)}</dd><dt>Remember</dt><dd>${md(T.tip)}</dd><dt>${ok ? 'See the animation' : 'Watch it once more'}</dt><dd>${linkTo(page(it.r))}<br>${back(it.r)}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go; };
   if (res) reveal(res.i); else B.forEach((b, i) => b.onclick = () => { const ok = it.o[i] === right; note(it.r, ok); keep({ ok: ok ? 1 : 0, i }); reveal(i); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });

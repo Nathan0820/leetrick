@@ -9,14 +9,15 @@ const CLASSIC_PAGES = (({ chips, net }) => ({
         self.root = {}¤init
     def insert(self, word):
         node = self.root¤insert
-        for c in word:¤insert
-            node = node.setdefault(c, {})¤insert!
+        for letter in word:¤insert
+            node = node.setdefault(letter, {})¤insert!
         node['end'] = True  # a word ends here¤insert
     def _walk(self, text):
         node = self.root¤walk
-        for c in text:¤walk
-            if c not in node: return None¤walk
-            node = node[c]¤walk
+        for letter in text:¤walk
+            if letter not in node:¤walk
+                return None¤walk
+            node = node[letter]¤walk
         return node¤walk
     def search(self, word):
         node = self._walk(word)¤search
@@ -32,19 +33,20 @@ const CLASSIC_PAGES = (({ chips, net }) => ({
         self.root = {}¤add
     def addWord(self, word):
         node = self.root¤add
-        for c in word:¤add
-            node = node.setdefault(c, {})¤add
+        for letter in word:¤add
+            node = node.setdefault(letter, {})¤add
         node['end'] = {}¤add
     def search(self, word):
-        def go(node, i):
-            if i == len(word): return 'end' in node¤end
+        def matches(node, i):
+            if i == len(word):¤end
+                return 'end' in node¤end
             if word[i] != '.':¤letter
                 return (word[i] in node¤letter
-                        and go(node[word[i]], i + 1))¤letter
-            return any(go(child, i + 1)¤dot!
-                       for c, child in node.items()¤dot
-                       if c != 'end')¤dot
-        return go(self.root, 0)`,
+                        and matches(node[word[i]], i + 1))¤letter
+            return any(matches(child, i + 1)¤dot!
+                       for letter, child in node.items()¤dot
+                       if letter != 'end')¤dot
+        return matches(self.root, 0)`,
   run(s) { const at = { '•': [50, 0], b: [20, 55], m: [80, 55], 'a': [20, 110], 'a ': [80, 110], d: [20, 165], 'd ': [80, 165] }, E = [['•', 'b'], ['b', 'a'], ['a', 'd'], ['•', 'm'], ['m', 'a '], ['a ', 'd ']], O = [], v = (is = {}) => [net(at, E, { is: { ...is, hit: ['d', 'd '] } }), chips('Answers', O, { none: 'None yet' })]; s('add', 'We’ve added “bad” and “mad”. Green means that a word ends there.', ...v()); s('dot', '**search .ad**: the dot fits everything, so try b **and** m.', ...v({ now: ['b', 'm'] })); s('letter', 'Then a and d: from b, that works right away.', ...v({ now: ['b', 'a', 'd'] })); O.push('true'); s('end', 'The pattern is finished, and there’s a mark. **Yes!**', ...v({ now: ['b', 'a', 'd'] })); O.push('true'); s('end', '**search b..**: only the b, and after that, any path. It ends at the d, so yes.', ...v({ now: ['b', 'a', 'd'] })); s('dot', '**search .o.**: again, both b and m are possible.', ...v({ now: ['b', 'm'] })); O.push('false'); s('letter', 'But neither of them has an **o** below it. So no. 🎉', ...v({ bad: ['b', 'm'] })); return [true, true, false]; } },
 212: 'saw-off-the-branch',
 }))(KIT);

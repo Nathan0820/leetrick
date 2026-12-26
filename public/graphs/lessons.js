@@ -50,31 +50,35 @@ const LESSONS = [
   trap: 'The same island can touch your cell on **two sides**. So collect the names in a set, or you’ll count it twice.',
   code: `def largestIsland(grid):
     n, size, name = len(grid), {0: 0}, 2
-    def near(r, c):
-        cells = (r+1, c), (r-1, c), (r, c+1), (r, c-1)
-        return [(y, x) for y, x in cells
-                if 0 <= y < n and 0 <= x < n]
+    def neighbors(row, col):
+        cells = ((row + 1, col), (row - 1, col),
+                 (row, col + 1), (row, col - 1))
+        return [cell for cell in cells
+                if min(cell) >= 0 and max(cell) < n]
 
-    for r in range(n):
-        for c in range(n):
-            if grid[r][c] != 1: continue
-            stack = [(r, c)]¤name
-            grid[r][c], size[name] = name, 0¤name
+    for row in range(n):
+        for col in range(n):
+            if grid[row][col] != 1:
+                continue
+            stack = [(row, col)]¤name
+            grid[row][col] = name¤name
+            size[name] = 0¤name
             while stack:
                 cell = stack.pop()
                 size[name] += 1¤name
-                for y, x in near(*cell):
-                    if grid[y][x] == 1:
-                        grid[y][x] = name¤name
-                        stack.append((y, x))
+                for near_row, near_col in neighbors(*cell):
+                    if grid[near_row][near_col] == 1:
+                        grid[near_row][near_col] = name¤name
+                        stack.append((near_row, near_col))
             name += 1
 
     best = max(size.values())¤best
-    for r in range(n):
-        for c in range(n):
-            if grid[r][c] == 0:
-                names = {grid[y][x] for y, x in near(r, c)}¤ask
-                total = 1 + sum(size[k] for k in names)¤ask
+    for row in range(n):
+        for col in range(n):
+            if grid[row][col] == 0:
+                names = {grid[near_row][near_col]¤ask
+                         for near_row, near_col in neighbors(row, col)}¤ask
+                total = 1 + sum(size[name] for name in names)¤ask
                 best = max(best, total)¤ask
     return best¤done`, jump: 'Next cell ⏭',
   run(add) {
@@ -105,26 +109,31 @@ const LESSONS = [
   code: `def regionsBySlashes(grid):
     n = 3 * len(grid)
     wall = [[False] * n for _ in range(n)]
-    for r, row in enumerate(grid):
-        for c, sign in enumerate(row):
+    for row, line in enumerate(grid):
+        for col, sign in enumerate(line):
             for i in range(3):
                 if sign == '/':
-                    wall[3*r + i][3*c + 2 - i] = True¤zoom
+                    wall[3*row + i][3*col + 2 - i] = True¤zoom
                 if sign == '\\\\':
-                    wall[3*r + i][3*c + i] = True¤zoom
+                    wall[3*row + i][3*col + i] = True¤zoom
     regions = 0
-    for r in range(n):
-        for c in range(n):
-            if wall[r][c]: continue
+    for row in range(n):
+        for col in range(n):
+            if wall[row][col]:
+                continue
             regions += 1¤flood
-            wall[r][c], stack = True, [(r, c)]
+            wall[row][col] = True
+            stack = [(row, col)]
             while stack:
                 y, x = stack.pop()
-                for a, b in (y+1, x), (y-1, x), (y, x+1), (y, x-1):
-                    inside = 0 <= a < n and 0 <= b < n
-                    if inside and not wall[a][b]:
-                        wall[a][b] = True¤flood
-                        stack.append((a, b))
+                neighbors = ((y + 1, x), (y - 1, x),
+                             (y, x + 1), (y, x - 1))
+                for near_y, near_x in neighbors:
+                    inside = min(near_y, near_x) >= 0
+                    inside = inside and max(near_y, near_x) < n
+                    if inside and not wall[near_y][near_x]:
+                        wall[near_y][near_x] = True¤flood
+                        stack.append((near_y, near_x))
     return regions¤done`, jump: 'Next region ⏭',
   run(add) {
     const S = ['/\\', '\\/'], W = Array.from({ length: 6 }, () => Array(6).fill('')), C = ['a', 'nb', 'hit', 'now', 'bad']; let n = 0;
@@ -150,29 +159,34 @@ const LESSONS = [
   trap: 'The bridge is made of **water** cells only. So when you reach the other island after 4 steps, the bridge has 3 cells.',
   code: `def shortestBridge(grid):
     n = len(grid)
-    def near(r, c):
-        cells = (r+1, c), (r-1, c), (r, c+1), (r, c-1)
-        return [(y, x) for y, x in cells
-                if 0 <= y < n and 0 <= x < n]
-    first = next((r, c) for r in range(n)
-                 for c in range(n) if grid[r][c])¤flood
+    def neighbors(row, col):
+        cells = ((row + 1, col), (row - 1, col),
+                 (row, col + 1), (row, col - 1))
+        return [cell for cell in cells
+                if min(cell) >= 0 and max(cell) < n]
+    first = next((row, col) for row in range(n)
+                 for col in range(n) if grid[row][col])¤flood
     ring, seen = [first], {first}¤flood
     for cell in ring:
-        for y, x in near(*cell):
-            if grid[y][x] and (y, x) not in seen:
-                seen.add((y, x))
-                ring.append((y, x))¤flood
+        for near_row, near_col in neighbors(*cell):
+            if (grid[near_row][near_col]
+                    and (near_row, near_col) not in seen):
+                seen.add((near_row, near_col))
+                ring.append((near_row, near_col))¤flood
 
     water = 0
     while True:
-        nxt = []
+        next_ring = []
         for cell in ring:
-            for y, x in near(*cell):
-                if (y, x) in seen: continue
-                if grid[y][x]: return water¤touch
-                seen.add((y, x))¤grow
-                nxt.append((y, x))¤grow
-        ring, water = nxt, water + 1¤grow`, jump: 'Next ring ⏭',
+            for near_row, near_col in neighbors(*cell):
+                if (near_row, near_col) in seen:
+                    continue
+                if grid[near_row][near_col]:¤touch
+                    return water¤touch
+                seen.add((near_row, near_col))¤grow
+                next_ring.append((near_row, near_col))¤grow
+        ring = next_ring¤grow
+        water += 1¤grow`, jump: 'Next ring ⏭',
   run(add) {
     const G = [[1, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]], D = G.map(r => r.map(() => -1)); let ring = [[0, 0]], w = 0;
     const view = (hot, end) => grid(G.map((r, i) => r.map((v, j) => v ? '🏝️' : D[i][j] > 0 ? D[i][j] : '')), (r, c) => { const h = hot && hot[0] === r && hot[1] === c; return h ? 'hit' : G[r][c] ? D[r][c] === 0 ? 'a' : 'nb' : D[r][c] === w && w ? 'now' : D[r][c] > 0 ? 'a' : 'dim'; }) + facts(end ? { Bridge: w } : { 'Water so far': w || '0' });
@@ -197,21 +211,30 @@ const LESSONS = [
   problem: 'Walk from the top left to the bottom right. You may walk through at most `k` walls. What’s the smallest number of steps? Here: 2 rows with 6 cells, and `k = 1`.',
   trap: 'You can skip a state if somebody was there **earlier with at least as many** hammers. With more hammers than before, go in again!',
   code: `def shortestPath(grid, k):
-    R, C = len(grid), len(grid[0])
-    if k >= R + C - 2: return R + C - 2
-    most = {(0, 0): k}¤init
+    rows, cols = len(grid), len(grid[0])
+    if k >= rows + cols - 2:
+        return rows + cols - 2
+    best_budget = {(0, 0): k}¤init
     ring, steps = [(0, 0, k)], 0¤init
     while ring:
-        nxt = []
-        for r, c, left in ring:
-            if (r, c) == (R - 1, C - 1): return steps¤done
-            for y, x in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
-                if not (0 <= y < R and 0 <= x < C): continue
-                rest = left - grid[y][x]¤step
-                if rest > most.get((y, x), -1):¤better
-                    most[y, x] = rest¤better
-                    nxt.append((y, x, rest))
-        ring, steps = nxt, steps + 1¤step
+        next_ring = []
+        for row, col, budget in ring:
+            if (row, col) == (rows - 1, cols - 1):¤done
+                return steps¤done
+            neighbors = ((row + 1, col), (row - 1, col),
+                         (row, col + 1), (row, col - 1))
+            for near in neighbors:
+                near_row, near_col = near
+                if not (0 <= near_row < rows
+                        and 0 <= near_col < cols):
+                    continue
+                wall = grid[near_row][near_col]¤step
+                budget_left = budget - wall¤step
+                if budget_left > best_budget.get(near, -1):¤better
+                    best_budget[near] = budget_left¤better
+                    next_ring.append((*near, budget_left))
+        ring = next_ring¤step
+        steps += 1¤step
     return -1`, jump: 'Next idea ⏭',
   run(add) {
     const G = [[0, 1, 0, 1, 0, 0], [0, 0, 0, 1, 1, 0]], F = [1, 0].map(() => G.map(r => r.map(() => -1))), most = { '0,0': 1 }; let ring = [[0, 0, 1]], d = 0; F[1][0][0] = 0;
@@ -234,27 +257,41 @@ const LESSONS = [
   problem: 'Start at `@`. Small letters are keys, and capital letters are their doors. How many steps do you need to get all the keys? Here, the maze is one single row: `bA@.a`.',
   trap: 'You don’t have to open all the **doors**. You’re done as soon as you have the last key.',
   code: `def shortestPathAllKeys(grid):
-    R, C = len(grid), len(grid[0])
-    spot = {grid[r][c]: (r, c) for r in range(R)
-            for c in range(C)}
-    full = sum(1 << ord(h) - 97 for h in spot if h.islower())¤init
-    start = (*spot['@'], 0)¤init
+    rows, cols = len(grid), len(grid[0])
+    spots = {grid[row][col]: (row, col) for row in range(rows)
+             for col in range(cols)}
+    full = 0¤init
+    for sign in spots:¤init
+        if sign.islower():¤init
+            full |= 1 << ord(sign) - ord('a')¤init
+    start = (*spots['@'], 0)¤init
     seen, ring, steps = {start}, [start], 0¤init
     while ring:
-        nxt = []
-        for r, c, keys in ring:
-            if keys == full: return steps¤done
-            for y, x in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
-                if not (0 <= y < R and 0 <= x < C): continue
-                h, have = grid[y][x], keys
-                if h == '#': continue
-                if h.isupper():
-                    if not keys >> ord(h) - 65 & 1: continue¤door
-                if h.islower(): have |= 1 << ord(h) - 97¤key
-                if (y, x, have) not in seen:
-                    seen.add((y, x, have))
-                    nxt.append((y, x, have))¤step
-        ring, steps = nxt, steps + 1¤step
+        next_ring = []
+        for row, col, keys in ring:
+            if keys == full:¤done
+                return steps¤done
+            neighbors = ((row + 1, col), (row - 1, col),
+                         (row, col + 1), (row, col - 1))
+            for near_row, near_col in neighbors:
+                if not (0 <= near_row < rows
+                        and 0 <= near_col < cols):
+                    continue
+                sign = grid[near_row][near_col]
+                new_keys = keys
+                if sign == '#':
+                    continue
+                if sign.isupper():
+                    if not keys >> ord(sign) - ord('A') & 1:¤door
+                        continue¤door
+                if sign.islower():¤key
+                    new_keys |= 1 << ord(sign) - ord('a')¤key
+                state = (near_row, near_col, new_keys)
+                if state not in seen:
+                    seen.add(state)
+                    next_ring.append(state)¤step
+        ring = next_ring¤step
+        steps += 1¤step
     return -1`, jump: 'Next key ⏭',
   run(add) {
     const M = 'bA@.a', seen = new Set(['2,0']), D = { '2,0': 0 }; let ring = [[2, 0]], d = 0; const N = { 0: 'Pocket: empty', 1: 'Pocket: a', 3: 'Pocket: a and b' };
@@ -277,21 +314,26 @@ const LESSONS = [
   problem: 'Follow the arrows from the top left to the bottom right. Turning the arrow of a cell costs 1. How many do you have to turn at least? Here: 2 rows with 3 arrows each.',
   trap: 'Mark a cell as finished when you take it **out**, and not when you put it in. A cheaper way may still come in at the front.',
   code: `def minCost(grid):
-    R, C = len(grid), len(grid[0])
-    go = {1: (0, 1), 2: (0, -1), 3: (1, 0), 4: (-1, 0)}
+    rows, cols = len(grid), len(grid[0])
+    moves = {1: (0, 1), 2: (0, -1), 3: (1, 0), 4: (-1, 0)}
     cost, queue = {}, deque([(0, 0, 0)])¤init
     while queue:
-        price, r, c = queue.popleft()¤out
-        if (r, c) in cost: continue¤old
-        cost[r, c] = price¤out
-        if (r, c) == (R - 1, C - 1): return price¤done
-        for sign, (y, x) in go.items():
-            a, b = r + y, c + x
-            if not (0 <= a < R and 0 <= b < C): continue
-            if sign == grid[r][c]:
-                queue.appendleft((price, a, b))¤out
+        price, row, col = queue.popleft()¤out
+        if (row, col) in cost:¤old
+            continue¤old
+        cost[row, col] = price¤out
+        if (row, col) == (rows - 1, cols - 1):¤done
+            return price¤done
+        for sign, (down, right) in moves.items():
+            near_row, near_col = row + down, col + right
+            if not (0 <= near_row < rows
+                    and 0 <= near_col < cols):
+                continue
+            if sign == grid[row][col]:
+                queue.appendleft((price, near_row, near_col))¤out
             else:
-                queue.append((price + 1, a, b))¤out`, jump: 'Next cell ⏭',
+                next_price = price + 1¤out
+                queue.append((next_price, near_row, near_col))¤out`, jump: 'Next cell ⏭',
   run(add) {
     const G = [[1, 2, 3], [4, 1, 2]], A = { 1: '→', 2: '←', 3: '↓', 4: '↑' }, go = { 1: [0, 1], 2: [0, -1], 3: [1, 0], 4: [-1, 0] }, cost = {}; let q = [[0, 0, 0]];
     const view = (cur, hot, end) => grid(G.map(r => r.map(v => A[v])), (r, c) => cur && cur[1] === r && cur[2] === c ? hot || 'now' : cost[[r, c]] !== undefined ? 'a' : '', 62) + facts(end ? { Price: cur[0] } : { 'Finished cells': Object.keys(cost).length || '0' });
@@ -316,20 +358,23 @@ const LESSONS = [
   problem: 'A lock with four wheels shows 0000. One move turns one wheel by one, and 9 comes next to 0. Some positions are forbidden. How many moves to the target? Here: the target `0111`, with `0110` and `0101` forbidden.',
   trap: 'This works only if you can walk **backward**, too. Here a wheel turns in both directions, so it’s fine.',
   code: `def openLock(deadends, target):
-    def turns(s):
+    def turns(code):
         for i in range(4):
-            for d in 1, 9:
-                digit = str((int(s[i]) + d) % 10)
-                yield s[:i] + digit + s[i+1:]
+            for turn in 1, 9:
+                digit = str((int(code[i]) + turn) % 10)
+                yield code[:i] + digit + code[i+1:]
     seen = set(deadends)¤init
-    if '0000' in seen: return -1
+    if '0000' in seen:
+        return -1
     near, far, steps = {'0000'}, {target}, 0¤init
     while near and far:
-        if near & far: return steps¤meet
+        if near & far:¤meet
+            return steps¤meet
         if len(near) > len(far):
             near, far = far, near¤grow
         seen |= near
-        near = {t for s in near for t in turns(s)} - seen¤grow
+        near = {after for code in near¤grow
+                for after in turns(code)} - seen¤grow
         steps += 1¤grow
     return -1`, jump: 'Next round ⏭',
   run(add) {
@@ -355,25 +400,29 @@ const LESSONS = [
   problem: 'Each bus drives in a circle through its stops. How many buses do you have to take from the source to the target? Here: the routes `[1, 2, 4], [4, 5, 6], [2, 5]`, from stop 1 to stop 6.',
   trap: 'If the source is the target, the answer is **0**. You don’t need a bus to stay where you are.',
   code: `def numBusesToDestination(routes, source, target):
-    if source == target: return 0
+    if source == target:
+        return 0
     buses = defaultdict(list)
     for bus, route in enumerate(routes):
-        for stop in route: buses[stop].append(bus)¤init
+        for stop in route:¤init
+            buses[stop].append(bus)¤init
 
     ring, seen, used, rides = [source], {source}, set(), 0¤init
     while ring:
         rides += 1¤ride
-        nxt = []
+        next_ring = []
         for stop in ring:
             for bus in buses[stop]:
-                if bus in used: continue¤used
+                if bus in used:¤used
+                    continue¤used
                 used.add(bus)¤ride
-                for s in routes[bus]:
-                    if s == target: return rides¤done
-                    if s not in seen:
-                        seen.add(s)
-                        nxt.append(s)¤ride
-        ring = nxt
+                for next_stop in routes[bus]:
+                    if next_stop == target:¤done
+                        return rides¤done
+                    if next_stop not in seen:
+                        seen.add(next_stop)
+                        next_ring.append(next_stop)¤ride
+        ring = next_ring
     return -1`, jump: 'Next bus ⏭',
   run(add) {
     const R = { A: [1, 2, 4], B: [4, 5, 6], C: [2, 5] }, P = { A: [110, 24], 1: [40, 90], 2: [110, 90], 4: [205, 90], C: [110, 160], B: [205, 160], 5: [140, 230], 6: [225, 230] }, E = Object.entries(R).flatMap(([b, s]) => s.map(x => [b, x])), seen = new Set(['1']), used = new Set(); let ring = [1], rides = 0;
@@ -399,18 +448,21 @@ const LESSONS = [
   trap: 'Without deleting, the answer is still right. But the program is **too slow**, and that’s hard to see in small tests.',
   code: `def minJumps(arr):
     same = defaultdict(list)
-    for i, x in enumerate(arr): same[x].append(i)¤init
+    for i, value in enumerate(arr):¤init
+        same[value].append(i)¤init
     ring, seen, moves = [0], {0}, 0¤init
     while True:
-        nxt = []
+        next_ring = []
         for i in ring:
-            if i == len(arr) - 1: return moves¤done
+            if i == len(arr) - 1:¤done
+                return moves¤done
             jumps = same.pop(arr[i], [])¤pop
             for j in jumps + [i - 1, i + 1]:¤go
                 if 0 <= j < len(arr) and j not in seen:
                     seen.add(j)¤go
-                    nxt.append(j)¤go
-        ring, moves = nxt, moves + 1`, jump: 'Next place ⏭',
+                    next_ring.append(j)¤go
+        ring = next_ring
+        moves += 1`, jump: 'Next place ⏭',
   run(add) {
     const A = [5, 2, 2, 8, 2, 5, 4, 8], same = {}, D = { 0: 0 }; A.forEach((x, i) => (same[x] ||= []).push(i)); let ring = [0], d = 0;
     const view = (i, end) => row(A, { label: 'The array, with the moves below', max: 44, cls: k => k === i ? end ? 'hit' : 'now' : D[k] !== undefined ? 'a' : '', names: A.map((_, k) => D[k] === undefined ? '&nbsp;' : `<b>${D[k]}</b>`) }) + facts({ Moves: d || '0' });
@@ -435,15 +487,18 @@ const LESSONS = [
   problem: '`graph[i]` says where the arrows from i lead. Return all the nodes from which every path ends. Here: `[[1, 2], [2, 3], [5], [0], [5], []]`.',
   trap: 'Count the arrows that go **out**, and not the ones that come in. You’re walking backward, so the roles are swapped.',
   code: `def eventualSafeNodes(graph):
-    back = [[] for _ in graph]
-    left = [len(out) for out in graph]¤init
-    for a, out in enumerate(graph):
-        for b in out: back[b].append(a)¤init
-    safe = [i for i, k in enumerate(left) if k == 0]¤ends
-    for b in safe:  # the list grows while we walk
-        for a in back[b]:
-            left[a] -= 1¤less
-            if left[a] == 0: safe.append(a)¤less
+    comes_from = [[] for _ in graph]
+    exits_left = [len(targets) for targets in graph]¤init
+    for node, targets in enumerate(graph):
+        for target in targets:¤init
+            comes_from[target].append(node)¤init
+    safe = [node for node, exits in enumerate(exits_left)¤ends
+            if exits == 0]¤ends
+    for target in safe:  # the list grows while we walk
+        for node in comes_from[target]:
+            exits_left[node] -= 1¤less
+            if exits_left[node] == 0:¤less
+                safe.append(node)¤less
     return sorted(safe)¤done`, jump: 'Next safe node ⏭',
   run(add) {
     const G = [[1, 2], [2, 3], [5], [0], [5], []], P = { 0: [32, 115], 1: [130, 85], 2: [222, 135], 3: [70, 30], 4: [110, 205], 5: [215, 215] }, E = G.flatMap((o, a) => o.map(b => [a, b])), left = G.map(o => o.length), safe = [];
@@ -469,21 +524,23 @@ const LESSONS = [
   problem: 'Each course takes `time[i]` months, and you can take as many as you like at the same time. When are you finished? Here: 1 → 3, 2 → 3, 2 → 4 and 3 → 4, with the times `[3, 2, 4, 1]`.',
   trap: 'It’s not the course with the most arrows that decides, but the **longest way** in months.',
   code: `def minimumTime(n, relations, time):
-    nxt = [[] for _ in range(n + 1)]
-    wait = [0] * (n + 1)
-    for a, b in relations:
-        nxt[a].append(b)¤init
-        wait[b] += 1¤init
+    followers = [[] for _ in range(n + 1)]
+    waiting = [0] * (n + 1)
+    for before, after in relations:
+        followers[before].append(after)¤init
+        waiting[after] += 1¤init
     start = [0] * (n + 1)
-    ready = [i for i in range(1, n + 1) if wait[i] == 0]¤ready
+    ready = [course for course in range(1, n + 1)¤ready
+             if waiting[course] == 0]¤ready
     months = 0
-    for i in ready:  # the list grows while we walk
-        done = start[i] + time[i - 1]¤take
-        months = max(months, done)¤take
-        for j in nxt[i]:
-            start[j] = max(start[j], done)¤push
-            wait[j] -= 1¤push
-            if wait[j] == 0: ready.append(j)¤push
+    for course in ready:  # the list grows while we walk
+        finish = start[course] + time[course - 1]¤take
+        months = max(months, finish)¤take
+        for follower in followers[course]:
+            start[follower] = max(start[follower], finish)¤push
+            waiting[follower] -= 1¤push
+            if waiting[follower] == 0:¤push
+                ready.append(follower)¤push
     return months¤done`, jump: 'Next course ⏭',
   run(add) {
     const T = [0, 3, 2, 4, 1], E = [[1, 3], [2, 3], [2, 4], [3, 4]], P = { 1: [40, 30], 2: [40, 108], 3: [132, 58], 4: [224, 118] }, wait = [0, 0, 0, 2, 2], start = [0, 0, 0, 0, 0], done = {}; const ready = []; let best = 0;
@@ -510,29 +567,36 @@ const LESSONS = [
   trap: 'Things without a box must **not** share one. Give each of them its own new box.',
   code: `def sortItems(n, m, group, beforeItems):
     def order(size, pairs):
-        nxt, wait = [[] for _ in range(size)], [0] * size
-        for a, b in pairs:
-            nxt[a].append(b)
-            wait[b] += 1
-        out = [i for i in range(size) if wait[i] == 0]
-        for i in out:
-            for j in nxt[i]:
-                wait[j] -= 1
-                if wait[j] == 0: out.append(j)
-        return out if len(out) == size else []
+        followers = [[] for _ in range(size)]
+        waiting = [0] * size
+        for before, after in pairs:
+            followers[before].append(after)
+            waiting[after] += 1
+        result = [node for node in range(size) if waiting[node] == 0]
+        for node in result:
+            for follower in followers[node]:
+                waiting[follower] -= 1
+                if waiting[follower] == 0:
+                    result.append(follower)
+        return result if len(result) == size else []
 
     group = group[:]
-    for i in range(n):
-        if group[i] < 0: group[i], m = m, m + 1¤own
-    pairs = [(a, b) for b in range(n) for a in beforeItems[b]]¤rules
+    for item in range(n):
+        if group[item] < 0:¤own
+            group[item], m = m, m + 1¤own
+    pairs = [(before, after) for after in range(n)¤rules
+             for before in beforeItems[after]]¤rules
     items = order(n, pairs)¤items
-    boxes = order(m, {(group[a], group[b]) for a, b in pairs¤lift
-                      if group[a] != group[b]})¤boxes
-    if not items or not boxes: return []
+    boxes = order(m, {(group[before], group[after])¤lift
+                      for before, after in pairs¤boxes
+                      if group[before] != group[after]})¤boxes
+    if not items or not boxes:
+        return []
 
     inside = defaultdict(list)
-    for i in items: inside[group[i]].append(i)¤fill
-    return [i for box in boxes for i in inside[box]]¤done`, jump: 'Next sort ⏭',
+    for item in items:¤fill
+        inside[group[item]].append(item)¤fill
+    return [item for box in boxes for item in inside[box]]¤done`, jump: 'Next sort ⏭',
   run(add) {
     const P = { 4: [35, 95], 0: [128, 50], 2: [128, 140], 1: [225, 140], 3: [225, 50] }, E = [[4, 2], [0, 3], [1, 3]], g = { 0: 0, 2: 0, 1: 1, 3: 1, 4: 2 }, C = ['a', 'nb', 'hit'], B = [[100, 6, 56, 178, 'box 0'], [197, 6, 56, 178, 'box 1'], [7, 51, 56, 88, 'box 2']]; let two = 0, up = 0;
     const view = end => net(P, E.map(([a, b]) => [a, b, up && g[a] !== g[b] ? 'hot' : '']), { h: 192, dir: 1, boxes: B.slice(0, two ? 3 : 2), cls: n => C[g[n]] === 'hit' && !two ? '' : C[g[n]] }) + (end ? row([4, 0, 2, 1, 3], { label: 'The result', max: 44, cls: i => C[[2, 0, 0, 1, 1][i]] }) : '');
@@ -559,23 +623,28 @@ const LESSONS = [
   trap: 'You see only what’s **left** of a rectangle. So use its frame, from the smallest to the largest row and column.',
   code: `def isPrintable(targetGrid):
     frame = {}
-    for r, line in enumerate(targetGrid):
-        for c, v in enumerate(line):
-            t, l, b, e = frame.get(v, (r, c, r, c))
-            frame[v] = (min(t, r), min(l, c),¤frame
-                        max(b, r), max(e, c))¤frame
+    for row, line in enumerate(targetGrid):
+        for col, color in enumerate(line):
+            top, left, bottom, right = frame.get(
+                color, (row, col, row, col))
+            frame[color] = (min(top, row), min(left, col),¤frame
+                            max(bottom, row), max(right, col))¤frame
     above = {}
-    for v, (t, l, b, e) in frame.items():
-        above[v] = {targetGrid[r][c]¤above
-                    for r in range(t, b + 1)¤above
-                    for c in range(l, e + 1)} - {v}¤above
+    for color, (top, left, bottom, right) in frame.items():
+        inside = {targetGrid[row][col]¤above
+                  for row in range(top, bottom + 1)¤above
+                  for col in range(left, right + 1)}¤above
+        above[color] = inside - {color}¤above
 
     while above:
-        free = [v for v in above if not above[v]]¤take
-        if not free: return False
-        for v in free: del above[v]¤take
+        on_top = [color for color in above¤take
+                  if not above[color]]¤take
+        if not on_top:
+            return False
+        for color in on_top:¤take
+            del above[color]¤take
         for rest in above.values():
-            rest.difference_update(free)¤take
+            rest.difference_update(on_top)¤take
     return True¤done`, jump: 'Next layer ⏭',
   run(add) {
     const G = [[1, 1, 2, 2], [1, 3, 3, 2], [4, 3, 3, 2], [4, 4, 1, 1]], C = { 1: 'a', 2: 'nb', 3: 'hit', 4: 'now' }, F = {}, above = {}; let gone = new Set();
@@ -640,21 +709,28 @@ const LESSONS = [
   code: `def maximumInvitations(favorite):
     n = len(favorite)
     fans, tail = [0] * n, [1] * n¤init
-    for f in favorite: fans[f] += 1¤init
-    ready = [i for i in range(n) if fans[i] == 0]¤ends
-    for i in ready:  # the list grows while we walk
-        f = favorite[i]
-        tail[f] = max(tail[f], tail[i] + 1)¤peel
-        fans[f] -= 1¤peel
-        if fans[f] == 0: ready.append(f)¤peel
+    for liked in favorite:¤init
+        fans[liked] += 1¤init
+    ready = [person for person in range(n)¤ends
+             if fans[person] == 0]¤ends
+    for person in ready:  # the list grows while we walk
+        liked = favorite[person]
+        tail[liked] = max(tail[liked], tail[person] + 1)¤peel
+        fans[liked] -= 1¤peel
+        if fans[liked] == 0:¤peel
+            ready.append(liked)¤peel
 
     ring = pairs = 0
-    for i in range(n):
-        size, j = 0, i
-        while fans[j]:  # walk around the cycle once
-            fans[j], size, j = 0, size + 1, favorite[j]¤walk
-        if size == 2: pairs += tail[i] + tail[favorite[i]]¤pair
-        else: ring = max(ring, size)¤ring
+    for person in range(n):
+        size, current = 0, person
+        while fans[current]:  # walk around the cycle once
+            fans[current] = 0¤walk
+            size += 1¤walk
+            current = favorite[current]¤walk
+        if size == 2:¤pair
+            pairs += tail[person] + tail[favorite[person]]¤pair
+        else:¤ring
+            ring = max(ring, size)¤ring
     return max(ring, pairs)¤done`, jump: 'Next idea ⏭',
   run(add) {
     const A = [1, 0, 0, 2, 1, 6, 7, 5], P = { 3: [45, 28], 2: [45, 108], 0: [118, 108], 1: [200, 108], 4: [200, 28], 5: [80, 180], 6: [180, 180], 7: [130, 238] }, tail = A.map(() => 1), fans = A.map((_, i) => A.filter(x => x === i).length), off = new Set(), C = {}; let ring = 0, pairs = 0;
@@ -683,28 +759,30 @@ const LESSONS = [
   problem: 'You get equations like a / b = 2, and questions like a / d. Answer −1 if you can’t know it. Here: a / b = 2, c / d = 4 and b / d = 3. The questions: `a / d, a / c, a / x`.',
   trap: 'If you shorten the path, the numbers must be **multiplied**. So shorten the parent first, and then yourself.',
   code: `def calcEquation(equations, values, queries):
-    up, ratio = {}, {}  # x = ratio[x] * up[x]
-    def find(x):
-        if up[x] != x:
-            root = find(up[x])¤find
-            ratio[x] *= ratio[up[x]]¤find
-            up[x] = root¤find
-        return up[x]
+    parent, ratio = {}, {}  # name = ratio * parent
+    def find(name):
+        if parent[name] != name:
+            root = find(parent[name])¤find
+            ratio[name] *= ratio[parent[name]]¤find
+            parent[name] = root¤find
+        return parent[name]
 
-    for (a, b), v in zip(equations, values):
-        for x in a, b:
-            if x not in up: up[x], ratio[x] = x, 1.0¤join
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            up[ra] = rb¤join
-            ratio[ra] = v * ratio[b] / ratio[a]¤join
-    out = []
+    for (a, b), value in zip(equations, values):
+        for name in a, b:
+            if name not in parent:¤join
+                parent[name], ratio[name] = name, 1.0¤join
+        root_a, root_b = find(a), find(b)
+        if root_a != root_b:
+            parent[root_a] = root_b¤join
+            ratio[root_a] = value * ratio[b] / ratio[a]¤join
+    answers = []
     for a, b in queries:
-        if a not in up or b not in up or find(a) != find(b):
-            out.append(-1.0)¤no
+        known = a in parent and b in parent
+        if not known or find(a) != find(b):
+            answers.append(-1.0)¤no
         else:
-            out.append(ratio[a] / ratio[b])¤ask
-    return out¤done`, jump: 'Next idea ⏭',
+            answers.append(ratio[a] / ratio[b])¤ask
+    return answers¤done`, jump: 'Next idea ⏭',
   run(add) {
     const P = { a: [70, 140], b: [70, 45], c: [200, 140], d: [200, 45] }, up = {}, ra = {}, out = []; const find = x => { if (up[x] !== x) { const r = find(up[x]); ra[x] *= ra[up[x]]; up[x] = r; } return up[x]; };
     const view = (on = [], c = 'now') => net(Object.fromEntries(Object.entries(P).filter(([k]) => up[k])), Object.keys(up).filter(x => up[x] !== x).map(x => [x, up[x], on.includes(x) ? 'hot' : '', `×${ra[x]}`]), { h: 180, dir: 1, cls: n => on.includes(n) ? c : up[n] === n ? 'a' : '' });
@@ -729,19 +807,19 @@ const LESSONS = [
     'Then the answer is easy. In each group, you can take away one stone after the other, until **a single one** is left. So it’s the number of stones minus the number of groups.'],
   node: 'A row or a column.', edge: 'A stone.', why: 'Take the stones away from the outside to the inside, so the rest always stays connected.', cost: 'Nearly O(n) for n stones.',
   problem: 'You may take away a stone if another one is still in the same row or column. How many can you take away? Here: five stones in a 3 × 3 field.',
-  trap: 'Row 2 and column 2 are **different nodes**. In the code, `~c` makes a negative number out of the column, so they can’t be mixed up.',
+  trap: 'Row 2 and column 2 are **different nodes**. In the code, `~col` makes a negative number out of the column, so they can’t be mixed up.',
   code: `def removeStones(stones):
-    up = {}
-    def find(x):
-        up.setdefault(x, x)
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
+    parent = {}
+    def find(line):
+        parent.setdefault(line, line)
+        while parent[line] != line:
+            parent[line] = parent[parent[line]]
+            line = parent[line]
+        return line
 
-    for r, c in stones:
-        up[find(r)] = find(~c)¤join
-    groups = {find(r) for r, c in stones}¤count
+    for row, col in stones:
+        parent[find(row)] = find(~col)¤join
+    groups = {find(row) for row, col in stones}¤count
     return len(stones) - len(groups)¤done`, jump: 'Next stone ⏭',
   run(add) {
     const S = [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], P = { r0: [45, 28], r1: [132, 28], r2: [219, 28], c0: [45, 125], c1: [132, 125], c2: [219, 125] }, g = Object.fromEntries(Object.keys(P).map(k => [k, k])); let k = 0;
@@ -767,36 +845,44 @@ const LESSONS = [
   problem: 'Bricks hold if they’re connected to the top row. For each shot, how many **other** bricks fall down? Here: a 3 × 3 wall, and the shots at (1, 1) and (0, 0).',
   trap: 'Some shots hit an **empty** cell. Remember that, or you’ll put a brick there that never existed.',
   code: `def hitBricks(grid, hits):
-    R, C = len(grid), len(grid[0])
-    roof = R * C
-    up, size = list(range(roof + 1)), [1] * roof + [0]
-    def find(x):
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
-    def join(a, b):
-        a, b = find(a), find(b)
-        if a != b:
-            up[a] = b
-            size[b] += size[a]
-    def place(r, c):
-        if r == 0: join(c, roof)
-        for y, x in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
-            if 0 <= y < R and 0 <= x < C and grid[y][x] == 1:
-                join(r * C + c, y * C + x)
+    rows, cols = len(grid), len(grid[0])
+    roof = rows * cols
+    parent, size = list(range(roof + 1)), [1] * roof + [0]
+    def find(brick):
+        while parent[brick] != brick:
+            parent[brick] = parent[parent[brick]]
+            brick = parent[brick]
+        return brick
+    def join(brick, other):
+        brick, other = find(brick), find(other)
+        if brick != other:
+            parent[brick] = other
+            size[other] += size[brick]
+    def place(row, col):
+        if row == 0:
+            join(col, roof)
+        neighbors = ((row + 1, col), (row - 1, col),
+                     (row, col + 1), (row, col - 1))
+        for near_row, near_col in neighbors:
+            if (0 <= near_row < rows and 0 <= near_col < cols
+                    and grid[near_row][near_col] == 1):
+                near = near_row * cols + near_col
+                join(row * cols + col, near)
 
-    for r, c in hits: grid[r][c] -= 1¤shoot
-    for r in range(R):
-        for c in range(C):
-            if grid[r][c] == 1: place(r, c)¤rest
-    out = []
-    for r, c in reversed(hits):
-        grid[r][c] += 1¤back
+    for row, col in hits:¤shoot
+        grid[row][col] -= 1¤shoot
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] == 1:¤rest
+                place(row, col)¤rest
+    fallen = []
+    for row, col in reversed(hits):
+        grid[row][col] += 1¤back
         before = size[find(roof)]
-        if grid[r][c] == 1: place(r, c)¤back
-        out.append(max(0, size[find(roof)] - before - 1))¤fell
-    return out[::-1]¤done`, jump: 'Next brick ⏭',
+        if grid[row][col] == 1:¤back
+            place(row, col)¤back
+        fallen.append(max(0, size[find(roof)] - before - 1))¤fell
+    return fallen[::-1]¤done`, jump: 'Next brick ⏭',
   run(add) {
     const G = [[1, 0, 0], [1, 1, 0], [0, 1, 1]], H = [[1, 1], [0, 0]], out = [];
     const held = () => { const s = new Set(), q = [0, 1, 2].filter(c => G[0][c] === 1).map(c => [0, c]); q.forEach(p => s.add(String(p))); while (q.length) { const [r, c] = q.pop(); for (const p of near(r, c, 3, 3)) if (G[p[0]][p[1]] === 1 && !s.has(String(p))) { s.add(String(p)); q.push(p); } } return s; };
@@ -822,23 +908,26 @@ const LESSONS = [
   problem: 'Persons 0 and `firstPerson` know a secret. A meeting is `[x, y, time]`. Who knows it at the end? Here: the first person is 1, and the meetings are 3–4 at time 1, 1–2 and 2–3 at time 2, and 4–5 at time 3.',
   trap: 'Take the unions back only after **all** meetings of the same time. The secret can still come in through the last one.',
   code: `def findAllPeople(n, meetings, firstPerson):
-    up = list(range(n))
-    up[firstPerson] = 0¤init
-    def find(x):
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
+    parent = list(range(n))
+    parent[firstPerson] = 0¤init
+    def find(person):
+        while parent[person] != person:
+            parent[person] = parent[parent[person]]
+            person = parent[person]
+        return person
 
-    meetings.sort(key=lambda m: m[2])
-    for _, group in groupby(meetings, key=lambda m: m[2]):
+    meetings.sort(key=lambda meeting: meeting[2])
+    for _, group in groupby(meetings,
+                            key=lambda meeting: meeting[2]):
         group = list(group)
         for a, b, _ in group:
-            up[find(a)] = find(b)¤join
+            parent[find(a)] = find(b)¤join
         for a, b, _ in group:
-            for x in a, b:
-                if find(x) != find(0): up[x] = x¤forget
-    return [x for x in range(n) if find(x) == find(0)]¤done`, jump: 'Next time ⏭',
+            for person in a, b:
+                if find(person) != find(0):¤forget
+                    parent[person] = person¤forget
+    return [person for person in range(n)¤done
+            if find(person) == find(0)]¤done`, jump: 'Next time ⏭',
   run(add) {
     const P = { 0: [40, 45], 1: [132, 45], 2: [224, 45], 3: [224, 140], 4: [132, 140], 5: [40, 140] }, M = { 1: [[3, 4]], 2: [[1, 2], [2, 3]], 3: [[4, 5]] }, know = new Set([0, 1]); let keep = [[0, 1]];
     const view = (now = [], gone = [], end) => net(P, [...keep.map(e => [...e, 'good']), ...now.map(e => [...e, 'hot']), ...gone.map(e => [...e, 'soft'])], { h: 185, cls: n => know.has(+n) ? end ? 'hit' : 'a' : '', sub: n => know.has(+n) ? '🤫' : '' }) + facts(end ? { 'Know it': [...know].sort().join(', ') } : { 'Know it': know.size });
@@ -849,7 +938,7 @@ const LESSONS = [
     const r = [...know].sort(); add('done', `The secret is known by **${r.join(', ')}**. 🎉`, view([], [], 1), '', { win: 1 });
     return r;
   }, expect: [0, 1, 2, 3],
-  quiz: [['Can this trick also take back **one** union in the middle of a large group?', ['Yes, set `up[x] = x` for one of the two', 'Yes, but only if the group has a secret', 'No, only a whole group at once'], 2, 'Others may point to x. Here it’s fine, because everybody in the group is reset.'],
+  quiz: [['Can this trick also take back **one** union in the middle of a large group?', ['Yes, set `parent[person] = person` for one of the two', 'Yes, but only if the group has a secret', 'No, only a whole group at once'], 2, 'Others may point to x. Here it’s fine, because everybody in the group is reset.'],
     ['Two meetings are at the same time, 5–6 and 6–0. Does person 5 learn the secret?', ['Yes', 'No, only person 6', 'Only if 6–0 comes first in the list'], 0, 'At the same moment, it runs through all of them. That’s why you unite first, and check later.']],
   practice: [[1101, 'The Earliest Moment When Everyone Become Friends', 'the-earliest-moment-when-everyone-become-friends', 'Medium', 1], [1697, 'Checking Existence of Edge Length Limited Paths', 'checking-existence-of-edge-length-limited-paths', 'Hard'], [2421, 'Number of Good Paths', 'number-of-good-paths', 'Hard'], [1998, 'GCD Sort of an Array', 'gcd-sort-of-an-array', 'Hard']],
 },
@@ -863,19 +952,19 @@ const LESSONS = [
   problem: '0 and 1 are a couple, 2 and 3, and so on. Each sofa has two seats. How many swaps do you need? Here: `[0, 3, 2, 5, 4, 1, 6, 7]`.',
   trap: 'You don’t have to find out **which** swaps. If only the number is asked, counting groups is enough.',
   code: `def minSwapsCouples(row):
-    up = list(range(len(row) // 2))
-    def find(x):
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
+    parent = list(range(len(row) // 2))
+    def find(sofa):
+        while parent[sofa] != sofa:
+            parent[sofa] = parent[parent[sofa]]
+            sofa = parent[sofa]
+        return sofa
 
     swaps = 0
     for i in range(0, len(row), 2):
-        a = find(row[i] // 2)¤sofa
-        b = find(row[i + 1] // 2)¤sofa
-        if a != b:
-            up[a] = b¤join
+        sofa_a = find(row[i] // 2)¤sofa
+        sofa_b = find(row[i + 1] // 2)¤sofa
+        if sofa_a != sofa_b:
+            parent[sofa_a] = sofa_b¤join
             swaps += 1¤join
     return swaps¤done`, jump: 'Next sofa ⏭',
   run(add) {
@@ -900,17 +989,18 @@ const LESSONS = [
   problem: 'Can you split n people into two teams, so that nobody is in a team with somebody they dislike? Here: 4 people, and the dislikes 1–2, 3–4, 2–4 and 2–3.',
   trap: 'You always need **both** unions. If you make only one of them, the opposites know nothing about each other.',
   code: `def possibleBipartition(n, dislikes):
-    up = list(range(2 * n + 1))¤init
-    def find(x):
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
+    parent = list(range(2 * n + 1))¤init
+    def find(person):
+        while parent[person] != person:
+            parent[person] = parent[parent[person]]
+            person = parent[person]
+        return person
 
     for a, b in dislikes:
-        if find(a) == find(b): return False¤clash
-        up[find(a)] = find(b + n)  # a with "not b"¤join
-        up[find(b)] = find(a + n)  # b with "not a"¤join
+        if find(a) == find(b):¤clash
+            return False¤clash
+        parent[find(a)] = find(b + n)  # a with "not b"¤join
+        parent[find(b)] = find(a + n)  # b with "not a"¤join
     return True`, jump: 'Next dislike ⏭',
   run(add) {
     const D = [[1, 2], [3, 4], [2, 4], [2, 3]], P = { 1: [50, 35], 2: [50, 130], 3: [214, 35], 4: [214, 130] }, side = { 1: 'a', 2: 'a', 3: 'a', 4: 'a' }, up = range(0, 8), find = x => up[x] === x ? x : find(up[x]); let k = 0;
@@ -943,16 +1033,18 @@ const LESSONS = [
         else:
             parent[b] = a¤look
 
-    up = list(range(n + 1))
-    def find(x):
-        while up[x] != x:
-            up[x] = up[up[x]]
-            x = up[x]
-        return x
+    boss = list(range(n + 1))
+    def find(node):
+        while boss[node] != node:
+            boss[node] = boss[boss[node]]
+            node = boss[node]
+        return node
     for a, b in edges:
-        if [a, b] == second: continue¤skip
-        if find(a) == find(b): return first or [a, b]¤cycle
-        up[find(b)] = find(a)¤join
+        if [a, b] == second:¤skip
+            continue¤skip
+        if find(a) == find(b):¤cycle
+            return first or [a, b]¤cycle
+        boss[find(b)] = find(a)¤join
     return second`, jump: 'Next idea ⏭',
   run(add) {
     const E = [[2, 1], [3, 1], [4, 2], [1, 4]], P = { 2: [60, 32], 1: [60, 145], 4: [160, 88], 3: [200, 170] }, st = ['', '', '', ''];

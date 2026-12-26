@@ -90,6 +90,18 @@ function wire(hub) {
 }
 
 // Colors for Python code.
+// The lines that belong together: a long statement can take several lines, and an if also takes the one line under it.
+const whole = (code, i) => {
+  const deep = l => [...l.replace(/'[^']*'|"[^"]*"|#.*$/g, '')].reduce((n, c) => n + ('([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0), 0), inside = l => l.search(/\S/);
+  const one = i => { let open = 0, from = 0; for (let j = 0; j < code.length; j++) { if (!open) from = j; open += deep(code[j]); if (j >= i && !open) return [from, j]; } return [i, i]; };
+  const [from, to] = one(i); if (!/^\s*(if|elif|else)\b/.test(code[from]) || !/:\s*(#.*)?$/.test(code[to]) || !code[to + 1]) return [from, to];
+  const [, end] = one(to + 1); return inside(code[end + 1] || '') > inside(code[from]) ? [from, to] : [from, end];
+};
+// Each line of the code as [indent, spaces, the rest]. Lines that go on inside of a bracket move closer if they would be too long, and always on phones.
+const indents = code => { const out = []; for (let i = 0; i < code.length;) {
+  const [, last] = whole(code.map(l => l.replace(/:\s*(#.*)?$/, '')), i), end = Math.max(last, i), at = l => l.search(/\S|$/), first = at(code[i]), more = code.slice(i + 1, end + 1), least = Math.min(...more.map(at)), body = /:\s*(#.*)?$/.test(code[end]) ? 2 : 0, near = more.some(l => l.length > 47) ? Math.max(0, least - first - 4 - body) : 0;
+  out.push([first, first / 2], ...more.map(l => [at(l) - near, first / 2 + 2 + body + (at(l) - least) / 2])); i = end + 1; } return out.map(([w, s]) => `--in:${w};--sm:${s}`); };
+const spaces = html => html.replace(/^ +/, s => `<span class="in">${s}</span>`);
 const paintCode = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/("[^"]*"|'[^']*')|\b(def|class|while|for|in|if|elif|else|return|not|is|and|or|from|import|break|continue|lambda|True|False|None|self)\b|\b(\d[\d.e-]*)\b/g,
     (m, a, b) => `<span class="${a ? 'st' : b ? 'kw' : 'nu'}">${m}</span>`);
@@ -168,7 +180,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
 const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
 const toPattern = id => { const p = HUB && PATTERN_OF[id], nc = id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id); return p ? (nc ? jumpto(`${HUB}practice/#code/${site.slug}/${id}`, '⌨️', 'Write the code yourself', 'In three levels, with tests') : '') + jumpto(`${HUB}practice/#patterns/${p[0]}`, p[1], p[2], 'The pattern: when it fits, and when it breaks') : ''; };
-const codeRows = (lines, keyLine) => lines.map(([l], i) => `<div>${i === keyLine ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l) || ' '}</div>`).join('');
+const codeRows = (lines, keyLine) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces(i >= from && i <= to ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 // A NeetCode problem begins with the simple way: how it works, what it costs, and what it wastes. simple.txt has the texts.

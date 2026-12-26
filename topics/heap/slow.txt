@@ -18,16 +18,16 @@ def lastStoneWeight(stones):
     stones = list(stones)
     while len(stones) > 1:
         stones.sort()¤sort!
-        a, b = stones.pop(), stones.pop()
-        if a > b:¤smash
-            stones.append(a - b)
+        heavy, light = stones.pop(), stones.pop()
+        if heavy > light:¤smash
+            stones.append(heavy - light)
     return stones[0] if stones else 0
 ---
 @ row(stones) && facts({'Sorted': f'{N.sort}×'})
 sort ?N.sort == 1? Sort all the stones | You need the two heaviest ones. If everything is in order, they’re at the end. @@ row(stones, now=range(len(stones))) && facts({'Sorted': f'{N.sort}×'})
 sort Sort all of them again | Only the last stone is new, but you sort **all {len(stones)} stones** again. @@ row(stones, now=len(stones) - 1, a=range(len(stones) - 1)) && facts({'Sorted': f'{N.sort}×'})
-!smash ?a > b? Smash the two heaviest | {a} against {b}: a stone with **{a - b}** is left, and it goes back to the others. @@ row([*stones, b, a], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
-!smash Smash the two heaviest | {a} against {b}: nothing is left of them. @@ row([*stones, b, a], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
+!smash ?heavy > light? Smash the two heaviest | {heavy} against {light}: a stone with **{heavy - light}** is left, and it goes back to the others. @@ row([*stones, light, heavy], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
+!smash Smash the two heaviest | {heavy} against {light}: nothing is left of them. @@ row([*stones, light, heavy], bad=[len(stones), len(stones) + 1]) && facts({'Sorted': f'{N.sort}×'})
 end One stone is left | You sorted {N.sort} times, although only one stone was new each time. @@ row(stones, hit=0) && facts({'Sorted': f'{N.sort}×'})
 ## 973
 def kClosest(points, k):
@@ -46,8 +46,8 @@ end The {k} closest points | You put all {len(line)} points in order, although n
 def findKthLargest(nums, k):
     nums = sorted(nums)
     for count in range(1, k + 1):
-        x = nums[-count]¤count!
-    return x
+        num = nums[-count]¤count!
+    return num
 ---
 @ row(nums, now=len(nums) - count, a=range(len(nums) - count + 1, len(nums))) && facts({'k': k, 'Counted': count})
 count ?count == 1? Sort, and begin at the end | You put all {len(nums)} numbers in order. The {nums[-1]} is number 1.
@@ -80,11 +80,11 @@ class Twitter:
     def postTweet(self, userId, tweetId):
         self.tweets.append((userId, tweetId))¤post
 
-    def follow(self, a, b):
-        self.follows.setdefault(a, set()).add(b)¤follow
+    def follow(self, followerId, followeeId):
+        self.follows.setdefault(followerId, set()).add(followeeId)¤follow
 
-    def unfollow(self, a, b):
-        self.follows.get(a, set()).discard(b)¤leave
+    def unfollow(self, followerId, followeeId):
+        self.follows.get(followerId, set()).discard(followeeId)¤leave
 
     def getNewsFeed(self, userId):
         people = {userId} | self.follows.get(userId, set())
@@ -97,8 +97,8 @@ class Twitter:
 ---
 @ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [[t, f'at {i}'] for i, t in mine]) && facts({'Call': op, 'Looks': N.look})
 post A new tweet | Person {userId} writes “{tweetId}”. It goes to the end. @@ chips('All the tweets: person and text', [*[list(t) for t in self.tweets], [userId, tweetId]], now=len(self.tweets)) && facts({'Call': op})
-follow Somebody new to follow | From now on, person {a} wants to see the tweets of person {b}, too. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
-leave Don’t follow any more | Person {a} doesn’t want to see the tweets of person {b} any more. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
+follow Somebody new to follow | From now on, person {followerId} wants to see the tweets of person {followeeId}, too. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
+leave Don’t follow any more | Person {followerId} doesn’t want to see the tweets of person {followeeId} any more. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets]) && facts({'Call': op})
 look ?user in people? This one belongs in the feed | “{tweet}” is from person {user}, so take it. @@ chips('All the tweets: person and text', [list(t) for t in self.tweets], now=time) && chips('For this feed', [*[[t, f'at {i}'] for i, t in mine], [tweet, f'at {time}']], now=len(mine)) && facts({'Call': op, 'Looks': N.look})
 look Not for this feed | “{tweet}” is from person {user}. Person {userId} doesn’t want to see it.
 !sort Sort them by time | The newest ones come first. The feed only shows 10 of them, but you sort them all. @@ chips('For this feed', [[t, f'at {i}'] for i, t in sorted(mine, reverse=True)], hit=range(10)) && facts({'Call': op, 'Looks': N.look})

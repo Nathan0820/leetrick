@@ -49,18 +49,22 @@ def evalRPN(tokens):
         i = 0
         while line[i] not in ('+', '-', '*', '/'):¤look!
             i += 1
-        a, b = int(line[i - 2]), int(line[i - 1])
-        if line[i] == '+': value = a + b
-        if line[i] == '-': value = a - b
-        if line[i] == '*': value = a * b
-        if line[i] == '/': value = int(a / b)
+        first, second = int(line[i - 2]), int(line[i - 1])
+        if line[i] == '+':
+            value = first + second
+        if line[i] == '-':
+            value = first - second
+        if line[i] == '*':
+            value = first * second
+        if line[i] == '/':
+            value = int(first / second)
         line[i - 2:i + 1] = [value]¤put
     return int(line[0])
 ---
 @ row(line, now=i, ptr={'i': i}) && facts({'Looks': N.look})
 look ?line[i] in ('+', '-', '*', '/')? An operator | Here’s the first “{T(line[i]).strip('"').replace('-', '−')}”. It needs the two numbers before it.
 look Only a number | {line[i]} isn’t an operator. Go on.
-!put Calculate it | {a} {line[i].replace('-', '−').replace('*', '·')} {b} = **{T(value)}**. This result takes the place of all three. Then you begin again at the front. @@ row(line, hit=i, a=[i - 2, i - 1]) && facts({'Looks': N.look})
+!put Calculate it | {first} {line[i].replace('-', '−').replace('*', '·')} {second} = **{T(value)}**. This result takes the place of all three. Then you begin again at the front. @@ row(line, hit=i, a=[i - 2, i - 1]) && facts({'Looks': N.look})
 end Only the result is left | {N.look} looks for {len(tokens)} parts, because you always started at the front. @@ row(line, hit=0) && facts({'Looks': N.look})
 ## 22
 from itertools import product
@@ -69,8 +73,8 @@ def generateParenthesis(n):
     found = []
     for text in product('()', repeat=2 * n):
         depth = lowest = 0
-        for c in text:
-            depth += 1 if c == '(' else -1
+        for char in text:
+            depth += 1 if char == '(' else -1
             lowest = min(lowest, depth)
         if depth == 0 and lowest == 0:¤check!
             found.append(''.join(text))

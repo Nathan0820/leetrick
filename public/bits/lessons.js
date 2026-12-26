@@ -33,19 +33,19 @@ const LESSONS = [
 {
   id: 'split-them-by-one-bit', emoji: '✂️', name: 'Split them by one bit', group: 'XOR cancels out',
   signal: 'Everything is there twice, except for two numbers', lc: [260, 'Single Number III', 'single-number-iii', 'Medium'],
-  idea: ['With XOR, equal things cancel out: `x ^ x = 0`. So if only one number is alone, XOR everything, and it’s left over. But here **two** numbers are alone, a and b. What’s left over is `a ^ b`, and that’s a mixture. How do you separate them again?',
+  idea: ['With XOR, equal things cancel out: `num ^ num = 0`. So if only one number is alone, XOR everything, and it’s left over. But here **two** numbers are alone, a and b. What’s left over is `a ^ b`, and that’s a mixture. How do you separate them again?',
     'Look at a bit that’s 1 in the mixture. A 1 means: **a and b are different here**. One of them has a 1 in this place, and the other one has a 0. So split all the numbers into two teams, by this one bit. a and b end up in different teams, and all the pairs stay together.',
-    'Now there’s only one lonely number in each team, and that’s the easy problem. You get such a bit with `x & -x`: this keeps only the **lowest 1**. Remember this little formula, you’ll need it again and again.'],
-  track: 'The XOR of everything, then the XOR of one team.', step: '`x & -x` keeps only the lowest 1.', why: 'a and b differ in this bit, and equal numbers never do.', cost: 'O(n) time, and no extra memory.',
+    'Now there’s only one lonely number in each team, and that’s the easy problem. You get such a bit with `num & -num`: this keeps only the **lowest 1**. Remember this little formula, you’ll need it again and again.'],
+  track: 'The XOR of everything, then the XOR of one team.', step: '`num & -num` keeps only the lowest 1.', why: 'a and b differ in this bit, and equal numbers never do.', cost: 'O(n) time, and no extra memory.',
   problem: 'Each number is there twice, but two numbers are there only once. Find these two. Here: `[1, 2, 1, 3, 2, 5]`.',
-  trap: 'Write `x & bit` and not `x & bit == 1`. The result is the **value** of the bit, so it can be 2 or 4, too.',
+  trap: 'Write `num & bit` and not `num & bit == 1`. The result is the **value** of the bit, so it can be 2 or 4, too.',
   code: `def singleNumber(nums):
     both = reduce(xor, nums)  # a ^ b¤all
     bit = both & -both  # here, a and b differ¤bit
     team = 0
-    for x in nums:
-        if x & bit:¤split
-            team ^= x¤split
+    for num in nums:
+        if num & bit:¤split
+            team ^= num¤split
     return [team, both ^ team]¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [1, 2, 1, 3, 2, 5], both = A.reduce((x, y) => x ^ y), bit = both & -both; let t = 0;
@@ -57,7 +57,7 @@ const LESSONS = [
     add('done', `The team leaves **${t}**. And the other one is ${both} ^ ${t} = **${both ^ t}**. 🎉`, view(2, 5, 1) + facts({ Numbers: `${t}, ${both ^ t}` }), '', { win: 1, g: 1 });
     return [t, both ^ t];
   }, expect: [3, 5],
-  quiz: [['The XOR of everything is 12, in binary 1100. What’s `x & -x`?', ['8', '4', '12'], 1, 'The lowest 1 of 1100 has the value 4.'],
+  quiz: [['The XOR of everything is 12, in binary 1100. What’s `num & -num`?', ['8', '4', '12'], 1, 'The lowest 1 of 1100 has the value 4.'],
     ['Why do both copies of a pair always land in the **same** team?', ['They have the same bits', 'They’re next to each other', 'We sort them first'], 0, 'Equal numbers have the same bit in every place. So they cancel out in their team.']],
   practice: [[136, 'Single Number', 'single-number', 'Easy'], [268, 'Missing Number', 'missing-number', 'Easy'], [645, 'Set Mismatch', 'set-mismatch', 'Easy'], [1734, 'Decode XORed Permutation', 'decode-xored-permutation', 'Medium']],
 },
@@ -67,15 +67,15 @@ const LESSONS = [
   idea: ['XOR removes everything that’s there **twice**. But here, each number is there three times, and one only once. x ^ x ^ x is x again, so nothing cancels out. Do you need a new operation?',
     'Look at what XOR really does: it counts the ones in each column, and keeps the remainder **mod 2**. So simply count mod 3! In each column, the numbers that are there three times bring 0 or 3 ones each. What’s left over belongs to the lonely number.',
     'So go through all 32 places, count the ones, and take the count mod 3. If it’s 1, the lonely number has a 1 here. That works for any k: count mod k. **Bits don’t influence each other**, so you can solve each column on its own.'],
-  track: 'How many ones there are in the column.', step: '`x >> i & 1` reads the bit in place i.', why: 'Three equal numbers bring 0 or 3 ones to a column.', cost: 'O(32 · n) time, O(1) memory.',
+  track: 'How many ones there are in the column.', step: '`num >> place & 1` reads the bit in place i.', why: 'Three equal numbers bring 0 or 3 ones to a column.', cost: 'O(32 · n) time, O(1) memory.',
   problem: 'Each number is there three times, only one is there once. Find it. Here: `[6, 5, 6, 6]`.',
   trap: 'For negative numbers, place 31 is the **sign**. In Python, you must subtract 2³² at the end.',
   code: `def singleNumber(nums):
     result = 0¤init
-    for i in range(32):
-        ones = sum(x >> i & 1 for x in nums)¤count
+    for place in range(32):
+        ones = sum(num >> place & 1 for num in nums)¤count
         if ones % 3:¤count
-            result |= 1 << i¤count
+            result |= 1 << place¤count
     if result >= 1 << 31:  # a negative number¤done
         result -= 1 << 32¤done
     return result¤done`, jump: 'Next column ⏭',
@@ -103,12 +103,12 @@ const LESSONS = [
   code: `def countTriplets(arr):
     count, places = Counter([0]), Counter()¤init
     now = result = 0¤init
-    for k, x in enumerate(arr, 1):
-        now ^= x¤go
-        # each earlier place p gives k - p - 1 cuts¤go
-        result += count[now] * (k - 1) - places[now]¤go
+    for end, num in enumerate(arr, 1):
+        now ^= num¤go
+        # each earlier place p gives end - p - 1 cuts¤go
+        result += count[now] * (end - 1) - places[now]¤go
         count[now] += 1¤go
-        places[now] += k¤go
+        places[now] += end¤go
     return result¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [2, 3, 1, 6, 7], P = [0]; let t = 0;
@@ -157,19 +157,19 @@ const LESSONS = [
   idea: ['Choose some of the numbers so that their XOR is as large as possible. With n numbers, there are 2ⁿ selections. But the numbers only have about 30 bits! So most of the numbers must be **superfluous** somehow.',
     'A number is superfluous if you can build it from the others: if you already have 5 and 6, you don’t need 3, because 5 ^ 6 = 3. So keep a small list of **building blocks**. For each new number, remove everything the blocks can already do. If 0 is left, throw it away. Otherwise, the rest is a new block.',
     'Each block has its own highest bit, so there are at most 30. This is called an **XOR basis**. After that, it’s easy: go through the blocks from large to small, and take one if it makes the result larger. 100,000 numbers have become 30.'],
-  track: 'A few blocks, each with its own highest bit.', step: '`min(x, x ^ b)` removes the highest bit of b from x.', why: 'Everything you can build from the numbers, you can also build from the blocks.', cost: 'O(30 · n).',
+  track: 'A few blocks, each with its own highest bit.', step: '`min(num, num ^ block)` removes the highest bit of `block` from `num`.', why: 'Everything you can build from the numbers, you can also build from the blocks.', cost: 'O(30 · n).',
   problem: 'Choose two subsequences X and Y. The result is XOR(X) ^ XOR(Y). How large can it be? What’s in both cancels out, so you’re looking for the best XOR of **any selection**. Here: `[5, 6, 3, 2]`.',
   trap: 'At the end, take the blocks from **large to small**. Otherwise, an early choice can destroy a higher bit.',
   code: `def maxXorSubsequences(nums):
     blocks = []¤init
-    for x in nums:
-        for b in blocks:¤new
-            x = min(x, x ^ b)¤new
-        if x:¤new
-            blocks.append(x)¤new
+    for num in nums:
+        for block in blocks:¤new
+            num = min(num, num ^ block)¤new
+        if num:¤new
+            blocks.append(num)¤new
     best = 0¤best
-    for b in sorted(blocks, reverse=True):¤best
-        best = max(best, best ^ b)¤best
+    for block in sorted(blocks, reverse=True):¤best
+        best = max(best, best ^ block)¤best
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [5, 6, 3, 2], B = []; let best = 0;
@@ -196,8 +196,8 @@ const LESSONS = [
   trap: 'ones · zeros counts each pair **once**. Don’t divide by 2 again.',
   code: `def totalHammingDistance(nums):
     total = 0¤init
-    for i in range(30):
-        ones = sum(x >> i & 1 for x in nums)¤col
+    for place in range(30):
+        ones = sum(num >> place & 1 for num in nums)¤col
         total += ones * (len(nums) - ones)¤col
     return total¤done`, jump: 'Next column ⏭',
   run(add) {
@@ -243,16 +243,16 @@ const LESSONS = [
   idea: ['From each position, you want the **shortest** piece whose OR is as large as possible. A sliding window would be nice, but with OR, you can’t take anything out again. Once a 1 is there, you don’t know who brought it.',
     'So ask for each **bit** on its own: starting from here, where does the next 1 in this place come? The largest OR contains each bit that occurs anywhere on the right. So the piece must reach as far as the bit that comes **last**.',
     'Go from right to left, and remember for each of the 30 places where you last saw a 1. That’s 30 numbers instead of a window. If something can’t be taken back, don’t remember the result, but **where each part came from**.'],
-  track: 'For each bit: the nearest position with a 1, seen from here.', step: 'If the bit is 1, then `last[b] = i`.', why: 'The piece must reach every bit, so the farthest one decides.', cost: 'O(30 · n).',
+  track: 'For each bit: the nearest position with a 1, seen from here.', step: 'If the bit is 1, then `last[place] = i`.', why: 'The piece must reach every bit, so the farthest one decides.', cost: 'O(30 · n).',
   problem: 'For each position i: how long is the shortest piece that begins at i and has the largest possible OR? Here: `[1, 0, 2, 1, 3]`.',
   trap: 'Even if no bit comes any more, the piece has at least **length 1**. So take the max with i.',
   code: `def smallestSubarrays(nums):
     last = [0] * 30¤init
     answer = [0] * len(nums)¤init
     for i in reversed(range(len(nums))):
-        for b in range(30):
-            if nums[i] >> b & 1:¤go
-                last[b] = i¤go
+        for place in range(30):
+            if nums[i] >> place & 1:¤go
+                last[place] = i¤go
         answer[i] = max(i, *last) - i + 1¤go
     return answer¤done`, jump: 'Next position ⏭',
   run(add) {
@@ -273,14 +273,15 @@ const LESSONS = [
   idea: ['How many **different** OR values do the pieces of a list have? There are n²/2 pieces, and with 50,000 numbers, that’s over a billion. But are there really that many different values?',
     'Look at all the pieces that **end here**. If you make one longer to the left, its OR can only get more ones, and never fewer. It has at most 30 bits, so it can grow at most 30 times. So for each end, there are only **about 30 different values**!',
     'Keep this small set, and when the next number comes, OR it into each value. Equal ones merge on their own. This works for AND and for gcd, too, because they also move in only one direction. If something only grows, count how often it **can** grow.'],
-  track: 'The set of all OR values of pieces that end here.', step: 'New set: x itself, and `y | x` for each old y.', why: 'Each longer piece has all the ones of the shorter one. So it can change only 30 times.', cost: 'O(30 · n).',
+  track: 'The set of all OR values of pieces that end here.', step: 'New set: `num` itself, and `old | num` for each `old`.', why: 'Each longer piece has all the ones of the shorter one. So it can change only 30 times.', cost: 'O(30 · n).',
   problem: 'Calculate the OR of each piece of the list. How many different results are there? Here: `[4, 1, 2, 1]`.',
   trap: 'Keep **two** sets: one for the pieces that end here, and one for everything so far.',
   code: `def subarrayBitwiseORs(arr):
-    seen, here = set(), set()¤init
-    for x in arr:
-        here = {x} | {y | x for y in here}¤grow
-        seen |= here¤grow
+    seen, ending_here = set(), set()¤init
+    for num in arr:
+        ending_here = {old | num for old in ending_here}¤grow
+        ending_here.add(num)¤grow
+        seen |= ending_here¤grow
     return len(seen)¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [4, 1, 2, 1]; let here = [], seen = [];
@@ -301,21 +302,23 @@ const LESSONS = [
   idea: ['You want the smallest possible OR. The highest bit is worth more than **all the lower ones together**: 8 is more than 4 + 2 + 1. So don’t compromise. If you can get rid of the highest bit, do it, whatever happens to the others.',
     'So go from the top to the bottom, and ask one yes-or-no question for each bit: **can this place become 0**, along with all the places that I’ve already decided? If yes, it goes onto the wish list. If not, accept the 1, and forget about this place.',
     'The question itself is easy, because it’s only yes or no. Here: you may merge neighbors with AND. Collect numbers until all the wishes are 0, and then begin a new group. This turns a hard “how small?” into 30 easy **“is it possible?”**.'],
-  track: 'The wish list: all the places that should be 0.', step: 'Test with `x & wish`, from the highest bit to the lowest.', why: 'A higher bit is worth more than all the lower ones together.', cost: 'O(30 · n).',
+  track: 'The wish list: all the places that should be 0.', step: 'Test with `num & wish`, from the highest bit to the lowest.', why: 'A higher bit is worth more than all the lower ones together.', cost: 'O(30 · n).',
   problem: 'In one step, you may replace two neighbors with their AND. You have at most k steps. How small can the OR of the remaining numbers be? Here: `[3, 5, 3, 2, 7]` with k = 2.',
   trap: 'If the last group doesn’t become 0, it must **join** the one before it. So all its numbers count as steps.',
   code: `def minOrAfterOperations(nums, k):
     result = wish = 0¤init
-    for b in reversed(range(30)):
-        wish |= 1 << b  # can this one be 0, too?¤dare
+    for place in reversed(range(30)):
+        wish |= 1 << place  # can this one be 0, too?¤dare
         steps, group = 0, -1  # -1 is all ones¤dare
-        for x in nums:¤dare
-            group &= x & wish¤dare
-            if group: steps += 1  # merge with next¤dare
-            else: group = -1  # all wishes are 0¤dare
+        for num in nums:¤dare
+            group &= num & wish¤dare
+            if group:  # merge with next¤dare
+                steps += 1¤dare
+            else:  # all wishes are 0¤dare
+                group = -1¤dare
         if steps > k:¤no
-            wish ^= 1 << b¤no
-            result |= 1 << b¤no
+            wish ^= 1 << place¤no
+            result |= 1 << place¤no
     return result¤done`, jump: 'Next bit ⏭',
   run(add) {
     const A = [3, 5, 3, 2, 7], K = 2; let res = 0, wish = 0;
@@ -344,7 +347,8 @@ const LESSONS = [
     rest, bit = n - 1, 1¤init
     while rest:
         if not x & bit:  # a gap¤fill
-            if rest & 1: x |= bit¤fill
+            if rest & 1:¤fill
+                x |= bit¤fill
             rest >>= 1¤fill
         bit <<= 1¤full
     return x¤done`, jump: 'Next place ⏭',
@@ -365,20 +369,21 @@ const LESSONS = [
   id: 'double-and-double-again', emoji: '➗', name: 'Double, and double again', group: 'Everything is powers of two',
   signal: 'Divide or multiply without / and ·', lc: [29, 'Divide Two Integers', 'divide-two-integers', 'Medium'],
   idea: ['You have to divide without using division. You could subtract the divisor again and again, and count. But 2 billion divided by 1 would take 2 billion rounds.',
-    'So subtract **large chunks**. `b << i` is b · 2ⁱ, and it costs nothing. Try the largest chunk first: does b · 2ⁱ still fit? Then subtract it, and write a 1 in place i of the result. Otherwise, write a 0. So you find the result bit by bit.',
+    'So subtract **large chunks**. `size << power` is b · 2ⁱ (here `size` is b, and `power` is i), and it costs nothing. Try the largest chunk first: does b · 2ⁱ still fit? Then subtract it, and write a 1 in place i of the result. Otherwise, write a 0. So you find the result bit by bit.',
     'That’s nothing but **long division** from school, only in binary. And it’s even easier, because each digit is only 0 or 1. The same idea gives you fast powers, and jumps in trees: build each number from 1, 2, 4, 8, and so on.'],
-  track: 'What’s left of the dividend, and the result.', step: '`b << i` is b · 2ⁱ.', why: 'Every number is a sum of different powers of two.', cost: 'O(32), and not O(result).',
+  track: 'What’s left of the dividend, and the result.', step: '`size << power` is b · 2ⁱ.', why: 'Every number is a sum of different powers of two.', cost: 'O(32), and not O(result).',
   problem: 'Divide two numbers without multiplying, dividing or mod. Cut off everything after the point. The result must fit into 32 bits. Here: 43 : 3.',
   trap: '−2³¹ divided by −1 is 2³¹, and that doesn’t **fit** any more. So limit the result.',
   code: `def divide(dividend, divisor):
     minus = (dividend < 0) != (divisor < 0)¤init
-    a, b = abs(dividend), abs(divisor)¤init
+    rest, size = abs(dividend), abs(divisor)¤init
     result = 0¤init
-    for i in reversed(range(32)):¤try
-        if b << i <= a:¤try
-            a -= b << i¤take
-            result |= 1 << i¤take
-    if minus: result = -result¤done
+    for power in reversed(range(32)):¤try
+        if size << power <= rest:¤try
+            rest -= size << power¤take
+            result |= 1 << power¤take
+    if minus:¤done
+        result = -result¤done
     return min(result, 2**31 - 1)¤done`, jump: 'Next chunk ⏭',
   run(add) {
     let a = 43, r = 0; const B = 3, D = Array(5).fill('');
@@ -398,17 +403,17 @@ const LESSONS = [
   idea: ['In each step, you may add or subtract a power of two. How fast can you get to 0? The obvious way: remove the ones **one after the other**. For 7 = 111, that’s three steps.',
     'But 7 is almost 8! So add 1, and all three ones become a single one: 111 + 1 = 1000. That’s two steps instead of three. A whole row of ones **collapses** with a single plus, however long it is.',
     'Look at the lowest 1. Is it **alone**, so there’s a 0 to its left? Then subtract it. Does it have a neighbor? Then add, and the row rolls together, and maybe joins the next one. You only have to look at two bits, and it’s always the best choice.'],
-  track: 'The number that’s left.', step: '`low = n & -n`. If there’s a 1 to its left, add, otherwise subtract.', why: 'A plus removes a whole row of ones, and leaves only a single one.', cost: 'O(log n).',
+  track: 'The number that’s left.', step: '`lowest = n & -n`. If there’s a 1 to its left, add, otherwise subtract.', why: 'A plus removes a whole row of ones, and leaves only a single one.', cost: 'O(log n).',
   problem: 'In one step, you may add or subtract any power of two. How many steps do you need at least until the number is 0? Here: 55.',
   trap: 'With two ones in a row, both ways cost the same. But the plus can **join** the next row, so it’s never worse.',
   code: `def minOperations(n):
     steps = 0¤init
     while n:
-        low = n & -n  # the lowest 1¤init
-        if n & (low << 1):  # it has a neighbor¤add
-            n += low¤add
+        lowest = n & -n  # the lowest 1¤init
+        if n & (lowest << 1):  # it has a neighbor¤add
+            n += lowest¤add
         else:
-            n -= low¤sub
+            n -= lowest¤sub
         steps += 1
     return steps¤done`, jump: 'Next step ⏭',
   run(add) {
@@ -433,11 +438,12 @@ const LESSONS = [
   problem: 'In one step, choose i from 0 to 60, and subtract 2ⁱ + num2 from num1. After how many steps can num1 be 0 at the earliest? If it’s impossible, return −1. Here: num1 = 3 and num2 = −2.',
   trap: 'Don’t forget the **upper** limit: from a rest of 2, you can’t make 5 powers of two.',
   code: `def makeTheIntegerZero(num1, num2):
-    for k in range(1, 61):
-        rest = num1 - k * num2¤guess
-        if rest < k: return -1  # too small¤guess
-        if rest.bit_count() <= k:¤guess
-            return k¤done
+    for steps in range(1, 61):
+        rest = num1 - steps * num2¤guess
+        if rest < steps:  # too small¤guess
+            return -1¤guess
+        if rest.bit_count() <= steps:¤guess
+            return steps¤done
     return -1`, jump: 'Next guess ⏭',
   run(add) {
     const H = []; const view = (end) => bt([0, 1, 2].map(i => H[i] ? [`k = ${i + 1}`, H[i]] : [`k = ${i + 1}`, null]), 4, (r, b) => H[r] >> b & 1 ? r === H.length - 1 ? end ? 'hit' : 'now' : 'a' : '', { wide: 74 }) + facts({ Rest: H.at(-1) ?? '–', Ones: H.length ? ones(H.at(-1)) : '–' });
@@ -454,21 +460,24 @@ const LESSONS = [
   idea: ['You have coins, and all of them are powers of two. You may break a coin into two halves. How often do you have to do that to pay an **exact amount**? Trying out which coins you use takes far too long.',
     'Look at the bits of the amount, from the smallest to the largest. If the bit is 1, you need a coin of this value. If you have one, great. Coins that are left over **pair up**: two 1s are as good as one 2, so carry them to the next place, for free.',
     'If you’re missing a coin, take the next larger one, and break it until it fits. Breaking a 32 into an 8 costs two steps, and an 8 and a 16 are left over for later. Working from small to large is right: small coins move up **for free**, but moving down always costs a break.'],
-  track: 'How many coins there are of each value.', step: 'Two of 2ⁱ are one of 2ⁱ⁺¹: `have[i + 1] += have[i] // 2`.', why: 'Only the small coins can pay the small bits. The rest moves up without a loss.', cost: 'O(n + 31²).',
+  track: 'How many coins there are of each value.', step: 'Two of 2ⁱ are one of 2ⁱ⁺¹: `have[place + 1] += have[place] // 2`.', why: 'Only the small coins can pay the small bits. The rest moves up without a loss.', cost: 'O(n + 31²).',
   problem: 'All the numbers are powers of two. In one step, you may replace a number x > 1 with x/2 and x/2. After how many steps does some selection have exactly the sum `target`? Here: `[1, 32, 1, 2]` and 12.',
   trap: 'It’s impossible only if the sum of all the numbers is **smaller** than the target. Otherwise, it always works.',
   code: `def minOperations(nums, target):
-    if sum(nums) < target: return -1¤init
-    have = [nums.count(1 << i) for i in range(32)]¤init
+    if sum(nums) < target:¤init
+        return -1¤init
+    have = [nums.count(1 << place) for place in range(32)]¤init
     steps = 0¤init
-    for i in range(31):
-        if target >> i & 1:
-            j = i¤pay
-            while not have[j]: j += 1  # a larger coin¤pay
-            steps += j - i¤pay
-            have[j] -= 1¤pay
-            for b in range(i, j): have[b] += 1¤pay
-        have[i + 1] += have[i] // 2¤carry
+    for place in range(31):
+        if target >> place & 1:
+            larger = place¤pay
+            while not have[larger]:  # a larger coin¤pay
+                larger += 1¤pay
+            steps += larger - place¤pay
+            have[larger] -= 1¤pay
+            for smaller in range(place, larger):¤pay
+                have[smaller] += 1¤pay
+        have[place + 1] += have[place] // 2¤carry
     return steps¤done`, jump: 'Next coin ⏭',
   run(add) {
     const T = 12, H = [2, 1, 0, 0, 0, 1]; let st = 0;
@@ -494,18 +503,20 @@ const LESSONS = [
   trap: 'Count the **0**, too! It has no ones, but only with it do the blocks begin in the right place. So use n + 1.',
   code: `def findMaximumNumber(k, x):
     def price(n):
-        total, i = 0, x - 1¤price
-        while 1 << i <= n:
-            half, block = 1 << i, 2 << i¤price
+        total, place = 0, x - 1¤price
+        while 1 << place <= n:
+            half, block = 1 << place, 2 << place¤price
             total += (n + 1) // block * half¤price
             total += max(0, (n + 1) % block - half)¤price
-            i += x¤price
+            place += x¤price
         return total
     low, high = 0, 1 << 60
     while low < high:¤test
         mid = (low + high + 1) // 2¤test
-        if price(mid) <= k: low = mid¤test
-        else: high = mid - 1¤test
+        if price(mid) <= k:¤test
+            low = mid¤test
+        else:¤test
+            high = mid - 1¤test
     return low¤done`, jump: 'Next column ⏭',
   run(add) {
     const cnt = (n, i) => range(0, n).filter(v => v >> i & 1).length, C = ['', '', ''];
@@ -554,23 +565,23 @@ const LESSONS = [
   signal: 'Go through all the subsets of a small set', lc: [1178, 'Number of Valid Words for Each Puzzle', 'number-of-valid-words-for-each-puzzle', 'Hard'],
   idea: ['A word fits a puzzle if all of its letters are in the puzzle, and it has the puzzle’s **first letter**. There are 100,000 words and 10,000 puzzles, so comparing each with each takes a billion steps.',
     'A word doesn’t need its order here, only its **set of letters**. That’s a number with 26 bits. So count how often each set occurs. And now turn it around: the puzzle has only 7 letters, so there are only 128 subsets. Look up each one of them!',
-    'But how do you get all the subsets of a mask? With a wonderful little trick: `sub = (sub - 1) & mask`. The minus counts down, and the AND throws away everything that isn’t in the mask. So you jump from subset to subset, and you **don’t miss a single one**.'],
-  track: 'How often each set of letters occurs.', step: '`sub = (sub - 1) & mask` is the next smaller subset.', why: 'It counts backward, but only in the places of the mask.', cost: 'O(words + puzzles · 2⁷).',
+    'But how do you get all the subsets of a mask? With a wonderful little trick: `subset = (subset - 1) & mask`. The minus counts down, and the AND throws away everything that isn’t in the mask. So you jump from subset to subset, and you **don’t miss a single one**.'],
+  track: 'How often each set of letters occurs.', step: '`subset = (subset - 1) & mask` is the next smaller subset.', why: 'It counts backward, but only in the places of the mask.', cost: 'O(words + puzzles · 2⁷).',
   problem: 'For each puzzle, count the words that contain its first letter, and that have no letters outside of it. Here, a small one: the words `abba`, `dabb`, `bbbb`, `addd`, `cabb`, and the puzzle `bad`.',
   trap: 'The loop ends at 0. If the **empty set** counts, too, you have to add it separately.',
   code: `def findNumOfValidWords(words, puzzles):
     def mask(word):
-        return reduce(or_, (1 << ord(c) - 97¤init
-                            for c in set(word)))¤init
+        return reduce(or_, (1 << ord(letter) - ord('a')¤init
+                            for letter in set(word)))¤init
     count = Counter(map(mask, words))¤init
     answer = []
     for puzzle in puzzles:
         first, whole = mask(puzzle[0]), mask(puzzle)¤init
-        sub, total = whole, 0¤init
-        while sub:
-            if sub & first:¤sub
-                total += count[sub]¤sub
-            sub = (sub - 1) & whole¤sub
+        subset, total = whole, 0¤init
+        while subset:
+            if subset & first:¤sub
+                total += count[subset]¤sub
+            subset = (subset - 1) & whole¤sub
         answer.append(total)¤done
     return answer¤done`, jump: 'Next subset ⏭',
   run(add) {
@@ -582,7 +593,7 @@ const LESSONS = [
     add('done', `**${t}** words fit. \`cabb\` has a c, and \`addd\` has no b. 🎉`, view(), '', { win: 1 });
     return [t];
   }, expect: [3],
-  quiz: [['The mask is 1010. What comes after `sub = 1010`?', ['1001', '1000', '0010'], 1, '1010 − 1 = 1001, and with & 1010, that’s 1000.'],
+  quiz: [['The mask is 1010. What comes after `subset = 1010`?', ['1001', '1000', '0010'], 1, '1010 − 1 = 1001, and with & 1010, that’s 1000.'],
     ['You go through all the subsets of **all** the masks with n bits. How many steps is that?', ['4ⁿ', '2ⁿ', '3ⁿ'], 2, 'Each element is either outside, or in the mask only, or in both. That’s three possibilities.']],
   practice: [[318, 'Maximum Product of Word Lengths', 'maximum-product-of-word-lengths', 'Medium'], [1494, 'Parallel Courses II', 'parallel-courses-ii', 'Hard'], [1681, 'Minimum Incompatibility', 'minimum-incompatibility', 'Hard'], [2002, 'Maximum Product of the Length of Two Palindromic Subsequences', 'maximum-product-of-the-length-of-two-palindromic-subsequences', 'Medium']],
 },
@@ -592,25 +603,25 @@ const LESSONS = [
   idea: ['Count the triples with `a & b & c == 0`. With three loops, that’s a billion steps. It’s better to count the pairs first: how often does each value of `a & b` occur? Then c may have ones only **where the pair has none**. So for each c, you need the sum over all the subsets of a certain set.',
     'You could go through the subsets for each c. But many of them share the same ones. So calculate the sum **for all the sets at once**, and bit by bit: in each round, each set with this bit gets the number of the set without it.',
     'After the round with the first bit, each set knows the subsets that differ only there. After the second one, those that differ in the first two. At the end, it knows **all of them**, and nobody counted twice. It’s called sum over subsets, and it’s nothing but a prefix sum in many dimensions.'],
-  track: 'For each set: the sum over its subsets.', step: 'Each s that has the bit gets the count of `s ^ (1 << bit)` added.', why: 'Each subset arrives in exactly one way: the bits are removed in a fixed order.', cost: 'O(n² + 16 · 2¹⁶).',
+  track: 'For each set: the sum over its subsets.', step: 'Each `mask` that has the bit gets the count of `mask ^ (1 << bit)` added.', why: 'Each subset arrives in exactly one way: the bits are removed in a fixed order.', cost: 'O(n² + 16 · 2¹⁶).',
   problem: 'How many triples (i, j, k) of positions have `nums[i] & nums[j] & nums[k] == 0`? A position may occur several times. Here: `[2, 1, 3]`.',
   trap: 'The loop over the **bits** must be on the outside. The other way around, subsets are counted twice.',
   code: `def countTriplets(nums):
     size = max(nums).bit_length()
     count = [0] * (1 << size)¤pairs
-    for a in nums:¤pairs
-        for b in nums:¤pairs
-            count[a & b] += 1¤pairs
+    for first in nums:¤pairs
+        for second in nums:¤pairs
+            count[first & second] += 1¤pairs
     for bit in range(size):
-        for s in range(1 << size):¤pass
-            if s >> bit & 1:¤pass
-                count[s] += count[s ^ (1 << bit)]¤pass
+        for mask in range(1 << size):¤pass
+            if mask >> bit & 1:¤pass
+                count[mask] += count[mask ^ (1 << bit)]¤pass
     full = (1 << size) - 1¤ask
-    return sum(count[full ^ c] for c in nums)¤ask`, jump: 'Next round ⏭',
+    return sum(count[full ^ num] for num in nums)¤ask`, jump: 'Next round ⏭',
   run(add) {
     const A = [2, 1, 3], C = [0, 0, 0, 0]; for (const a of A) for (const b of A) C[a & b]++; let t = 0;
     const view = (ch = [], from = [], c = -1) => row(A, { label: 'The numbers, in binary', max: 56, names: A.map(x => bin(x, 2)), cls: i => i === c ? 'now' : '' }) + row([...C], { label: 'The sum for each set', max: 56, names: ['00', '01', '10', '11'], cls: i => ch.includes(i) ? 'hit' : from.includes(i) ? 'a' : '' }) + facts({ Triples: t });
-    add('pairs', 'Nine pairs, and how often each `a & b` occurs. For example, 01 comes up **three** times.', view(), '');
+    add('pairs', 'Nine pairs, and how often each `first & second` occurs. For example, 01 comes up **three** times.', view(), '');
     for (let b = 0; b < 2; b++) { const ch = range(0, 3).filter(s => s >> b & 1), say = ch.map(s => `${bin(s, 2)} gets the number of ${bin(s ^ 1 << b, 2)}: ${C[s]} + ${C[s ^ 1 << b]}`); ch.forEach(s => C[s] += C[s ^ 1 << b]); add('pass', `The round for the ${b ? 'left' : 'right'} bit. **${say[0]}**, and ${say[1]}.`, view(ch, ch.map(s => s ^ 1 << b)), '', { g: 1 }); }
     add('pass', `Now 11 has **${C[3]}**, so all nine pairs, because every set is a subset of it.`, view([3]), '');
     A.forEach((c, i) => { const s = 3 ^ c; t += C[s]; add('ask', `c = ${bin(c, 2)}: the pair may have ones only in **${bin(s, 2)}**. That’s ${C[s]} pairs, just look it up.`, view([s], [], i), '', { g: 1 }); });
@@ -627,21 +638,22 @@ const LESSONS = [
   idea: ['There are 40 hats and at most 10 people, and everybody wears a different hat that they like. In how many ways does that work? The obvious way: go from person to person, and remember **which hats are taken**. But that’s 2⁴⁰ sets.',
     'Turn it around! Go from hat to hat, and remember **who already has one**. That’s only 2¹⁰ = 1,024 sets. Each hat asks: does nobody take me, or one of the people who like me and still have no hat?',
     'Both ways count exactly the same thing, but one of them is a billion times smaller. So before you build a DP over sets, ask: **which side belongs in the mask**? It’s always the smaller one. The larger one becomes the loop.'],
-  track: 'For each set of people: the number of ways in which exactly they have a hat.', step: '`s >> p & 1` asks if p has a hat, and `s | 1 << p` gives p one.', why: 'Each hat is decided once. Which hats are gone doesn’t matter for the later ones.', cost: 'O(40 · 2ⁿ · n) for n people.',
+  track: 'For each set of people: the number of ways in which exactly they have a hat.', step: '`served >> person & 1` asks if `person` has a hat, and `served | 1 << person` gives them one.', why: 'Each hat is decided once. Which hats are gone doesn’t matter for the later ones.', cost: 'O(40 · 2ⁿ · n) for n people.',
   problem: 'Each person has a list of hats that they like. In how many ways can everybody wear a **different** hat? Here: A likes hats 1 and 2, B likes 1, 2 and 3, and C likes only 3.',
   trap: 'Work on a **copy**. Otherwise, the same hat could go to two people in one round.',
   code: `def numberWays(hats):
     n, likes = len(hats), defaultdict(list)¤init
     for person, liked in enumerate(hats):¤init
-        for hat in liked: likes[hat].append(person)¤init
+        for hat in liked:¤init
+            likes[hat].append(person)¤init
     ways = [1] + [0] * ((1 << n) - 1)¤init
     for people in likes.values():  # hat by hat
-        new = ways[:]  # nobody takes this one¤hat
-        for s, w in enumerate(ways):¤hat
-            for p in people:¤hat
-                if not s >> p & 1:¤hat
-                    new[s | 1 << p] += w¤hat
-        ways = new¤hat
+        new_ways = ways[:]  # nobody takes this one¤hat
+        for served, count in enumerate(ways):¤hat
+            for person in people:¤hat
+                if not served >> person & 1:¤hat
+                    new_ways[served | 1 << person] += count¤hat
+        ways = new_ways¤hat
     return ways[-1] % (10**9 + 7)¤done`, jump: 'Next hat ⏭',
   run(add) {
     const L = { 1: [0, 1], 2: [0, 1], 3: [1, 2] }, N = ['–', 'A', 'B', 'A B', 'C', 'A C', 'B C', 'A B C']; let W = [1, 0, 0, 0, 0, 0, 0, 0];
@@ -672,17 +684,22 @@ const LESSONS = [
         if self.bits[i] ^ self.turned != value:¤put
             self.bits[i] ^= 1¤put
             self.ones += 1 if value else -1¤put
-    def fix(self, i): self.put(i, 1)¤put
-    def unfix(self, i): self.put(i, 0)¤put
+    def fix(self, i):¤put
+        self.put(i, 1)¤put
+    def unfix(self, i):¤put
+        self.put(i, 0)¤put
     def flip(self):
         self.turned ^= 1¤flip
         self.ones = len(self.bits) - self.ones¤flip
-    def all(self): return self.ones == len(self.bits)
-    def one(self): return self.ones > 0
-    def count(self): return self.ones¤ask
+    def all(self):
+        return self.ones == len(self.bits)
+    def one(self):
+        return self.ones > 0
+    def count(self):¤ask
+        return self.ones¤ask
     def toString(self):¤ask
-        return ''.join(str(b ^ self.turned)¤ask
-                       for b in self.bits)¤ask`, jump: 'Next call ⏭',
+        return ''.join(str(bit ^ self.turned)¤ask
+                       for bit in self.bits)¤ask`, jump: 'Next call ⏭',
   run(add) {
     const B = [0, 0, 0, 0, 0]; let T = 0, n = 0;
     const view = (i = -1, f) => row([...B], { label: 'What’s stored', max: 46, names: range(0, 4), cls: k => k === i ? 'now' : '' }) + row([T], { label: 'Turned around?', max: 46, cls: () => f ? 'now' : T ? 'nb' : '' }) + row(B.map(b => b ^ T), { label: 'What it means', max: 46, cls: k => B[k] ^ T ? 'hit' : 'dim' }) + facts({ Ones: n });
@@ -707,12 +724,12 @@ const LESSONS = [
   problem: 'Count the pairs (a, b) of numbers from the list where `a | b` and `a & b` have at least k ones together. (a, b) and (b, a) are different, but equal numbers count only once. Here: `[1, 2, 3, 1]` and k = 3.',
   trap: 'Remove the **duplicates** first. And (a, a) is a pair, too.',
   code: `def countExcellentPairs(nums, k):
-    sizes = Counter(x.bit_count()¤init
-                    for x in set(nums))¤init
-    return sum(p * q¤pair
-               for a, p in sizes.items()¤pair
-               for b, q in sizes.items()¤pair
-               if a + b >= k)¤pair`, jump: 'Next pair ⏭',
+    sizes = Counter(num.bit_count()¤init
+                    for num in set(nums))¤init
+    return sum(count1 * count2¤pair
+               for size1, count1 in sizes.items()¤pair
+               for size2, count2 in sizes.items()¤pair
+               if size1 + size2 >= k)¤pair`, jump: 'Next pair ⏭',
   run(add) {
     const S = { 1: 2, 2: 1 }, K = 3; let t = 0;
     const view = (rows, cls, a, b) => bt([...rows, ...Array(4 - rows.length).fill(['', null])], 2, cls, { wide: 78 }) + row([2, 1], { label: 'How many numbers have this many ones?', max: 64, names: ['1 one', '2 ones'], cls: i => i + 1 === a || i + 1 === b ? 'now' : '' }) + facts({ Pairs: t });

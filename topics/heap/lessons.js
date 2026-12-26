@@ -45,23 +45,27 @@ const LESSONS = [
 {
   id: 'let-it-sink', emoji: '🪨', name: 'Let it sink', group: 'Know your heap',
   signal: 'What a heap really does', lc: [912, 'Sort an Array', 'sort-an-array', 'Medium'],
-  idea: ['Everyone uses heaps, but few people look inside. A heap is a plain array that **pretends to be a tree**. The children of position `i` sit at `2i + 1` and `2i + 2`. There’s only one rule: no child is larger than its parent.',
+  idea: ['Everyone uses heaps, but few people look inside. A heap is a plain array that **pretends to be a tree**. The children of position `parent` sit at `2 * parent + 1` and `2 * parent + 2`. There’s only one rule: no child is larger than its parent.',
     'All the magic is one small move. Is a value too small for its place? **Swap it with its larger child**, again and again, until it fits. It sinks like a stone, at most once per level, so that’s log n steps.',
     'To build a heap, let all the parents sink, from the last one to the first. That’s only **O(n)**, because most nodes are near the bottom and can’t sink far. To sort, swap the top to the end, make the heap one smaller, and let the new top sink.'],
   heap: 'All the numbers. They stay in the same array.', top: 'The largest one.', why: 'After the sinking, every parent beats its children, so the top beats everybody.', cost: 'O(n log n) time and O(1) extra space. Building alone is O(n).',
   problem: 'Sort the array without any built-in function. Here: `[3, 9, 2, 7, 5, 8]`.',
   trap: 'Swap with the **larger** child. If you pick the smaller one, it ends up above its bigger brother, and the rule is broken again.',
   code: `def sortArray(nums):
-    def sink(i, end):
-        while 2 * i + 1 < end:
-            kid = 2 * i + 1
-            if kid + 1 < end and nums[kid + 1] > nums[kid]:
-                kid += 1
-            if nums[i] >= nums[kid]: return¤stay
-            nums[i], nums[kid] = nums[kid], nums[i]¤swap
-            i = kid¤swap
+    def sink(parent, end):
+        while 2 * parent + 1 < end:
+            child = 2 * parent + 1
+            if (child + 1 < end
+                    and nums[child + 1] > nums[child]):
+                child += 1
+            if nums[parent] >= nums[child]:¤stay
+                return¤stay
+            nums[parent], nums[child] = (¤swap
+                nums[child], nums[parent])¤swap
+            parent = child¤swap
     n = len(nums)
-    for i in reversed(range(n // 2)): sink(i, n)¤build
+    for parent in reversed(range(n // 2)):¤build
+        sink(parent, n)¤build
     for end in reversed(range(1, n)):
         nums[0], nums[end] = nums[end], nums[0]¤last
         sink(0, end)¤sink
@@ -108,7 +112,8 @@ def topKFrequent(words, k):
     heap = []¤init
     for text, count in Counter(words).items():
         heappush(heap, Word(count, text))¤push
-        if len(heap) > k: heappop(heap)¤kick
+        if len(heap) > k:¤kick
+            heappop(heap)¤kick
     best = [heappop(heap).text for _ in range(k)]¤done
     return best[::-1]¤done`, jump: 'Next word ⏭',
   run(add) {
@@ -138,15 +143,16 @@ def topKFrequent(words, k):
   trap: 'If a rating goes from 9 to 4 and back to 9, the old ghost looks true again. That’s fine: it says the right thing. But don’t **count** entries, because there are now two of them.',
   code: `class FoodRatings:
     def __init__(self, foods, cuisines, ratings):
-        self.rating, self.kind = {}, {}¤init
+        self.rating, self.cuisine_of = {}, {}¤init
         self.heaps = defaultdict(list)¤init
-        for food, kind, r in zip(foods, cuisines, ratings):
-            self.kind[food] = kind¤init
-            self.changeRating(food, r)¤init
+        rows = zip(foods, cuisines, ratings)¤init
+        for food, cuisine, rating in rows:¤init
+            self.cuisine_of[food] = cuisine¤init
+            self.changeRating(food, rating)¤init
 
     def changeRating(self, food, newRating):
         self.rating[food] = newRating¤change
-        heap = self.heaps[self.kind[food]]¤change
+        heap = self.heaps[self.cuisine_of[food]]¤change
         heappush(heap, (-newRating, food))¤change
 
     def highestRated(self, cuisine):
@@ -184,7 +190,9 @@ def topKFrequent(words, k):
     def __init__(self, name, score):
         self.name, self.score = name, score
     def __lt__(self, other):  # is self worse?
-        return (self.score, other.name) < (other.score, self.name)
+        if self.score != other.score:
+            return self.score < other.score
+        return self.name > other.name
 
 class SORTracker:
     def __init__(self):
@@ -229,7 +237,8 @@ class SORTracker:
     for _ in range(k):
         while locked and locked[-1][0] <= w:¤open
             heappush(ready, -locked.pop()[1])¤open
-        if not ready: break
+        if not ready:
+            break
         w -= heappop(ready)¤pick
     return w¤done`, jump: 'Next step ⏭',
   run(add) {
@@ -260,18 +269,18 @@ class SORTracker:
   trap: 'Push `(end, room)` as a pair. If two rooms are done at the same time, the tuple picks the **lower number** for you.',
   code: `def mostBooked(n, meetings):
     free, busy = list(range(n)), []¤init
-    count = [0] * n¤init
+    times_used = [0] * n¤init
     for start, end in sorted(meetings):
         while busy and busy[0][0] <= start:¤back
             heappush(free, heappop(busy)[1])¤back
         if free:
             room = heappop(free)¤take
         else:
-            now, room = heappop(busy)¤wait
-            end += now - start¤wait
+            free_at, room = heappop(busy)¤wait
+            end += free_at - start¤wait
         heappush(busy, (end, room))
-        count[room] += 1
-    return count.index(max(count))¤done`, jump: 'Next meeting ⏭',
+        times_used[room] += 1
+    return times_used.index(max(times_used))¤done`, jump: 'Next meeting ⏭',
   run(add) {
     const M = [[0, 3], [1, 8], [4, 6], [5, 7], [6, 9]], free = [[0], [1]], busy = [], count = [0, 0], L = [[], []];
     const view = (win) => `<p class="lab">One line per room, from hour 0 to 11</p><div class="hours">${lanes(range(0, 10), L.map((l, r) => l.map(([a, b, c, t]) => [a, b, win === r ? 'hit' : c, t])))}</div>` + facts(win !== undefined ? { 'Most meetings': `room ${win}` } : { 'Room 0': `${count[0]} ×`, 'Room 1': `${count[1]} ×` });
@@ -301,17 +310,18 @@ class SORTracker:
   trap: 'The border can only be in the **middle third**. Both sides need at least `n` numbers to choose from.',
   code: `def minimumDifference(nums):
     n = len(nums) // 3
-    def smallest(a):  # best sum of n, for each border
-        heap = [-x for x in a[:n]]
+    def smallest(values):  # best sum of n, for each border
+        heap = [-num for num in values[:n]]
         heapify(heap)
         sums = [-sum(heap)]
-        for x in a[n:2 * n]:
-            out = -heappushpop(heap, -x)
-            sums.append(sums[-1] + x - out)
+        for num in values[n:2 * n]:
+            dropped = -heappushpop(heap, -num)
+            sums.append(sums[-1] + num - dropped)
         return sums
     left = smallest(nums)¤left
-    right = smallest([-x for x in reversed(nums)])¤right
-    return min(a + b for a, b in zip(left, reversed(right)))¤both`, jump: 'Next step ⏭',
+    right = smallest([-num for num in reversed(nums)])¤right
+    right.reverse()¤both
+    return min(a + b for a, b in zip(left, right))¤both`, jump: 'Next step ⏭',
   run(add) {
     const a = [7, 9, 5, 8, 1, 3], L = {}, R = {}, D = {};
     const view = (o = {}) => row(a, { label: 'The array', cls: i => (o.keep || []).includes(i) ? o.right ? 'b' : 'a' : i === o.out ? 'off' : '' })
@@ -341,13 +351,15 @@ class SORTracker:
   problem: 'You start with 30 liters, and need one per kilometer. Reach kilometer 100 with as few stops as possible. Stations (kilometer, liters): `[10, 20], [20, 50], [60, 30], [70, 10]`.',
   trap: 'Add **all** stations within reach before you pick one. If you pick too early, a better one might be just ahead.',
   code: `def minRefuelStops(target, startFuel, stations):
-    passed, i = [], 0¤init
+    passed, nearest = [], 0¤init
     reach, stops = startFuel, 0¤init
     while reach < target:
-        while i < len(stations) and stations[i][0] <= reach:¤pass
-            heappush(passed, -stations[i][1])¤pass
-            i += 1¤pass
-        if not passed: return -1
+        while (nearest < len(stations)¤pass
+               and stations[nearest][0] <= reach):¤pass
+            heappush(passed, -stations[nearest][1])¤pass
+            nearest += 1¤pass
+        if not passed:
+            return -1
         reach -= heappop(passed)¤fill
         stops += 1¤fill
     return stops¤done`, jump: 'Next step ⏭',
@@ -378,10 +390,11 @@ class SORTracker:
   trap: 'Sort by the **deadline**, not by the length. Only then does everything you’ve already taken stay valid when you drop one.',
   code: `def scheduleCourse(courses):
     taken, time = [], 0¤init
-    for length, last in sorted(courses, key=lambda c: c[1]):
+    courses.sort(key=lambda course: course[1])
+    for length, deadline in courses:
         heappush(taken, -length)¤take
         time += length¤take
-        if time > last:
+        if time > deadline:
             time += heappop(taken)¤drop
     return len(taken)¤done`, jump: 'Next course ⏭',
   run(add) {
@@ -411,14 +424,16 @@ class SORTracker:
   problem: 'Go from roof to roof. Down is free, and up costs a ladder, or one brick per meter. How far do you get? Here: `[4, 2, 5, 3, 9, 11, 16]` with 5 bricks and 1 ladder.',
   trap: 'You return the building where you **stand** when the bricks run out, so that’s `i`, not `i + 1`.',
   code: `def furthestBuilding(heights, bricks, ladders):
-    big = []¤init
+    climbs = []¤init
     for i in range(len(heights) - 1):
         climb = heights[i + 1] - heights[i]
-        if climb <= 0: continue¤down
-        heappush(big, climb)¤ladder
-        if len(big) > ladders:
-            bricks -= heappop(big)¤bricks
-            if bricks < 0: return i¤stuck
+        if climb <= 0:¤down
+            continue¤down
+        heappush(climbs, climb)¤ladder
+        if len(climbs) > ladders:
+            bricks -= heappop(climbs)¤bricks
+            if bricks < 0:¤stuck
+                return i¤stuck
     return len(heights) - 1`, jump: 'Next climb ⏭',
   run(add) {
     const H = [4, 2, 5, 3, 9, 11, 16], h = [], how = {}; let b = 5;
@@ -449,13 +464,14 @@ class SORTracker:
   code: `def maxScore(nums1, nums2, k):
     best = total = 0¤init
     heap = []¤init
-    for low, x in sorted(zip(nums2, nums1), reverse=True):
-        heappush(heap, x)¤add
-        total += x¤add
+    pairs = sorted(zip(nums2, nums1), reverse=True)
+    for weakest, num in pairs:
+        heappush(heap, num)¤add
+        total += num¤add
         if len(heap) > k:
             total -= heappop(heap)¤kick
         if len(heap) == k:
-            best = max(best, total * low)¤score
+            best = max(best, total * weakest)¤score
     return best¤done`, jump: 'Next pair ⏭',
   run(add) {
     const P = [[4, 2], [3, 3], [2, 1], [1, 3]], h = []; let tot = 0, best = 0, out = -1, win = [];
@@ -484,15 +500,19 @@ class SORTracker:
   problem: 'Each class has some students who’ll pass, out of a total. Put `e` extra students, who all pass, into classes to get the best average pass rate. Here (pass, total): `[1, 2], [3, 5], [2, 6]` with `e = 3`.',
   trap: 'Sorting by the **pass rate** is wrong. The class with the lowest rate isn’t always the one that gains the most.',
   code: `def maxAverageRatio(classes, extraStudents):
-    def entry(p, t):
-        gain = (p + 1) / (t + 1) - p / t¤gain
-        return -gain, p, t¤gain
-    heap = [entry(p, t) for p, t in classes]¤gain
+    def entry(passed, students):
+        before = passed / students¤gain
+        after = (passed + 1) / (students + 1)¤gain
+        gain = after - before¤gain
+        return -gain, passed, students¤gain
+    heap = [entry(*group) for group in classes]¤gain
     heapify(heap)¤gain
     for _ in range(extraStudents):
-        _, p, t = heap[0]¤give
-        heapreplace(heap, entry(p + 1, t + 1))¤give
-    return sum(p / t for _, p, t in heap) / len(heap)¤done`, jump: 'Next student ⏭',
+        _, passed, students = heap[0]¤give
+        heapreplace(heap, entry(passed + 1, students + 1))¤give
+    ratios = [passed / students¤done
+              for _, passed, students in heap]¤done
+    return sum(ratios) / len(ratios)¤done`, jump: 'Next student ⏭',
   run(add) {
     const C = [[1, 2], [3, 5], [2, 6]], g = ([p, t]) => (p + 1) / (t + 1) - p / t, pc = x => (100 * x).toFixed(1); let got = [0, 0, 0];
     const h = () => C.map((c, i) => [-g(c), i]).sort(cmp);
@@ -518,16 +538,18 @@ class SORTracker:
   trap: 'Sorting by the last day alone isn’t enough. An event that ends early might **not have started** yet, so the heap may only hold open ones.',
   code: `def maxEvents(events):
     events.sort(reverse=True)¤init
-    ends, day, seen = [], 0, 0¤init
+    ends, day, attended = [], 0, 0¤init
     while events or ends:
-        if not ends: day = max(day, events[-1][0])
+        if not ends:
+            day = max(day, events[-1][0])
         while events and events[-1][0] <= day:¤open
             heappush(ends, events.pop()[1])¤open
         heappop(ends)¤go
-        seen, day = seen + 1, day + 1¤go
+        attended += 1¤go
+        day += 1¤go
         while ends and ends[0] < day:¤late
             heappop(ends)¤late
-    return seen¤done`, jump: 'Next day ⏭',
+    return attended¤done`, jump: 'Next day ⏭',
   run(add) {
     const E = [[1, 4], [1, 1], [2, 2], [2, 2], [2, 3]], N = 'ABCDE', st = {}, h = []; let day = 0, seen = 0;
     const view = win => lanes(range(1, 4).map(d => d === day && !win ? `<b>day ${d}</b>` : `day ${d}`), E.map(([a, b], i) => [[a - 1, b - 1, st[i] > 0 ? 'hit' : st[i] === 'late' ? 'soft2 gone' : st[i] === 'open' ? 'a' : 'soft2', st[i] > 0 ? `${N[i]} ✓ day ${st[i]}` : N[i]]]), 110) + facts({ Visited: seen });
@@ -556,16 +578,16 @@ class SORTracker:
   problem: 'Take one number from each list. Return the `k` pairs with the smallest sums. Here: `nums1 = [1, 4, 6]`, `nums2 = [2, 3, 8]` and `k = 5`.',
   trap: 'If you push the right **and** the lower neighbor, pairs get in twice. Either use a `seen` set, or start with the whole first column, as we do.',
   code: `def kSmallestPairs(nums1, nums2, k):
-    heap = [(x + nums2[0], i, 0)¤init
-            for i, x in enumerate(nums1[:k])]¤init
-    out = []¤init
-    while heap and len(out) < k:
+    heap = [(num + nums2[0], i, 0)¤init
+            for i, num in enumerate(nums1[:k])]¤init
+    pairs = []¤init
+    while heap and len(pairs) < k:
         _, i, j = heappop(heap)¤take
-        out.append([nums1[i], nums2[j]])¤take
+        pairs.append([nums1[i], nums2[j]])¤take
         if j + 1 < len(nums2):
             total = nums1[i] + nums2[j + 1]¤next
             heappush(heap, (total, i, j + 1))¤next
-    return out¤done`, jump: 'Next pair ⏭',
+    return pairs¤done`, jump: 'Next pair ⏭',
   run(add) {
     const A = [1, 4, 6], B = [2, 3, 8], h = [], out = [];
     const view = (n, win) => `<p class="lab">All the sums. Only the blue ones are in the heap</p>` + grid([['+', ...B], ...A.map(a => [a, ...B.map(b => a + b)])], (i, j) => { if (!i || !j) return 'head'; const k = `${i - 1}${j - 1}`; return k === n ? 'now' : out.some(o => `${o[1]}${o[2]}` === k) ? 'hit' : h.some(o => `${o[1]}${o[2]}` === k) ? 'a' : 'ghost'; }, 64);
@@ -594,21 +616,22 @@ class SORTracker:
   code: `def smallestRange(nums):
     heap = [(row[0], i, 0) for i, row in enumerate(nums)]¤init
     heapify(heap)¤init
-    high = max(row[0] for row in nums)¤init
+    largest = max(row[0] for row in nums)¤init
     best = [-inf, inf]¤init
     while True:
-        low, i, j = heappop(heap)¤look
-        if high - low < best[1] - best[0]:¤look
-            best = [low, high]¤look
-        if j + 1 == len(nums[i]): return best¤done
-        x = nums[i][j + 1]¤move
-        high = max(high, x)¤move
-        heappush(heap, (x, i, j + 1))¤move`, jump: 'Next range ⏭',
+        smallest, i, j = heappop(heap)¤look
+        if largest - smallest < best[1] - best[0]:¤look
+            best = [smallest, largest]¤look
+        if j + 1 == len(nums[i]):¤done
+            return best¤done
+        num = nums[i][j + 1]¤move
+        largest = max(largest, num)¤move
+        heappush(heap, (num, i, j + 1))¤move`, jump: 'Next range ⏭',
   run(add) {
     const A = [[4, 10, 15], [1, 9, 12], [5, 13, 18]], at = [0, 0, 0]; let best = null;
     const fingers = () => at.map((j, i) => [A[i][j], i, j]).sort(cmp), high = () => Math.max(...at.map((j, i) => A[i][j]));
     const view = (low, win) => grid(A, (i, j) => win ? A[i][j] >= best[0] && A[i][j] <= best[1] ? 'hit' : '' : j < at[i] ? 'dim' : j > at[i] ? '' : i === low ? 'now' : A[i][j] === high() ? 'b' : 'a', 84) + facts({ 'Best range': best ? best.join(' to ') : '–' });
-    const m = () => pile('Where the fingers are', fingers(), x => [x[0], `list ${x[1] + 1}`]) + chips([['high', high()]]);
+    const m = () => pile('Where the fingers are', fingers(), x => [x[0], `list ${x[1] + 1}`]) + chips([['largest', high()]]);
     add('init', 'One finger on the first number of each list. The largest is the 5.', view(), m());
     for (;;) {
       const [low, i] = fingers()[0], hi = high(), w = hi - low, more = !best || w < best[1] - best[0], old = best && best[1] - best[0]; if (more) best = [low, hi];
@@ -633,16 +656,16 @@ class SORTracker:
   problem: 'Return the k-th largest sum of all subsequences. The empty one counts as 0. Here: `nums = [3, −1, 5]` with `k = 5`.',
   trap: 'The best sum itself is number 1, with a loss of 0. So you only pop **k − 1** times.',
   code: `def kSum(nums, k):
-    best = sum(x for x in nums if x > 0)¤best
-    loss = sorted(abs(x) for x in nums)¤loss
-    heap, lost = [(loss[0], 0)], 0¤init
+    best = sum(num for num in nums if num > 0)¤best
+    losses = sorted(abs(num) for num in nums)¤loss
+    heap, loss = [(losses[0], 0)], 0¤init
     for _ in range(k - 1):
-        lost, i = heappop(heap)¤pop
-        if i + 1 < len(loss):
-            more = lost + loss[i + 1]¤both
+        loss, i = heappop(heap)¤pop
+        if i + 1 < len(losses):
+            more = loss + losses[i + 1]¤both
             heappush(heap, (more, i + 1))¤both
-            heappush(heap, (more - loss[i], i + 1))¤both
-    return best - lost¤done`, jump: 'Next step ⏭',
+            heappush(heap, (more - losses[i], i + 1))¤both
+    return best - loss¤done`, jump: 'Next step ⏭',
   run(add) {
     const L = [1, 3, 5], h = [], got = [[0, []]]; const name = s => s.length ? s.join(' + ') : 'none';
     const view = (s, win) => row(L, { label: 'The losses, sorted', cls: i => s && s.includes(L[i]) ? win ? 'hit' : 'now' : '' }) + row(range(0, 4).map(i => got[i] ? 8 - got[i][0] : ''), { label: 'The sums, largest first', cls: i => !got[i] ? 'ghost' : win && i === 4 ? 'hit' : i === got.length - 1 && !win ? 'now' : 'a', names: range(0, 4).map(i => got[i] ? `8 − ${got[i][0]}` : '') });
@@ -670,20 +693,26 @@ class SORTracker:
     'So that cell is settled: fill it up to the wall, and it becomes part of the wall itself. The wall moves inward, always from its lowest point. That’s Dijkstra’s idea, with “highest step” instead of “total length”.'],
   heap: 'The current wall: height and position of each cell.', top: 'The lowest point of the wall.', why: 'All other ways out are at least as high as the lowest point.', cost: 'O(m · n · log(m · n)) time for an `m` × `n` grid.',
   problem: 'Each cell has a height. How much water stays after the rain? Here: `[1, 4, 3, 1, 3, 2]`, `[3, 2, 1, 3, 2, 4]` and `[2, 3, 3, 2, 3, 1]`.',
-  trap: 'The new wall is `max(h, height)`, not the height of the cell. Water stands there now, and it’s **as good as a wall**.',
-  code: `def trapRainWater(H):
-    R, C, water = len(H), len(H[0]), 0
-    heap = [(H[r][c], r, c) for r in range(R) for c in range(C)¤wall
-            if r in (0, R - 1) or c in (0, C - 1)]¤wall
+  trap: 'The new wall is `max(level, height)`, not the height of the cell. Water stands there now, and it’s **as good as a wall**.',
+  code: `def trapRainWater(heights):
+    rows, cols, water = len(heights), len(heights[0]), 0
+    heap = [(heights[row][col], row, col)¤wall
+            for row in range(rows) for col in range(cols)¤wall
+            if row in (0, rows - 1) or col in (0, cols - 1)]¤wall
     heapify(heap)¤wall
-    seen = {(r, c) for _, r, c in heap}¤wall
+    seen = {(row, col) for _, row, col in heap}¤wall
     while heap:
-        h, r, c = heappop(heap)¤low
-        for y, x in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
-            if 0 <= y < R and 0 <= x < C and (y, x) not in seen:
-                seen.add((y, x))
-                water += max(0, h - H[y][x])¤fill
-                heappush(heap, (max(h, H[y][x]), y, x))¤fill
+        level, row, col = heappop(heap)¤low
+        neighbors = ((row + 1, col), (row - 1, col),
+                     (row, col + 1), (row, col - 1))
+        for near_row, near_col in neighbors:
+            if (0 <= near_row < rows and 0 <= near_col < cols
+                    and (near_row, near_col) not in seen):
+                seen.add((near_row, near_col))
+                ground = heights[near_row][near_col]¤fill
+                water += max(0, level - ground)¤fill
+                wall = max(level, ground)¤fill
+                heappush(heap, (wall, near_row, near_col))¤fill
     return water¤done`, jump: 'Next cell ⏭',
   run(add) {
     const G = [[1, 4, 3, 1, 3, 2], [3, 2, 1, 3, 2, 4], [2, 3, 3, 2, 3, 1]], h = [], seen = {}, W = {}, gone = new Set(); let water = 0;
@@ -715,15 +744,19 @@ class SORTracker:
   problem: 'Put the letters in an order where no two neighbors are equal, or return an empty string. Here: `"aaabbc"`.',
   trap: 'The letter comes back **after** the next one is taken, not before. Otherwise it could be taken twice in a row.',
   code: `def reorganizeString(s):
-    heap = [(-n, c) for c, n in Counter(s).items()]¤init
+    heap = [(-count, letter)¤init
+            for letter, count in Counter(s).items()]¤init
     heapify(heap)¤init
-    out, bench = "", None¤init
+    result, bench = "", None¤init
     while heap:
-        n, c = heappop(heap)¤take
-        out += c¤take
-        if bench: heappush(heap, bench)¤swap
-        bench = (n + 1, c) if n < -1 else None¤swap
-    return out if len(out) == len(s) else ""¤done`, jump: 'Next letter ⏭',
+        count, letter = heappop(heap)¤take
+        result += letter¤take
+        if bench:¤swap
+            heappush(heap, bench)¤swap
+        bench = None¤swap
+        if count < -1:¤swap
+            bench = (count + 1, letter)¤swap
+    return result if len(result) == len(s) else ""¤done`, jump: 'Next letter ⏭',
   run(add) {
     const h = [[-3, 'a'], [-2, 'b'], [-1, 'c']]; let out = '', bench = null;
     const view = (win) => row(range(0, 5).map(i => out[i] || ''), { label: 'The new string', cls: i => win ? 'hit' : i === out.length - 1 ? 'now' : i < out.length ? 'a' : 'ghost' }) + facts(win ? { Result: out } : { 'On the bench': bench ? `${bench[1]} (${-bench[0]} left)` : 'nobody' });
@@ -754,9 +787,9 @@ class SORTracker:
     heapify(sticks)¤init
     total = 0¤init
     while len(sticks) > 1:
-        new = heappop(sticks) + heappop(sticks)¤take
-        total += new¤glue
-        heappush(sticks, new)¤glue
+        glued = heappop(sticks) + heappop(sticks)¤take
+        total += glued¤glue
+        heappush(sticks, glued)¤glue
     return total¤done`, jump: 'Next piece ⏭',
   run(add) {
     // First find out who gets glued to whom, then draw the finished tree step by step.
@@ -786,22 +819,23 @@ class SORTracker:
     'With one direction, it’s easy. To bring them closer together, only the **largest** one can help by shrinking. Halve it, again and again. As soon as the largest is odd, it can’t shrink any more, and you’re done.'],
   heap: 'All numbers, at the highest value they still can have.', top: 'The largest one.', why: 'The largest must shrink, or the gap can’t get smaller.', cost: 'O(n · log m · log n) time, where `m` is the largest number.',
   problem: 'Halve even numbers and double odd ones, as often as you like. How small can the difference between the largest and the smallest get? Here: `[4, 1, 5, 20, 3]`.',
-  trap: 'Halving can create a **new smallest** number. Update `low` with every move, and check the gap each time.',
+  trap: 'Halving can create a **new smallest** number. Update `lowest` with every move, and check the gap each time.',
   code: `def minimumDeviation(nums):
-    heap = [-(x * 2 if x % 2 else x) for x in nums]¤up
+    heap = [-(num * 2 if num % 2 else num) for num in nums]¤up
     heapify(heap)¤up
-    low, best = -max(heap), inf¤up
+    lowest, best = -max(heap), inf¤up
     while True:
-        high = -heap[0]
-        best = min(best, high - low)¤gap
-        if high % 2: return best¤done
-        low = min(low, high // 2)¤half
-        heapreplace(heap, -(high // 2))¤half`, jump: 'Next step ⏭',
+        highest = -heap[0]
+        best = min(best, highest - lowest)¤gap
+        if highest % 2:¤done
+            return best¤done
+        lowest = min(lowest, highest // 2)¤half
+        heapreplace(heap, -(highest // 2))¤half`, jump: 'Next step ⏭',
   run(add) {
     const a = [4, 1, 5, 20, 3]; let best = Infinity;
     const top = () => a.indexOf(Math.max(...a)), low = () => Math.min(...a);
     const view = (o = {}) => row(a, { label: 'The numbers', cls: i => o.hot?.includes(i) ? 'now' : o.ends && i === top() ? 'b' : o.ends && a[i] === low() ? 'a' : '' }) + facts({ Best: best === Infinity ? '–' : best });
-    const m = () => pile('Largest on top', a.map(x => [-x]).sort(cmp), x => [-x[0]]) + chips([['low', low()]]);
+    const m = () => pile('Largest on top', a.map(x => [-x]).sort(cmp), x => [-x[0]]) + chips([['lowest', low()]]);
     add('up', 'Three numbers are odd: 1, 5 and 3. They can only go up, and only once.', view({ hot: [1, 2, 4] }), m());
     a.forEach((x, i) => { if (x % 2) a[i] *= 2; }); add('up', 'So **double them now**. From here on, every number can only go down.', view({ hot: [1, 2, 4] }), m(), { g: 1 });
     for (;;) {
@@ -826,17 +860,20 @@ class SORTracker:
   trap: 'If the rest is **1**, you can always get there, like `[1, 1000]`. But `1000 % 1` is 0, so this case needs its own line.',
   code: `def isPossible(target):
     total = sum(target)¤init
-    heap = [-x for x in target]¤init
+    heap = [-num for num in target]¤init
     heapify(heap)¤init
     while -heap[0] > 1:
-        big = -heap[0]¤big
-        rest = total - big¤big
-        if rest == 1: return True
-        if rest == 0 or big <= rest: return False
-        old = big % rest¤back
-        if old == 0: return False
-        heapreplace(heap, -old)¤back
-        total = rest + old¤back
+        largest = -heap[0]¤big
+        rest = total - largest¤big
+        if rest == 1:
+            return True
+        if rest == 0 or largest <= rest:
+            return False
+        previous = largest % rest¤back
+        if previous == 0:
+            return False
+        heapreplace(heap, -previous)¤back
+        total = rest + previous¤back
     return True¤done`, jump: 'Next step ⏭',
   run(add) {
     const a = [17, 3, 5]; let total = 25;
@@ -863,19 +900,23 @@ class SORTracker:
     'When a building ends, you’d have to remove it from somewhere in the middle. But you know that trick: **ignore the ghosts**. Leave it in there, and pop it only when it’s on top and already over. If the tallest height has changed, write down a point.'],
   heap: 'Height and right end of every building we’ve met.', top: 'The tallest one. If it’s already over, pop it.', why: 'A finished building only bothers you if it’s on top.', cost: 'O(n log n) time and O(n) space.',
   problem: 'Each building has a left end, a right end and a height. Return the points where the outline changes. Here: `[1, 6, 3]`, `[2, 4, 5]` and `[5, 8, 4]`.',
-  trap: 'A building ends **at** its right end, so `right <= x` is already over. With `<`, you’d write the point too late.',
+  trap: 'A building ends **at** its right end, so `right <= spot` is already over. With `<`, you’d write the point too late.',
   code: `def getSkyline(buildings):
-    stops = sorted({x for a, b, _ in buildings for x in (a, b)})¤init
-    out, live, i = [], [], 0¤init
-    for x in stops:
-        while i < len(buildings) and buildings[i][0] <= x:¤start
-            _, right, height = buildings[i]¤start
-            heappush(live, (-height, right))¤start
-            i += 1¤start
-        while live and live[0][1] <= x: heappop(live)¤over
-        top = -live[0][0] if live else 0¤top
-        if not out or out[-1][1] != top: out.append([x, top])¤top
-    return out¤done`, jump: 'Next stop ⏭',
+    stops = sorted({spot for left, right, _ in buildings¤init
+                    for spot in (left, right)})¤init
+    result, standing, started = [], [], 0¤init
+    for spot in stops:
+        while (started < len(buildings)¤start
+               and buildings[started][0] <= spot):¤start
+            _, right, height = buildings[started]¤start
+            heappush(standing, (-height, right))¤start
+            started += 1¤start
+        while standing and standing[0][1] <= spot:¤over
+            heappop(standing)¤over
+        top = -standing[0][0] if standing else 0¤top
+        if not result or result[-1][1] != top:¤top
+            result.append([spot, top])¤top
+    return result¤done`, jump: 'Next stop ⏭',
   run(add) {
     const B = [[1, 6, 3], [2, 4, 5], [5, 8, 4]], h = [], out = []; let i = 0; const C = ['a', 'b', 'hit'];
     const view = (x, win) => `<p class="lab">The city, seen from the front</p>` + `<div class="city" style="grid-template-columns:repeat(7,minmax(0,44px))">${range(1, 5).reverse().map(y => range(1, 7).map(c => { const k = B.map((b, j) => j).filter(j => c >= B[j][0] && c < B[j][1] && B[j][2] >= y && B[j][0] <= x), top = Math.max(0, ...B.filter((b, j) => c >= b[0] && c < b[1] && b[0] <= x).map(b => b[2])); return `<i class="${k.length ? C[k.at(-1)] : ''} ${top === y && c < x ? 'roof' : ''}"></i>`; }).join('')).join('')}${range(1, 7).map(c => `<small class="${c === x ? 'on' : ''}">${c}</small>`).join('')}</div>` + facts({ Points: out.map(p => `(${p.join(', ')})`).join(' ') || '–' });

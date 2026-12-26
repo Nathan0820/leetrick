@@ -3,23 +3,23 @@ def combinationSum(candidates, target):
     found = []
     lists = [[]]
     for one in lists:
-        for x in candidates:
-            new = one + [x]
-            total = sum(new)
+        for num in candidates:
+            longer = one + [num]
+            total = sum(longer)
             if total < target:¤add!
-                lists.append(new)
+                lists.append(longer)
             elif total == target:
-                new.sort()
-                if new not in found:¤hit
-                    found.append(new)
+                longer.sort()
+                if longer not in found:¤hit
+                    found.append(longer)
     return found
 ---
-@ chips('The list', new, now=len(new) - 1) && chips('Found', [' + '.join(map(str, f)) for f in found]) && facts({'Sum': total, 'Target': target, 'Lists tried': N.add})
-add ?total < target? Still too small | {added(new)}. Keep this list, and try to add more later.
-add ?total > target? Too large | {added(new)}. That’s more than {target}, so throw it away.
-add Exactly {target} | {added(new)}. That’s it!
-!hit ?new not in found? A new combination | Nobody has found {L(new)} yet. Write it down.
-!hit The same one again | {L(new)}? You’ve already found these numbers, only in another order.
+@ chips('The list', longer, now=len(longer) - 1) && chips('Found', [' + '.join(map(str, f)) for f in found]) && facts({'Sum': total, 'Target': target, 'Lists tried': N.add})
+add ?total < target? Still too small | {added(longer)}. Keep this list, and try to add more later.
+add ?total > target? Too large | {added(longer)}. That’s more than {target}, so throw it away.
+add Exactly {target} | {added(longer)}. That’s it!
+!hit ?longer not in found? A new combination | Nobody has found {L(longer)} yet. Write it down.
+!hit The same one again | {L(longer)}? You’ve already found these numbers, only in another order.
 end All the lists are tried | {N.add} lists, and only {len(found)} combinations. You found the same numbers again and again, in another order. @@ chips('Found', [' + '.join(map(str, f)) for f in found], hit=range(len(found))) && facts({'Lists tried': N.add})
 ## 40
 from itertools import product
@@ -27,7 +27,8 @@ from itertools import product
 def combinationSum2(candidates, target):
     found = []
     for take in product((True, False), repeat=len(candidates)):
-        part = sorted(x for x, yes in zip(candidates, take) if yes)
+        part = sorted(num for num, yes in zip(candidates, take)
+                      if yes)
         if sum(part) == target and part not in found:¤look!
             found.append(part)
     return found
@@ -44,7 +45,7 @@ from itertools import product
 def subsetsWithDup(nums):
     every = []
     for take in product((True, False), repeat=len(nums)):
-        part = sorted(x for x, yes in zip(nums, take) if yes)
+        part = sorted(num for num, yes in zip(nums, take) if yes)
         every.append(part)¤make!
     found = []
     for part in every:
@@ -59,27 +60,28 @@ look Keep it | {T(part)} is new. @@ chips('All the subsets', [T(p) for p in ever
 end Without the doubles | You wrote down {len(every)} subsets, and kept {len(found)}. With many equal numbers, almost all the work is for nothing. @@ chips('Without doubles', [T(p) for p in found], hit=range(len(found)))
 ## 79
 def exist(board, word):
-    letter = {(r, c): x for r, row in enumerate(board)
-              for c, x in enumerate(row)}
+    letter = {(row, col): value for row, line in enumerate(board)
+              for col, value in enumerate(line)}
     paths = [[cell] for cell in letter]
     for k in range(len(word) - 1):
         longer = []
         for path in paths:
-            r, c = path[-1]
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
-            for x in near:
-                if x in letter and x not in path:
-                    longer.append(path + [x])
+            row, col = path[-1]
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))
+            for cell in near:
+                if cell in letter and cell not in path:
+                    longer.append(path + [cell])
         paths = longer¤grow
     for path in paths:
-        if ''.join(letter[x] for x in path) == word:¤look!
+        if ''.join(letter[cell] for cell in path) == word:¤look!
             return True
     return False
 ---
 @ grid(board, a=path) && facts({'Word': word, 'Paths checked': N.look, 'of': len(paths)})
 grow All the paths with {k + 2} letters | There are **{len(longer)}** of them. You write them all down, even if the first letter is already wrong. @@ grid(board, a=longer[0]) && facts({'Word': word, 'Paths': len(longer)})
-!look ?''.join(letter[x] for x in path) == word? That’s the word! | This path reads “{word}”. @@ grid(board, hit=path) && facts({'Word': word, 'Paths checked': N.look, 'of': len(paths)})
-look Check a path | This path reads “{''.join(letter[x] for x in path)}”. {'Its first letter is already wrong.' if letter[path[0]] != word[0] else 'That’s not the word.'}
+!look ?''.join(letter[cell] for cell in path) == word? That’s the word! | This path reads “{word}”. @@ grid(board, hit=path) && facts({'Word': word, 'Paths checked': N.look, 'of': len(paths)})
+look Check a path | This path reads “{''.join(letter[cell] for cell in path)}”. {'Its first letter is already wrong.' if letter[path[0]] != word[0] else 'That’s not the word.'}
 end+ Found it | {len(paths)} paths in such a small grid, and most of them began with the wrong letter. @@ grid(board, hit=path) && facts({'Word': word, 'Paths checked': N.look, 'of': len(paths)})
 ## 131
 from itertools import product
@@ -88,52 +90,54 @@ def partition(s):
     found = []
     for cuts in product((False, True), repeat=len(s) - 1):
         parts = [s[0]]
-        for c, cut in zip(s[1:], cuts):
+        for letter, cut in zip(s[1:], cuts):
             if cut:
-                parts.append(c)
+                parts.append(letter)
             else:
-                parts[-1] += c
-        if all(p == p[::-1] for p in parts):¤look!
+                parts[-1] += letter
+        if all(part == part[::-1] for part in parts):¤look!
             found.append(parts)
     return found
 ---
-@ chips('The pieces', parts, bad=[i for i, p in enumerate(parts) if p != p[::-1]]) && chips('Found', [' + '.join(f) for f in found]) && facts({'Ways to cut': N.look})
-!look ?all(p == p[::-1] for p in parts)? All of them are palindromes | {L(parts)}: each piece reads the same from both sides. @@ chips('The pieces', parts, hit=range(len(parts))) && chips('Found', [' + '.join(f) for f in [*found, parts]]) && facts({'Ways to cut': N.look})
-look That doesn’t work | “{next(p for p in parts if p != p[::-1])}” isn’t a palindrome. But you only notice that at the end, when everything is cut.
+@ chips('The pieces', parts, bad=[i for i, part in enumerate(parts) if part != part[::-1]]) && chips('Found', [' + '.join(f) for f in found]) && facts({'Ways to cut': N.look})
+!look ?all(part == part[::-1] for part in parts)? All of them are palindromes | {L(parts)}: each piece reads the same from both sides. @@ chips('The pieces', parts, hit=range(len(parts))) && chips('Found', [' + '.join(f) for f in [*found, parts]]) && facts({'Ways to cut': N.look})
+look That doesn’t work | “{next(part for part in parts if part != part[::-1])}” isn’t a palindrome. But you only notice that at the end, when everything is cut.
 end All the ways are tried | {N.look} ways to cut {len(s)} letters. Each new letter doubles them. @@ chips('Found', [' + '.join(f) for f in found], hit=range(len(found))) && facts({'Ways to cut': N.look})
 ## 17 some
 def letterCombinations(digits):
     keys = {'2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',
             '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'}
-    out = []
-    for a in keys[digits[0]]:
-        for b in keys[digits[1]]:
-            out.append(a + b)¤add!
-    return out
+    result = []
+    for first in keys[digits[0]]:
+        for second in keys[digits[1]]:
+            result.append(first + second)¤add!
+    return result
 ---
-@ row(keys[digits[0]], now=keys[digits[0]].index(a), label=f'The key {digits[0]}: the outer loop') && row(keys[digits[1]], a=keys[digits[1]].index(b), label=f'The key {digits[1]}: the inner loop') && chips('Written down', [*out, a + b], now=len(out))
-add One letter from each key | “{a}” from the first loop, and “{b}” from the second one: **{a}{b}**.
-end That works for 2 digits | But for 3 digits, you’d need a third loop, and for 4 digits a fourth one. You can’t write a new program for every phone number! @@ chips('Written down', out, hit=range(len(out)))
+@ row(keys[digits[0]], now=keys[digits[0]].index(first), label=f'The key {digits[0]}: the outer loop') && row(keys[digits[1]], a=keys[digits[1]].index(second), label=f'The key {digits[1]}: the inner loop') && chips('Written down', [*result, first + second], now=len(result))
+add One letter from each key | “{first}” from the first loop, and “{second}” from the second one: **{first}{second}**.
+end That works for 2 digits | But for 3 digits, you’d need a third loop, and for 4 digits a fourth one. You can’t write a new program for every phone number! @@ chips('Written down', result, hit=range(len(result)))
 ## 51
 from itertools import combinations
 
 def solveNQueens(n):
-    cells = [(r, c) for r in range(n) for c in range(n)]
+    cells = [(row, col) for row in range(n) for col in range(n)]
     found = []
     for queens in combinations(cells, n):
-        fights = [(a, b) for a, b in combinations(queens, 2)
-                  if a[0] == b[0] or a[1] == b[1]
-                  or abs(a[0] - b[0]) == abs(a[1] - b[1])]
+        fights = [(one, other)
+                  for one, other in combinations(queens, 2)
+                  if one[0] == other[0] or one[1] == other[1]
+                  or abs(one[0] - other[0])
+                  == abs(one[1] - other[1])]
         if not fights:¤look!
-            board = [['.'] * n for row in range(n)]¤hit
-            for r, c in queens:
-                board[r][c] = 'Q'
-            found.append([''.join(row) for row in board])
+            board = [['.'] * n for line in range(n)]¤hit
+            for row, col in queens:
+                board[row][col] = 'Q'
+            found.append([''.join(line) for line in board])
     return found
 ---
-@ grid([['Q' if (r, c) in queens else '' for c in range(n)] for r in range(n)], bad=[q for pair in fights for q in pair], now=queens) && facts({'Boards': N.look, 'Found': len(found)})
+@ grid([['Q' if (row, col) in queens else '' for col in range(n)] for row in range(n)], bad=[q for pair in fights for q in pair], now=queens) && facts({'Boards': N.look, 'Found': len(found)})
 look ?not fights? -
 look ?queens[0][0] == queens[1][0]? Two in the same row | The first two queens are already in the same row. But you place all {n} of them, and check at the end.
 look They can see each other | The red queens are in the same row, in the same column, or on the same diagonal.
-!hit Nobody sees anybody | Every queen has its own row, its own column and its own diagonals. Write it down. @@ grid([['Q' if (r, c) in queens else '' for c in range(n)] for r in range(n)], hit=queens) && facts({'Boards': N.look, 'Found': len(found) + 1})
-end All the boards are tried | **{N.look:,} boards**, and only {len(found)} are right. Most of them were wrong after two queens. @@ grid([[c.strip('.') for c in row] for row in found[0]], hit=[(r, c) for r in range(n) for c in range(n) if found[0][r][c] == 'Q'], label='One of the solutions') && facts({'Boards': N.look, 'Found': len(found)})
+!hit Nobody sees anybody | Every queen has its own row, its own column and its own diagonals. Write it down. @@ grid([['Q' if (row, col) in queens else '' for col in range(n)] for row in range(n)], hit=queens) && facts({'Boards': N.look, 'Found': len(found) + 1})
+end All the boards are tried | **{N.look:,} boards**, and only {len(found)} are right. Most of them were wrong after two queens. @@ grid([[col.strip('.') for col in line] for line in found[0]], hit=[(row, col) for row in range(n) for col in range(n) if found[0][row][col] == 'Q'], label='One of the solutions') && facts({'Boards': N.look, 'Found': len(found)})

@@ -32,21 +32,21 @@ bit A 0 | There’s nothing to count, but you still have to stop here.
 end {ones} ones | You read {N.bit} bits. At most, it’s 31, so that’s fast enough. But every 0 was a stop for nothing. @@ row(f'{n:b}', hit=[k for k, b in enumerate(f'{n:b}') if b == '1'], label=f'{n} as bits') && facts({'Ones': ones, 'Bits read': N.bit})
 ## 338
 def countBits(n):
-    out = []
-    for x in range(n + 1):
-        ones, rest = 0, x
+    result = []
+    for num in range(n + 1):
+        ones, rest = 0, num
         while rest:
             ones += rest % 2¤bit!
             rest //= 2
-        out.append(ones)¤done
-    return out
+        result.append(ones)¤done
+    return result
 ---
 case: 6
-@ row(f'{x:b}', now=rest.bit_length() - 1, dim=range(rest.bit_length(), x.bit_length()), label=f'{x} as bits') && row([*out, *[''] * (n + 1 - len(out))], names=True, label='The answers') && facts({'Bits read': N.bit})
-bit ?rest % 2? Count the 1 | One more for the {x}. Go one bit to the left.
+@ row(f'{num:b}', now=rest.bit_length() - 1, dim=range(rest.bit_length(), num.bit_length()), label=f'{num} as bits') && row([*result, *[''] * (n + 1 - len(result))], names=True, label='The answers') && facts({'Bits read': N.bit})
+bit ?rest % 2? Count the 1 | One more for the {num}. Go one bit to the left.
 bit Skip the 0 | Nothing to count here. Go one bit to the left.
-!done The {x} has {P(ones, 'one')} | Write it down. The next number begins **from zero** again. @@ row(f'{x:b}', hit=[k for k, b in enumerate(f'{x:b}') if b == '1'], label=f'{x} as bits') && row([*out, ones, *[''] * (n - len(out))], now=x, names=True, label='The answers') && facts({'Bits read': N.bit})
-end Every number is counted | You read {N.bit} bits. But the 6 is 110, and without its last bit, it’s 11, so 3. You had already counted that one! @@ row(out, hit=range(n + 1), names=True, label='The answers') && facts({'Bits read': N.bit})
+!done The {num} has {P(ones, 'one')} | Write it down. The next number begins **from zero** again. @@ row(f'{num:b}', hit=[k for k, b in enumerate(f'{num:b}') if b == '1'], label=f'{num} as bits') && row([*result, ones, *[''] * (n - len(result))], now=num, names=True, label='The answers') && facts({'Bits read': N.bit})
+end Every number is counted | You read {N.bit} bits. But the 6 is 110, and without its last bit, it’s 11, so 3. You had already counted that one! @@ row(result, hit=range(n + 1), names=True, label='The answers') && facts({'Bits read': N.bit})
 ## 190
 def reverseBits(n):
     text = bin(n)[2:]¤make
@@ -62,18 +62,18 @@ back Turn it back | Read the text as a number again: **{int(text, 2):,}**.
 end That’s right | It’s fast, too. But you took a detour over a text, and the problem wants to see you move the bits yourself. @@ chips('The bits', [text[i:i + 8] for i in range(0, 32, 8)], hit=range(4)) && facts({'The result': f'{r:,}'})
 ## 268
 def missingNumber(nums):
-    for x in range(len(nums) + 1):
+    for num in range(len(nums) + 1):
         for i in range(len(nums)):
-            if nums[i] == x:¤look!
+            if nums[i] == num:¤look!
                 break
         else:
-            return x¤gone
+            return num¤gone
 ---
-@ row(nums, now=i) && facts({'Looking for': x, 'Looks': N.look})
-!look ?nums[i] == x? The {x} is there | So it isn’t missing. Go on with the {x + 1}. @@ row(nums, hit=i) && facts({'Looking for': x, 'Looks': N.look})
-look Is the {x} in the list? | This is the {nums[i]}, so go on.
-!gone The {x} is missing | You’ve read the whole list, and it’s nowhere. @@ row(nums, bad=range(len(nums))) && facts({'Looking for': x, 'Looks': N.look})
-end That’s the one | {N.look} looks for {len(nums)} numbers, because you read the list again for each one. @@ row([*nums, x], hit=len(nums)) && facts({'Looks': N.look})
+@ row(nums, now=i) && facts({'Looking for': num, 'Looks': N.look})
+!look ?nums[i] == num? The {num} is there | So it isn’t missing. Go on with the {num + 1}. @@ row(nums, hit=i) && facts({'Looking for': num, 'Looks': N.look})
+look Is the {num} in the list? | This is the {nums[i]}, so go on.
+!gone The {num} is missing | You’ve read the whole list, and it’s nowhere. @@ row(nums, bad=range(len(nums))) && facts({'Looking for': num, 'Looks': N.look})
+end That’s the one | {N.look} looks for {len(nums)} numbers, because you read the list again for each one. @@ row([*nums, num], hit=len(nums)) && facts({'Looks': N.look})
 ## 371
 def getSum(a, b):
     while b > 0:
@@ -89,14 +89,14 @@ end b is used up | The result is right. But look at the code: there’s a **plus
 def reverse(x):
     text = str(abs(x))¤make
     text = text[::-1]¤turn!
-    out = int(text)¤back
+    result = int(text)¤back
     if x < 0:
-        out = -out¤minus
-    return out if -2**31 <= out <= 2**31 - 1 else 0¤check
+        result = -result¤minus
+    return result if -2**31 <= result <= 2**31 - 1 else 0¤check
 ---
 make Turn it into a text | Leave the minus aside for now. @@ row(['−', *str(abs(x))], now=range(1, len(str(abs(x))) + 1))
 turn Reverse it | The last digit comes first. @@ row(text, label='Before') && row(text[::-1], now=range(len(text)), label='After')
 back Turn it back into a number | The zero in front disappears: “{text}” is **{int(text)}**. @@ row(text, dim=[i for i in range(len(text)) if not int(text[:i + 1])])
-minus Put the minus back | The number was negative, so the result is, too. @@ row(['−', *str(out)], now=0)
-check Is it too large? | The result has to fit into 32 bits. {'It does.' if -2**31 <= out <= 2**31 - 1 else 'It doesn’t.'} @@ row(['−', *str(-out)])
-end That’s right | It’s fast, too. But most interviewers now ask: can you do it without a text? @@ row(['−', *str(-out)], hit=range(len(str(-out)) + 1))
+minus Put the minus back | The number was negative, so the result is, too. @@ row(['−', *str(result)], now=0)
+check Is it too large? | The result has to fit into 32 bits. {'It does.' if -2**31 <= result <= 2**31 - 1 else 'It doesn’t.'} @@ row(['−', *str(-result)])
+end That’s right | It’s fast, too. But most interviewers now ask: can you do it without a text? @@ row(['−', *str(-result)], hit=range(len(str(-result)) + 1))

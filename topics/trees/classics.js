@@ -28,7 +28,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
     best = 0¤init
     def arm(node):
         nonlocal best
-        if not node: return 0
+        if not node:
+            return 0
         left, right = arm(node.left), arm(node.right)¤go
         best = max(best, left + right)  # score both¤go!
         return 1 + max(left, right)     # return one¤go
@@ -40,7 +41,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
   idea: ['If you measure the height again at each node, you visit the lower nodes many times. But one walk **from the bottom up** is enough: each node gets the heights of its children anyway.', 'Just pass up a **warning** as well. If something is out of balance, return −1 instead of a height. Whoever hears −1 only passes it on.'],
   code: `def isBalanced(root):
     def height(node):
-        if not node: return 0
+        if not node:
+            return 0
         left = height(node.left)¤go
         right = height(node.right)¤go
         if (-1 in (left, right)¤bad
@@ -53,8 +55,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
   ask: 'Do two trees have the same shape and the same values?',
   idea: ['Walk through **both trees at once**, always at the same place. Three questions are enough: are both empty? Then that’s fine. Is only one empty? Then they’re different.', 'Otherwise, compare the two values, and let the function check the left sides and the right sides. As soon as something differs, `and` stops everything.'],
   code: `def isSameTree(p, q):
-    if not p and not q: return True
-    if not p or not q: return False
+    if not p and not q:
+        return True
+    if not p or not q:
+        return False
     return (p.val == q.val¤go!
             and isSameTree(p.left, q.left)¤go
             and isSameTree(p.right, q.right))¤go`,
@@ -64,11 +68,13 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
   idea: ['You already have a tool that compares two trees: “Same Tree”. So go to **each node** of the large tree, and ask: is the tree from here down the same as the small one?', 'Most of the time, the first comparison already says no, so that’s quick. And small tools that you can put together make hard problems easy.'],
   code: `def isSubtree(root, sub):
     def same(p, q):
-        if not p or not q: return p is q
+        if not p or not q:
+            return p is q
         return (p.val == q.val¤same
                 and same(p.left, q.left)¤same
                 and same(p.right, q.right))¤same
-    if not root: return False
+    if not root:
+        return False
     return (same(root, sub)¤go!
             or isSubtree(root.left, sub)¤go
             or isSubtree(root.right, sub))¤go`,
@@ -96,8 +102,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
         for _ in range(len(queue)):  # just this floor¤go!
             node = queue.popleft()¤go
             floor.append(node.val)¤go
-            if node.left: queue.append(node.left)¤go
-            if node.right: queue.append(node.right)¤go
+            if node.left:¤go
+                queue.append(node.left)¤go
+            if node.right:¤go
+                queue.append(node.right)¤go
         floors.append(floor)¤go
     return floors¤done`,
   run(s) { const T = tree([3, 9, 20, null, null, 15, 7]), O = []; let q = [0]; const v = is => [T.draw({ is }), chips('Queue', q.map(i => T.n[i].v)), chips('Floors', O.map(f => f.join(' ')), { none: 'None yet' })]; s('init', 'Only the root is in the queue.', ...v({ now: 0 })); while (q.length) { const f = q; q = f.flatMap(i => [T.n[i].l, T.n[i].r].filter(j => j >= 0)); O.push(f.map(i => T.n[i].v)); s('go', `There ${f.length > 1 ? `were ${f.length} nodes` : 'was 1 node'} in the queue: **${list(O.at(-1))}**. ${q.length ? `Their children are the next floor.` : 'They have no children.'}`, ...v({ hit: f, a: q })); } s('done', 'The queue is empty. 🎉', ...v({})); return O; } },
@@ -110,32 +118,37 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
         view.append(queue[-1].val)  # the last one¤go!
         for _ in range(len(queue)):¤go
             node = queue.popleft()¤go
-            if node.left: queue.append(node.left)¤go
-            if node.right: queue.append(node.right)¤go
+            if node.left:¤go
+                queue.append(node.left)¤go
+            if node.right:¤go
+                queue.append(node.right)¤go
     return view¤done`,
   run(s) { const T = tree([1, 2, 3, null, 5, null, 4, 6]), O = [], S = []; let q = [0]; const v = is => [T.draw({ is }), chips('What we see', O, { none: 'Nothing yet' })]; s('init', 'We look from the right.', ...v({})); while (q.length) { S.push(q.at(-1)); O.push(T.n[q.at(-1)].v); s('go', `This floor has ${list(q.map(i => T.n[i].v))}. We see the last one: **${O.at(-1)}**.${O.at(-1) === 6 ? ' It’s on the left side, but nobody hides it.' : ''}`, ...v({ now: q.at(-1), a: q, hit: S.slice(0, -1) })); q = q.flatMap(i => [T.n[i].l, T.n[i].r].filter(j => j >= 0)); } s('done', 'One node per floor. 🎉', ...v({ hit: S })); return O; } },
 1448: { under: 'pass-it-down', emoji: '👑', test: 'goodNodes([3, 1, 4, 3, null, 1, 5])', cost: 'O(n) time, and O(h) memory.',
   ask: 'A node is good if no node on the way from the root to it is **larger**. How many good nodes are there?',
   idea: ['A node doesn’t need to know its whole way. It only needs the **largest value** on it. So pass this one number down.', 'If the node is at least as large, it’s good. For its children, the largest value is then the larger one of both. Here, the information flows **from top to bottom**, and the counts come back up.'],
   code: `def goodNodes(root):
-    def go(node, largest):
-        if not node: return 0
+    def count_good(node, largest):
+        if not node:
+            return 0
         good = node.val >= largest¤go!
         largest = max(largest, node.val)¤go
-        return (good + go(node.left, largest)¤go
-                + go(node.right, largest))¤go
-    return go(root, root.val)¤done`,
+        return (good + count_good(node.left, largest)¤go
+                + count_good(node.right, largest))¤go
+    return count_good(root, root.val)¤done`,
   run(s) { const T = tree([3, 1, 4, 3, null, 1, 5]), G = [], B = []; s('go', 'We walk down, and always carry the largest value so far.', T.draw(), facts({ Good: 0 })); const go = (i, m) => { if (i < 0) return; const x = T.n[i].v, g = x >= m; (g ? G : B).push(i); s('go', `**${x}**: the largest value so far is ${m}. ${g ? 'It’s at least as large, so it’s **good**.' : 'It’s smaller, so it isn’t good.'}`, T.draw({ is: { now: i, hit: G, bad: B } }), facts({ Largest: Math.max(m, x), Good: G.length })); go(T.n[i].l, Math.max(m, x)); go(T.n[i].r, Math.max(m, x)); }; go(0, 3); s('done', `There are **${G.length}** good nodes. 🎉`, T.draw({ is: { hit: G } })); return G.length; } },
 98: { under: 'let-the-limits-decide', emoji: '🚧', test: 'isValidBST([5, 2, 8, null, null, 4, 9])', cost: 'O(n) time, and O(h) memory.',
   ask: 'Is this a valid search tree? Everything on the left must be smaller, and everything on the right must be larger.',
   idea: ['It’s tempting to compare each node only with its two children. But that’s not enough: a node must also fit to its **grandparents**.', 'So pass two **limits** down. If you go left, the node becomes the new upper limit. If you go right, it becomes the new lower limit. Every node must lie strictly between its limits.'],
   code: `def isValidBST(root):
-    def go(node, low, high):
-        if not node: return True
-        if not low < node.val < high: return False¤go!
-        return (go(node.left, low, node.val)¤go
-                and go(node.right, node.val, high))¤go
-    return go(root, -inf, inf)¤init`,
+    def is_valid(node, low, high):
+        if not node:
+            return True
+        if not low < node.val < high:¤go!
+            return False¤go
+        return (is_valid(node.left, low, node.val)¤go
+                and is_valid(node.right, node.val, high))¤go
+    return is_valid(root, -inf, inf)¤init`,
   run(s) { const T = tree([5, 2, 8, null, null, 4, 9]), S = {}, L = x => x === -Infinity ? '−∞' : x === Infinity ? '∞' : x, H = []; s('init', 'The root may be anything, so its limits are −∞ and ∞.', T.draw({ sub: S })); const go = (i, a, b) => { if (i < 0) return true; const x = T.n[i].v, ok = a < x && x < b; S[i] = `${L(a)}…${L(b)}`; s('go', ok ? `**${x}** must be between ${L(a)} and ${L(b)}. It is.` : `**${x}** must be between ${L(a)} and ${L(b)}. **It isn’t!** It fits to the 8, but it’s on the right side of the 5. Not valid. 🎉`, T.draw({ is: { [ok ? 'now' : 'bad']: i, hit: H }, sub: { ...S } })); H.push(i); return ok && go(T.n[i].l, a, x) && go(T.n[i].r, x, b); }; return go(0, -Infinity, Infinity); } },
 230: { under: 'press-pause', emoji: '🔢', test: 'kthSmallest([5, 3, 6, 2, 4, null, null, 1], 3)', cost: 'O(h + k) time, and O(h) memory.',
   ask: 'What’s the k-th smallest value in a search tree?',
@@ -148,21 +161,23 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
             node = node.left¤left
         node = stack.pop()  # the next smallest¤pop!
         k -= 1¤pop
-        if k == 0: return node.val¤hit
+        if k == 0:¤hit
+            return node.val¤hit
         node = node.right¤pop`,
   run(s) { const T = tree([5, 3, 6, 2, 4, null, null, 1]), S = [], D = []; let i = 0, k = 3; const v = is => [T.draw({ is: { ...is, hit: D, a: S } }), chips('Stack, the top is on the right', S.map(j => T.n[j].v)), facts({ 'Still to count': k })]; s('init', 'We’re looking for the **3rd** smallest value.', ...v({ now: 0 })); for (;;) { if (i >= 0) { while (i >= 0) { S.push(i); i = T.n[i].l; } s('left', 'Go left as far as possible, and push everything on the way.', ...v({})); } i = S.pop(); k--; if (!k) { s('hit', `The next one is **${T.n[i].v}**, and that’s number 3. 🎉`, ...v({ now: i })); return T.n[i].v; } s('pop', `The next smallest one is **${T.n[i].v}**. It has nothing on the right.`, ...v({ now: i })); D.push(i); i = T.n[i].r; } } },
 105: { under: 'spot-the-dips', emoji: '🏗️', test: 'buildTree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])', cost: 'O(n) time, with a dictionary for the positions.',
   ask: 'You know two walks through the same tree: preorder (node, left, right) and inorder (left, node, right). Build the tree.',
   idea: ['The first value of preorder is always **the root**. Find it in inorder: everything left of it belongs to the left side, and everything right of it to the right side.', 'Now you have the same task twice, only smaller. And in preorder, you just read on: the next value is the root of the **left** side, and when that one is finished, the root of the right side comes.'],
   code: `def buildTree(preorder, inorder):
-    where = {x: i for i, x in enumerate(inorder)}¤init
+    index_of = {value: i for i, value in enumerate(inorder)}¤init
     roots = iter(preorder)¤init
-    def build(lo, hi):  # a part of inorder
-        if lo > hi: return None
+    def build(low, high):  # a part of inorder
+        if low > high:
+            return None
         node = TreeNode(next(roots))¤go
-        mid = where[node.val]¤go!
-        node.left = build(lo, mid - 1)¤go
-        node.right = build(mid + 1, hi)¤go
+        mid = index_of[node.val]¤go!
+        node.left = build(low, mid - 1)¤go
+        node.right = build(mid + 1, high)¤go
         return node¤go
     return build(0, len(inorder) - 1)¤done`,
   run(s) { const P = [3, 9, 20, 15, 7], I = [9, 3, 15, 20, 7], T = tree([3, 9, 20, null, null, 15, 7]), D = []; let p = 0; const v = (a, b, m) => [row(P, { label: 'Preorder: the roots, one after the other', is: { now: p, dim: i => i < p } }), row(I, { label: 'Inorder: left | root | right', is: { now: m, a: i => i >= a && i < m, nb: i => i > m && i <= b, dim: () => m !== undefined } }), T.draw({ label: 'The tree', is: { now: i => T.n[i].v === (m === undefined ? null : I[m]), none: i => !D.includes(T.n[i].v) } })]; p = -1; s('init', 'We read the roots from preorder, and look them up in inorder.', ...v()); const go = (a, b) => { if (a > b) return; const x = P[++p], m = I.indexOf(x); D.push(x); s('go', `The next root is **${x}**. ${a === b ? 'It’s the only one in this part, so it’s a leaf.' : `Left of it ${m - a > 1 ? 'are' : 'is'} ${list(I.slice(a, m))}, and right of it ${b - m > 1 ? 'are' : 'is'} ${list(I.slice(m + 1, b + 1))}.`}`, ...v(a, b, m)); go(a, m - 1); go(m + 1, b); }; go(0, 4); p = 5; s('done', 'The tree is complete. 🎉', ...v()); return [3, 9, 20, null, null, 15, 7]; } },
@@ -173,7 +188,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
     best = -inf¤init
     def arm(node):
         nonlocal best
-        if not node: return 0
+        if not node:
+            return 0
         left = max(0, arm(node.left))¤go!
         right = max(0, arm(node.right))¤go
         best = max(best, node.val + left + right)¤go
@@ -185,7 +201,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
   ask: 'Turn a tree into a text, and build exactly the same tree from the text again.',
   idea: ['Write the tree in the order **node, left, right**. That alone isn’t enough, because you can’t see where a branch ends. So also write down **each empty place**, for example as #.', 'Then reading is easy: take the next word. Is it a #? Then there’s nothing here. Otherwise, make a node, and read its left side, and then its right side, in exactly the same order.'],
   code: `def serialize(root):
-    if not root: return '#'¤write
+    if not root:¤write
+        return '#'¤write
     return (f'{root.val} {serialize(root.left)} '¤write!
             f'{serialize(root.right)}')¤write
 
@@ -193,7 +210,8 @@ def deserialize(data):
     words = iter(data.split())¤init
     def build():
         word = next(words)¤read
-        if word == '#': return None¤empty
+        if word == '#':¤empty
+            return None¤empty
         node = TreeNode(int(word))¤read
         node.left, node.right = build(), build()¤read
         return node¤read

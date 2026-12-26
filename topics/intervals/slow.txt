@@ -2,28 +2,29 @@
 def insert(intervals, newInterval):
     intervals = intervals + [newInterval]¤put
     intervals.sort()¤sort!
-    out = []
+    merged = []
     for start, end in intervals:
-        if out and start <= out[-1][1]:¤look
-            out[-1][1] = max(out[-1][1], end)
+        if merged and start <= merged[-1][1]:¤look
+            merged[-1][1] = max(merged[-1][1], end)
         else:
-            out.append([start, end])
-    return out
+            merged.append([start, end])
+    return merged
 ---
-@ spans(intervals, 0, 15, label='In order') && spans(out or [], 0, 15, label='The result')
+@ spans(intervals, 0, 15, label='In order') && spans(merged or [], 0, 15, label='The result')
 put Put it at the end | The new interval goes from {newInterval[0]} to {newInterval[1]}. @@ spans([*intervals, newInterval], 0, 15, now=len(intervals))
 !sort Sort everything | The old ones were already in order, and only the new one wasn’t. But you sort them all. @@ spans(intervals, 0, 15, now=len(intervals) - 1, a=range(len(intervals) - 1))
-look ?out and start <= out[-1][1]? They overlap | {start} to {end} begins before {out[-1][1]}, so join them. @@ spans(intervals, 0, 15, now=[i for i, v in enumerate(intervals) if v == [start, end]], label='In order') && spans([*out[:-1], [out[-1][0], max(out[-1][1], end)]], 0, 15, now=len(out) - 1, label='The result')
-look A new one | {start} to {end} doesn’t touch the last one, so it stays alone. @@ spans(intervals, 0, 15, now=[i for i, v in enumerate(intervals) if v == [start, end]], label='In order') && spans([*out, [start, end]], 0, 15, now=len(out), label='The result')
-end The new list is ready | That’s fast enough. But the list was already sorted, so a single walk would do. @@ spans(out, 0, 15, hit=range(len(out)))
+look ?merged and start <= merged[-1][1]? They overlap | {start} to {end} begins before {merged[-1][1]}, so join them. @@ spans(intervals, 0, 15, now=[i for i, v in enumerate(intervals) if v == [start, end]], label='In order') && spans([*merged[:-1], [merged[-1][0], max(merged[-1][1], end)]], 0, 15, now=len(merged) - 1, label='The result')
+look A new one | {start} to {end} doesn’t touch the last one, so it stays alone. @@ spans(intervals, 0, 15, now=[i for i, v in enumerate(intervals) if v == [start, end]], label='In order') && spans([*merged, [start, end]], 0, 15, now=len(merged), label='The result')
+end The new list is ready | That’s fast enough. But the list was already sorted, so a single walk would do. @@ spans(merged, 0, 15, hit=range(len(merged)))
 ## 56
 def merge(intervals):
     i = 0
     while i < len(intervals):
         for j in range(i + 1, len(intervals)):
-            a, b = intervals[i], intervals[j]
-            if a[0] <= b[1] and b[0] <= a[1]:¤cmp!
-                intervals[i] = [min(a[0], b[0]), max(a[1], b[1])]
+            one, other = intervals[i], intervals[j]
+            if one[0] <= other[1] and other[0] <= one[1]:¤cmp!
+                intervals[i] = [min(one[0], other[0]),
+                                max(one[1], other[1])]
                 del intervals[j]
                 break
         else:
@@ -31,8 +32,8 @@ def merge(intervals):
     return sorted(intervals)
 ---
 @ spans(intervals, 0, 14, now=i, nb=j) && facts({'Comparisons': N.cmp})
-!cmp ?a[0] <= b[1] and b[0] <= a[1]? They touch | {a[0]} to {a[1]} and {b[0]} to {b[1]} overlap. Make one interval from {min(a[0], b[0])} to {max(a[1], b[1])}, and compare it with **all the others** again.
-cmp Far apart | {a[0]} to {a[1]} and {b[0]} to {b[1]} don’t touch.
+!cmp ?one[0] <= other[1] and other[0] <= one[1]? They touch | {one[0]} to {one[1]} and {other[0]} to {other[1]} overlap. Make one interval from {min(one[0], other[0])} to {max(one[1], other[1])}, and compare it with **all the others** again.
+cmp Far apart | {one[0]} to {one[1]} and {other[0]} to {other[1]} don’t touch.
 next This one is ready | Nobody else touches {intervals[i][0]} to {intervals[i][1]}. @@ spans(intervals, 0, 14, hit=range(i + 1)) && facts({'Comparisons': N.cmp})
 end Nothing overlaps any more | {N.cmp} comparisons for 4 intervals. With twice as many, it can be four times as much work. @@ spans(sorted(intervals), 0, 14, hit=range(len(intervals))) && facts({'Comparisons': N.cmp})
 ## 435
@@ -56,15 +57,15 @@ end Keep the most | You can keep {max(keep)} of {len(intervals)}, so {len(interv
 def canAttendMeetings(intervals):
     for i in range(len(intervals)):
         for j in range(i + 1, len(intervals)):
-            a, b = intervals[i], intervals[j]
-            if a[0] < b[1] and b[0] < a[1]:¤cmp!
+            one, other = intervals[i], intervals[j]
+            if one[0] < other[1] and other[0] < one[1]:¤cmp!
                 return False
     return True
 ---
 case: [[13, 15], [8, 10], [16, 18], [9, 12]]
 @ spans(intervals, 8, 18, now=i, nb=j) && facts({'Comparisons': N.cmp})
-!cmp ?a[0] < b[1] and b[0] < a[1]? At the same time! | {a[0]} to {a[1]} and {b[0]} to {b[1]} overlap. You can’t be in both meetings.
-cmp No problem | {a[0]} to {a[1]} and {b[0]} to {b[1]} don’t overlap.
+!cmp ?one[0] < other[1] and other[0] < one[1]? At the same time! | {one[0]} to {one[1]} and {other[0]} to {other[1]} overlap. You can’t be in both meetings.
+cmp No problem | {one[0]} to {one[1]} and {other[0]} to {other[1]} don’t overlap.
 end You can’t attend them all | {N.cmp} comparisons for {len(intervals)} meetings. Most of them are far apart, but in a mess, you can’t see that. @@ spans(intervals, 8, 18, bad=[i, j]) && facts({'Comparisons': N.cmp})
 ## 253
 def minMeetingRooms(intervals):
@@ -85,19 +86,20 @@ look Not at this time | {intervals[j][0]} to {intervals[j][1]} isn’t running a
 end You need {rooms} rooms | {N.look} looks for {len(intervals)} meetings. With twice as many, it’s four times as much. @@ spans(intervals, 0, 9) && facts({'Rooms': rooms, 'Looks': N.look})
 ## 1851
 def minInterval(intervals, queries):
-    out = []
-    for q in queries:
+    answer = []
+    for query in queries:
         best = -1
         for i in range(len(intervals)):
-            a, b = intervals[i]
-            if a <= q <= b and (best < 0 or b - a + 1 < best):¤look!
-                best = b - a + 1
-        out.append(best)¤write
-    return out
+            start, end = intervals[i]
+            size = end - start + 1
+            if start <= query <= end and (best < 0 or size < best):¤look!
+                best = size
+        answer.append(best)¤write
+    return answer
 ---
-@ spans(intervals, 0, 7, now=i) && chips('The answers', [[x, y] for x, y in zip(queries, out)]) && facts({'Question': q, 'Shortest': b - a + 1 if a <= q <= b and (best < 0 or b - a + 1 < best) else 'none' if best < 0 else best, 'Looks': N.look})
-look ?a <= q <= b and (best < 0 or b - a + 1 < best)? It fits | {q} is inside of {a} to {b}. The size is {b - a + 1}, and that’s the shortest one so far.
-look ?a <= q <= b? It fits, but it isn’t shorter | {q} is inside of {a} to {b}, but the size is {b - a + 1}.
-look It doesn’t fit | {q} isn’t inside of {a} to {b}.
-!write The answer for {q} | The shortest one has the size **{best}**. For the next question, you begin again with all the intervals. @@ spans(intervals, 0, 7, hit=[k for k, (x, y) in enumerate(intervals) if x <= q <= y and y - x + 1 == best]) && chips('The answers', [*[[x, y] for x, y in zip(queries, out)], [q, best]], hit=len(out)) && facts({'Question': q, 'Looks': N.look})
-end Every question is answered | {N.look} looks: all {len(intervals)} intervals for each of the {len(queries)} questions. @@ spans(intervals, 0, 7) && chips('The answers', [[x, y] for x, y in zip(queries, out)], hit=range(len(out))) && facts({'Looks': N.look})
+@ spans(intervals, 0, 7, now=i) && chips('The answers', [[x, y] for x, y in zip(queries, answer)]) && facts({'Question': query, 'Shortest': end - start + 1 if start <= query <= end and (best < 0 or end - start + 1 < best) else 'none' if best < 0 else best, 'Looks': N.look})
+look ?start <= query <= end and (best < 0 or end - start + 1 < best)? It fits | {query} is inside of {start} to {end}. The size is {end - start + 1}, and that’s the shortest one so far.
+look ?start <= query <= end? It fits, but it isn’t shorter | {query} is inside of {start} to {end}, but the size is {end - start + 1}.
+look It doesn’t fit | {query} isn’t inside of {start} to {end}.
+!write The answer for {query} | The shortest one has the size **{best}**. For the next question, you begin again with all the intervals. @@ spans(intervals, 0, 7, hit=[k for k, (x, y) in enumerate(intervals) if x <= query <= y and y - x + 1 == best]) && chips('The answers', [*[[x, y] for x, y in zip(queries, answer)], [query, best]], hit=len(answer)) && facts({'Question': query, 'Looks': N.look})
+end Every question is answered | {N.look} looks: all {len(intervals)} intervals for each of the {len(queries)} questions. @@ spans(intervals, 0, 7) && chips('The answers', [[x, y] for x, y in zip(queries, answer)], hit=range(len(answer))) && facts({'Looks': N.look})

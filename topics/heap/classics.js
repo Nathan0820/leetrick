@@ -7,10 +7,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   code: `class KthLargest:
     def __init__(self, k, nums):
         self.k, self.best = k, []¤init
-        for x in nums:¤init
-            self.add(x)¤init
-    def add(self, x):
-        heappush(self.best, x)¤add
+        for val in nums:¤init
+            self.add(val)¤init
+    def add(self, val):
+        heappush(self.best, val)¤add
         if len(self.best) > self.k:¤add!
             heappop(self.best)¤add
         return self.best[0]¤add`,
@@ -19,12 +19,12 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   ask: 'Take the two heaviest stones, and smash them together. If they weigh the same, both are gone. Otherwise, the difference remains. How heavy is the last stone?',
   idea: ['You always need the two **heaviest** ones, and new stones keep coming in. Sorting again each time would be too slow. That’s what a heap is for.', 'Python’s heap only gives you the smallest value. So store the weights **with a minus**: then the heaviest one is the smallest number.'],
   code: `def lastStoneWeight(stones):
-    heap = [-x for x in stones]¤init
+    heap = [-stone for stone in stones]¤init
     heapify(heap)¤init
     while len(heap) > 1:
-        a, b = -heappop(heap), -heappop(heap)¤go!
-        if a > b:¤push
-            heappush(heap, b - a)¤push
+        heavy, light = -heappop(heap), -heappop(heap)¤go!
+        if heavy > light:¤push
+            heappush(heap, light - heavy)¤push
     return -heap[0] if heap else 0¤done`,
   run(s) { const H = [8, 7, 4, 2, 1, 1]; const v = is => chips('The stones, the heaviest on top (left)', H, { is }); s('init', 'The heaviest stone is on top.', v()); while (H.length > 1) { s('go', `Take the two heaviest: **${H[0]}** and **${H[1]}**.`, v({ now: [0, 1] })); const d = H.shift() - H.shift(); if (d) { H.push(d); H.sort((a, b) => b - a); } s('push', d ? `A stone with **${d}** is left over. Push it back.` : 'They weigh the same, so both are gone.', v({ hit: d ? H.indexOf(d) : -1 })); } s('done', `The last stone weighs **${H[0]}**. 🎉`, v({ hit: 0 })); return H[0]; } },
 973: { under: 'worst-on-top', emoji: '📍', test: 'kClosest([[3, 3], [5, -1], [-2, 4], [1, 1]], 2)', cost: 'O(n log k) time and O(k) memory.',
@@ -33,7 +33,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   code: `def kClosest(points, k):
     heap = []  # the farthest one is on top¤init
     for x, y in points:
-        heappush(heap, (-(x * x + y * y), x, y))¤go!
+        distance = x * x + y * y¤go
+        heappush(heap, (-distance, x, y))¤go!
         if len(heap) > k:¤go
             heappop(heap)  # throw out the farthest¤go
     return [[x, y] for _, x, y in heap]¤done`,
@@ -44,7 +45,7 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   code: `def findKthLargest(nums, k):
     while True:
         pivot = random.choice(nums)¤pick
-        larger = [x for x in nums if x > pivot]¤split
+        larger = [num for num in nums if num > pivot]¤split
         equal = nums.count(pivot)¤split
         if k <= len(larger):¤go!
             nums = larger¤go
@@ -52,13 +53,13 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
             return pivot¤hit
         else:
             k -= len(larger) + equal¤skip
-            nums = [x for x in nums if x < pivot]¤skip`,
+            nums = [num for num in nums if num < pivot]¤skip`,
   run(s) { let A = [3, 2, 8, 5, 6, 4], k = 4; for (const p of [2, 5, 4]) { const L = A.filter(x => x > p), S = A.filter(x => x < p); s('pick', `We’re looking for number **${k}** from the top. By chance, the pivot is the **${p}**.`, row(A, { is: { now: A.indexOf(p) } }), facts({ k })); const v = is => [chips('Larger', L, { is: { [is === 'L' ? 'hit' : 'a']: () => 1 }, none: 'Nobody' }), chips('Equal', [p], { is: { [is === 'E' ? 'hit' : 'now']: 0 } }), chips('Smaller', S, { is: { [is === 'S' ? 'hit' : is ? 'dim' : 'nb']: () => 1 }, none: 'Nobody' }), facts({ k })]; s('split', `Split: ${L.length || 'none'} larger, one equal, and ${S.length || 'none'} smaller.`, ...v()); if (k <= L.length) { s('go', `There are ${L.length} larger ones, and k is ${k}. So the answer is **among them**. The rest is gone.`, ...v('L')); A = L; } else if (k > L.length + 1) { const o = k; k -= L.length + 1; s('skip', `The ${L.length} larger ones and the pivot aren’t enough for k = ${o}. Skip these ${L.length + 1} numbers. Now we need number **${k}** of the smaller ones.`, ...v('S')); A = S; } else { s('hit', `Nobody is larger, so the pivot itself is number ${k}: **${p}**. 🎉`, ...v('E')); return p; } } } },
 621: { under: 'locked-and-ready', emoji: '⏳', test: 'leastInterval(["A", "A", "A", "B", "B", "C"], 2)', cost: 'O(time), with at most 26 letters in the heap.',
   ask: 'Each letter is a task that takes one unit of time. Between two equal tasks, there must be at least n other units. How long does it take to finish everything?',
   idea: ['The task that’s left **most often** is the most dangerous one, because it needs the most breaks. So always do that one first. A heap by count finds it.', 'After it’s done, the task has to rest. Put it in a **queue** together with the time when it’s allowed to come back. If nobody is ready, you have to wait.'],
   code: `def leastInterval(tasks, n):
-    ready = [-c for c in Counter(tasks).values()]¤init
+    ready = [-count for count in Counter(tasks).values()]¤init
     heapify(ready)¤init
     resting, time = deque(), 0  # (left, back at)¤init
     while ready or resting:
@@ -84,23 +85,24 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
         self.tweets[user].append((self.time, tweet))¤post
     def getNewsFeed(self, user):
         heap, feed = [], []
-        for u in self.follows[user] | {user}:¤heap
-            if self.tweets[u]:¤heap
-                i = len(self.tweets[u]) - 1¤heap
-                t, tweet = self.tweets[u][i]¤heap
-                heap.append((t, tweet, u, i))¤heap
+        for person in self.follows[user] | {user}:¤heap
+            if self.tweets[person]:¤heap
+                index = len(self.tweets[person]) - 1¤heap
+                time, tweet = self.tweets[person][index]¤heap
+                heap.append((time, tweet, person, index))¤heap
         heapify(heap)¤heap
         while heap and len(feed) < 10:
-            _, tweet, u, i = heappop(heap)¤take
+            _, tweet, person, index = heappop(heap)¤take
             feed.append(tweet)¤take
-            if i:  # the next one of this person¤take!
-                t, tweet = self.tweets[u][i - 1]¤take
-                heappush(heap, (t, tweet, u, i - 1))¤take
+            if index:  # the next one of this person¤take!
+                time, tweet = self.tweets[person][index - 1]¤take
+                entry = (time, tweet, person, index - 1)¤take
+                heappush(heap, entry)¤take
         return feed
-    def follow(self, a, b):
-        self.follows[a].add(b)¤follow
-    def unfollow(self, a, b):
-        self.follows[a].discard(b)¤follow`,
+    def follow(self, follower, followee):
+        self.follows[follower].add(followee)¤follow
+    def unfollow(self, follower, followee):
+        self.follows[follower].discard(followee)¤follow`,
   run(s) { const W = { 1: [], 2: [] }, O = []; let t = 0, H = [], F = null, on = 0; const v = is => [chips('Tweets of 1: tweet → time', W[1], { is: { hit: i => F && F.includes(W[1][i][0]) }, none: 'None' }), chips('Tweets of 2', W[2], { is: { hit: i => F && F.includes(W[2][i][0]) }, none: 'None' }), chips('Heap: the newest of each person', H.map(h => [h[1], h[0]]), { is, none: '–' }), chips('Feed', F || [], { none: '–' })]; const post = (u, x) => W[u].push([x, ++t]); s('init', 'Two people, and nobody has written anything yet.', ...v()); post(1, 'a'); post(2, 'b'); post(2, 'c'); s('post', 'Person 1 posts a, and person 2 posts b and c. Each tweet gets a time.', ...v()); on = 1; s('follow', 'Person 1 follows person 2.', ...v()); post(1, 'd'); s('post', 'Person 1 posts d, at time 4.', ...v()); F = []; H = [[4, 'd', 1, 1], [3, 'c', 2, 1]]; s('heap', 'Now the feed of person 1. The **newest one of each** goes into the heap: d and c.', ...v()); while (H.length) { const [, x, u, i] = H.shift(); F.push(x); if (i) H.push([W[u][i - 1][1], W[u][i - 1][0], u, i - 1]); H.sort((a, b) => b[0] - a[0]); s('take', `The newest one is **${x}**.${i ? ` Behind it comes ${W[u][i - 1][0]}, from the same person.` : ' That was the last one of this person.'}`, ...v()); } O.push(F); F = null; s('follow', 'Person 1 doesn’t follow person 2 anymore.', ...v()); F = ['d', 'a']; O.push(F); s('take', 'The feed now only has the own tweets: d and a. 🎉', ...v()); return O; } },
 295: { under: 'move-the-border', emoji: '⚖️', test: 'run("add 5", "add 2", "add 8", "median", "add 9", "median")', cost: 'O(log n) for adding, and O(1) for the median.',
   ask: 'Numbers keep arriving. Tell the median at any time: the one in the middle, or the average of the two in the middle.',
@@ -108,10 +110,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   code: `class MedianFinder:
     def __init__(self):
         self.small, self.large = [], []¤init
-    def addNum(self, x):
+    def addNum(self, num):
         # through the small half into the large one
-        out = -heappushpop(self.small, -x)¤add!
-        heappush(self.large, out)¤add
+        middle = -heappushpop(self.small, -num)¤add!
+        heappush(self.large, middle)¤add
         if len(self.large) > len(self.small):¤bal
             heappush(self.small, -heappop(self.large))¤bal
     def findMedian(self):

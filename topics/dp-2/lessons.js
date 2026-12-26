@@ -43,25 +43,29 @@ const LESSONS = [
   state: 'The longest common subsequence of the first i and the first j letters.', step: 'Equal letters: diagonal + 1. Otherwise, the larger neighbor.', why: 'Each cell can tell its origin again, by comparing with its neighbors.', cost: 'O(m · n).',
   problem: 'Find the shortest string that contains both words as subsequences. Here: `bac` and `abcd`.',
   trap: 'When you reach an edge, one word still has letters **left over**. They belong at the front.',
-  code: `def shortestCommonSupersequence(a, b):
-    i, j = len(a), len(b)
-    dp = [[0] * (j + 1) for _ in range(i + 1)]¤init
-    for x in range(i):
-        for y in range(j):¤fill
-            if a[x] == b[y]:¤fill
-                dp[x + 1][y + 1] = dp[x][y] + 1¤fill
+  code: `def shortestCommonSupersequence(text1, text2):
+    i, j = len(text1), len(text2)
+    common = [[0] * (j + 1) for _ in range(i + 1)]¤init
+    for row in range(i):
+        for col in range(j):¤fill
+            if text1[row] == text2[col]:¤fill
+                common[row + 1][col + 1] = common[row][col] + 1¤fill
             else:¤fill
-                dp[x + 1][y + 1] = max(dp[x][y + 1],¤fill
-                                       dp[x + 1][y])¤fill
-    out = []
+                common[row + 1][col + 1] = max(¤fill
+                    common[row][col + 1], common[row + 1][col])¤fill
+    answer = []
     while i and j:
-        if a[i - 1] == b[j - 1]:¤same
-            out.append(a[i - 1]); i -= 1; j -= 1¤same
-        elif dp[i - 1][j] >= dp[i][j - 1]:¤up
-            out.append(a[i - 1]); i -= 1¤up
+        if text1[i - 1] == text2[j - 1]:¤same
+            answer.append(text1[i - 1])¤same
+            i -= 1¤same
+            j -= 1¤same
+        elif common[i - 1][j] >= common[i][j - 1]:¤up
+            answer.append(text1[i - 1])¤up
+            i -= 1¤up
         else:¤left
-            out.append(b[j - 1]); j -= 1¤left
-    return a[:i] + b[:j] + ''.join(out[::-1])¤done`, jump: 'Next step ⏭',
+            answer.append(text2[j - 1])¤left
+            j -= 1¤left
+    return text1[:i] + text2[:j] + ''.join(answer[::-1])¤done`, jump: 'Next step ⏭',
   run(add) {
     const a = 'bac', b = 'abcd', m = 3, n = 4, D = empty(4, 5); for (let i = 0; i < 4; i++) D[i][0] = 0; for (let j = 0; j < 5; j++) D[0][j] = 0; const out = [], P = [];
     const view = (cur = [], from = [], res) => table(D, ['–', ...a], ['–', ...b], { label: 'The longest common subsequence so far', cur, from, hit: P }) + facts({ 'Our string': res || (out.length ? [...out].reverse().join('') : '–') });
@@ -88,14 +92,15 @@ const LESSONS = [
   trap: 'In the column for the **empty** string, only stars at the beginning keep the True.',
   code: `def isMatch(s, p):
     row = [True] + [False] * len(s)¤init
-    for c in p:
-        new = [row[0] and c == '*']
-        for j, x in enumerate(s):
-            if c == '*':¤star
-                new.append(row[j + 1] or new[j])¤star
+    for symbol in p:
+        new_row = [row[0] and symbol == '*']
+        for j, letter in enumerate(s):
+            if symbol == '*':¤star
+                new_row.append(row[j + 1] or new_row[j])¤star
             else:¤letter
-                new.append(row[j] and c in (x, '?'))¤letter
-        row = new
+                fits = symbol in (letter, '?')¤letter
+                new_row.append(row[j] and fits)¤letter
+        row = new_row
     return row[-1]¤done`, jump: 'Next sign ⏭',
   run(add) {
     const s = 'adceb', p = 'a*?b', D = empty(5, 6); D[0] = [1, 0, 0, 0, 0, 0];
@@ -120,15 +125,15 @@ const LESSONS = [
   state: 'The best sum with at least one pair, from the first i and the first j numbers.', step: 'This pair plus max(0, diagonal), or leave out one of the two numbers.', why: '−∞ never wins, so a real pair is always in it.', cost: 'O(m · n).',
   problem: 'Choose a subsequence from each list. Both must have the same length, and not be empty. What’s the largest dot product? Here: `[2, -2, 5]` and `[3, 0, -6]`.',
   trap: 'Without the `max(0, …)`, a bad beginning, or even −∞, would pull the new pair **down**.',
-  code: `def maxDotProduct(a, b):
-    m, n = len(a), len(b)
-    dp = [[-inf] * (n + 1) for _ in range(m + 1)]¤init
-    for i, x in enumerate(a):
-        for j, y in enumerate(b):
-            pair = x * y + max(0, dp[i][j])¤pair
-            leave = max(dp[i][j + 1], dp[i + 1][j])¤pair
-            dp[i + 1][j + 1] = max(pair, leave)¤pair
-    return dp[-1][-1]¤done`, jump: 'Next cell ⏭',
+  code: `def maxDotProduct(nums1, nums2):
+    m, n = len(nums1), len(nums2)
+    best = [[-inf] * (n + 1) for _ in range(m + 1)]¤init
+    for i, num1 in enumerate(nums1):
+        for j, num2 in enumerate(nums2):
+            pair = num1 * num2 + max(0, best[i][j])¤pair
+            leave = max(best[i][j + 1], best[i + 1][j])¤pair
+            best[i + 1][j + 1] = max(pair, leave)¤pair
+    return best[-1][-1]¤done`, jump: 'Next cell ⏭',
   run(add) {
     const A = [2, -2, 5], B = [3, 0, -6], D = empty(4, 4); for (let i = 0; i < 4; i++) D[i][0] = D[0][i] = -Infinity;
     const T = v => v === -Infinity ? '−∞' : num(v), view = (cur, from) => table(D, ['–', ...A.map(num)], ['–', ...B.map(num)], { label: 'The best sum so far, with at least one pair', cur, from, text: T, max: 54 });
@@ -183,13 +188,15 @@ const LESSONS = [
   problem: 'The knight begins at the top left and walks only right or down, to the bottom right. The health must never drop to 0. How much is needed at the beginning? The rooms are in the picture.',
   trap: 'A room with **+30** doesn’t make the need negative. You can’t borrow health from the future.',
   code: `def calculateMinimumHP(dungeon):
-    m, n = len(dungeon), len(dungeon[0])
-    need = [[inf] * (n + 1) for _ in range(m + 1)]¤init
-    need[m][n - 1] = 1  # alive after the last room¤init
-    for i in reversed(range(m)):
-        for j in reversed(range(n)):
-            after = min(need[i + 1][j], need[i][j + 1])¤room
-            need[i][j] = max(1, after - dungeon[i][j])¤room
+    rows, cols = len(dungeon), len(dungeon[0])
+    need = [[inf] * (cols + 1) for _ in range(rows + 1)]¤init
+    need[rows][cols - 1] = 1  # alive after the last room¤init
+    for row in reversed(range(rows)):
+        for col in reversed(range(cols)):
+            after = min(need[row + 1][col],¤room
+                        need[row][col + 1])¤room
+            before = after - dungeon[row][col]¤room
+            need[row][col] = max(1, before)¤room
     return need[0][0]¤done`, jump: 'Next room ⏭',
   run(add) {
     const G = [[-2, -3, 3], [-5, -10, 1], [10, 30, -5]], D = empty(3, 3);
@@ -215,18 +222,23 @@ const LESSONS = [
   code: `def cherryPickup(grid):
     n = len(grid)
     best = {(0, 0): grid[0][0]}¤init
-    for t in range(1, 2 * n - 1):
-        new = {}
-        for (a, b), got in best.items():
-            for r, s in product((a, a + 1), (b, b + 1)):¤step
-                cells = {(r, t - r), (s, t - s)}¤step
-                if all(max(x, y) < n and grid[x][y] >= 0¤step
-                       for x, y in cells):¤step
-                    here = sum(grid[x][y]¤step
-                               for x, y in cells)¤step
-                    new[r, s] = max(new.get((r, s), 0),¤step
-                                    got + here)¤step
-        best = new
+    for step in range(1, 2 * n - 1):
+        after = {}
+        for (row1, row2), got in best.items():
+            moves = product((row1, row1 + 1),¤step
+                            (row2, row2 + 1))¤step
+            for next1, next2 in moves:¤step
+                cells = {(next1, step - next1),¤step
+                         (next2, step - next2)}¤step
+                if all(max(row, col) < n¤step
+                       and grid[row][col] >= 0¤step
+                       for row, col in cells):¤step
+                    here = sum(grid[row][col]¤step
+                               for row, col in cells)¤step
+                    pair = (next1, next2)¤step
+                    after[pair] = max(got + here,¤step
+                                      after.get(pair, 0))¤step
+        best = after
     return best.get((n - 1, n - 1), 0)¤done`, jump: 'Next step ⏭',
   run(add) {
     const G = [[0, 1, -1], [1, 0, -1], [1, 1, 1]], n = 3; let best = new Map([['0,0', 0]]);
@@ -254,12 +266,17 @@ const LESSONS = [
   code: `def minFallingPathSum(grid):
     best, second, col = 0, 0, -1¤init
     for row in grid:
-        b, s, c = inf, inf, -1
-        for j, x in enumerate(row):
-            total = x + (second if j == col else best)¤add
-            if total < b: b, s, c = total, b, j¤note
-            elif total < s: s = total¤note
-        best, second, col = b, s, c¤note
+        new_best = new_second = inf
+        new_col = -1
+        for j, num in enumerate(row):
+            total = num + (second if j == col else best)¤add
+            if total < new_best:¤note
+                new_second = new_best¤note
+                new_best, new_col = total, j¤note
+            elif total < new_second:¤note
+                new_second = total¤note
+        best, second = new_best, new_second¤note
+        col = new_col¤note
     return best¤done`, jump: 'Next row ⏭',
   run(add) {
     const G = [[1, 5, 4], [2, 9, 3], [4, 1, 6]], T = empty(3, 3); let b = 0, s = 0, c = -1; const pick = [];
@@ -292,8 +309,9 @@ const LESSONS = [
             left[j] = max(left[j], left[j - 1] - 1)¤left
         for j in reversed(range(n - 1)):¤right
             right[j] = max(right[j], right[j + 1] - 1)¤right
-        best = [x + max(l, r)¤add
-                for x, l, r in zip(row, left, right)]¤add
+        best = [num + max(from_left, from_right)¤add
+                for num, from_left, from_right¤add
+                in zip(row, left, right)]¤add
     return max(best)¤done`, jump: 'Next walk ⏭',
   run(add) {
     const G = [[6, 1, 1, 4], [1, 2, 7, 1], [1, 1, 1, 5]]; let best = [...G[0]], L = null, R = null;
@@ -319,8 +337,8 @@ const LESSONS = [
   code: `def countSquares(matrix):
     total = 0¤init
     for i, row in enumerate(matrix):
-        for j, x in enumerate(row):
-            if x and i and j:¤cell
+        for j, cell in enumerate(row):
+            if cell and i and j:¤cell
                 row[j] = 1 + min(¤cell
                     row[j - 1], matrix[i - 1][j],¤cell
                     matrix[i - 1][j - 1])¤cell
@@ -351,16 +369,17 @@ const LESSONS = [
   trap: 'If you loop over i from front to back, then the row **i + 1** isn’t ready yet. Loop over the length, or over i from the back.',
   code: `def minInsertions(s):
     n = len(s)
-    dp = [[0] * n for _ in range(n)]¤init
+    cost = [[0] * n for _ in range(n)]¤init
     for size in range(2, n + 1):
-        for i in range(n - size + 1):
-            j = i + size - 1
-            if s[i] == s[j]:¤same
-                dp[i][j] = dp[i + 1][j - 1]¤same
+        for left in range(n - size + 1):
+            right = left + size - 1
+            if s[left] == s[right]:¤same
+                cost[left][right] = cost[left + 1][right - 1]¤same
             else:¤diff
-                dp[i][j] = 1 + min(dp[i + 1][j],¤diff
-                                   dp[i][j - 1])¤diff
-    return dp[0][-1]¤done`, jump: 'Next piece ⏭',
+                cost[left][right] = 1 + min(¤diff
+                    cost[left + 1][right],¤diff
+                    cost[left][right - 1])¤diff
+    return cost[0][-1]¤done`, jump: 'Next piece ⏭',
   run(add) {
     const s = 'mbadm', n = 5, D = empty(n, n);
     const view = (i = -1, j = -1, from = []) => row([...s], { label: 'The piece', max: 46, cls: k => k === i || k === j ? 'now' : k > i && k < j ? 'a' : '' }) + table(D, [...s], [...s], { label: 'The fewest insertions, from the row letter to the column letter', cur: [i, j], from, cls: (a, b) => a > b ? 'none' : '' });
@@ -383,15 +402,16 @@ const LESSONS = [
   state: 'The cheapest way to cut the polygon between corner i and corner j.', step: 'Try each k in between: left + triangle + right.', why: 'The side from i to j lies in exactly one triangle. So we miss nothing, and count nothing twice.', cost: 'O(n³).',
   problem: 'Cut the polygon into triangles. Each one costs the product of its three corners. What’s the lowest total cost? Here, the corners are `[3, 1, 4, 2, 5]`.',
   trap: 'Two neighboring corners are only a **line** and cost 0. The first real piece has three corners.',
-  code: `def minScoreTriangulation(v):
-    n = len(v)
-    dp = [[0] * n for _ in range(n)]¤init
-    for i in reversed(range(n)):
-        for j in range(i + 2, n):
-            dp[i][j] = min(¤third
-                dp[i][k] + v[i] * v[k] * v[j] + dp[k][j]¤third
-                for k in range(i + 1, j))¤third
-    return dp[0][-1]¤done`, jump: 'Next side ⏭',
+  code: `def minScoreTriangulation(values):
+    n = len(values)
+    cost = [[0] * n for _ in range(n)]¤init
+    for left in reversed(range(n)):
+        for right in range(left + 2, n):
+            cost[left][right] = min(¤third
+                cost[left][third] + cost[third][right]¤third
+                + values[left] * values[third] * values[right]¤third
+                for third in range(left + 1, right))¤third
+    return cost[0][-1]¤done`, jump: 'Next side ⏭',
   run(add) {
     const v = [3, 1, 4, 2, 5], n = 5, D = empty(n, n), K = {}; for (let i = 0; i < n; i++) { D[i][i] = 0; if (i + 1 < n) D[i][i + 1] = 0; }
     const pt = i => { const a = (-90 + 72 * i) * Math.PI / 180; return [110 + 78 * Math.cos(a), 98 + 78 * Math.sin(a)]; }, xy = L => L.map(i => pt(i).map(z => z.toFixed(1)).join()).join(' ');
@@ -417,17 +437,19 @@ const LESSONS = [
   problem: 'In one turn, the printer prints any number of the same letter in a row, also over other letters. How many turns do you need for `abcba`?',
   trap: 'The part from k on **already counts** the shared stroke. So there’s no + 1 here.',
   code: `def strangePrinter(s):
-    s = [c for c, _ in groupby(s)]  # aaa is like a¤init
+    s = [letter for letter, _ in groupby(s)]  # aaa is like a¤init
     n = len(s)
-    dp = [[0] * (n + 1) for _ in range(n + 1)]¤init
-    for i in reversed(range(n)):
-        for j in range(i, n):
-            dp[i][j] = 1 + dp[i + 1][j]¤alone
-            for k in range(i + 1, j + 1):
-                if s[k] == s[i]:¤share
-                    both = dp[i + 1][k - 1] + dp[k][j]¤share
-                    dp[i][j] = min(dp[i][j], both)¤share
-    return dp[0][n - 1]¤done`, jump: 'Next row ⏭',
+    strokes = [[0] * (n + 1) for _ in range(n + 1)]¤init
+    for left in reversed(range(n)):
+        for right in range(left, n):
+            strokes[left][right] = 1 + strokes[left + 1][right]¤alone
+            for twin in range(left + 1, right + 1):
+                if s[twin] == s[left]:¤share
+                    both = (strokes[left + 1][twin - 1]¤share
+                            + strokes[twin][right])¤share
+                    strokes[left][right] = min(¤share
+                        strokes[left][right], both)¤share
+    return strokes[0][n - 1]¤done`, jump: 'Next row ⏭',
   run(add) {
     const s = 'abcba', n = 5, D = empty(n, n), at = (i, j) => i > j ? 0 : D[i][j];
     const layers = { 0: [[0, 4, 'a']], 1: [[0, 4, 'a'], [1, 3, 'b']], 2: [[0, 4, 'a'], [1, 3, 'b'], [2, 2, 'c']] };
@@ -454,18 +476,22 @@ const LESSONS = [
   trap: 'Take equal neighbors at the beginning **together right away**. Without that, there are far too many states.',
   code: `def removeBoxes(boxes):
     @cache
-    def go(i, j, same):  # same = how many wait¤start
-        if i > j: return 0
-        while i < j and boxes[i + 1] == boxes[i]:¤start
-            i += 1; same += 1¤start
-        best = (same + 1) ** 2 + go(i + 1, j, 0)¤now
-        for k in range(i + 2, j + 1):
-            if boxes[k] == boxes[i]:¤wait
-                points = (go(i + 1, k - 1, 0)¤wait
-                          + go(k, j, same + 1))¤wait
+    def best_from(left, right, waiting):  # waiting friends¤start
+        if left > right:
+            return 0
+        while (left < right¤start
+               and boxes[left + 1] == boxes[left]):¤start
+            left += 1¤start
+            waiting += 1¤start
+        now = (waiting + 1) ** 2¤now
+        best = now + best_from(left + 1, right, 0)¤now
+        for friend in range(left + 2, right + 1):
+            if boxes[friend] == boxes[left]:¤wait
+                points = best_from(left + 1, friend - 1, 0)¤wait
+                points += best_from(friend, right, waiting + 1)¤wait
                 best = max(best, points)¤wait
         return best
-    return go(0, len(boxes) - 1, 0)¤done`, jump: 'Next idea ⏭',
+    return best_from(0, len(boxes) - 1, 0)¤done`, jump: 'Next idea ⏭',
   run(add) {
     const B = [3, 2, 2, 3, 1, 3], memo = {};
     const go = (i, j, w) => { if (i > j) return 0; const key = [i, j, w].join(); if (memo[key] !== undefined) return memo[key]; while (i < j && B[i + 1] === B[i]) { i++; w++; } let b = (w + 1) ** 2 + go(i + 1, j, 0); for (let k = i + 2; k <= j; k++) if (B[k] === B[i]) b = Math.max(b, go(i + 1, k - 1, 0) + go(k, j, w + 1)); return memo[key] = b; };
@@ -473,13 +499,13 @@ const LESSONS = [
     const all = go(0, 5, 0), a = 1 + go(1, 5, 0), in1 = go(1, 2, 0), r1 = go(3, 5, 1), b1 = 4 + go(4, 5, 0), in2 = go(4, 4, 0), b2 = 9;
     add('start', 'The first box is a **3**. Nobody is waiting yet.', view([], [], [0]), '');
     add('now', `First choice: remove it right away. That’s 1 point, and the rest gives ${go(1, 5, 0)}. In total **${a}**.`, view([0], [], [], 'now', { 'Remove it now': a }), '', { g: 1 });
-    add('wait', `Second choice: it **waits** for the 3 in the middle. First clear the two 2s in between: 2 · 2 = **${in1}** points.`, view([], [0], [1, 2], 'hit', { Points: in1 }), '', { g: 1 });
-    add('start', 'Now we’re at the second 3, and **one** friend is waiting. That’s the third number of the state.', view([1, 2], [0], [3], 'now', { Points: in1 }), '', { g: 1 });
-    add('now', `Remove both now? That’s 2 · 2 = 4, and the rest, 1 and 3, gives 2. In total ${b1}.`, view([1, 2, 0, 3], [], [], 'now', { Points: in1, 'Remove them now': b1 }), '');
-    add('wait', `Or keep **waiting** for the last 3: clear the 1 for ${in2} point.`, view([1, 2], [0, 3], [4], 'hit', { Points: in1 + in2 }), '', { g: 1 });
-    add('start', 'We’re at the last 3, and **two** friends are waiting.', view([1, 2, 4], [0, 3], [5], 'now', { Points: in1 + in2 }), '');
-    add('now', `Remove all three: 3 · 3 = **${b2}**. That beats the ${b1} from before: ${in2} + ${b2} = ${r1}.`, view([1, 2, 4], [0, 3], [0, 3, 5], 'hit', { Points: in1 + in2 + b2 }), '', { g: 1 });
-    add('done', `4 + 1 + 9 = **${all}** points. Waiting was worth it! 🎉`, view([0, 1, 2, 3, 4, 5], [], [], 'now', { Points: all }), '', { win: 1 });
+    add('wait', `Second choice: it **waits** for the 3 in the middle. First clear the two 2s in between: 2 · 2 = **${in1}** points.`, view([], [0], [1, 2], 'hit', { 'Points so far': in1 }), '', { g: 1 });
+    add('start', 'Now we’re at the second 3, and **one** friend is waiting. That’s the third number of the state.', view([1, 2], [0], [3], 'now', { 'Points so far': in1 }), '', { g: 1 });
+    add('now', `Remove both now? That’s 2 · 2 = 4, and the rest, 1 and 3, gives 2. In total ${b1}.`, view([1, 2, 0, 3], [], [], 'now', { 'Points so far': in1, 'Remove them now': b1 }), '');
+    add('wait', `Or keep **waiting** for the last 3: clear the 1 for ${in2} point.`, view([1, 2], [0, 3], [4], 'hit', { 'Points so far': in1 + in2 }), '', { g: 1 });
+    add('start', 'We’re at the last 3, and **two** friends are waiting.', view([1, 2, 4], [0, 3], [5], 'now', { 'Points so far': in1 + in2 }), '');
+    add('now', `Remove all three: 3 · 3 = **${b2}**. That beats the ${b1} from before: ${in2} + ${b2} = ${r1}.`, view([1, 2, 4], [0, 3], [0, 3, 5], 'hit', { 'Points so far': in1 + in2 + b2 }), '', { g: 1 });
+    add('done', `4 + 1 + 9 = **${all}** points. Waiting was worth it! 🎉`, view([0, 1, 2, 3, 4, 5], [], [], 'now', { 'Points so far': all }), '', { win: 1 });
     return all;
   }, expect: 14,
   quiz: [['Three boxes are waiting, and the first two boxes of the piece are the same color. You remove them now. How many points?', ['25', '9', '13'], 0, 'Together, that’s a group of five: 5 · 5.'],
@@ -496,13 +522,14 @@ const LESSONS = [
   problem: 'You guess a number from 1 to n. Each wrong guess k costs k. How much money do you need to win in any case? Here: n is 5.',
   trap: 'Binary search is **not** the best here, because large numbers cost more. So guess a bit higher.',
   code: `def getMoneyAmount(n):
-    dp = [[0] * (n + 2) for _ in range(n + 2)]¤init
-    for lo in reversed(range(1, n)):
-        for hi in range(lo + 1, n + 1):
-            dp[lo][hi] = min(¤guess
-                k + max(dp[lo][k - 1], dp[k + 1][hi])¤guess
-                for k in range(lo, hi + 1))¤guess
-    return dp[1][n]¤done`, jump: 'Next piece ⏭',
+    cost = [[0] * (n + 2) for _ in range(n + 2)]¤init
+    for low in reversed(range(1, n)):
+        for high in range(low + 1, n + 1):
+            cost[low][high] = min(¤guess
+                guess + max(cost[low][guess - 1],¤guess
+                            cost[guess + 1][high])¤guess
+                for guess in range(low, high + 1))¤guess
+    return cost[1][n]¤done`, jump: 'Next piece ⏭',
   run(add) {
     const n = 5, D = empty(n, n); for (let i = 0; i < n; i++) D[i][i] = 0; const g = (a, b) => a > b ? 0 : D[a - 1][b - 1];
     const view = (lo, hi, O, k) => row(range(1, n).map(x => O && x >= lo && x <= hi ? O[x - lo] : ''), { label: 'If I guess this number, I need in the worst case', names: range(1, n), max: 48, cls: i => O && i + 1 >= lo && i + 1 <= hi ? i + 1 === k ? 'hit' : 'a' : 'ghost' }) + table(D, range(1, n), range(1, n), { label: 'Enough money, from the row number to the column number', cur: [lo - 1, hi - 1], from: k ? [[lo - 1, k - 2], [k, hi - 1]] : [], cls: (a, b) => a > b ? 'none' : '' });
@@ -529,16 +556,16 @@ const LESSONS = [
     houses.sort()
     n = len(houses)
     cost = [[0] * n for _ in range(n)]¤price
-    for i in reversed(range(n)):
-        for j in range(i + 1, n):¤price
-            cost[i][j] = (cost[i + 1][j - 1]¤price
-                          + houses[j] - houses[i])¤price
+    for first in reversed(range(n)):
+        for last in range(first + 1, n):¤price
+            cost[first][last] = (cost[first + 1][last - 1]¤price
+                          + houses[last] - houses[first])¤price
     best = [0] + [inf] * n¤init
     for _ in range(k):
         best = [inf] + [¤round
-            min(best[i] + cost[i][j]¤round
-                for i in range(j + 1))¤round
-            for j in range(n)]¤round
+            min(best[first] + cost[first][last]¤round
+                for first in range(last + 1))¤round
+            for last in range(n)]¤round
     return best[n]¤done`, jump: 'Next idea ⏭',
   run(add) {
     const H = [1, 4, 8, 10, 20], n = 5, C = empty(n, n); let best = [0, ...Array(n).fill(Infinity)], old = null; const T = v => v === Infinity ? '∞' : v;
@@ -569,11 +596,13 @@ const LESSONS = [
   code: `def profitableSchemes(n, minProfit, group, profit):
     ways = [[0] * (minProfit + 1) for _ in range(n + 1)]¤init
     ways[0][0] = 1¤init
-    for g, p in zip(group, profit):
-        for used in reversed(range(n - g + 1)):¤job
-            for got in range(minProfit + 1):¤job
-                to = min(minProfit, got + p)¤job
-                ways[used + g][to] += ways[used][got]¤job
+    for members, gain in zip(group, profit):
+        most_used = n - members¤job
+        for used in reversed(range(most_used + 1)):¤job
+            for earned in range(minProfit + 1):¤job
+                after = min(minProfit, earned + gain)¤job
+                total = used + members¤job
+                ways[total][after] += ways[used][earned]¤job
     return sum(row[-1] for row in ways) % (10**9 + 7)¤done`, jump: 'Next job ⏭',
   run(add) {
     const n = 5, need = 3, G = [2, 2, 3], P = [2, 3, 1], D = empty(n + 1, need + 1, 0); D[0][0] = 1; let ch = [];
@@ -597,13 +626,15 @@ const LESSONS = [
   problem: 'Build two poles of the same height from the rods, as high as possible. You don’t have to use every rod. Here: `[1, 2, 3, 4]`.',
   trap: 'Go through a **copy** of the dictionary. Otherwise, you use the same rod twice.',
   code: `def tallestBillboard(rods):
-    low = {0: 0}  # difference -> shorter pole¤init
-    for r in rods:
-        for d, h in list(low.items()):¤rod
-            low[d + r] = max(low.get(d + r, 0), h)¤rod
-            x = abs(d - r)¤rod
-            low[x] = max(low.get(x, 0), h + min(d, r))¤rod
-    return low[0]¤done`, jump: 'Next rod ⏭',
+    best = {0: 0}  # difference -> shorter pole¤init
+    for rod in rods:
+        for gap, height in list(best.items()):¤rod
+            wider = gap + rod¤rod
+            best[wider] = max(best.get(wider, 0), height)¤rod
+            closer = abs(gap - rod)¤rod
+            higher = height + min(gap, rod)¤rod
+            best[closer] = max(best.get(closer, 0), higher)¤rod
+    return best[0]¤done`, jump: 'Next rod ⏭',
   run(add) {
     const R = [1, 2, 3, 4]; let L = new Map([[0, 0]]);
     const poles = (A, B) => `<div class="poles">${[A, B].map(P => `<div>${[...P].reverse().map(([x, c]) => `<i class="${c}" style="height:${x * 20}px">${x}</i>`).join('')}</div>`).join('')}</div>`;
@@ -634,8 +665,8 @@ const LESSONS = [
     throws = 0¤init
     while floors[k] < n:
         throws += 1¤throw
-        for e in reversed(range(1, k + 1)):¤throw
-            floors[e] += floors[e - 1] + 1¤throw
+        for eggs in reversed(range(1, k + 1)):¤throw
+            floors[eggs] += floors[eggs - 1] + 1¤throw
     return throws¤done`, jump: 'Next throw ⏭',
   run(add) {
     const k = 3, n = 14, D = [[0, 0, 0, 0], ...empty(4, 4)]; let t = 0;
@@ -661,12 +692,13 @@ const LESSONS = [
   code: `def kInversePairs(n, k):
     ways = [1] + [0] * k¤init
     for size in range(2, n + 1):
-        new, window = [], 0
+        new_ways, window = [], 0
         for j in range(k + 1):
             window += ways[j]¤slide
-            if j >= size: window -= ways[j - size]¤slide
-            new.append(window % (10**9 + 7))¤slide
-        ways = new
+            if j >= size:¤slide
+                window -= ways[j - size]¤slide
+            new_ways.append(window % (10**9 + 7))¤slide
+        ways = new_ways
     return ways[k]¤done`, jump: 'Next cell ⏭',
   run(add) {
     const n = 4, k = 3, D = [[1, 0, 0, 0], ...empty(3, 4)];
@@ -691,8 +723,8 @@ const LESSONS = [
   trap: 'For D, the **old rank j itself** belongs to the sum: the new one pushes it up, and so it’s larger.',
   code: `def numPermsDISequence(s):
     ways = [1]¤init
-    for c in s:
-        if c == 'I':¤up
+    for sign in s:
+        if sign == 'I':¤up
             ways = [0, *accumulate(ways)]¤up
         else:¤down
             ways = [*accumulate(ways[::-1])][::-1] + [0]¤down
@@ -721,17 +753,19 @@ const LESSONS = [
   problem: 'Find a shortest string that contains all the words. Here: `tomb`, `cat` and `atom`.',
   trap: 'Save the **predecessor**, too. Otherwise, you only know the length, and not the string.',
   code: `def shortestSuperstring(words):
-    def shared(a, b):¤pairs
-        return max(k for k in range(len(b) + 1)¤pairs
-                   if a.endswith(b[:k]))¤pairs
-    save = [[shared(a, b) for b in words] for a in words]¤pairs
+    def shared(first, second):¤pairs
+        return max(size for size in range(len(second) + 1)¤pairs
+                   if first.endswith(second[:size]))¤pairs
+    saved = [[shared(first, second) for second in words]¤pairs
+             for first in words]¤pairs
     n = len(words)
     @cache
     def best(used, last):  # saved, and who came before¤step
         rest = used ^ 1 << last¤step
         return max((¤step
-            (best(rest, p)[0] + save[p][last], p)¤step
-            for p in range(n) if rest >> p & 1),¤step
+            (best(rest, before)[0] + saved[before][last],¤step
+             before)¤step
+            for before in range(n) if rest >> before & 1),¤step
             default=(0, -1))¤step
     used, order = (1 << n) - 1, []
     last = max(range(n), key=lambda i: best(used, i))¤end
@@ -740,10 +774,10 @@ const LESSONS = [
         before = best(used, last)[1]¤back
         used, last = used ^ 1 << last, before¤back
     order.reverse()
-    out = words[order[0]]¤done
-    for a, b in pairwise(order):¤done
-        out += words[b][save[a][b]:]¤done
-    return out¤done`, jump: 'Next step ⏭',
+    result = words[order[0]]¤done
+    for first, second in pairwise(order):¤done
+        result += words[second][saved[first][second]:]¤done
+    return result¤done`, jump: 'Next step ⏭',
   run(add) {
     const W = ['tomb', 'cat', 'atom'], n = 3, S = W.map(a => W.map(b => { let k = Math.min(a.length, b.length); while (!a.endsWith(b.slice(0, k))) k--; return k; })), D = empty(7, 3), B = {}, M = [1, 2, 4, 3, 5, 6, 7];
     const names = m => W.filter((_, i) => m >> i & 1).join(', ');
@@ -774,15 +808,19 @@ const LESSONS = [
   trap: 'Take the **short side** as the state. The other way around, there would be 2¹⁰⁰⁰ states.',
   code: `def colorTheGrid(m, n):
     MOD = 10**9 + 7
-    states = [p for p in product(range(3), repeat=m)¤states
-              if all(a != b for a, b in pairwise(p))]¤states
-    fits = {p: [q for q in states¤fits
-                if all(a != b for a, b in zip(p, q))]¤fits
-            for p in states}¤fits
+    states = [column¤states
+              for column in product(range(3), repeat=m)¤states
+              if all(a != b for a, b in pairwise(column))]¤states
+    fits = {column: [¤fits
+        other for other in states¤fits
+        if all(a != b for a, b in zip(column, other))]¤fits
+            for column in states}¤fits
     ways = dict.fromkeys(states, 1)¤first
     for _ in range(n - 1):
-        ways = {p: sum(ways[q] for q in fits[p]) % MOD¤next
-                for p in states}¤next
+        ways = {¤next
+            column: sum(ways[other]¤next
+                        for other in fits[column]) % MOD¤next
+            for column in states}¤next
     return sum(ways.values()) % MOD¤done`, jump: 'Next column ⏭',
   run(add) {
     const S = []; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let c = 0; c < 3; c++) if (a !== b && b !== c) S.push([a, b, c]);

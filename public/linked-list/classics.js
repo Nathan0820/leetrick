@@ -9,21 +9,24 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
     while head:
         rest = head.next      # save the way¤go
         head.next = prev      # turn the arrow¤go!
-        prev, head = head, rest¤go
+        prev = head¤go
+        head = rest¤go
     return prev¤done`,
   run(s) { const v = (k, is) => chain([1, 2, 3, 4], { links: [0, 1, 2, 3].map(i => i < k ? i < k - 1 ? '<' : ' ' : i === 3 ? '0' : '>').join(''), ptr: { prev: k - 1, head: k }, is }); s('init', 'We stand on the first node, and there’s nothing behind us yet.', v(0, { now: 0 })); for (let k = 1; k <= 4; k++) s('go', `Save the way to ${k < 4 ? `the ${k + 1}` : 'the end'}, and turn the arrow of the **${k}** around. Now it points to ${k > 1 ? `the ${k - 1}` : 'nothing'}.`, v(k, { hit: i => i < k, now: k })); s('done', 'All the arrows are turned around, and the 4 is the new head. 🎉', v(4, { hit: () => 1 })); return [4, 3, 2, 1]; } },
 21: { under: 'dummy-in-front', emoji: '🤐', test: 'mergeTwoLists([1, 4, 6], [2, 3, 7])', cost: 'O(n + m) time and O(1) memory.',
   ask: 'Merge two sorted lists into one sorted list.',
   idea: ['The smallest number is always at the front of **one of the two lists**. Take it, append it to the result, and ask again.', 'Which node is the first one? You don’t want an extra case for that. So begin with a **dummy node**, and append everything to it. At the end, the answer starts behind the dummy. And when one list is empty, hang on the rest of the other one.'],
-  code: `def mergeTwoLists(a, b):
+  code: `def mergeTwoLists(list1, list2):
     tail = dummy = ListNode()¤init
-    while a and b:
-        if a.val <= b.val:¤go!
-            tail.next, a = a, a.next¤go
+    while list1 and list2:
+        if list1.val <= list2.val:¤go!
+            tail.next = list1¤go
+            list1 = list1.next¤go
         else:
-            tail.next, b = b, b.next¤go
+            tail.next = list2¤go
+            list2 = list2.next¤go
         tail = tail.next¤go
-    tail.next = a or b  # hang on the rest¤rest
+    tail.next = list1 or list2  # hang on the rest¤rest
     return dummy.next¤done`,
   run(s) { const A = [1, 4, 6], B = [2, 3, 7], R = []; let i = 0, j = 0; const v = is => [chain(A, { label: 'List a', is: { now: is && i, dim: k => k < i } }), chain(B, { label: 'List b', is: { now: is && j, dim: k => k < j } }), chain(['D', ...R], { label: 'The result, behind the dummy', is: { ghost: 0, hit: R.length } })]; s('init', 'The dummy D makes sure that there’s always a node to append to.', ...v()); while (i < 3 && j < 3) { const a = A[i], b = B[j]; s('go', `${a} or ${b}? The **${Math.min(a, b)}** is smaller, so it’s next.`, ...v(1)); R.push(a <= b ? A[i++] : B[j++]); } R.push(...A.slice(i), ...B.slice(j)); i = j = 3; s('rest', 'List a is empty. Hang on the rest of list b, without looking at it.', ...v()); s('done', 'The answer begins behind the dummy. 🎉', ...v()); return R; } },
 143: { under: 'cut-and-merge', emoji: '🧥', test: 'reorderList([1, 2, 3, 4, 5])', cost: 'O(n) time and O(1) memory.',
@@ -33,10 +36,14 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
     slow = fast = head¤mid
     while fast.next and fast.next.next:¤mid
         slow, fast = slow.next, fast.next.next¤mid
-    half, slow.next = slow.next, None¤cut
+    node = slow.next  # where the second half starts¤cut
+    slow.next = None¤cut
     prev = None
-    while half:¤turn!
-        half.next, prev, half = prev, half, half.next¤turn
+    while node:¤turn!
+        rest = node.next¤turn
+        node.next = prev¤turn
+        prev = node¤turn
+        node = rest¤turn
     while prev:¤zip
         head.next, head = prev, head.next¤zip
         prev.next, prev = head, prev.next¤zip`,
@@ -74,15 +81,20 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
   ask: 'Two numbers are stored as lists, with the **last digit first**. So [2, 4, 7] is 742. Return their sum in the same form.',
   idea: ['That the last digit comes first is actually handy: adding on paper also starts with the last digits.', 'Add both digits and the **carry**. The new digit is the sum % 10, and the new carry is the sum // 10. Go on while there’s still a digit **or a carry**.'],
   trap: 'At the end, a carry can be left over. 742 + 465 has four digits.',
-  code: `def addTwoNumbers(a, b):
+  code: `def addTwoNumbers(l1, l2):
     tail = dummy = ListNode()¤init
     carry = 0¤init
-    while a or b or carry:
+    while l1 or l2 or carry:
         total = carry¤go
-        if a: total, a = total + a.val, a.next¤go
-        if b: total, b = total + b.val, b.next¤go
+        if l1:¤go
+            total += l1.val¤go
+            l1 = l1.next¤go
+        if l2:¤go
+            total += l2.val¤go
+            l2 = l2.next¤go
         carry, digit = divmod(total, 10)¤go!
-        tail.next = tail = ListNode(digit)¤go
+        tail.next = ListNode(digit)¤go
+        tail = tail.next¤go
     return dummy.next¤done`,
   run(s) { const A = [2, 4, 7], B = [5, 6, 4], R = []; let c = 0; const v = i => [chain(A, { label: '742, backward', is: { now: i } }), chain(B, { label: '465, backward', is: { now: i } }), chain([...R, ...Array(4 - R.length).fill('')], { label: 'The sum, backward', links: R.map((_, k) => k === 3 ? '0' : k < R.length - 1 ? '>' : ' ').join(''), is: { hit: i, ghost: k => k >= R.length } }), facts({ Carry: c })]; s('init', '742 + 465. We begin with the last digits, and they’re in front.', ...v(-1)); for (let i = 0; i < 3 || c; i++) { const o = c, t = (A[i] ?? 0) + (B[i] ?? 0) + c; R.push(t % 10); c = t / 10 | 0; s('go', i < 3 ? `${A[i]} + ${B[i]}${o ? ` + ${o}` : ''} = ${t}. Write down **${t % 10}**${c ? `, and carry ${c}` : ''}.` : `Both lists are empty, but there’s still a carry. Write down **${t}**.`, ...v(i)); } s('done', 'Read backward, that’s **1207**. 🎉', ...v(-1)); return R; } },
 141: { under: 'close-the-ring', emoji: '🐢', fig: 'A list with a loop: the 5 points back to the 2', test: 'hasCycle(loop([1, 2, 3, 4, 5], 1))', cost: 'O(n) time and O(1) memory.',
@@ -105,7 +117,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
     while True:
         slow = nums[slow]¤meet
         fast = nums[nums[fast]]¤meet
-        if slow == fast: break¤meet
+        if slow == fast:¤meet
+            break¤meet
     slow = 0  # back to the start¤back!
     while slow != fast:
         slow, fast = nums[slow], nums[fast]¤walk
@@ -116,44 +129,52 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
   idea: ['You need two things at once. **Finding** a key in O(1): that’s a dictionary. And knowing the **order** of use: that’s a list, with the oldest one in front and the newest one at the back.', 'To move an entry from the middle to the back, a **doubly linked list** is perfect: each node knows both neighbors, so you can take it out in O(1). The dictionary leads you directly to the node.'],
   code: `class LRUCache:
     def __init__(self, capacity):
-        self.size, self.node = capacity, {}¤init
-        self.old, self.new = Node(), Node()  # ends¤init
-        self.old.next = self.new¤init
-        self.new.prev = self.old¤init
-    def _cut(self, n):¤get
-        n.prev.next, n.next.prev = n.next, n.prev¤get
-    def _add(self, n):  # just before the end¤get
-        last = self.new.prev¤get
-        last.next = self.new.prev = n¤get
-        n.prev, n.next = last, self.new¤get
+        self.size, self.nodes = capacity, {}¤init
+        self.oldest, self.newest = Node(), Node()  # ends¤init
+        self.oldest.next = self.newest¤init
+        self.newest.prev = self.oldest¤init
+    def _remove(self, node):¤get
+        node.prev.next = node.next¤get
+        node.next.prev = node.prev¤get
+    def _add(self, node):  # just before the end¤get
+        last = self.newest.prev¤get
+        last.next = self.newest.prev = node¤get
+        node.prev = last¤get
+        node.next = self.newest¤get
     def get(self, key):
-        if key not in self.node: return -1¤miss
-        n = self.node[key]¤get
-        self._cut(n); self._add(n)  # now the newest¤get!
-        return n.val¤get
+        if key not in self.nodes:¤miss
+            return -1¤miss
+        node = self.nodes[key]¤get
+        self._remove(node)¤get!
+        self._add(node)  # now the newest¤get
+        return node.val¤get
     def put(self, key, value):
-        if key in self.node: self._cut(self.node[key])¤put
-        n = self.node[key] = Node(key, value)¤put
-        self._add(n)¤put
-        if len(self.node) > self.size:¤out
-            oldest = self.old.next¤out
-            self._cut(oldest)¤out
-            del self.node[oldest.key]¤out`,
+        if key in self.nodes:¤put
+            self._remove(self.nodes[key])¤put
+        node = self.nodes[key] = Node(key, value)¤put
+        self._add(node)¤put
+        if len(self.nodes) > self.size:¤out
+            oldest = self.oldest.next¤out
+            self._remove(oldest)¤out
+            del self.nodes[oldest.key]¤out`,
   run(s) { let L = []; const O = []; const v = is => [chain(['old', ...L.map(x => x.join(' ')), 'new'], { max: 52, links: '='.repeat(L.length + 1) + ' ', is: { ...is, ghost: i => i === 0 || i === L.length + 1 } }), chips('The dictionary knows', L.map(x => x[0]).sort()), chips('Answers', O, { none: 'None yet' })]; s('init', 'There’s room for **2** entries. The oldest one is on the left, and the newest one on the right.', ...v()); for (const c of ['p1A', 'p2B', 'g1', 'p3C', 'g2', 'g3']) { const k = c[1], i = L.findIndex(x => x[0] === k); if (c[0] === 'g') { if (i < 0) { O.push(-1); s('miss', `**get ${k}**: it isn’t in the dictionary anymore. The answer is −1.`, ...v()); } else { const x = L.splice(i, 1)[0]; L.push(x); O.push(x[1]); s('get', `**get ${k}**: that’s **${x[1]}**. It was just used, so it moves to the right.${k === '3' ? ' 🎉' : ''}`, ...v({ hit: L.length })); } } else { L.push([k, c[2]]); s('put', `**put ${k}**: the new entry goes to the right.`, ...v({ now: L.length })); if (L.length > 2) { const x = L[0]; s('out', `That’s one too many. The oldest one is on the left: **${x[0]}**.`, ...v({ bad: 1 })); L.shift(); s('out', `Entry ${x[0]} is gone, from the list and from the dictionary.`, ...v()); } } } return O; } },
 23: { under: 'cut-and-merge', emoji: '🏟️', test: 'mergeKLists([[1, 5], [2, 6], [3, 4], [0, 7]])', cost: 'O(n log k) for n nodes in k lists.',
   ask: 'Merge k sorted lists into one sorted list.',
   idea: ['You already know how to merge **two** lists. If you do that one after the other, the first nodes are touched again and again: that’s n · k steps.', 'Do it like a **tournament** instead: merge in pairs, then the results in pairs, and so on. In each round, half of the lists disappear. So there are only log k rounds, and each node is touched once per round.'],
   code: `def mergeKLists(lists):
-    def merge(a, b):¤pair
+    def merge(first, second):¤pair
         tail = dummy = ListNode()¤pair
-        while a and b:¤pair
-            if a.val > b.val: a, b = b, a¤pair
-            tail.next = tail = a¤pair
-            a = a.next¤pair
-        tail.next = a or b¤pair
+        while first and second:¤pair
+            if first.val > second.val:¤pair
+                first, second = second, first¤pair
+            tail.next = first¤pair
+            tail = first¤pair
+            first = first.next¤pair
+        tail.next = first or second¤pair
         return dummy.next¤pair
     while len(lists) > 1:¤round!
-        if len(lists) % 2: lists.append(None)¤round
+        if len(lists) % 2:¤round
+            lists.append(None)¤round
         lists = [merge(lists[i], lists[i + 1])¤round
                  for i in range(0, len(lists), 2)]¤round
     return lists[0] if lists else None¤done`,
@@ -167,12 +188,16 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
         last = before¤check
         for _ in range(k):¤check
             last = last.next¤check
-            if not last: return dummy.next¤check
+            if not last:¤check
+                return dummy.next¤check
         first, prev = before.next, last.next¤turn
         node = first
         for _ in range(k):¤turn!
             rest = node.next¤turn
-            node.next, prev, node = prev, node, rest¤turn
-        before.next, before = last, first¤tie`,
+            node.next = prev¤turn
+            prev = node¤turn
+            node = rest¤turn
+        before.next = last¤tie
+        before = first¤tie`,
   run(s) { let A = ['D', 1, 2, 3, 4, 5]; const v = (p, is, links) => chain(A, { max: 36, ptr: p, is: { ...is, ghost: 0 }, links }); s('init', 'Groups of **2**. The dummy D stands in front.', v({ before: 0 }, {})); for (const b of [0, 2]) { s('check', `Are there two nodes behind “before”? Yes, ${A[b + 1]} and ${A[b + 2]}.`, v({ before: b }, { a: [b + 1, b + 2] })); s('turn', 'Turn the arrow between them around.', v({ before: b, first: b + 1, last: b + 2 }, { now: [b + 1, b + 2] }, [0, 1, 2, 3, 4, 5].map(i => i === b + 1 ? '<' : i === b || i === b + 2 ? ' ' : i === 5 ? '0' : '>').join(''))); [A[b + 1], A[b + 2]] = [A[b + 2], A[b + 1]]; s('tie', `Tie both ends on: ${b ? `the ${A[b]}` : 'the dummy'} now points to ${A[b + 1]}, and ${A[b + 2]} points to ${A[b + 3]}. The **${A[b + 2]}** is the next anchor.`, v({ before: b + 2 }, { hit: [b + 1, b + 2] })); } s('check', 'Only the 5 is left, and that’s not a full group. It stays. 🎉', v({ before: 4 }, { dim: 5 })); return A.slice(1); } },
 }))(KIT);

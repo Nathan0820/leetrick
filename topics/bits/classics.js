@@ -6,8 +6,8 @@ const CLASSIC_PAGES = (({ row, facts, range }) => ({
   idea: ['XOR compares bit by bit: the same gives 0, and different gives 1. So **x ^ x = 0**, and x ^ 0 = x.', 'The order doesn’t matter. So if you XOR everything, all the pairs cancel each other out, and the single one is left.'],
   code: `def singleNumber(nums):
     result = 0¤init
-    for x in nums:
-        result ^= x¤go!
+    for num in nums:
+        result ^= num¤go!
     return result¤done`,
   run(s) { const A = [4, 1, 2, 1, 2], b = x => [...x.toString(2).padStart(3, '0')]; let r = 0; const v = (i, o) => [row(A, { is: { now: i, dim: j => j < i } }), ...(i >= 0 && i < 5 ? [row(b(o), { label: `The result so far: ${o}`, max: 38 }), row(b(A[i]), { label: `XOR ${A[i]}`, max: 38, is: { now: j => b(A[i])[j] === '1' } })] : []), row(b(r), { label: `Result: ${r}`, max: 38, is: { hit: j => b(r)[j] === '1' } })]; s('init', 'We begin with 0. Below, you see the numbers in binary.', ...v(-1)); A.forEach((x, i) => { const o = r; r ^= x; s('go', `${o} ^ ${x} = **${r}**. Where the ${x} has a 1, the bit is flipped.`, ...v(i, o)); }); s('done', `The pairs are gone, and the **${r}** is left. 🎉`, ...v(9)); return r; } },
 191: { under: 'jump-over-the-ones', emoji: '💡', test: 'hammingWeight(44)', cost: 'O(number of ones).',
@@ -45,8 +45,8 @@ const CLASSIC_PAGES = (({ row, facts, range }) => ({
   idea: ['Put the positions 0 to n next to the numbers. Then each number is there twice: once as a position, and once in the list. Only the missing one is there **once**.', 'That’s “Single Number” again! XOR everything, and all the pairs cancel each other out.'],
   code: `def missingNumber(nums):
     result = len(nums)  # position n isn't in the list¤init
-    for i, x in enumerate(nums):
-        result ^= i ^ x¤go!
+    for i, num in enumerate(nums):
+        result ^= i ^ num¤go!
     return result¤done`,
   run(s) { const A = [3, 0, 4, 1], c = {}; let r = 4; const flip = x => c[x] = !c[x]; flip(4); const v = i => [row(A, { names: true, is: { now: i, dim: j => j < i } }), row(range(0, 4), { label: 'Which ones are there an odd number of times?', is: { hit: x => c[x], dim: () => 1 } }), facts({ Result: r })]; s('init', 'n is 4. We begin with it, because there’s no position 4.', ...v(-1)); A.forEach((x, i) => { r ^= i ^ x; flip(i); flip(x); s('go', `Position ${i} and number ${x}: the result is now **${r}**.`, ...v(i)); }); s('done', `All the pairs are gone. The **${r}** is missing. 🎉`, ...v(9)); return r; } },
 371: { under: 'what-and-and-or-share', emoji: '➕', test: 'getSum(11, 6)', cost: 'O(32), so it’s constant.',
@@ -56,7 +56,8 @@ const CLASSIC_PAGES = (({ row, facts, range }) => ({
   code: `def getSum(a, b):
     mask = 0xFFFFFFFF  # 32 bits¤init
     while b & mask:
-        a, b = a ^ b, (a & b) << 1¤go!
+        carry = (a & b) << 1¤go
+        a, b = a ^ b, carry¤go!
     if b:  # something was cut off¤done
         a &= mask¤done
     return a¤done`,

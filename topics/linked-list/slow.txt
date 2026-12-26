@@ -4,16 +4,16 @@ def reverseList(head):
     while head:
         stack.append(head.val)¤push!
         head = head.next
-    new = end = ListNode()
+    dummy = end = ListNode()
     while stack:
         end.next = ListNode(stack.pop())¤pop
         end = end.next
-    return new.next
+    return dummy.next
 ---
-@ chips('The stack, with its top on the right', stack) && chain(new.next or [])
+@ chips('The stack, with its top on the right', stack) && chain(dummy.next or [])
 push Put the value on the stack | The {head.val} goes on top. @@ chain(head, now=head, label='What’s left of the old list') && chips('The stack, with its top on the right', [*stack, head.val], now=len(stack))
-pop Take the top one | The {stack[-1]} is on top, so it comes next in the new list. @@ chips('The stack, with its top on the right', stack, now=len(stack) - 1) && chain(new.next or [ListNode('')], label='The new list')
-end The new list is ready | That’s fast. But you needed a stack for all the values, and a second list. @@ chain(new.next, hit=nodes(new.next), label='The new list')
+pop Take the top one | The {stack[-1]} is on top, so it comes next in the new list. @@ chips('The stack, with its top on the right', stack, now=len(stack) - 1) && chain(dummy.next or [ListNode('')], label='The new list')
+end The new list is ready | That’s fast. But you needed a stack for all the values, and a second list. @@ chain(dummy.next, hit=nodes(dummy.next), label='The new list')
 ## 21
 def mergeTwoLists(list1, list2):
     values = []
@@ -22,17 +22,17 @@ def mergeTwoLists(list1, list2):
             values.append(node.val)¤read!
             node = node.next
     values.sort()¤sort
-    new = end = ListNode()
-    for x in values:
-        end.next = ListNode(x)¤build
+    dummy = end = ListNode()
+    for value in values:
+        end.next = ListNode(value)¤build
         end = end.next
-    return new.next
+    return dummy.next
 ---
 @ chain(top.list1, now=node) && chain(top.list2, now=node) && chips('The values', values)
 read Read a value | Write down the {node.val}.
 !sort Sort them | Both lists were in order. But now it’s one big mess, so you have to sort again. @@ row(values, bad=[i for i in range(1, len(values)) if values[i] < values[i - 1]], label='The values')
-build Build a new list | The next value is {x}. @@ row(values, now=values.index(x), label='Sorted') && chain(new.next or [ListNode('')], label='The new list')
-end The new list is ready | It works. But you sorted two lists that were already sorted, and you made {len(values)} new nodes. @@ chain(new.next, hit=nodes(new.next), label='The new list')
+build Build a new list | The next value is {value}. @@ row(values, now=values.index(value), label='Sorted') && chain(dummy.next or [ListNode('')], label='The new list')
+end The new list is ready | It works. But you sorted two lists that were already sorted, and you made {len(values)} new nodes. @@ chain(dummy.next, hit=nodes(dummy.next), label='The new list')
 ## 143
 def reorderList(head):
     first = head
@@ -100,33 +100,33 @@ def addTwoNumbers(l1, l2):
         return value
 
     total = number(l1) + number(l2)¤add
-    new = end = ListNode(total % 10)
+    first = end = ListNode(total % 10)
     while total >= 10:
         total //= 10
         end.next = ListNode(total % 10)¤write
         end = end.next
-    return new
+    return first
 ---
 @ chain(top.l1, now=node) && chain(top.l2, now=node) && facts({'Number': value + node.val * place})
 read The next digit | The {node.val} counts {P(place, 'time')}. So the number is **{value + node.val * place}** so far.
 !add -
-!write Take the last digit | The sum is {number(l1) + number(l2)}. The next digit from the back is **{total % 10}**. @@ chain([*nodes(new), ListNode(total % 10)], now=[], label='The new list') && facts({'Left of the sum': total})
-end The new list is ready | {number(l1)} + {number(l2)} = {number(l1) + number(l2)}. In Python, that works. In most languages, 100 digits don’t fit into a number. @@ chain(new, hit=nodes(new), label='The new list')
+!write Take the last digit | The sum is {number(l1) + number(l2)}. The next digit from the back is **{total % 10}**. @@ chain([*nodes(first), ListNode(total % 10)], now=[], label='The new list') && facts({'Left of the sum': total})
+end The new list is ready | {number(l1)} + {number(l2)} = {number(l1) + number(l2)}. In Python, that works. In most languages, 100 digits don’t fit into a number. @@ chain(first, hit=nodes(first), label='The new list')
 ## 141
 def hasCycle(head):
     seen = []
     node = head
     while node:
-        for old in seen:
-            if old is node:¤cmp!
+        for earlier in seen:
+            if earlier is node:¤cmp!
                 return True
         seen.append(node)¤new
         node = node.next
     return False
 ---
-@ chain(top.head, now=node, a=old if N.cmp else None, links='>>>><'[:4] + '0', label='After the 5, the list goes back to the 2') && facts({'Seen': len(seen), 'Comparisons': N.cmp})
-!cmp ?old is node? The same node again | You’ve been at the {node.val} before. So the list runs in a circle!
-cmp Compare with an old one | Is this the {old.val} again? No, it’s the {node.val}.
+@ chain(top.head, now=node, a=earlier if N.cmp else None, links='>>>><'[:4] + '0', label='After the 5, the list goes back to the 2') && facts({'Seen': len(seen), 'Comparisons': N.cmp})
+!cmp ?earlier is node? The same node again | You’ve been at the {node.val} before. So the list runs in a circle!
+cmp Compare with an old one | Is this the {earlier.val} again? No, it’s the {node.val}.
 new A new node | You haven’t been at the {node.val} yet. Remember it, and go on. @@ chain(top.head, now=node, label='After the 5, the list goes back to the 2') && facts({'Seen': len(seen) + 1, 'Comparisons': N.cmp})
 end+ There’s a loop | {N.cmp} comparisons for {len(seen)} nodes. With twice as many nodes, it’s about four times as many.
 ## 287
@@ -173,7 +173,7 @@ put Put it in | Key {key} gets the value “{value}”, and the time {self.clock
 end A search for each new key | When the cache is full, you look at every entry to find the oldest one. With 3,000 places, that’s 3,000 looks each time. @@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()]) && chips('When was it used?', [[k, f'at {t}'] for k, (v, t) in self.items.items()]) && facts({'Looks': N.look})
 ## 23
 def mergeKLists(lists):
-    new = end = ListNode()
+    dummy = end = ListNode()
     while any(lists):
         best = None
         for i in range(len(lists)):
@@ -184,15 +184,15 @@ def mergeKLists(lists):
         end.next = lists[best]¤take
         end = end.next
         lists[best] = lists[best].next
-    return new.next
+    return dummy.next
 ---
-@ grid([vals(x) or ['∅'] for x in lists], now=[(i, 0)], a=[(best, 0)] if best is not None else None, left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', vals(new.next, end) if end is not new else []) && facts({'Comparisons': N.look})
+@ grid([vals(x) or ['∅'] for x in lists], now=[(i, 0)], a=[(best, 0)] if best is not None else None, left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', vals(dummy.next, end) if end is not dummy else []) && facts({'Comparisons': N.look})
 look ?not lists[i]? This list is empty | There’s nothing left in list {i + 1}, but you still look at it every time.
 look ?best is None? The first one | The {lists[i].val} is the smallest one so far.
 look ?lists[i].val < lists[best].val? Smaller | {lists[i].val} is smaller than {lists[best].val}. Remember it.
 look Not smaller | {lists[i].val} isn’t smaller than {lists[best].val}.
-!take Take the smallest one | The {lists[best].val} goes to the end of the new list. Then you compare **all the lists** again. @@ grid([vals(x) or ['∅'] for x in lists], hit=[(best, 0)], left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', [*(vals(new.next, end) if end is not new else []), lists[best].val], hit=len(vals(new.next, end)) if end is not new else 0) && facts({'Comparisons': N.look})
-end Everything is in order | {N.look} looks for {len(vals(new.next))} nodes, because you looked at all the lists for each of them. @@ chain(new.next, hit=nodes(new.next), max=34) && facts({'Comparisons': N.look})
+!take Take the smallest one | The {lists[best].val} goes to the end of the new list. Then you compare **all the lists** again. @@ grid([vals(x) or ['∅'] for x in lists], hit=[(best, 0)], left=[f'List {x}' for x in range(1, len(lists) + 1)]) && chips('The new list', [*(vals(dummy.next, end) if end is not dummy else []), lists[best].val], hit=len(vals(dummy.next, end)) if end is not dummy else 0) && facts({'Comparisons': N.look})
+end Everything is in order | {N.look} looks for {len(vals(dummy.next))} nodes, because you looked at all the lists for each of them. @@ chain(dummy.next, hit=nodes(dummy.next), max=34) && facts({'Comparisons': N.look})
 ## 25
 def reverseKGroup(head, k):
     nodes = []

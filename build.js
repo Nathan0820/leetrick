@@ -146,15 +146,17 @@ fs.writeFileSync(path.join(to, 'data.js'), `// Made by build.js from bank.txt an
 fs.writeFileSync(path.join(to, 'code.js'), `// Made by build.js: the code exercises and the mock interviews.\nconst CODE = ${JSON.stringify(CODE)};\nconst MOCK = ${JSON.stringify(MOCK)};\n`);
 // Finished tricks come back: the clue, and the line that does the trick next to three plain lines of the same code.
 // Here, a second line is just as important, so there's only the question about the clue.
-const TWO_LINES = 'first-sighting seats next-order three-zones horse-race fill-from-back two-windows worst-on-top fill-the-first-hole two-decide-everything name-the-islands dig-from-both-sides leave-a-timestamp turn-it-into-houses best-and-how-many swap-with-the-last-one count-the-ways-too begin-in-the-middle take-it-out-of-the-brackets guess-how-many-steps how-many-stories-can-they-tell'.split(' ');
-const OLD = {}, open = l => [...l].reduce((n, c) => n + ('([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0), 0) !== 0;
+const TWO_LINES = 'first-sighting jump-to-the-smaller start-at-the-end seats next-order three-zones horse-race fill-from-back two-windows worst-on-top fill-the-first-hole two-decide-everything name-the-islands dig-from-both-sides leave-a-timestamp turn-it-into-houses best-and-how-many swap-with-the-last-one count-the-ways-too begin-in-the-middle take-it-out-of-the-brackets guess-how-many-steps how-many-stories-can-they-tell'.split(' ');
+const OLD = {}, depth = l => [...l.replace(/'[^']*'|"[^"]*"|#.*$/g, '')].reduce((n, c) => n + ('([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0), 0), open = l => depth(l) !== 0;
+// The lines that belong together, from book.js, and all of them as one line.
+const whole = new Function(/^const whole = [\s\S]*?^};/m.exec(fs.readFileSync(path.join(__dirname, 'book', 'book.js'), 'utf8'))[0] + '\nreturn whole')(), oneLine = (code, [from, to]) => code.slice(from, to + 1).map(l => l.trim().replace(/\s+#.*$/, '')).join(' ').replace(/([([{]) /g, '$1');
 const plainness = l => /^(from|import|def|class|@|#|else|elif|try|continue|break|pass)\b|^$/.test(l) || open(l) ? 99 : /^return\b/.test(l) || /^[\w., [\]]+ = [^()]*$/.test(l) && !/\bfor\b/.test(l) ? 1 : /^for \w+(, \w+)* in |^if not |^if len/.test(l) ? 2 : / = /.test(l) ? 3 : /^(if|while)\b/.test(l) ? 4 : 5;
 for (const { slug } of SITES) {
   const { LESSONS } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), NOTES = new Function(fs.readFileSync(path.join(__dirname, 'topics', slug, 'notes.js'), 'utf8') + '\nreturn NOTES')();
   for (const L of LESSONS) {
-    const T = L.code.split('\n').map(l => l.split('¤')), bare = i => T[i][0].trim().replace(/\s+#.*$/, ''), [key, , tip] = NOTES[L.id], rate = i => plainness(bare(i)) + (T[i][1] === T[key][1] ? 3 : 0), seen = new Set([bare(key)]);
-    const no = T.map((_, i) => i).filter(i => plainness(bare(i)) < 99).sort((a, b) => rate(a) - rate(b)).filter(i => !seen.has(bare(i)) && seen.add(bare(i))).slice(0, 3);
-    OLD[`${slug}/${L.id}`] = { e: L.emoji, name: L.name, g: L.group, clue: L.signal, tip, code: T.map(l => l[0].trimEnd()), key, ...no.length === 3 && !open(bare(key)) && !TWO_LINES.includes(L.id) && { no } };
+    const T = L.code.split('\n').map(l => l.split('¤')), bare = i => T[i][0].trim().replace(/\s+#.*$/, ''), [key, , tip] = NOTES[L.id], rate = i => plainness(bare(i)) + (T[i][1] === T[key][1] ? 3 : 0), all = T.map(l => l[0]), [from, to] = whole(all, key), begins = i => whole(all, i)[0] === i, seen = new Set([bare(key)]);
+    const no = T.map((_, i) => i).filter(i => plainness(bare(i)) < 99 && (i < from || i > to) && begins(i)).sort((a, b) => rate(a) - rate(b)).filter(i => !seen.has(bare(i)) && seen.add(bare(i))).slice(0, 3);
+    OLD[`${slug}/${L.id}`] = { e: L.emoji, name: L.name, g: L.group, clue: L.signal, tip, code: T.map(l => l[0].trimEnd()), key, ...to > from && { all: [from, to, oneLine(all, [from, to])] }, ...no.length === 3 && !TWO_LINES.includes(L.id) && { no } };
   }
 }
 for (const id of TWO_LINES) if (!Object.keys(OLD).some(k => k.endsWith('/' + id))) throw Error('build.js: no trick ' + id);

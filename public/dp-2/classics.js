@@ -6,22 +6,22 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   idea: ['You reach a cell either from **above** or from the **left**. So the number of ways is the sum of both.', 'In the first row and in the first column, there’s only one way: straight on. Fill the rest row by row.'],
   code: `def uniquePaths(m, n):
     ways = [[1] * n for _ in range(m)]¤init
-    for r in range(1, m):
-        for c in range(1, n):
-            above = ways[r - 1][c]¤go
-            left = ways[r][c - 1]¤go
-            ways[r][c] = above + left¤go!
+    for row in range(1, m):
+        for col in range(1, n):
+            above = ways[row - 1][col]¤go
+            left = ways[row][col - 1]¤go
+            ways[row][col] = above + left¤go!
     return ways[-1][-1]¤done`,
   run(s) { const G = [[1, 1, 1, 1], [1, '', '', ''], [1, '', '', '']], v = is => grid(G, { is: { ...is, ghost: (r, c) => G[r][c] === '' } }); s('init', 'At the top and at the left edge, there’s only one way: straight on.', v({ a: (r, c) => !r || !c })); for (let r = 1; r < 3; r++) for (let c = 1; c < 4; c++) { G[r][c] = G[r - 1][c] + G[r][c - 1]; s('go', `From above ${G[r - 1][c]}, from the left ${G[r][c - 1]}: **${G[r][c]}** ways.`, v({ now: [[r, c]], a: [[r - 1, c], [r, c - 1]] })); } s('done', `There are **${G[2][3]}** ways. 🎉`, v({ hit: [[2, 3]] })); return G[2][3]; } },
 1143: { under: 'walk-back-through-the-table', emoji: '🧬', test: 'longestCommonSubsequence("abcde", "ace")', cost: 'O(m · n) time.',
   ask: 'You may leave out letters in both texts, but you can’t change the order. How long is the longest text that you can get from both?',
   idea: ['Look at the **last letters** of both texts. Are they the same? Then use both: that’s 1 more than the answer without them.', 'Are they different? Then at least one of the two is useless. Leave out **one or the other**, and take the better result. In the table, these are the three neighbors: diagonal, above and left.'],
-  code: `def longestCommonSubsequence(a, b):
-    m, n = len(a), len(b)
+  code: `def longestCommonSubsequence(text1, text2):
+    m, n = len(text1), len(text2)
     best = [[0] * (n + 1) for _ in range(m + 1)]¤init
     for i in range(1, m + 1):
         for j in range(1, n + 1):
-            if a[i - 1] == b[j - 1]:¤same!
+            if text1[i - 1] == text2[j - 1]:¤same!
                 best[i][j] = best[i - 1][j - 1] + 1¤same
             else:
                 best[i][j] = max(best[i - 1][j],¤diff
@@ -33,10 +33,10 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   idea: ['On each evening, you’re in one of three **states**: you hold a stock, you’ve just sold one, or you’re free. For each state, keep the best amount of money.', 'Then just ask: how can I get into this state? You only **buy when you’re free**, not when you’ve just sold. That’s the whole rest day.'],
   code: `def maxProfit(prices):
     hold, sold, free = -inf, 0, 0¤init
-    for p in prices:
+    for price in prices:
         hold, sold, free = (¤go
-            max(hold, free - p),  # keep it, or buy¤go!
-            hold + p,             # sell¤go
+            max(hold, free - price),  # keep it, or buy¤go!
+            hold + price,             # sell¤go
             max(free, sold))      # rest¤go
     return max(sold, free)¤done`,
   run(s) { const P = [1, 2, 3, 0, 2], T = [['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', '']]; let h = -Infinity, o = 0, f = 0; const v = i => [grid([P, ...T], { left: ['price', 'hold', 'sold', 'free'], max: 46, is: { now: (r, c) => r && c === i, a: (r, c) => !r && c === i, ghost: (r, c) => r && T[r - 1][c] === '' } })]; s('init', 'At first, we’re free and have 0.', ...v(-1)); P.forEach((p, i) => { const F = f, S = o, H = h; [h, o, f] = [Math.max(H, F - p), H + p, Math.max(F, S)]; T[0][i] = h; T[1][i] = o === -Infinity ? '–' : o; T[2][i] = f; s('go', `Price **${p}**. Hold: ${H === -Infinity ? `buy for ${p}` : F - p > H ? `buy, ${F} − ${p} = ${h}` : `keep, ${num(H)}`}. Sold: ${H === -Infinity ? 'not possible yet' : `${num(H)} + ${p} = ${o}`}. Free: ${f}.`, ...v(i)); }); s('done', `The best is **${Math.max(o, f)}**: buy at 1, sell at 2, rest, buy at 0, sell at 2. 🎉`, ...v(4)); return Math.max(o, f); } },
@@ -45,9 +45,9 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   idea: ['For each amount a, the last coin c leads you back to a − c. So you add up the ways. But if you do that amount by amount, you count 1 + 2 and 2 + 1 **separately**.', 'The trick is the order of the loops: **the coins outside, the amounts inside**. First you only use the 1, then you add the 2, and so on. So the coins always come in the same order, and nothing is counted twice.'],
   code: `def change(amount, coins):
     ways = [1] + [0] * amount¤init
-    for c in coins:  # the coins outside!¤go!
-        for a in range(c, amount + 1):¤go
-            ways[a] += ways[a - c]¤go
+    for coin in coins:  # the coins outside!¤go!
+        for total in range(coin, amount + 1):¤go
+            ways[total] += ways[total - coin]¤go
     return ways[amount]¤done`,
   run(s) { const W = [1, 0, 0, 0, 0, 0], C = [1, 2, 5]; const v = (is, k) => [row(W, { label: 'Ways for each amount', names: true, is }), chips('Coins', C, { is: { now: k, hit: i => i < k } })]; s('init', 'For the amount 0, there’s one way: no coin at all.', ...v({ now: 0 }, -1)); C.forEach((c, k) => { if (c === 1) { for (let a = 1; a < 6; a++) W[a] = 1; s('go', 'With only the **1**, there’s exactly one way for each amount.', ...v({ now: i => i > 0 }, k)); return; } for (let a = c; a < 6; a++) { const o = W[a]; W[a] += W[a - c]; s('go', `The coin **${c}**, amount ${a}: ${o} without it, plus ${W[a - c]} from the amount ${a - c}. That’s **${W[a]}**.`, ...v({ now: a, a: a - c }, k)); } }); s('done', `**${W[5]}** ways: 5, 2+2+1, 2+1+1+1, and 1+1+1+1+1. 🎉`, ...v({ hit: 5 }, -1)); return W[5]; } },
 494: { under: 'only-the-difference', emoji: '➕', test: 'findTargetSumWays([1, 1, 2, 1], 3)', cost: 'O(n · sum) time.',
@@ -55,47 +55,51 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   idea: ['With n numbers, there are 2ⁿ possibilities. But many of them lead to the **same sum**, and then only the sum counts, not how you got there.', 'So keep a dictionary: sum → number of ways. For each number, every sum goes once up and once down, and takes **its ways along**. If two of them meet at the same sum, add them.'],
   code: `def findTargetSumWays(nums, target):
     ways = Counter({0: 1})¤init
-    for x in nums:
+    for num in nums:
         after = Counter()
-        for total, n in ways.items():
-            after[total + x] += n¤go!
-            after[total - x] += n¤go
+        for total, count in ways.items():
+            after[total + num] += count¤go!
+            after[total - num] += count¤go
         ways = after¤go
     return ways[target]¤done`,
   run(s) { const A = [1, 1, 2, 1]; let W = { 0: 1 }; const v = (i, is = {}) => [row(A, { is: { now: i, dim: j => j < i } }), row(range(-5, 5).map(x => W[x] || ''), { label: 'Ways for each sum', names: range(-5, 5).map(num), max: 30, is: { ...is, a: j => W[j - 5], ghost: () => 1 } })]; s('init', 'Before the first number, the sum is 0, in one way.', ...v(-1)); A.forEach((x, i) => { const N = {}; for (const [k, n] of Object.entries(W)) { N[+k + x] = (N[+k + x] || 0) + n; N[+k - x] = (N[+k - x] || 0) + n; } W = N; s('go', `**${x}**: everything moves ${x} to the right and ${x} to the left. ${i === 1 ? 'Two ways meet at 0.' : `Together, that’s ${2 ** (i + 1)} ways.`}`, ...v(i)); }); s('done', `**${W[3]}** ways lead to the sum 3. 🎉`, ...v(9, { hit: 8 })); return W[3]; } },
 97: { under: 'at-least-one-pair', emoji: '🧵', test: 'isInterleave("aab", "axy", "aaxaby")', cost: 'O(m · n) time.',
   ask: 'Can you weave two texts into each other so that the third one comes out? The order inside of each text must stay the same.',
   idea: ['If both texts could give the next letter, which one do you take? You don’t know, so you have to **keep both** possibilities.', 'Make a table: how many letters are used from a, and how many from b? Together, that tells you the place in the third text. A cell is a yes if you can come from **above** (a letter from a) or from the **left** (a letter from b), and the letter fits.'],
-  code: `def isInterleave(a, b, c):
-    m, n = len(a), len(b)
-    if m + n != len(c): return False
-    ok = [[False] * (n + 1) for _ in range(m + 1)]¤init
-    ok[0][0] = True¤init
+  code: `def isInterleave(s1, s2, s3):
+    m, n = len(s1), len(s2)
+    if m + n != len(s3):
+        return False
+    fits = [[False] * (n + 1) for _ in range(m + 1)]¤init
+    fits[0][0] = True¤init
     for i in range(m + 1):
         for j in range(n + 1):
-            x = c[i + j - 1:i + j]  # the next letter¤go
-            if i and ok[i - 1][j] and a[i - 1] == x:¤go!
-                ok[i][j] = True¤go
-            if j and ok[i][j - 1] and b[j - 1] == x:¤go
-                ok[i][j] = True¤go
-    return ok[m][n]¤done`,
+            letter = s3[i + j - 1:i + j]  # the next letter¤go
+            if i and fits[i - 1][j] and s1[i - 1] == letter:¤go!
+                fits[i][j] = True¤go
+            if j and fits[i][j - 1] and s2[j - 1] == letter:¤go
+                fits[i][j] = True¤go
+    return fits[m][n]¤done`,
   run(s) { const A = 'aab', B = 'axy', C = 'aaxaby', G = range(0, 3).map(() => range(0, 3).map(() => '')); G[0][0] = '✓'; const v = (is, k) => [row([...C], { label: 'The third text', max: 38, is: { now: k } }), grid(G, { left: ['–', ...A], top: ['–', ...B], max: 40, is: { ...is, hit: (r, c) => G[r][c] === '✓', dim: (r, c) => G[r][c] === '✗', ghost: () => 1 } })]; s('init', 'With nothing from either text, we have the empty text. That’s a yes.', ...v({}, -1)); for (let d = 1; d <= 6; d++) { const N = []; for (let i = 0; i <= 3; i++) { const j = d - i; if (j < 0 || j > 3) continue; const l = C[d - 1], y = i && G[i - 1][j] === '✓' && A[i - 1] === l || j && G[i][j - 1] === '✓' && B[j - 1] === l; G[i][j] = y ? '✓' : '✗'; if (y) N.push([i, j]); } s('go', `Letter ${d} is **${C[d - 1]}**. We can take it ${list(N.map(([i, j]) => `with ${i} from the left text and ${j} from the top one`))}.`, ...v({ now: N }, d - 1)); } s('done', 'The cell at the bottom right is a ✓. **Yes!** 🎉', ...v({}, -1)); return true; } },
 329: { under: 'ask-from-the-end', emoji: '⛰️', test: 'longestIncreasingPath([[9, 9, 4], [6, 6, 8], [2, 1, 1]])', cost: 'O(m · n) time and memory.',
   ask: 'Walk from cell to cell, up, down, left or right, and always to a **larger** number. How long is the longest path?',
   idea: ['Ask for each cell: how long is the longest path that begins here? It’s 1 plus the best of the larger neighbors. Because the numbers always go up, you can’t run in circles.', 'Many paths go through the same cells. So **remember** the answer of each cell, and calculate it only once. In Python, `@cache` does this for you.'],
   code: `def longestIncreasingPath(matrix):
-    m, n = len(matrix), len(matrix[0])
+    rows, cols = len(matrix), len(matrix[0])
     @cache¤go
-    def go(r, c):
+    def longest_from(row, col):
         best = 0
-        for a, b in ((r + 1, c), (r - 1, c),¤go
-                     (r, c + 1), (r, c - 1)):¤go
-            if (0 <= a < m and 0 <= b < n¤go
-                    and matrix[a][b] > matrix[r][c]):¤go
-                best = max(best, go(a, b))¤go
+        for near_row, near_col in (¤go
+                (row + 1, col), (row - 1, col),¤go
+                (row, col + 1), (row, col - 1)):¤go
+            if (0 <= near_row < rows and 0 <= near_col < cols¤go
+                    and matrix[near_row][near_col]¤go
+                    > matrix[row][col]):¤go
+                after = longest_from(near_row, near_col)¤go
+                best = max(best, after)¤go
         return best + 1¤go!
-    return max(go(r, c) for r in range(m)¤done
-               for c in range(n))¤done`,
+    return max(longest_from(row, col) for row in range(rows)¤done
+               for col in range(cols))¤done`,
   run(s) { const M = [[9, 9, 4], [6, 6, 8], [2, 1, 1]], D = [['', '', ''], ['', '', ''], ['', '', '']]; const v = is => [grid(M, { label: 'Numbers', max: 46, is }), grid(D, { label: 'The longest path from here', max: 46, is: { ...is, ghost: (r, c) => D[r][c] === '' } })]; s('go', 'The large numbers can answer first. So we begin with the 9s.', ...v({})); for (const x of [9, 8, 6, 4, 2, 1]) { const N = []; let u = []; M.forEach((w, r) => w.forEach((y, c) => { if (y !== x) return; const O = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => M[a]?.[b] > x); u.push(...O); D[r][c] = 1 + Math.max(0, ...O.map(([a, b]) => D[a][b])); N.push([r, c]); })); s('go', u.length ? `The **${x}**${N.length > 1 ? 's' : ''}: 1 plus the best larger neighbor. That’s ${list(N.map(([r, c]) => D[r][c]))}.` : `Around the **${x}**${N.length > 1 ? 's' : ''}, nothing is larger. So 1.`, ...v({ now: N, a: u })); } s('done', 'The longest one has **4** cells: 1 → 2 → 6 → 9. 🎉', ...v({ hit: [[2, 1], [2, 0], [1, 0], [0, 0]] })); return 4; } },
 115: { under: 'count-the-columns-first', emoji: '🔍', test: 'numDistinct("rabbbit", "rabbit")', cost: 'O(m · n) time and O(n) memory.',
   ask: 'In how many ways can you delete letters from the first text so that the second one is left?',
@@ -103,43 +107,43 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   trap: 'Go through the places **from right to left**. Otherwise, one letter is used for two places.',
   code: `def numDistinct(s, t):
     ways = [1] + [0] * len(t)¤init
-    for c in s:
+    for letter in s:
         for j in range(len(t), 0, -1):  # backward!¤go
-            if t[j - 1] == c:¤go
+            if t[j - 1] == letter:¤go
                 ways[j] += ways[j - 1]¤go!
     return ways[-1]¤done`,
   run(s) { const S = [...'rabbbit'], T = 'rabbit', W = [1, 0, 0, 0, 0, 0, 0]; const v = (i, N = []) => [row(S, { label: 'The first text', max: 38, is: { now: i, dim: j => j < i } }), row(W, { label: 'Ways for the beginning of “rabbit”', names: ['–', ...T], max: 38, is: { now: N, a: j => N.includes(j + 1) } })]; s('init', 'There’s one way for “nothing”: leave everything out.', ...v(-1)); S.forEach((c, i) => { const N = []; for (let j = 6; j; j--) if (T[j - 1] === c) { if (W[j - 1]) N.push(j); W[j] += W[j - 1]; } s('go', `**${c}**: ${list(N.sort().map(j => `for “${T.slice(0, j)}”, there ${W[j] > 1 ? 'are' : 'is'} now ${W[j]}`))}.`, ...v(i, N)); }); s('done', `**${W[6]}** ways: you can leave out any one of the three b’s. 🎉`, ...v(9, [6])); return W[6]; } },
 72: { under: 'the-smallest-of-three', emoji: '✏️', test: 'minDistance("horse", "ros")', cost: 'O(m · n) time.',
   ask: 'You can insert, delete or replace a letter. How many steps do you need to turn one word into the other?',
   idea: ['Look at the last letters. If they’re the same, there’s nothing to do: take the result **without both** of them, for free.', 'Otherwise, there are three possibilities, and each one costs 1: **replace** (diagonal), **delete** (from above) or **insert** (from the left). Take the cheapest one.'],
-  code: `def minDistance(a, b):
-    m, n = len(a), len(b)
-    d = [[i + j for j in range(n + 1)]¤init
+  code: `def minDistance(word1, word2):
+    m, n = len(word1), len(word2)
+    steps = [[i + j for j in range(n + 1)]¤init
          for i in range(m + 1)]¤init
     for i in range(1, m + 1):
         for j in range(1, n + 1):
-            if a[i - 1] == b[j - 1]:¤same
-                d[i][j] = d[i - 1][j - 1]¤same
+            if word1[i - 1] == word2[j - 1]:¤same
+                steps[i][j] = steps[i - 1][j - 1]¤same
             else:
-                d[i][j] = 1 + min(d[i - 1][j - 1],¤diff!
-                                  d[i - 1][j],¤diff
-                                  d[i][j - 1])¤diff
-    return d[m][n]¤done`,
+                steps[i][j] = 1 + min(steps[i - 1][j - 1],¤diff!
+                                  steps[i - 1][j],¤diff
+                                  steps[i][j - 1])¤diff
+    return steps[m][n]¤done`,
   run(s) { const A = 'horse', B = 'ros', G = range(0, 5).map(i => range(0, 3).map(j => i && j ? '' : i + j)); const v = is => grid(G, { left: ['–', ...A], top: ['–', ...B], max: 42, is: { ...is, ghost: (r, c) => G[r][c] === '' } }); s('init', 'To turn a word into nothing, you delete every letter. So the edges are easy.', v({ a: (r, c) => !r || !c })); for (let i = 1; i <= 5; i++) for (let j = 1; j <= 3; j++) { const e = A[i - 1] === B[j - 1]; G[i][j] = e ? G[i - 1][j - 1] : 1 + Math.min(G[i - 1][j - 1], G[i - 1][j], G[i][j - 1]); if (e || i === 1 || i === 5) s(e ? 'same' : 'diff', e ? `**${A[i - 1]}** and **${B[j - 1]}** are the same. It costs nothing: **${G[i][j]}** from the diagonal.` : `${A[i - 1]} and ${B[j - 1]} are different: 1 + the smallest of ${G[i - 1][j - 1]}, ${G[i - 1][j]} and ${G[i][j - 1]} = **${G[i][j]}**.`, v({ now: [[i, j]], a: e ? [[i - 1, j - 1]] : [[i - 1, j - 1], [i - 1, j], [i, j - 1]] })); } s('done', `**${G[5][3]}** steps: horse → rorse → rose → ros. 🎉`, v({ hit: [[5, 3]] })); return G[5][3]; } },
 312: { under: 'who-is-the-third', emoji: '🎈', test: 'maxCoins([3, 1, 5])', cost: 'O(n³) time.',
   ask: 'If you burst a balloon, you get left · balloon · right coins. Then its neighbors move together. What’s the most you can get?',
   idea: ['If you think about which one bursts **first**, everything gets mixed up, because the neighbors change. So turn it around: which one in this part bursts **last**?', 'When the last one bursts, its neighbors are exactly the **borders** of the part. And before that, the left side and the right side were completely independent. So solve small parts first, and then the larger ones.'],
   code: `def maxCoins(nums):
-    a = [1] + nums + [1]¤init
-    n = len(a)
+    coins = [1] + nums + [1]¤init
+    n = len(coins)
     best = [[0] * n for _ in range(n)]¤init
     for size in range(2, n):
-        for lo in range(n - size):
-            hi = lo + size  # both borders stay¤go
-            best[lo][hi] = max(¤go
-                best[lo][k] + a[lo] * a[k] * a[hi]¤go!
-                + best[k][hi]¤go
-                for k in range(lo + 1, hi))¤go
+        for left in range(n - size):
+            right = left + size  # both borders stay¤go
+            best[left][right] = max(¤go
+                best[left][last] + best[last][right]¤go
+                + coins[left] * coins[last] * coins[right]¤go!
+                for last in range(left + 1, right))¤go
     return best[0][-1]¤done`,
   run(s) { const A = [1, 3, 1, 5, 1], B = {}, g = (l, h) => B[l + ',' + h] || 0; const v = (l, h, k) => [row(A, { label: 'Balloons with a border of 1s', is: { now: k, a: [l, h], hit: i => i > l && i < h, dim: () => l !== undefined } }), chips('Best for the balloons', Object.entries(B).map(([x, y]) => { const [p, q] = x.split(',').map(Number); return [A.slice(p + 1, q).join(' '), y]; }), { none: 'None yet' })]; s('init', 'Put a **1** on both sides. These are the borders.', ...v()); for (let z = 2; z < 5; z++) for (let l = 0; l + z < 5; l++) { const h = l + z; let b = -1, w; const O = []; for (let k = l + 1; k < h; k++) { const x = g(l, k) + A[l] * A[k] * A[h] + g(k, h); O.push(`${A[k]} last: ${x}`); if (x > b) { b = x; w = k; } } B[l + ',' + h] = b; s('go', z === 2 ? `Only the **${A[l + 1]}** between ${A[l]} and ${A[h]}: ${A[l]} · ${A[l + 1]} · ${A[h]} = **${b}**.` : `Between ${A[l]} and ${A[h]}. ${O.join('. ')}. The best is **${b}**.`, ...v(l, h, w)); } s('done', `The most is **${g(0, 4)}**: 1 first, then 3, and the 5 last. 🎉`, ...v()); return g(0, 4); } },
 10: { under: 'the-star-stays', emoji: '✳️', test: 'isMatch("aab", "c*a*b")', cost: 'O(m · n) time.',
@@ -147,17 +151,17 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
   idea: ['Always look at a letter together with its star, like “a*”. There are only two possibilities. **Zero times**: skip the letter and the star. **Once more**: use up a letter of the text, and stay at the same star.', 'You don’t know how often to use the star, so you try both. And with a table, you don’t check anything twice.'],
   code: `def isMatch(s, p):
     m, n = len(s), len(p)
-    ok = [[False] * (n + 1) for _ in range(m + 1)]
-    ok[0][0] = True¤init
+    fits = [[False] * (n + 1) for _ in range(m + 1)]
+    fits[0][0] = True¤init
     for i in range(m + 1):
         for j in range(1, n + 1):
             if p[j - 1] == '*':
-                ok[i][j] = ok[i][j - 2]  # zero times¤star
+                fits[i][j] = fits[i][j - 2]  # zero times¤star
                 if i and p[j - 2] in (s[i - 1], '.'):¤star
-                    ok[i][j] |= ok[i - 1][j]  # more¤star!
+                    fits[i][j] |= fits[i - 1][j]  # more¤star!
             else:
                 if i and p[j - 1] in (s[i - 1], '.'):¤one
-                    ok[i][j] = ok[i - 1][j - 1]¤one
-    return ok[m][n]¤done`,
+                    fits[i][j] = fits[i - 1][j - 1]¤one
+    return fits[m][n]¤done`,
   run(s) { const T = 'aab', P = 'c*a*b', G = range(0, 3).map(() => range(0, 5).map(() => '')); G[0][0] = '✓'; const v = is => grid(G, { left: ['–', ...T], top: ['–', ...P], max: 40, is: { ...is, hit: (r, c) => G[r][c] === '✓', dim: (r, c) => G[r][c] === '✗', ghost: () => 1 } }); s('init', 'The empty text fits the empty pattern.', v({})); for (let i = 0; i <= 3; i++) for (let j = i ? 0 : 1; j <= 5; j++) { if (!j) { G[i][0] = '✗'; continue; } const st = P[j - 1] === '*', c = P[st ? j - 2 : j - 1], f = i && c === T[i - 1], z = st && G[i][j - 2] === '✓', o = st ? f && G[i - 1][j] === '✓' : f && G[i - 1][j - 1] === '✓'; G[i][j] = z || o ? '✓' : '✗'; if (z || o) s(st ? 'star' : 'one', z ? `**${c}*** zero times: then it’s the same as two columns to the left. ✓` : st ? `**${c}*** once more: use the letter ${T[i - 1]}, and stay at the star. ✓` : `**${c}** and ${T[i - 1]} fit, and before that there was a ✓.`, v({ now: [[i, j]], a: z ? [[i, j - 2]] : st ? [[i - 1, j]] : [[i - 1, j - 1]] })); } s('done', 'The cell at the bottom right is a ✓. **Yes!** 🎉', v({ now: [[3, 5]] })); return true; } },
 }))(KIT);

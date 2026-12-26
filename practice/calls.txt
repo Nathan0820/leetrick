@@ -71,7 +71,7 @@ beat-the-best | distributeCookies([8, 7, 6, 5, 4], 2)
 tightest-spot-first | after(solveSudoku, [list(x) for x in '534678912 672195348 198342567 ..9.6142. ..6.53791 .13924856 961537284 ..7419635 345286179'.split()])
 fill-the-first-hole | tilingRectangle(5, 6)
 first-hit-wins | constructDistancedSequence(5)
-two-decide-everything | splitIntoFibonacci('1121315') | 3 at 8; 6 at 8; 8 at 8
+two-decide-everything | splitIntoFibonacci('1121315') | 3 at 12; 6 at 12; 8 at 12
 skip-whole-branches | getPermutation(4, 9)
 carry-the-last-term | addOperators('232', 8) | fine
 three-rows-of-lamps | totalNQueens(4) | fine
@@ -164,7 +164,7 @@ wait-for-your-friends | removeBoxes([3, 2, 2, 3, 1, 3])
 expect-the-worst | getMoneyAmount(5)
 make-a-price-list-first | minDistance([1, 4, 8, 10, 20], 3)
 enough-is-enough | profitableSchemes(5, 3, [2, 2, 3], [2, 3, 1])
-only-the-difference | tallestBillboard([1, 2, 3, 4])
+only-the-difference | tallestBillboard([1, 2, 3, 4]) | fine Height
 turn-the-question-around | superEggDrop(3, 14)
 a-window-in-the-row-above | kInversePairs(4, 3)
 only-the-rank-counts | numPermsDISequence('DID')
@@ -172,7 +172,7 @@ which-ones-and-whos-last | shortestSuperstring(['tomb', 'cat', 'atom'])
 a-column-is-one-state | colorTheGrid(3, 3)
 
 ## graphs
-name-the-islands | largestIsland([[1, 1, 0], [1, 0, 0], [0, 1, 0]]) | 8 if 25 26 27
+name-the-islands | largestIsland([[1, 1, 0], [1, 0, 0], [0, 1, 0]]) | 8 if 31
 zoom-in | regionsBySlashes(['/\\', '\\/'])
 grow-until-you-touch | shortestBridge([[1,1,0,0],[1,0,0,0],[0,0,0,1],[0,0,1,1]])
 the-place-isnt-enough | shortestPath([[0,1,0,1,0,0],[0,0,0,1,1,0]], 1)
@@ -223,7 +223,7 @@ remove-as-little-as-possible | largestMultipleOfThree([8, 6, 7, 1, 0])
 let-it-sink | sortArray([3, 9, 2, 7, 5, 8])
 worst-on-top | topKFrequent('fig pea fig yam pea oat yam fig'.split(), 2)
 ignore-the-ghosts | do(FoodRatings(['ramen','sushi','udon'], ['Japanese']*3, [8,9,5]), ['changeRating','sushi',4], ['highestRated','Japanese'], ['changeRating','ramen',3], ['highestRated','Japanese'], ['changeRating','sushi',7], ['highestRated','Japanese'])
-move-the-border | do(SORTracker(), ['add','Bath',2], ['add','Cairo',3], ['get'], ['add','Delhi',2], ['get'], ['add','Essen',3], ['get'], ['get']) | quiet 11; 10 if 16 17 18
+move-the-border | do(SORTracker(), ['add','Bath',2], ['add','Cairo',3], ['get'], ['add','Delhi',2], ['get'], ['add','Essen',3], ['get'], ['get']) | quiet 11; 10 if 18 19 20
 locked-and-ready | findMaximizedCapital(3, 0, [1,2,3,4,9], [0,1,1,3,9])
 free-and-busy | mostBooked(2, [[0, 3], [1, 8], [4, 6], [5, 7], [6, 9]])
 sweep-from-both-sides | minimumDifference([7, 9, 5, 8, 1, 3])
@@ -271,7 +271,7 @@ corners-cancel | isRectangleCover([[1,1,3,3],[3,1,4,2],[3,2,4,4],[1,3,2,4],[2,3,
 dummy-in-front | deleteDuplicates(L([1, 1, 2, 3, 3, 4]))
 pull-to-the-front | reverseBetween(L([1,2,3,4,5]), 2, 4)
 count-then-flip | reverseEvenLengthGroups(L([1,2,3,4,5,6,7,8]))
-two-ropes | partition(L([1,4,3,2,5,2]), 3) | fine a b
+two-ropes | partition(L([1,4,3,2,5,2]), 3) | fine small_end large_end
 close-the-ring | rotateRight(L([1,2,3,4,5]), 12)
 become-your-neighbor | (h := L([4,5,1,9]), deleteNode(h.next))[0] | quiet 0
 stop-one-early | deleteMiddle(L([1, 3, 4, 7, 1, 2])) | fine slow fast
@@ -325,7 +325,7 @@ two-baskets | totalFruit([1, 2, 1, 3, 3, 1, 3, 2])
 never-shrink | longestOnes([1, 1, 0, 0, 1, 1, 0, 1, 1], 1)
 look-outside | balancedString('WWEQRQQW')
 sort-then-slide | maxFrequency([9, 1, 6, 4, 5], 4)
-light-switches | longestNiceSubarray([5, 2, 8, 3, 16, 4]) | fine used
+light-switches | longestNiceSubarray([5, 2, 8, 3, 16, 4]) | fine used_bits
 fix-the-kinds | longestSubstring('cabab', 2)
 count-by-end | numSubarrayProductLessThanK([2, 5, 3, 4, 1], 30)
 count-by-start | numberOfSubstrings('aabcba')
@@ -400,7 +400,7 @@ the-rest-is-a-mirror | palindromePairs(['a','abb','bba'])
 newest-letter-first | do(StreamChecker(['ten','an']), *[['query',x] for x in 'teninan']) | quiet 12
 one-walk-all-words | minExtraChar('anteat', ['an','ant','tea','eat','at'])
 saw-off-the-branch | findWords([list('cat'), list('ors')], ['cat','cars','rat','sea'])
-opposites-attract | findMaximumXOR([2, 3, 9, 11])
+opposites-attract | findMaximumXOR([2, 3, 9, 11]) | fine XOR
 answer-in-another-order | maximizeXor([6,1,4,3], [[5,2],[5,7],[1,0]])
 take-the-whole-side | countPairs([1, 4, 2, 7], 4, 6)
 come-in-go-out | maxGeneticDifference([-1,0,1,1], [[0,2],[3,2],[2,5]])
@@ -436,23 +436,23 @@ lc-271 | decode(encode(['we', '4#', 'say']))
 lc-242 | | fine s t
 
 ## backtracking
-lc-79 | | 3 if 7 8 9 10 11; 4 if 7 8 9 10 11; 5 if 7 8 9 10 11
+lc-79 | | 3 if 8 9 10 11 12; 4 if 8 9 10 11 12; 5 if 8 9 10 11 12
 lc-131 | | 12 if 7; 13 if 7
 lc-90 | | 2 if 4 8 9; 3 if 4 8 9; 4 if 4 8 9; 6 if 4 8 9; 7 if 4 8 9
-lc-40 | | 10 if 11 12
+lc-40 | | 10 if 12 13
 
 ## dp-1
 lc-647 | | split grow
 
 ## dp-2
-lc-329 | | quiet 0; 1 if 2 5 6 7 8 10; 4 if 5 6 7 8 9 10; 5 if 5 6 7 8 9 10
+lc-329 | | quiet 0; 1 if 2 5 6 7 8 13; 4 if 5 6 7 8 9 13; 5 if 5 6 7 8 9 13
 
 ## graphs
-lc-127 | | 4 if 10 11 12 13 14
-lc-133 | | 4 if 4 5 6; 5 if 4 5 6
+lc-127 | | 4 if 15 16 17
+lc-133 | | 4 if 5 6 7; 5 if 5 6 7
 
 ## greedy
-lc-763 | | fine c
+lc-763 | | fine letter
 
 ## heap
 lc-215 | dice('choice', [2, 5, 4]) or findKthLargest([3, 2, 8, 5, 6, 4], 4)
@@ -469,14 +469,14 @@ lc-66 | | 4 never 6
 lc-202 | | 4 if 5 6
 
 ## sliding-window
-lc-76 | | fine c
+lc-76 | | fine letter
 lc-239 | | 5 if 3 4 5 6 8 9
 
 ## trees
 lc-297 | deserialize(serialize(T([1, 2, 3, None, None, 4, 5])))
-lc-102 | | 2 if 4 5 6 7 8 9
-lc-1448 | | 3 if 3 4 5 6
+lc-102 | | 2 if 4 5 6 7 9 11
+lc-1448 | | 3 if 4 5 6 7
 lc-104 | | quiet 0; 4 if 3 4 5; 5 if 3 4 5
 lc-226 | | quiet 0
-lc-543 | | 2 if 5 6 7; 4 if 5 6 7
-lc-124 | | 4 if 5 6 7 8; 5 if 5 6 7 8
+lc-543 | | 2 if 6 7 8; 4 if 6 7 8
+lc-124 | | 4 if 6 7 8 9; 5 if 6 7 8 9

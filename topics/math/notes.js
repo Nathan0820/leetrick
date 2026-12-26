@@ -16,7 +16,7 @@ const NOTES = {
   'skip-whole-blocks': [3, 'The blocks, the number and the digit', 'first the block, then the number', '📚', 'I skipped whole chapters of the rules. The one about skipping, for example.'],
   'peel-off-the-exponent': [4, 'The digits, and the results', 'digit by digit, always mod', '🧅', 'I peeled the exponent like an onion. In both cases, I cried.'],
   'divide-by-multiplying': [9, 'The letters, and the number for ½', 'can’t divide? Multiply by the inverse', '🪄', 'I’ve found a way to divide the pie by multiplying. Now there’s more pie.'],
-  'bars-between-the-balls': [10, 'The balls, and the bars between them', 'e balls, n − 1 bars: choose!', '🫘', 'I put bars between the beans. Now each bean has its own room, and I share mine with six.'],
+  'bars-between-the-balls': [11, 'The balls, and the bars between them', 'e balls, n − 1 bars: choose!', '🫘', 'I put bars between the beans. Now each bean has its own room, and I share mine with six.'],
   'only-five-candidates': [4, 'The number, and its five candidates', 'don’t search, there are only five', '🔎', 'For the last piece of pie, there are only five candidates. All of them are me.'],
   'give-everybody-a-new-number': [3, 'The winners, circle by circle', 'one leaves: same game, new numbers', '🪑', 'They gave me a new number. I’m still the one who washes the dishes.'],
   'throw-it-away-and-roll-again': [4, 'The 49 fields', 'doesn’t fit? Throw it away, it’s fair', '🎲', 'The bread didn’t turn out well. So I threw it away, and rolled again.'],

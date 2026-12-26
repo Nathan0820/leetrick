@@ -45,14 +45,15 @@ const LESSONS = [
   trap: 'If dx is 0, the sign of **dy** decides. Otherwise, up and down would be two different directions.',
   code: `def maxPoints(points):
     best = 1
-    for i, (x, y) in enumerate(points):
-        seen = Counter()¤start
-        for u, v in points[i + 1:]:
-            dx, dy = u - x, v - y¤dir
-            g = gcd(dx, dy)¤dir
-            if dx < 0 or dx == 0 and dy < 0: g = -g¤dir
-            seen[dx // g, dy // g] += 1¤dir
-        most = max(seen.values(), default=0)¤best
+    for i, (x1, y1) in enumerate(points):
+        directions = Counter()¤start
+        for x2, y2 in points[i + 1:]:
+            dx, dy = x2 - x1, y2 - y1¤dir
+            divisor = gcd(dx, dy)¤dir
+            if dx < 0 or dx == 0 and dy < 0:¤dir
+                divisor = -divisor¤dir
+            directions[dx // divisor, dy // divisor] += 1¤dir
+        most = max(directions.values(), default=0)¤best
         best = max(best, 1 + most)¤best
     return best¤done`, jump: 'Next point ⏭',
   run(add) {
@@ -75,14 +76,14 @@ const LESSONS = [
   idea: ['Does the circle touch the rectangle? You can start listing cases: the center is inside, the circle crosses the left side, it only touches a corner, … There are nine cases, and one of them is always forgotten.',
     'Ask a single question instead: **which point of the rectangle is closest to the center**? If it’s within the radius, they touch. Otherwise, all the other points are even farther away.',
     'And you find this point with almost no work: take the center, and push it into the rectangle, for x and y **separately**. If x is too small, take the left side. If it’s too large, take the right side. Otherwise, leave it. That’s called **clamping**, and it replaces all nine cases.'],
-  track: 'The point of the rectangle that’s closest to the center.', step: '`min(max(low, x), high)` pushes x into the range.', why: 'If even the closest point is outside the circle, all of them are.', cost: 'O(1).',
+  track: 'The point of the rectangle that’s closest to the center.', step: '`min(max(low, nearest_x), high)` pushes the nearest x into the range.', why: 'If even the closest point is outside the circle, all of them are.', cost: 'O(1).',
   problem: 'A circle has the center (1, 5) and the radius 2. A rectangle goes from (2, 1) to (6, 4). Do they have at least one point in common?',
   trap: 'Compare the **squares**: dx² + dy² with radius². Then you need no square root, and nothing is rounded.',
   code: `def checkOverlap(radius, xCenter, yCenter,
                  x1, y1, x2, y2):
-    x = min(max(x1, xCenter), x2)  # push it inside¤x
-    y = min(max(y1, yCenter), y2)¤y
-    dx, dy = x - xCenter, y - yCenter¤dist
+    nearest_x = min(max(x1, xCenter), x2)  # push it inside¤x
+    nearest_y = min(max(y1, yCenter), y2)¤y
+    dx, dy = nearest_x - xCenter, nearest_y - yCenter¤dist
     return dx * dx + dy * dy <= radius * radius¤dist`, jump: 'Next step ⏭',
   run(add) {
     const base = [{ poly: [[2, 1], [6, 1], [6, 4], [2, 4]], c: 'fa' }, { circ: [1, 5, 2], c: 'fb' }];
@@ -113,11 +114,11 @@ const LESSONS = [
                 - (b[1] - a[1]) * (c[0] - a[0]))
     def half(points):
         fence = []
-        for p in points:
+        for point in points:
             while len(fence) > 1 and turn(¤pop
-                    fence[-2], fence[-1], p) < 0:¤pop
+                    fence[-2], fence[-1], point) < 0:¤pop
                 fence.pop()  # a right turn¤pop
-            fence.append(p)¤add
+            fence.append(point)¤add
         return fence
     trees = sorted(map(tuple, trees))¤init
     lower, upper = half(trees), half(trees[::-1])¤init
@@ -146,14 +147,15 @@ const LESSONS = [
     same = defaultdict(list)¤pair
     for a, b in combinations(points, 2):
         center = a[0] + b[0], a[1] + b[1]¤pair
-        length = (a[0]-b[0])**2 + (a[1]-b[1])**2¤pair
+        dx, dy = a[0] - b[0], a[1] - b[1]¤pair
+        length = dx * dx + dy * dy¤pair
         same[center, length].append((a, b))¤pair
     best = inf
     for pairs in same.values():
         for (a, _), (b, c) in combinations(pairs, 2):¤area
             # the right angle is at a¤area
-            area = abs((b[0]-a[0]) * (c[1]-a[1])¤area
-                       - (b[1]-a[1]) * (c[0]-a[0]))¤area
+            area = abs((b[0] - a[0]) * (c[1] - a[1])¤area
+                       - (b[1] - a[1]) * (c[0] - a[0]))¤area
             best = min(best, area)¤area
     return best if best < inf else 0¤done`, jump: 'Next find ⏭',
   run(add) {
@@ -216,9 +218,10 @@ const LESSONS = [
   problem: 'A room is p wide and p high. A ray starts at the bottom left, and first hits the right wall at height q. In the other corners there are sensors: 0 at the bottom right, 1 at the top right, 2 at the top left. Which one does it hit first? Here: p = 3 and q = 2.',
   trap: 'Divide by the **gcd** first. Otherwise, you find a later corner, and not the first one.',
   code: `def mirrorReflection(p, q):
-    g = gcd(p, q)
-    wide, high = p // g, q // g  # in rooms¤go
-    if high % 2 == 0: return 0  # at the bottom¤done
+    shared = gcd(p, q)
+    wide, high = p // shared, q // shared  # in rooms¤go
+    if high % 2 == 0:  # at the bottom¤done
+        return 0¤done
     return 1 if wide % 2 else 2  # right or left¤done`, jump: 'Next room ⏭',
   run(add) {
     const P = 3, Q = 2;
@@ -245,13 +248,13 @@ const LESSONS = [
   problem: 'How many primes are there **below** n? Here: n = 30.',
   trap: '0 and 1 are **not** primes. And n itself doesn’t count.',
   code: `def countPrimes(n):
-    prime = [True] * n¤init
-    prime[:2] = [False] * min(n, 2)¤init
-    for p in range(2, isqrt(n) + 1):
-        if prime[p]:¤cross
-            multiples = range(p * p, n, p)¤cross
-            prime[p*p::p] = [False] * len(multiples)¤cross
-    return sum(prime)¤done`, jump: 'Next prime ⏭',
+    is_prime = [True] * n¤init
+    is_prime[:2] = [False] * min(n, 2)¤init
+    for num in range(2, isqrt(n) + 1):
+        if is_prime[num]:¤cross
+            multiples = range(num * num, n, num)¤cross
+            is_prime[num*num::num] = [False] * len(multiples)¤cross
+    return sum(is_prime)¤done`, jump: 'Next prime ⏭',
   run(add) {
     const n = 30, S = range(0, n - 1).map(i => i > 1);
     const view = (p, ch = [], end) => grid(range(0, 4).map(r => range(0, 5).map(c => r * 6 + c)), (r, c) => { const v = r * 6 + c; return v === p ? 'now' : ch.includes(v) ? 'a' : S[v] ? end ? 'hit' : '' : 'dim'; }, 44) + facts({ Left: S.filter(Boolean).length });
@@ -270,18 +273,18 @@ const LESSONS = [
   idea: ['How many **different gcds** do all the subsequences of a list have? There are 2ⁿ subsequences. But the results are small: each gcd is at most as large as the largest number. So turn the question around: for each g, is it the gcd of **some** subsequence?',
     'If g is a gcd, all the chosen numbers are **multiples of g**. And it does no harm to take all the multiples that are there: the gcd can only get smaller, and never below g. So look only at g, 2g, 3g, … and calculate one gcd.',
     'Isn’t that slow, for each g all of its multiples? No! n/1 + n/2 + n/3 + … is only about **n · log n**. Remember that: a loop over all g with an inner loop over the multiples is harmless. It’s one of the most useful patterns in number theory.'],
-  track: 'For each g: the gcd of all its multiples in the list.', step: 'Go through g, 2g, 3g, … with `range(g, top + 1, g)`.', why: 'More multiples of g make the gcd smaller, but it always stays a multiple of g.', cost: 'O(m log m) for the largest number m.',
+  track: 'For each g: the gcd of all its multiples in the list.', step: 'Go through the `divisor`, its double, its triple, … with `range(divisor, largest + 1, divisor)`.', why: 'More multiples of g make the gcd smaller, but it always stays a multiple of g.', cost: 'O(m log m) for the largest number m.',
   problem: 'Take any subsequence, and calculate its gcd. How many different results are possible? Here: `[6, 4, 3]`.',
   trap: 'Begin with **0**, because gcd(0, x) = x. With 1, everything would be 1.',
   code: `def countDifferentSubsequenceGCDs(nums):
-    there, top = set(nums), max(nums)¤init
+    numbers, largest = set(nums), max(nums)¤init
     total = 0¤init
-    for g in range(1, top + 1):
-        now = 0¤ask
-        for m in range(g, top + 1, g):¤ask
-            if m in there:¤ask
-                now = gcd(now, m)¤ask
-        total += now == g¤ask
+    for divisor in range(1, largest + 1):
+        shared = 0¤ask
+        for multiple in range(divisor, largest + 1, divisor):¤ask
+            if multiple in numbers:¤ask
+                shared = gcd(shared, multiple)¤ask
+        total += shared == divisor¤ask
     return total¤done`, jump: 'Next gcd ⏭',
   run(add) {
     const A = [6, 4, 3], R = Array(6).fill(''); let t = 0;
@@ -306,12 +309,12 @@ const LESSONS = [
   trap: 'First **count** the partners, and then enter the number itself. Otherwise, it becomes its own partner.',
   code: `def countPairs(nums, k):
     count, total = Counter(), 0¤init
-    for x in nums:
-        g = gcd(x, k)  # what x brings to k¤go
-        for d, times in count.items():¤go
-            if g * d % k == 0:¤go
+    for num in nums:
+        shared = gcd(num, k)  # what num brings to k¤go
+        for earlier, times in count.items():¤go
+            if shared * earlier % k == 0:¤go
                 total += times¤go
-        count[g] += 1¤go
+        count[shared] += 1¤go
     return total¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [4, 9, 5, 12, 2], K = 6, C = new Map(); let t = 0;
@@ -336,10 +339,10 @@ const LESSONS = [
   problem: 'Choose some of the numbers, multiply each by any whole number (also negative), and add them. Can the result be 1? Here: `[6, 10, 15]`.',
   trap: 'No **two** of them need to have the gcd 1. Here, only all three together do it.',
   code: `def isGoodArray(nums):
-    g = 0¤init
-    for x in nums:
-        g = gcd(g, x)  # all we can build: 0, g, 2g, …¤go
-    return g == 1¤done`, jump: 'Next number ⏭',
+    shared = 0¤init
+    for num in nums:
+        shared = gcd(shared, num)  # all we can build¤go
+    return shared == 1¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [6, 10, 15], how = ['alone, it gives only 6, 12, 18, …', 'With 6 and 10, you get 2 = 2 · 6 − 10. So you can build **all the even numbers**.', 'Now you have 2 and 15: 15 − 7 · 2 = **1**. So you can build everything!']; let g = 0;
     const view = i => row(A, { label: 'The numbers', max: 52, cls: j => j === i ? 'now' : j < i ? 'hit' : '' }) + lab('What you can build from 1 to 12') + grid([range(1, 6), range(7, 12)], (r, c) => g && (r * 6 + c + 1) % g === 0 ? 'hit' : 'dim', 44) + facts({ gcd: g });
@@ -371,8 +374,10 @@ const LESSONS = [
     low, high = 0, 5 * (k + 1)
     while low < high:  # the first n with k zeros¤find
         mid = (low + high) // 2¤find
-        if zeros(mid) < k: low = mid + 1¤find
-        else: high = mid¤find
+        if zeros(mid) < k:¤find
+            low = mid + 1¤find
+        else:¤find
+            high = mid¤find
     return 5 if zeros(low) == k else 0¤done`, jump: 'Next multiple of 5 ⏭',
   run(add) {
     const N = [5, 10, 15, 20, 25, 30], F = [1, 1, 1, 1, 2, 1]; let z = 0; const Z = Array(6).fill('');
@@ -463,7 +468,8 @@ const LESSONS = [
     size, first = 1, 1¤init
     while n > 9 * first * size:¤skip
         n -= 9 * first * size¤skip
-        size, first = size + 1, first * 10¤skip
+        size += 1¤skip
+        first *= 10¤skip
     number = first + (n - 1) // size¤number
     return int(str(number)[(n - 1) % size])¤digit`, jump: 'Next step ⏭',
   run(add) {
@@ -522,10 +528,10 @@ const LESSONS = [
     top = bottom = 1¤init
     for word in s.split():
         seen = Counter()¤word
-        for i, c in enumerate(word, 1):¤word
-            seen[c] += 1¤word
+        for i, letter in enumerate(word, 1):¤word
+            seen[letter] += 1¤word
             top = top * i % MOD  # word length !¤word
-            bottom = bottom * seen[c] % MOD¤word
+            bottom = bottom * seen[letter] % MOD¤word
     return top * pow(bottom, -1, MOD) % MOD¤done`, jump: 'Next letter ⏭',
   run(add) {
     const W = ['too', 'hot'], L = [...'too hot']; let t = 1, b = 1;
@@ -553,15 +559,16 @@ const LESSONS = [
   code: `def waysToFillArray(queries):
     answer = []
     for n, k in queries:
-        ways, p = 1, 2
+        ways, prime = 1, 2
         while k > 1:
-            if p * p > k: p = k  # the rest is prime¤prime
-            e = 0¤prime
-            while k % p == 0:¤prime
-                k //= p¤prime
-                e += 1¤prime
-            ways *= comb(e + n - 1, e)  # balls, bars¤bars
-            p += 1
+            if prime * prime > k:  # the rest is prime¤prime
+                prime = k¤prime
+            copies = 0¤prime
+            while k % prime == 0:¤prime
+                k //= prime¤prime
+                copies += 1¤prime
+            ways *= comb(copies + n - 1, copies)  # balls, bars¤bars
+            prime += 1
         answer.append(ways % (10**9 + 7))¤done
     return answer¤done`, jump: 'Next step ⏭',
   run(add) {
@@ -591,13 +598,13 @@ const LESSONS = [
     size, value = len(n), int(n)¤init
     half = int(n[:(size + 1) // 2])¤init
     options = {10 ** (size - 1) - 1, 10 ** size + 1}¤edge
-    for h in half - 1, half, half + 1:¤half
-        s = str(h)¤half
-        mirror = s[::-1][size % 2:]¤half
-        options.add(int(s + mirror))¤half
+    for front in half - 1, half, half + 1:¤half
+        text = str(front)¤half
+        mirror = text[::-1][size % 2:]¤half
+        options.add(int(text + mirror))¤half
     options.discard(value)¤done
-    return str(min(options, key=lambda x:¤done
-                   (abs(x - value), x)))¤done`, jump: 'Next candidate ⏭',
+    return str(min(options, key=lambda option:¤done
+                   (abs(option - value), option)))¤done`, jump: 'Next candidate ⏭',
   run(add) {
     const N = 1283, O = []; const view = (hot = -1, best) => row([1, 2, 8, 3], { label: 'The number', max: 44, cls: i => i < 2 ? 'a' : 'dim' }) + `<div class="grid bt" style="grid-template-columns:minmax(0,104px) minmax(0,104px)"><div class="cell hd">candidate</div><div class="cell hd">distance</div>${range(0, 4).map(i => { const c = i === best ? 'hit' : i === hot ? 'now' : ''; return O[i] === undefined ? '<div class="cell ghost"></div><div class="cell ghost"></div>' : `<div class="cell ${c}">${O[i]}</div><div class="cell ${c}">${Math.abs(O[i] - N).toLocaleString('en-US')}</div>`; }).join('')}</div>`;
     add('init', 'The first half of 1283 is **12**. The second half has to be its mirror image.', view(), '');

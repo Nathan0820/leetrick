@@ -1,47 +1,47 @@
 # "Fill the gap": three believable mistakes for the most important line of each NeetCode problem. "@" picks another line than the lesson's.
 # exercises.py runs every one of them, and only accepts lines that really give a wrong answer.
-217 | if x not in seen: ‖ if x in nums: ‖ if seen:
-242 | count[c] += 1 ‖ count[c] = 0 ‖ del count[c]
-1 | if x in where: ‖ if target + x in where: ‖ if x - target in where:
-49 | key = ''.join(word) ‖ key = ''.join(sorted(set(word))) ‖ key = len(word)
-347 | buckets[x].append(times) ‖ buckets[times] = [x] ‖ buckets[times] = [times]
-271 | return '#'.join(strs) ‖ return ''.join(f'{w}#' for w in strs) ‖ return ''.join(f'#{len(w)}{w}' for w in strs)
-238 | result[i] = right ‖ result[i] += right ‖ right *= result[i]
-36 | ('box', r % 3, c % 3, d)} ‖ ('box', r // 3, d)} ‖ ('box', r + c, d)}
-128 | if x + 1 not in there: ‖ if x - 1 in there: ‖ if x not in there:
+217 | if num not in seen: ‖ if num in nums: ‖ if seen:
+242 | count[letter] += 1 ‖ count[letter] = 0 ‖ del count[letter]
+1 | if num in index_of: ‖ if target + num in index_of: ‖ if num - target in index_of:
+49 | sorted_letters = ''.join(word) ‖ sorted_letters = ''.join(sorted(set(word))) ‖ sorted_letters = len(word)
+347 | buckets[num].append(times) ‖ buckets[times] = [num] ‖ buckets[times] = [times]
+271 | return '#'.join(strs) ‖ return ''.join(f'{word}#' for word in strs) ‖ return ''.join(f'#{len(word)}{word}' for word in strs)
+238 | result[i] = right_product ‖ result[i] += right_product ‖ right_product *= result[i]
+36 | ('box', row % 3, col % 3, digit)} ‖ ('box', row // 3, digit)} ‖ ('box', row + col, digit)}
+128 | if num + 1 not in numbers: ‖ if num - 1 in numbers: ‖ if num not in numbers:
 125 | elif s[left] != s[right]: ‖ elif s[left].lower() == s[right].lower(): ‖ elif s[left].lower() != s[-left].lower():
 167 | right -= 2 ‖ left -= 1 ‖ left, right = left + 1, right - 1
 15 | left, right = i, len(nums) - 1 ‖ left, right = 0, len(nums) - 1 ‖ left, right = i + 1, i + 2
 11 | right -= 1 ‖ left, right = left + 1, right - 1 ‖ left += 2
-42 | if high_l >= high_r: ‖ if left % 2 == 0: ‖ if high_l == high_r:
-20 | elif not stack or stack.pop(0) != partner[c]: ‖ elif not stack or stack.pop() == partner[c]: ‖ elif stack and stack.pop() != partner[c]:
-155 | if self.stack: low = max(x, self.getMin()) ‖ if self.stack: low = self.getMin() ‖ if self.stack: low = min(x, self.top())
-150 | a, b = stack.pop(), stack.pop() ‖ b, a = stack.pop(0), stack.pop(0) ‖ b, a = stack[-1], stack[-2]
-22 | if close <= open_: ‖ if close < n: ‖ if close > open_:
-739 | if stack and temps[stack[-1]] < t: ‖ while stack and temps[stack[-1]] <= t: ‖ while stack and temps[stack[-1]] > t:
+42 | if left_wall >= right_wall: ‖ if left % 2 == 0: ‖ if left_wall == right_wall:
+20 | elif not stack or stack.pop(0) != partner[char]: ‖ elif not stack or stack.pop() == partner[char]: ‖ elif stack and stack.pop() != partner[char]:
+155 | smallest = max(val, self.getMin()) ‖ smallest = self.getMin() ‖ smallest = min(val, self.top())
+150 | first, second = stack.pop(), stack.pop() ‖ second, first = stack.pop(0), stack.pop(0) ‖ second, first = stack[-1], stack[-2]
+22 | if closed <= opened: ‖ if closed < n: ‖ if closed > opened:
+739 | if stack and temps[stack[-1]] < temp: ‖ while stack and temps[stack[-1]] <= temp: ‖ while stack and temps[stack[-1]] > temp:
 853 | if time >= slowest: ‖ if time < slowest: ‖ if time != slowest:
-84 | heights[stack[-1]] <= h): ‖ heights[stack[0]] >= h): ‖ heights[stack[-1]] == h):
+84 | heights[stack[-1]] <= height): ‖ heights[stack[0]] >= height): ‖ heights[stack[-1]] == height):
 121 | cheapest = max(cheapest, price) ‖ cheapest = price ‖ cheapest = min(best, price)
-3 | if c in inside: ‖ while len(inside) > 1: ‖ if s[left] == c:
+3 | if letter in inside: ‖ while len(inside) > 1: ‖ if s[left] == letter:
 424 | if right - left + 1 - most >= k: ‖ if right - left + 1 > k: ‖ if most > k:
-567 | if window.keys() == need.keys(): return True ‖ if len(window) == len(need): return True ‖ if window != need: return True
+567 | if window.keys() == need.keys(): ‖ if len(window) == len(need): ‖ if window != need:
 76 | if missing == 0: ‖ while missing > 0: ‖ if missing == 0 and not best:
-239 | if line and nums[line[-1]] <= x: ‖ while line and nums[line[-1]] >= x: ‖ while line and nums[line[0]] <= x:
-704 | if nums[mid] > target: ‖ if nums[lo] < target: ‖ if mid < target:
-74 | x = matrix[mid % n][mid // n] ‖ x = matrix[mid // m][mid % m] ‖ x = matrix[mid // n][mid % m]
-875 | hours = sum(p // k for p in piles) ‖ hours = sum(piles) // k ‖ hours = sum(p / k for p in piles)
+239 | if candidates and nums[candidates[-1]] <= num: ‖ while candidates and nums[candidates[-1]] >= num: ‖ while candidates and nums[candidates[0]] <= num:
+704 | if nums[mid] > target: ‖ if nums[low] < target: ‖ if mid < target:
+74 | num = matrix[mid % cols][mid // cols] ‖ num = matrix[mid // rows][mid % rows] ‖ num = matrix[mid // cols][mid % rows]
+875 | hours = sum(pile // speed for pile in piles) ‖ hours = sum(piles) // speed ‖ hours = sum(pile / speed for pile in piles)
 153 | if nums[mid] < nums[-1]: ‖ if nums[mid] > nums[0]: ‖ if nums[mid] > nums[mid - 1]:
-33 | if nums[mid] < target: ‖ if nums[lo] <= target: ‖ if nums[mid] <= nums[hi]:
-981 | if items[mid][0] >= timestamp: hi = mid ‖ if items[mid][0] < timestamp: hi = mid ‖ if items[mid][0] == timestamp: hi = mid
+33 | if nums[mid] < target: ‖ if nums[low] <= target: ‖ if nums[mid] <= nums[high]:
+981 | if entries[mid][0] >= timestamp: ‖ if entries[mid][0] < timestamp: ‖ if entries[mid][0] == timestamp:
 206 | prev.next = head ‖ head.next = head ‖ prev = head.next
-21 | if a.val >= b.val: ‖ if a: ‖ if a.val == b.val:
-143 | if half: ‖ while half and half.next: ‖ while head and head.next:
+21 | if list1.val >= list2.val: ‖ if list1: ‖ if list1.val == list2.val:
+143 | if node: ‖ while node and node.next: ‖ while head and head.next:
 19 | while front.next: ‖ if front: ‖ while front and front.next:
 138 | copy[node].next = node.next ‖ copy[node].next = copy[node] ‖ copy[node] = copy[node.next]
 2 | carry, digit = total % 10, total // 10 ‖ carry, digit = 0, total % 10 ‖ carry, digit = divmod(total, 9)
 141 | if slow.val == fast.val: ‖ if slow is head: ‖ if fast is head:
 287 | slow = nums[slow] ‖ slow = nums[0] ‖ slow = 1
-146 | self._add(n) ‖ self._cut(n) ‖ pass
+146 | self._add(node) ‖ self._remove(self.oldest.next) ‖ self._remove(self.newest.prev)
 23 | while len(lists) > 2: ‖ if len(lists) > 1: ‖ while not lists:
 25 | for _ in range(k - 1): ‖ while node: ‖ for _ in range(k + 1):
 226 | root.left = root.right ‖ root.left, root.right = root.left, root.right ‖ root.left.val, root.right.val = root.right.val, root.left.val
@@ -54,99 +54,99 @@
 102 | for _ in range(1): ‖ while queue: ‖ for _ in range(2):
 199 | view.append(queue[0].val) ‖ view.append(max(n.val for n in queue)) ‖ view += [n.val for n in queue]
 1448 | good = node.val > largest ‖ good = node.val <= largest ‖ good = node.val == largest
-98 | if node.left and node.left.val >= node.val: return False ‖ if not low <= node.val <= high: return False ‖ if low < node.val < high: return False
+98 | if node.left and node.left.val >= node.val: ‖ if not low <= node.val <= high: ‖ if low < node.val < high:
 230 | node = stack.pop(0) ‖ node = stack[-1] ‖ node = stack.pop().right
-105 | mid = (lo + hi) // 2 ‖ mid = lo ‖ mid = hi
+105 | mid = (low + high) // 2 ‖ mid = low ‖ mid = high
 124 | left = arm(node.left) ‖ left = abs(arm(node.left)) ‖ left = min(0, arm(node.left))
 297 | return (f'{root.val}{serialize(root.left)} ' ‖ return (f'{serialize(root.left)} {root.val} ' ‖ return (f'{root.val} '
-703 | if len(self.best) >= self.k: ‖ if self.best[0] < x: ‖ if len(self.best) > 1:
-1046 | a, b = heappop(heap), heappop(heap) ‖ a, b = -heap[0], -heap[1] ‖ b, a = -heappop(heap), -heappop(heap)
+703 | if len(self.best) >= self.k: ‖ if self.best[0] < val: ‖ if len(self.best) > 1:
+1046 | heavy, light = heappop(heap), heappop(heap) ‖ heavy, light = -heap[0], -heap[1] ‖ light, heavy = -heappop(heap), -heappop(heap)
 973 | heappush(heap, (x * x + y * y, x, y)) ‖ heappush(heap, (-(x + y), x, y)) ‖ heappush(heap, (-max(abs(x), abs(y)), x, y))
 215 | if k < len(larger): ‖ if k >= len(larger): ‖ if larger:
 621 | left = heappop(ready) - 1 ‖ left = heappop(ready) ‖ left = ready[0] + 1
-355 | if i > 1: ‖ if not i: ‖ if u == user:
-295 | out = heappushpop(self.small, x) ‖ out = x ‖ out = -heappushpop(self.small, x)
+355 | if index > 1: ‖ if not index: ‖ if person == user:
+295 | middle = heappushpop(self.small, num) ‖ middle = num ‖ middle = -heappushpop(self.small, num)
 78 | bag = [nums[i]] ‖ result.append([nums[i]]) ‖ bag.append(i)
-39 | go(i + 1, left - x) ‖ go(0, left - x) ‖ go(start, left - x)
-40 | if i and x == candidates[i - 1]: ‖ if x in path: ‖ if i >= start and x == candidates[i - 1]:
-46 | if x == i: continue ‖ if used[i]: break ‖ if path and x < path[-1]: continue
+39 | build(i + 1, remaining - num) ‖ build(0, remaining - num) ‖ build(start, remaining - num)
+40 | if i and num == candidates[i - 1]: ‖ if num in path: ‖ if i >= start and num == candidates[i - 1]:
+46 | if num == i: ‖ if used[i - 1]: ‖ if path and num < path[-1]:
 90 | if i and nums[i] == nums[i - 1]: ‖ if nums[i] in bag: ‖ if i > start and nums[i] in nums[:start]:
-79 | pass ‖ board[r][c] = word[i] ‖ board[c][r] = '#'
+79 | pass ‖ board[row][col] = word[i] ‖ board[col][row] = '#'
 131 | if piece[0] == piece[-1]: ‖ if len(piece) == 1: ‖ if piece == s[::-1]:
-17 | for c in keys[digits[0]]: ‖ for c in digits[i]: ‖ for c in keys[digits[-1]]:
-51 | if (c in cols or r in down ‖ if (c in cols and r - c in down ‖ if (c in cols or r + c in down
-208 | node[c] = node = {} ‖ node = node.setdefault(word, {}) ‖ node.setdefault(c, {})
-211 | return any(go(child, i) ‖ return all(go(child, i + 1) ‖ return any(go(node, i + 1)
-200 | if str(grid[r][c]) == '0': ‖ if r == 0 or c == 0: ‖ if str(grid[r][0]) == '1':
-695 | return (area(r + 1, c) + area(r - 1, c) ‖ return (1 + max(area(r + 1, c), area(r - 1, c)) ‖ return (1 + area(r + 1, c) + area(r, c)
+17 | for letter in keys[digits[0]]: ‖ for letter in digits[i]: ‖ for letter in keys[digits[-1]]:
+51 | if (col in cols or row in down ‖ if (col in cols and row - col in down ‖ if (col in cols or row + col in down
+208 | node[letter] = node = {} ‖ node = node.setdefault(word, {}) ‖ node.setdefault(letter, {})
+211 | return any(matches(child, i) ‖ return all(matches(child, i + 1) ‖ return any(matches(node, i + 1)
+200 | if str(grid[row][col]) == '0': ‖ if row == 0 or col == 0: ‖ if str(grid[row][0]) == '1':
+695 | return (area(row + 1, col) + area(row - 1, col) ‖ return (1 + max(area(row + 1, col), area(row - 1, col)) ‖ return (1 + area(row + 1, col) + area(row, col)
 133 | copy[old] = old ‖ copy[old] = Node(len(copy)) ‖ copy[old] = Node(0)
-286 | if rooms[r][c] == -1) ‖ if rooms[r][c] == 0)[:1] ‖ if rooms[r][c] == inf)
-994 | for r, c in wave[:1]: ‖ for r, c in wave[1:]: ‖ for c, r in wave:
-417 | if heights[a][b] > heights[r][c]: ‖ if heights[a][b] <= heights[r][c]: ‖ if heights[a][b] != heights[r][c]:
-130 | board[r][c] = 'X' ‖ board[r][c] = 'O' ‖ board[c][r] = 'S'
-207 | need[c] -= 1 ‖ need[x] = 0 ‖ need[x] += 1
-210 | order.append(c) ‖ order.insert(0, x) ‖ order = [x] + order
-261 | if a != b: return False ‖ if a == b: return True ‖ if x == y: return False
+286 | if rooms[row][col] == -1) ‖ if rooms[row][col] == 0)[:1] ‖ if rooms[row][col] == inf)
+994 | for row, col in wave[:1]: ‖ for row, col in wave[1:]: ‖ for col, row in wave:
+417 | if heights[near_row][near_col] > heights[row][col]: ‖ if heights[near_row][near_col] <= heights[row][col]: ‖ if heights[near_row][near_col] != heights[row][col]:
+130 | board[row][col] = 'X' ‖ board[row][col] = 'O' ‖ board[col][row] = 'S'
+207 | waiting_for[course] -= 1 ‖ waiting_for[later] = 0 ‖ waiting_for[later] += 1
+210 | order.append(course) ‖ order.insert(0, later) ‖ order = [later] + order
+261 | if boss_a != boss_b: ‖ if a == b: ‖ if boss[a] == a:
 323 | groups = min(a, b) ‖ groups -= 2 ‖ groups = n - 1
-684 | if x != y: ‖ if a == b: ‖ if x > y:
-127 | return [w[:i] + w[i + 1:] ‖ return [w[:i] + '*' + w[i:] ‖ return [w[:i] + '*'
+684 | if boss_a != boss_b: ‖ if a == b: ‖ if boss_a > boss_b:
+127 | return [word[:i] + word[i + 1:] ‖ return [word[:i] + '*' + word[i:] ‖ return [word[:i] + '*'
 70 | before, now = now, now + 1 ‖ before, now = now, now * 2 ‖ before, now = before + now, now
-746 | a, b = b, min(a, b) ‖ a, b = b, price + a ‖ a, b = b, price + max(a, b)
+746 | total = min(two_back, one_back) ‖ total = price + two_back ‖ total = price + max(two_back, one_back)
 198 | take = now + money ‖ take = money ‖ take = max(before, money)
 213 | return street(nums) ‖ return max(street(nums[::2]), street(nums[1::2])) ‖ return street(nums[1:-1])
 5 | for j in (i,): ‖ for j in (i + 1,): ‖ for j in (i, i + 2):
 647 | count = 1 ‖ count += j - i + 1 ‖ count = max(count, j - i)
 91 | ways -= now ‖ ways += now + before ‖ ways += 1
-322 | with_c = best[a - c] ‖ with_c = best[a - 1] + 1 ‖ with_c = best[a - c] + c
-152 | options = (x, x * high) ‖ options = (x * high, x * low) ‖ options = (x, x + high, x + low)
-139 | if w in s: ‖ if s[:i].endswith(w): ‖ if s[:i].endswith(w) and ok[i - 1]:
+322 | with_coin = fewest[total - coin] ‖ with_coin = fewest[total - 1] + 1 ‖ with_coin = fewest[total - coin] + coin
+152 | options = (num, num * largest) ‖ options = (num * largest, num * smallest) ‖ options = (num, num + largest, num + smallest)
+139 | if word in s: ‖ if s[:i].endswith(word): ‖ if s[:i].endswith(word) and can_build[i - 1]:
 300 | best[i] = best[j] + 1 ‖ best[i] += 1 ‖ best[i] = max(best[i], best[j])
-416 | sums = {s + x for s in sums} ‖ sums |= {x} ‖ sums.add(max(sums) + x)
-57 @ lo, hi = min(lo, a), max(hi, b) | lo, hi = a, b ‖ lo, hi = min(lo, a), b ‖ lo, hi = max(lo, a), min(hi, b)
-56 | if result and a < result[-1][1]: ‖ if result and a <= result[-1][0]: ‖ if result and b <= result[-1][1]:
-435 | intervals.sort(key=lambda x: x[0]) ‖ intervals.sort(key=lambda x: x[1] - x[0]) ‖ intervals.sort(key=lambda x: -x[1])
+416 | sums = {total + num for total in sums} ‖ sums |= {num} ‖ sums.add(max(sums) + num)
+57 @ new_start = min(new_start, start) | new_start = max(new_start, start) ‖ new_start = start ‖ new_start = min(new_start, end)
+56 | if result and start < result[-1][1]: ‖ if result and start <= result[-1][0]: ‖ if result and end <= result[-1][1]:
+435 | intervals.sort(key=lambda pair: pair[0]) ‖ intervals.sort(key=lambda pair: pair[1] - pair[0]) ‖ intervals.sort(key=lambda pair: -pair[1])
 252 | if intervals[i][0] <= intervals[i - 1][1]: ‖ if intervals[i][1] < intervals[i - 1][1]: ‖ if intervals[i][0] == intervals[i - 1][0]:
-253 | moments += [(a, 1), (b, 1)] ‖ moments += [(a, 1), (b + 1, -1)] ‖ moments += [(a, 1)]
-1851 | for q in queries: ‖ for q in sorted(queries, reverse=True): ‖ for q in sorted(queries)[1:]:
-53 | total = total + x ‖ total = max(total, x) ‖ total = max(total + x, 0)
-55 | reach = i + x ‖ reach += x ‖ reach = max(reach, x)
+253 | moments += [(start, 1), (end, 1)] ‖ moments += [(start, 1), (end + 1, -1)] ‖ moments += [(start, 1)]
+1851 | for query in queries: ‖ for query in sorted(queries, reverse=True): ‖ for query in sorted(queries)[1:]:
+53 | total = total + num ‖ total = max(total, num) ‖ total = max(total + num, 0)
+55 | reach = i + jump ‖ reach += jump ‖ reach = max(reach, jump)
 45 | if i > end: ‖ if nums[i] == end: ‖ if far > end:
 134 | if tank <= 0: ‖ if tank > 0: ‖ if gas[i] < cost[i]:
-846 | n = 1 ‖ n = min(count.values()) ‖ n = count[first] // k
-1899 | if any(x != y for x, y in zip(t, target)): ‖ if all(x > y for x, y in zip(t, target)): ‖ if sum(t) > sum(target):
-763 | end = last[c] ‖ end = min(end, last[c]) ‖ end = i + 1
-678 | low += 1 if c != ')' else -1 ‖ low += 1 if c == '(' else 0 ‖ low = max(low, high) - 1
-62 | ways[r][c] = max(above, left) + 1 ‖ ways[r][c] = above * left ‖ ways[r][c] = above + left + 1
-1143 | if a[i - 1] in b: ‖ if a[i - 1] <= b[j - 1]: ‖ if a[:i] == b[:j]:
-309 | max(hold, sold - p), ‖ max(hold, -p), ‖ min(hold, free - p),
-518 | for c in coins[:1]: ‖ for c in coins + coins: ‖ for c in coins[1:]:
-494 | after[total + x] = n ‖ after[total + x] += 1 ‖ after[total] += n
-97 | if i and ok[i][j - 1] and a[i - 1] == x: ‖ if i and a[i - 1] == x: ‖ if i and ok[i - 1][j - 1] and a[i - 1] == x:
+846 | groups = 1 ‖ groups = min(count.values()) ‖ groups = count[first] // k
+1899 | if any(value != goal ‖ if all(value > goal ‖ if any(value >= goal
+763 | end = last_index[letter] ‖ end = min(end, last_index[letter]) ‖ end = i + 1
+678 | min_open += 1 if char != ')' else -1 ‖ min_open += 1 if char == '(' else 0 ‖ min_open = max(min_open, max_open) - 1
+62 | ways[row][col] = max(above, left) + 1 ‖ ways[row][col] = above * left ‖ ways[row][col] = above + left + 1
+1143 | if text1[i - 1] in text2: ‖ if text1[i - 1] <= text2[j - 1]: ‖ if text1[:i] == text2[:j]:
+309 | max(hold, sold - price), ‖ max(hold, -price), ‖ min(hold, free - price),
+518 | for coin in coins[:1]: ‖ for coin in coins + coins: ‖ for coin in coins[1:]:
+494 | after[total + num] = count ‖ after[total + num] += 1 ‖ after[total] += count
+97 | if i and fits[i][j - 1] and s1[i - 1] == letter: ‖ if i and s1[i - 1] == letter: ‖ if i and fits[i - 1][j - 1] and s1[i - 1] == letter:
 329 | return best ‖ return max(best, 1) ‖ return best + 2
 115 | ways[j] = ways[j - 1] ‖ ways[j] += 1 ‖ ways[j] = max(ways[j], ways[j - 1])
-72 | d[i][j] = min(d[i - 1][j - 1], ‖ d[i][j] = 1 + max(d[i - 1][j - 1], ‖ d[i][j] = 2 + min(d[i - 1][j - 1] - 1,
-312 | best[lo][k] + a[k - 1] * a[k] * a[k + 1] ‖ best[lo][k] + a[k] ‖ best[lo][k] * a[lo] * a[k] * a[hi]
-10 | ok[i][j] = ok[i - 1][j] ‖ ok[i][j] = True ‖ ok[i][j] |= ok[i - 1][j - 1]
+72 | steps[i][j] = min(steps[i - 1][j - 1], ‖ steps[i][j] = 1 + max(steps[i - 1][j - 1], ‖ steps[i][j] = 2 + min(steps[i - 1][j - 1] - 1,
+312 | + coins[last - 1] * coins[last] * coins[last + 1] ‖ + coins[last] ‖ * coins[left] * coins[last] * coins[right]
+10 | fits[i][j] = fits[i - 1][j] ‖ fits[i][j] = True ‖ fits[i][j] |= fits[i - 1][j - 1]
 743 | node, time = heappop(heap) ‖ time, node = heap.pop() ‖ time, node = heap.pop(0)
 332 | route.append(stack[0]) or stack.pop() ‖ route.insert(0, stack.pop()) ‖ route.append(stack.pop(0))
-1584 | i = min(outside) ‖ i = max(outside, key=lambda j: cost[j]) ‖ i = next(iter(outside))
-778 | high = time + grid[a][b] ‖ high = grid[a][b] ‖ high = min(time, grid[a][b])
-269 | if x == y: ‖ if x < y: ‖ if x > y:
-787 | after = best ‖ after = [inf] * n ‖ after = best[:k] + best[k:][::-1]
-136 | result |= x ‖ result += x ‖ result &= x
+1584 | nearest = min(outside) ‖ nearest = max(outside, key=lambda other: cost[other]) ‖ nearest = next(iter(outside))
+778 | water = time + grid[near_row][near_col] ‖ water = grid[near_row][near_col] ‖ water = min(time, grid[near_row][near_col])
+269 | if letter1 == letter2: ‖ if letter1 < letter2: ‖ if letter1 > letter2:
+787 | updated = best ‖ updated = [inf] * n ‖ updated = best[:k] + best[k:][::-1]
+136 | result |= num ‖ result += num ‖ result &= num
 191 | n //= 2 ‖ n &= n - 2 ‖ n -= n & -n + 1
 338 | ones[i] = ones[i - 1] + 1 ‖ ones[i] = ones[i // 2] ‖ ones[i] = ones[i // 2] + 1
 190 | result = result + n % 2 ‖ result = result * 2 + 1 ‖ result = result * 2 | n
-268 | result ^= x ‖ result += i - x + 1 ‖ result = i ^ x
+268 | result ^= num ‖ result += i - num + 1 ‖ result = i ^ num
 371 | a, b = a ^ b, a & b ‖ a, b = a | b, (a & b) << 1 ‖ a, b = a ^ b, (a | b) << 1
 7 | result = result + digit ‖ result = result * 10 - digit ‖ result = digit * 10 + result
-48 | for c in range(n): ‖ for c in range(len(matrix)): ‖ for c in range(r - 1):
+48 | for col in range(n): ‖ for col in range(len(matrix)): ‖ for col in range(row - 1):
 54 | top += 2 ‖ bottom -= 1 ‖ left += 1
-73 | if m[r][c] == m[0][0]: ‖ if m[r][0] == 0: ‖ if not m[r][c] == 0:
+73 | if matrix[row][col] == matrix[0][0]: ‖ if matrix[row][0] == 0: ‖ if not matrix[row][col] == 0:
 202 | fast = step(fast) ‖ fast = fast + step(fast) ‖ fast = step(step(slow))
 66 | if digits[i] <= 9: ‖ if digits[i] == 9: ‖ if digits[i] > 0:
 50 | result += x ‖ result *= n ‖ result = x
-43 | total += int(a[i]) + int(b[j]) ‖ total = int(a[i]) * int(b[j]) ‖ total += int(a[i]) * int(b[i])
-2013 | if abs(a - x) == abs(b - y): ‖ if a != x and b != y: ‖ if a - x == b - y != 0:
-4 | if A[i] > B[half - i - 1]: ‖ if A[i] < B[i]: ‖ if A[i] < B[half - i]:
-212 @ if '#' in kid: out.append(kid.pop('#')) | if '#' in kid: return out.append(kid.pop('#')) ‖ if '#' in kid: out.append(kid['#']) ‖ if '#' in node: out.append(node.pop('#'))
+43 | total += int(num1[i]) + int(num2[j]) ‖ total = int(num1[i]) * int(num2[j]) ‖ total += int(num1[i]) * int(num2[i])
+2013 | if dx == dy: ‖ if dx != 0 and dy != 0: ‖ if corner_x - x == corner_y - y != 0:
+4 | if A[cut_a] > B[half - cut_a - 1]: ‖ if A[cut_a] < B[cut_a]: ‖ if A[cut_a] < B[half - cut_a]:
+212 @ found.append(child.pop('#')) | return found.append(child.pop('#')) ‖ found.append(child['#']) ‖ found.append(node.pop('#'))

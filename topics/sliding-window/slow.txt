@@ -86,15 +86,15 @@ full Not shorter | Everything is inside, but “{s[i:j + 1]}” isn’t shorter 
 end Every start is tried | You read {N.look} letters, although the text only has {len(s)}. @@ row(s, hit=range(s.index(best), s.index(best) + len(best))) && facts({'Letters read': N.look})
 ## 239
 def maxSlidingWindow(nums, k):
-    out = []
+    result = []
     for i in range(len(nums) - k + 1):
         best = nums[i]
         for j in range(i, i + k):
             best = max(best, nums[j])¤look!
-        out.append(best)¤write
-    return out
+        result.append(best)¤write
+    return result
 ---
-@ row(nums, now=j, a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', out) && facts({'Largest here': max(best, nums[j]), 'Looks': N.look})
+@ row(nums, now=j, a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', result) && facts({'Largest here': max(best, nums[j]), 'Looks': N.look})
 look Look at each number | This is {T(nums[j])}. The largest one in this window is **{T(max(best, nums[j]))}** so far.
-!write Write it down | The largest one is **{T(best)}**. The next window has {k - 1} of these numbers again, but you’ll read them all once more. @@ row(nums, hit=nums.index(best, i), a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', [*out, best]) && facts({'Looks': N.look})
-end Every window is done | {N.look} looks for {len(nums)} numbers. With a window of 1,000 numbers, it’s 1,000 looks for each step. @@ row(nums) && chips('The largest ones', out, hit=range(len(out))) && facts({'Looks': N.look})
+!write Write it down | The largest one is **{T(best)}**. The next window has {k - 1} of these numbers again, but you’ll read them all once more. @@ row(nums, hit=nums.index(best, i), a=range(i, i + k), frame=[i, i + k - 1]) && chips('The largest ones', [*result, best]) && facts({'Looks': N.look})
+end Every window is done | {N.look} looks for {len(nums)} numbers. With a window of 1,000 numbers, it’s 1,000 looks for each step. @@ row(nums) && chips('The largest ones', result, hit=range(len(result))) && facts({'Looks': N.look})

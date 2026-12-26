@@ -70,33 +70,33 @@ def longestPalindrome(s):
     best = ''
     for i in range(len(s)):
         for j in range(i, len(s)):
-            a, b = i, j
-            while a < b and s[a] == s[b]:
-                a, b = a + 1, b - 1
-            if a >= b and j - i + 1 > len(best):¤piece!
+            left, right = i, j
+            while left < right and s[left] == s[right]:
+                left, right = left + 1, right - 1
+            if left >= right and j - i + 1 > len(best):¤piece!
                 best = s[i:j + 1]
     return best
 ---
 @ row(s, a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': best or 'none'})
-!piece ?a >= b and j - i + 1 > len(best)? A new best palindrome | “{s[i:j + 1]}” reads the same from both sides, and it’s longer than anything before. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': s[i:j + 1]})
-piece ?a >= b? A palindrome, but not longer | “{s[i:j + 1]}” reads the same from both sides, but it isn’t longer than “{best}”.
-piece Not a palindrome | “{s[a]}” and “{s[b]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[a, b], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': best or 'none'})
+!piece ?left >= right and j - i + 1 > len(best)? A new best palindrome | “{s[i:j + 1]}” reads the same from both sides, and it’s longer than anything before. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': s[i:j + 1]})
+piece ?left >= right? A palindrome, but not longer | “{s[i:j + 1]}” reads the same from both sides, but it isn’t longer than “{best}”.
+piece Not a palindrome | “{s[left]}” and “{s[right]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[left, right], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Best': best or 'none'})
 end Every piece is checked | {N.piece} pieces for {len(s)} letters, and you compared most of them letter by letter. @@ row(s, hit=range(s.index(best), s.index(best) + len(best))) && facts({'Pieces': N.piece})
 ## 647
 def countSubstrings(s):
     count = 0
     for i in range(len(s)):
         for j in range(i, len(s)):
-            a, b = i, j
-            while a < b and s[a] == s[b]:
-                a, b = a + 1, b - 1
-            if a >= b:¤piece!
+            left, right = i, j
+            while left < right and s[left] == s[right]:
+                left, right = left + 1, right - 1
+            if left >= right:¤piece!
                 count += 1
     return count
 ---
 @ row(s, a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count})
-!piece ?a >= b? A palindrome | “{s[i:j + 1]}” reads the same from both sides{', of course. It’s a single letter' if i == j else ''}. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count + 1})
-piece Not a palindrome | “{s[a]}” and “{s[b]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[a, b], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count})
+!piece ?left >= right? A palindrome | “{s[i:j + 1]}” reads the same from both sides{', of course. It’s a single letter' if i == j else ''}. @@ row(s, hit=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count + 1})
+piece Not a palindrome | “{s[left]}” and “{s[right]}” are different, so “{s[i:j + 1]}” isn’t one. @@ row(s, bad=[left, right], a=range(i, j + 1), frame=[i, j]) && facts({'Pieces': N.piece, 'Palindromes': count})
 end Every piece is checked | {N.piece} pieces for {len(s)} letters. And for a long piece, you check everything on its inside again. @@ row(s) && facts({'Pieces': N.piece, 'Palindromes': count})
 ## 91
 def numDecodings(s):
@@ -159,18 +159,18 @@ from itertools import product
 def wordBreak(s, wordDict):
     for cuts in product((False, True), repeat=len(s) - 1):
         parts = [s[0]]
-        for c, cut in zip(s[1:], cuts):
+        for letter, cut in zip(s[1:], cuts):
             if cut:
-                parts.append(c)
+                parts.append(letter)
             else:
-                parts[-1] += c
-        if all(p in wordDict for p in parts):¤look!
+                parts[-1] += letter
+        if all(part in wordDict for part in parts):¤look!
             return True
     return False
 ---
-@ chips('The words', wordDict) && chips('The pieces', parts, bad=[i for i, p in enumerate(parts) if p not in wordDict], hit=[i for i, p in enumerate(parts) if p in wordDict]) && facts({'Ways to cut': N.look})
-!look ?all(p in wordDict for p in parts)? All of them are words | {' + '.join(parts)}: each piece is in the list.
-look That doesn’t work | “{next(p for p in parts if p not in wordDict)}” isn’t in the list.
+@ chips('The words', wordDict) && chips('The pieces', parts, bad=[i for i, part in enumerate(parts) if part not in wordDict], hit=[i for i, part in enumerate(parts) if part in wordDict]) && facts({'Ways to cut': N.look})
+!look ?all(part in wordDict for part in parts)? All of them are words | {' + '.join(parts)}: each piece is in the list.
+look That doesn’t work | “{next(part for part in parts if part not in wordDict)}” isn’t in the list.
 end It works | You tried {N.look} ways. For {len(s)} letters, there are {2 ** (len(s) - 1)} ways to cut, and each new letter doubles them.
 ## 300
 def lengthOfLIS(nums):
@@ -197,7 +197,7 @@ from itertools import product
 def canPartition(nums):
     half = sum(nums) / 2
     for take in product((False, True), repeat=len(nums)):
-        part = [x for x, yes in zip(nums, take) if yes]
+        part = [num for num, yes in zip(nums, take) if yes]
         if sum(part) == half:¤look!
             return True
     return False

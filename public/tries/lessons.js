@@ -56,17 +56,17 @@ const LESSONS = [
     root = {}¤init
     for word in words:
         node = root
-        for c in word:
-            node = node.setdefault(c, {'#': 0})¤add
+        for letter in word:
+            node = node.setdefault(letter, {'#': 0})¤add
             node['#'] += 1¤add
 
     def score(word):
         node, total = root, 0
-        for c in word:
-            node = node[c]¤sum
+        for letter in word:
+            node = node[letter]¤sum
             total += node['#']¤sum
         return total
-    return [score(w) for w in words]¤done`, jump: 'Next word ⏭',
+    return [score(word) for word in words]¤done`, jump: 'Next word ⏭',
   run(add) {
     const W = ['tea', 'ten', 'to', 'in'], P = plant(W), n = P.T.map(() => 0), born = new Set([0]), out = [];
     const view = (w, i, on, hot) => read(w || '???', i) + P.draw({ born, on, hot, sub: k => k && n[k] ? n[k] : '' });
@@ -94,18 +94,20 @@ const LESSONS = [
     root = {}
     for word in dictionary:
         node = root
-        for c in word:
-            node = node.setdefault(c, {})¤flag
+        for letter in word:
+            node = node.setdefault(letter, {})¤flag
         node['#'] = word¤flag
 
-    def short(word):
+    def shorten(word):
         node = root
-        for c in word:
-            if c not in node: break¤off
-            node = node[c]¤walk
-            if '#' in node: return node['#']¤stop
+        for letter in word:
+            if letter not in node:¤off
+                break¤off
+            node = node[letter]¤walk
+            if '#' in node:¤stop
+                return node['#']¤stop
         return word¤off
-    return ' '.join(map(short, sentence.split()))¤done`, jump: 'Next word ⏭',
+    return ' '.join(map(shorten, sentence.split()))¤done`, jump: 'Next word ⏭',
   run(add) {
     const R = ['cat', 'ca', 'be'], S = ['cattle', 'been', 'barking'], P = plant(R), flags = new Set(), born = new Set([0]), out = [];
     const view = (w, i, on, c) => read(w || '???', i, 'The word', c) + P.draw({ born, on, mark: k => flags.has(k) ? 'end' : '' });
@@ -142,15 +144,16 @@ const LESSONS = [
         diff = val - self.value.get(key, 0)¤diff
         self.value[key] = val¤diff
         node = self.root
-        for c in key:
-            node = node.setdefault(c, {'#': 0})¤add
+        for letter in key:
+            node = node.setdefault(letter, {'#': 0})¤add
             node['#'] += diff¤add
 
     def sum(self, prefix):
         node = self.root
-        for c in prefix:
-            if c not in node: return 0
-            node = node[c]¤ask
+        for letter in prefix:
+            if letter not in node:
+                return 0
+            node = node[letter]¤ask
         return node['#']¤ask`, jump: 'Next call ⏭',
   run(add) {
     const P = plant(['ape', 'apt']), n = P.T.map(() => 0), born = new Set([0]), val = {}, out = [];
@@ -181,15 +184,15 @@ const LESSONS = [
     root = {}
     for word in products:
         node = root
-        for c in word:
-            node = node.setdefault(c, {'#': []})
+        for letter in word:
+            node = node.setdefault(letter, {'#': []})
             if len(node['#']) < 3:
                 node['#'].append(word)¤keep
-    out, node = [], root
-    for c in searchWord:
-        node = node.get(c, {})¤type
-        out.append(node.get('#', []))¤type
-    return out¤done`, jump: 'Next letter ⏭',
+    result, node = [], root
+    for letter in searchWord:
+        node = node.get(letter, {})¤type
+        result.append(node.get('#', []))¤type
+    return result¤done`, jump: 'Next letter ⏭',
   run(add) {
     const W = ['box', 'bat', 'bus', 'bag', 'bed'], S = [...W].sort(), P = plant(W), born = new Set([0]), best = P.T.map(() => []), out = [], q = 'bat';
     const view = (typed, on, hot) => read(q, typed, 'Typed so far', 'ghost') + P.draw({ born, on, hot }); const m = i => panel('🔎', i ? `The list at ${i}` : 'The list', chips((i ? best[P.id(i)] : []).map(w => [w]), i ? 'Empty' : 'Nobody is asking'));
@@ -217,8 +220,8 @@ const LESSONS = [
     root, ends = {}, []¤init
     for word in set(words):
         node = root
-        for c in reversed(word):
-            node = node.setdefault(c, {})¤add
+        for letter in reversed(word):
+            node = node.setdefault(letter, {})¤add
         ends.append((node, len(word) + 1))¤add
     return sum(size for node, size in ends
                if not node)¤done`, jump: 'Next word ⏭',
@@ -254,15 +257,16 @@ const LESSONS = [
 
     def add(self, text, index):
         node = self.root
-        for c in text:
-            node = node.setdefault(c, {})
+        for char in text:
+            node = node.setdefault(char, {})
             node['at'] = index
 
     def f(self, pref, suff):
         node = self.root
-        for c in suff + '#' + pref:¤ask
-            if c not in node: return -1¤none
-            node = node[c]
+        for char in suff + '#' + pref:¤ask
+            if char not in node:¤none
+                return -1¤none
+            node = node[char]
         return node['at']¤found`, jump: 'Next call ⏭',
   run(add) {
     const W = ['ape', 'ace'], G = [], out = [];
@@ -289,14 +293,14 @@ const LESSONS = [
   problem: 'Count the pairs i < j in which word i is both the beginning and the end of word j. Here: `a, ban, ana, anana`.',
   trap: 'Ask first and count afterward. If you mark the end of the word **before** you walk, it finds itself.',
   code: `def countPrefixSuffixPairs(words):
-    root, out = {}, 0¤init
+    root, count = {}, 0¤init
     for word in words:
         node = root
         for pair in zip(word, reversed(word)):¤read
             node = node.setdefault(pair, {'#': 0})
-            out += node['#']¤count
+            count += node['#']¤count
         node['#'] += 1¤end
-    return out¤done`, jump: 'Next word ⏭',
+    return count¤done`, jump: 'Next word ⏭',
   run(add) {
     const W = ['a', 'ban', 'ana', 'anana'], z = w => [...w].map((c, i) => c + w[w.length - 1 - i]), P = plant(W.map(z)), born = new Set([0]), ends = P.T.map(() => 0); let out = 0;
     const view = (w, i, on, hot) => row([...(w || '     ')].map(c => c), { label: 'The word, from both sides', max: 48, cls: k => i < 0 ? '' : k === i || k === w.length - 1 - i ? 'now' : '' }) + P.draw({ born, on, hot, H: 52, mark: k => ends[k] ? 'end' : '' }) + facts({ Pairs: out || '0' });
@@ -330,14 +334,15 @@ const LESSONS = [
         for name in path.split('/')[1:]:
             node = node.setdefault(name, {})¤add
         node['/'] = path¤add
-    out = []
+    result = []
     def walk(node):
         if '/' in node:
-            out.append(node['/'])¤found
+            result.append(node['/'])¤found
             return¤found
-        for kid in node.values(): walk(kid)¤walk
+        for child in node.values():¤walk
+            walk(child)¤walk
     walk(root)
-    return out¤done`, jump: 'Next folder ⏭',
+    return result¤done`, jump: 'Next folder ⏭',
   run(add) {
     const F = ['/a/b', '/c/d/e', '/a', '/ab', '/c/d'], cut = f => f.split('/').slice(1), P = plant(F.map(cut)), born = new Set([0]), ends = {}, out = [], gone = new Set();
     const view = (f, on, hot) => row(f ? cut(f) : ['–'], { label: f ? `The names in ${f}` : 'The names', max: 60, cls: () => f ? 'a' : 'ghost' }) + P.draw({ born, on, hot, mark: i => `${ends[i] ? 'end' : ''} ${gone.has(i) ? 'dim' : ''} ${ends[i] && out.includes(ends[i]) ? 'hit' : ''}` });
@@ -367,26 +372,29 @@ const LESSONS = [
         node = root
         for name in path:
             node = node.setdefault(name, {})¤add
-    same = defaultdict(list)
+    same_shape = defaultdict(list)
     def shape(node):
-        if not node: return ''¤leaf
+        if not node:¤leaf
+            return ''¤leaf
         text = ''.join(f'{name}({shape(node[name])})'
                        for name in sorted(node))¤shape
-        same[text].append(node)¤shape
+        same_shape[text].append(node)¤shape
         return text
     shape(root)
 
-    for twins in same.values():
+    for twins in same_shape.values():
         if len(twins) > 1:
-            for node in twins: node['#'] = {}¤gone
-    out = []
+            for node in twins:¤gone
+                node['#'] = {}¤gone
+    result = []
     def keep(node, path):
-        for name, kid in node.items():
-            if '#' in kid: continue
-            out.append(path + [name])¤keep
-            keep(kid, path + [name])
+        for name, child in node.items():
+            if '#' in child:
+                continue
+            result.append(path + [name])¤keep
+            keep(child, path + [name])
     keep(root, [])
-    return out¤done`, jump: 'Next idea ⏭',
+    return result¤done`, jump: 'Next idea ⏭',
   run(add) {
     const F = ['a', 'c', 'd', 'ab', 'cb', 'da'], P = plant(F), born = new Set([0]), text = {}, bad = new Set(), out = []; let known = {};
     const view = (on, hot) => P.draw({ born, on, hot, mark: i => bad.has(i) ? 'off' : out.includes(i) ? 'hit' : '', sub: i => text[i] === undefined ? '' : text[i] || '–' });
@@ -412,7 +420,7 @@ const LESSONS = [
     'So the walk carries a small number: how many mistakes are left. Words with the same beginning are checked **together**, and a bad beginning ends a thousand words at once.'],
   edge: 'The letters of the words.', node: 'A flag if a word ends here.', why: 'Every word in the list is one path, and its mistakes are counted on the way.', cost: 'With one mistake, about 26 · length² steps at worst. With more mistakes, the walk gets wider.',
   problem: '`search` returns true if you can change exactly one letter of the text to get a word from the list. Here: the list `cat, car, dog`, and the texts `cat` and `cow`.',
-  trap: '**Exactly** one mistake, not at most one. So at the end, `left` must be 0. If the text itself is in the list, that alone doesn’t count.',
+  trap: '**Exactly** one mistake, not at most one. So at the end, `changes` must be 0. If the text itself is in the list, that alone doesn’t count.',
   code: `class MagicDictionary:
     def __init__(self):
         self.root = {}
@@ -420,17 +428,19 @@ const LESSONS = [
     def buildDict(self, dictionary):
         for word in dictionary:
             node = self.root
-            for c in word: node = node.setdefault(c, {})¤add
+            for letter in word:¤add
+                node = node.setdefault(letter, {})¤add
             node['#'] = {}¤add
 
     def search(self, text):
-        def walk(node, i, left):
+        def walk(node, i, changes):
             if i == len(text):
-                return left == 0 and '#' in node¤end
-            for c, kid in node.items():
-                cost = int(c != text[i])
-                if c == '#' or cost > left: continue¤pay
-                if walk(kid, i + 1, left - cost):¤walk
+                return changes == 0 and '#' in node¤end
+            for letter, child in node.items():
+                cost = int(letter != text[i])
+                if letter == '#' or cost > changes:¤pay
+                    continue¤pay
+                if walk(child, i + 1, changes - cost):¤walk
                     return True
             return False¤none
         return walk(self.root, 0, 1)¤start`, jump: 'Next end ⏭',
@@ -467,27 +477,31 @@ const LESSONS = [
   problem: 'Find all pairs (i, j) so that word i + word j is a palindrome. Here: `a` (0), `abb` (1) and `bba` (2).',
   trap: 'A palindrome like `a` finds itself: `a` + `a`. So check that the two indexes are different.',
   code: `def palindromePairs(words):
-    def same(s): return s == s[::-1]
+    def is_palindrome(s):
+        return s == s[::-1]
     root = {'rest': []}
-    for k, word in enumerate(words):
-        node, back = root, word[::-1]
-        for j, c in enumerate(back):
-            if same(back[j:]): node['rest'].append(k)¤rest
-            node = node.setdefault(c, {'rest': []})¤add
-        node['end'] = k¤add
-    out = []
-    for i, word in enumerate(words):
+    for index, word in enumerate(words):
+        node, backward = root, word[::-1]
+        for j, letter in enumerate(backward):
+            if is_palindrome(backward[j:]):¤rest
+                node['rest'].append(index)¤rest
+            node = node.setdefault(letter, {'rest': []})¤add
+        node['end'] = index¤add
+    pairs = []
+    for current, word in enumerate(words):
         node = root
-        for j, c in enumerate(word):
-            if 'end' in node and same(word[j:]):
-                out.append([i, node['end']])¤mine
-            if c not in node: break
-            node = node[c]
+        for j, letter in enumerate(word):
+            if 'end' in node and is_palindrome(word[j:]):
+                pairs.append([current, node['end']])¤mine
+            if letter not in node:
+                break
+            node = node[letter]
         else:
-            if node.get('end', i) != i:
-                out.append([i, node['end']])¤both
-            out += [[i, k] for k in node['rest']]¤theirs
-    return out¤done`, jump: 'Next pair ⏭',
+            if node.get('end', current) != current:
+                pairs.append([current, node['end']])¤both
+            for index in node['rest']:¤theirs
+                pairs.append([current, index])¤theirs
+    return pairs¤done`, jump: 'Next pair ⏭',
   run(add) {
     const W = ['a', 'abb', 'bba'], back = w => [...w].reverse().join(''), P = plant(W.map(back)), born = new Set([0]), end = {}, rest = P.T.map(() => []), out = [], pal = s => s === back(s);
     const view = (w, i, on, hot, lab) => read(w || '???', i, lab || 'The word') + P.draw({ born, on, hot, mark: k => end[k] === undefined ? '' : 'end', sub: k => end[k] === undefined ? '' : W[end[k]] });
@@ -521,8 +535,8 @@ const LESSONS = [
         self.root = {}
         for word in words:
             node = self.root
-            for c in reversed(word):
-                node = node.setdefault(c, {})¤add
+            for recent in reversed(word):
+                node = node.setdefault(recent, {})¤add
             node['#'] = True¤add
         longest = max(map(len, words))
         self.seen = deque(maxlen=longest)¤init
@@ -530,10 +544,12 @@ const LESSONS = [
     def query(self, letter):
         self.seen.appendleft(letter)¤walk
         node = self.root
-        for c in self.seen:
-            if c not in node: return False¤off
-            node = node[c]¤walk
-            if '#' in node: return True¤hit
+        for recent in self.seen:
+            if recent not in node:¤off
+                return False¤off
+            node = node[recent]¤walk
+            if '#' in node:¤hit
+                return True¤hit
         return False¤end`, jump: 'Next answer ⏭',
   run(add) {
     const W = ['ten', 'an'], P = plant(W.map(w => [...w].reverse().join(''))), ends = new Set(W.map(w => P.id([...w].reverse().join('')))), S = 'teninan', out = []; let seen = '';
@@ -568,18 +584,21 @@ const LESSONS = [
     root = {}
     for word in dictionary:
         node = root
-        for c in word: node = node.setdefault(c, {})¤add
+        for letter in word:¤add
+            node = node.setdefault(letter, {})¤add
         node['#'] = {}¤add
     n = len(s)
     extra = [0] * (n + 1)¤init
-    for i in reversed(range(n)):
-        extra[i] = 1 + extra[i + 1]¤skip
+    for start in reversed(range(n)):
+        extra[start] = 1 + extra[start + 1]¤skip
         node = root
-        for j in range(i, n):
-            if s[j] not in node: break¤off
-            node = node[s[j]]
+        for end in range(start, n):
+            if s[end] not in node:¤off
+                break¤off
+            node = node[s[end]]
             if '#' in node:
-                extra[i] = min(extra[i], extra[j + 1])¤word
+                word_ends = extra[end + 1]¤word
+                extra[start] = min(extra[start], word_ends)¤word
     return extra[0]¤done`, jump: 'Next position ⏭',
   run(add) {
     const s = 'anteat', W = ['an', 'ant', 'tea', 'eat', 'at'], P = plant(W), ends = new Set(W.map(P.id)), ex = Array(7).fill(''); ex[6] = 0;
@@ -595,7 +614,7 @@ const LESSONS = [
     return ex[0];
   }, expect: 0,
   quiz: [['The word list has 50 words, and none of them starts with x. What happens at an x?', ['The walk is over immediately', 'All 50 words are compared with the string', 'The x is added to the trie'], 0, 'There’s no path for x at the root. With a set, you’d cut out and look up many pieces.'],
-    ['Why does the loop run from right to left?', ['A trie can only be read from right to left', 'So that the longest words are found first', 'So the result after a word is already known'], 2, '`extra[j + 1]` belongs to a place further right. You could also go forward, and push the results ahead.']],
+    ['Why does the loop run from right to left?', ['A trie can only be read from right to left', 'So that the longest words are found first', 'So the result after a word is already known'], 2, '`extra[end + 1]` belongs to a place further right. You could also go forward, and push the results ahead.']],
   practice: [[139, 'Word Break', 'word-break', 'Medium'], [472, 'Concatenated Words', 'concatenated-words', 'Hard'], [3291, 'Minimum Number of Valid Strings to Form Target I', 'minimum-number-of-valid-strings-to-form-target-i', 'Medium'], [2977, 'Minimum Cost to Convert String II', 'minimum-cost-to-convert-string-ii', 'Hard']],
 },
 {
@@ -608,28 +627,34 @@ const LESSONS = [
   problem: 'Which of the words can you find in the grid? Go up, down, left or right, and use no cell twice in one word. Here: `cat, cars, rat, sea` in a 2 × 3 grid.',
   trap: 'Saw **after** the four neighbors, on the way back. Before that, you’re still standing on the branch!',
   code: `def findWords(board, words):
-    root, out = {}, []
+    root, found = {}, []
     for word in words:
         node = root
-        for c in word: node = node.setdefault(c, {})¤add
+        for letter in word:¤add
+            node = node.setdefault(letter, {})¤add
         node['#'] = word¤add
-    R, C = len(board), len(board[0])
+    rows, cols = len(board), len(board[0])
+    def walk(row, col, node):
+        inside = 0 <= row < rows and 0 <= col < cols
+        if not inside or board[row][col] not in node:¤off
+            return¤off
+        letter = board[row][col]
+        child = node[letter]¤step
+        if '#' in child:¤found
+            found.append(child.pop('#'))¤found
+        board[row][col] = '.'
+        walk(row + 1, col, child)
+        walk(row - 1, col, child)
+        walk(row, col + 1, child)
+        walk(row, col - 1, child)
+        board[row][col] = letter
+        if not child:¤saw
+            del node[letter]¤saw
 
-    def walk(r, c, node):
-        inside = 0 <= r < R and 0 <= c < C
-        if not inside or board[r][c] not in node: return¤off
-        letter = board[r][c]
-        kid = node[letter]¤step
-        if '#' in kid: out.append(kid.pop('#'))¤found
-        board[r][c] = '.'
-        for y, x in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
-            walk(y, x, kid)
-        board[r][c] = letter
-        if not kid: del node[letter]¤saw
-
-    for r in range(R):
-        for c in range(C): walk(r, c, root)
-    return out¤done`, jump: 'Next word ⏭',
+    for row in range(rows):
+        for col in range(cols):
+            walk(row, col, root)
+    return found¤done`, jump: 'Next word ⏭',
   run(add) {
     const B = ['cat', 'ors'].map(r => [...r]), W = ['cat', 'cars', 'rat', 'sea'], P = plant(W), flag = {}, gone = new Set(), out = []; W.forEach(w => flag[P.id(w)] = w); let path = [], cut = [];
     const kids = i => P.T.map((t, j) => j).filter(j => P.T[j].p === i && !gone.has(j));
@@ -666,19 +691,21 @@ const LESSONS = [
   code: `def findMaximumXOR(nums):
     bits = max(nums).bit_length()¤init
     root = {}
-    for x in nums:
+    for num in nums:
         node = root
-        for b in reversed(range(bits)):
-            node = node.setdefault(x >> b & 1, {})¤add
+        for place in reversed(range(bits)):
+            node = node.setdefault(num >> place & 1, {})¤add
     best = 0
-    for x in nums:
-        node, got = root, 0
-        for b in reversed(range(bits)):
-            want = 1 - (x >> b & 1)
-            if want in node: got += 1 << b¤yes
-            else: want = 1 - want¤no
+    for num in nums:
+        node, xor = root, 0
+        for place in reversed(range(bits)):
+            want = 1 - (num >> place & 1)
+            if want in node:¤yes
+                xor += 1 << place¤yes
+            else:¤no
+                want = 1 - want¤no
             node = node[want]
-        best = max(best, got)¤best
+        best = max(best, xor)¤best
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
     const N = [2, 3, 9, 11], bin = x => x.toString(2).padStart(4, '0'), P = plant(N.map(bin)), names = Object.fromEntries(N.map(x => [P.id(bin(x)), x])); let best = 0, pair;
@@ -708,31 +735,35 @@ const LESSONS = [
   trap: 'Keep the **old position** of each question. After sorting, you’d no longer know where its answer belongs.',
   code: `def maximizeXor(nums, queries):
     BITS, root = 30, {}
-    def add(x):
+    def add(num):
         node = root
-        for b in reversed(range(BITS)):
-            node = node.setdefault(x >> b & 1, {})¤add
-    def best(x):
-        node, got = root, 0
-        for b in reversed(range(BITS)):
-            want = 1 - (x >> b & 1)
-            if want in node: got += 1 << b
-            else: want = 1 - want
+        for place in reversed(range(BITS)):
+            node = node.setdefault(num >> place & 1, {})¤add
+    def best(num):
+        node, xor = root, 0
+        for place in reversed(range(BITS)):
+            want = 1 - (num >> place & 1)
+            if want in node:
+                xor += 1 << place
+            else:
+                want = 1 - want
             node = node[want]
-        return got
+        return xor
 
     nums.sort()¤sort
     order = sorted(range(len(queries)),
                    key=lambda i: queries[i][1])¤sort
-    out, k = [-1] * len(queries), 0
+    answer, added = [-1] * len(queries), 0
     for i in order:
-        x, limit = queries[i]
-        while k < len(nums) and nums[k] <= limit:
-            add(nums[k])¤add
-            k += 1
-        if k: out[i] = best(x)¤ask
-        else: out[i] = -1¤none
-    return out¤done`, jump: 'Next question ⏭',
+        num, limit = queries[i]
+        while added < len(nums) and nums[added] <= limit:
+            add(nums[added])¤add
+            added += 1
+        if added:¤ask
+            answer[i] = best(num)¤ask
+        else:¤none
+            answer[i] = -1¤none
+    return answer¤done`, jump: 'Next question ⏭',
   run(add) {
     const N = [1, 3, 4, 6], Q = [[5, 2], [5, 7], [1, 0]], O = [2, 0, 1], bin = x => x.toString(2).padStart(3, '0'), P = plant(N.map(bin)), born = new Set([0]), names = Object.fromEntries(N.map(x => [P.id(bin(x)), x])), out = ['', '', '']; let k = 0;
     const view = (q, on, hot) => row(Q.map(([x, l]) => `${x}, ≤${l}`), { label: 'The questions', max: 84, cls: i => i === q ? 'now' : out[i] !== '' ? 'a' : '', names: out.map(o => o === '' ? '&nbsp;' : `<b>${num(o)}</b>`) }) + P.draw({ born, on, hot, sub: i => names[i] ?? '' });
@@ -764,21 +795,24 @@ const LESSONS = [
   code: `def countPairs(nums, low, high):
     BITS = 15
     def below(limit):  # pairs with XOR < limit
-        root, out = {'#': 0}, 0
-        for x in nums:
+        root, count = {'#': 0}, 0
+        for num in nums:
             node = root
-            for b in reversed(range(BITS)):
-                bit = x >> b & 1
-                if limit >> b & 1:
-                    if bit in node: out += node[bit]['#']¤take
+            for place in reversed(range(BITS)):
+                bit = num >> place & 1
+                if limit >> place & 1:
+                    if bit in node:¤take
+                        count += node[bit]['#']¤take
                     bit = 1 - bit¤take
-                if bit not in node: break¤off
+                if bit not in node:¤off
+                    break¤off
                 node = node[bit]¤along
             node = root
-            for b in reversed(range(BITS)):
-                node = node.setdefault(x >> b & 1, {'#': 0})
+            for place in reversed(range(BITS)):
+                bit = num >> place & 1
+                node = node.setdefault(bit, {'#': 0})
                 node['#'] += 1¤add
-        return out
+        return count
     return below(high + 1) - below(low)¤done`, jump: 'Next number ⏭',
   run(add) {
     const N = [1, 4, 2, 7], bin = x => x.toString(2).padStart(3, '0'), P = plant(N.map(bin)), names = Object.fromEntries(N.map(x => [P.id(bin(x)), x])); let born, cnt, out, took, limit;
@@ -807,37 +841,44 @@ const LESSONS = [
     'To take a number out, don’t delete any nodes. Each node has a **count**: +1 on the way in, −1 on the way out. A node with the count 0 is treated as if it weren’t there.'],
   edge: 'The bits, from the most important one to the last.', node: 'How many numbers are here right now.', why: 'The DFS leaves every person in the opposite order, so the trie always holds the current path.', cost: 'O((n + q) · 18), with one trie for everybody.',
   problem: 'Each person has their index as a value. For each question `(person, x)`, find the largest XOR of x with the person or one of their ancestors. Here: 0 is the parent of 1, and 1 is the parent of 2 and 3.',
-  trap: 'Up to 100,000 people can stand in one line. That’s too deep for Python’s recursion, so use your **own stack**, with `~who` as the sign for “leave”.',
+  trap: 'Up to 100,000 people can stand in one line. That’s too deep for Python’s recursion, so use your **own stack**, with `~node` as the sign for “leave”.',
   code: `def maxGeneticDifference(parents, queries):
     BITS, root = 18, {'#': 0}
-    def change(x, d):
-        node = root
-        for b in reversed(range(BITS)):
-            node = node.setdefault(x >> b & 1, {'#': 0})
-            node['#'] += d
-    def best(x):
-        node, got = root, 0
-        for b in reversed(range(BITS)):
-            want = 1 - (x >> b & 1)
-            if want in node and node[want]['#']: got += 1 << b
-            else: want = 1 - want
-            node = node[want]
-        return got
+    def change(value, by):
+        spot = root
+        for place in reversed(range(BITS)):
+            bit = value >> place & 1
+            spot = spot.setdefault(bit, {'#': 0})
+            spot['#'] += by
+    def best(value):
+        spot, xor = root, 0
+        for place in reversed(range(BITS)):
+            want = 1 - (value >> place & 1)
+            if want in spot and spot[want]['#']:
+                xor += 1 << place
+            else:
+                want = 1 - want
+            spot = spot[want]
+        return xor
 
-    kids, asks = defaultdict(list), defaultdict(list)
-    for i, p in enumerate(parents): kids[p].append(i)
-    for i, (who, x) in enumerate(queries): asks[who].append((i, x))
-    out, stack = [0] * len(queries), kids[-1][:]¤init
+    children = defaultdict(list)
+    questions = defaultdict(list)
+    for i, parent in enumerate(parents):
+        children[parent].append(i)
+    for i, (node, value) in enumerate(queries):
+        questions[node].append((i, value))
+    answer, stack = [0] * len(queries), children[-1][:]¤init
     while stack:
-        who = stack.pop()
-        if who < 0:
-            change(~who, -1)¤leave
+        node = stack.pop()
+        if node < 0:
+            change(~node, -1)¤leave
             continue
-        change(who, 1)¤enter
-        for i, x in asks[who]: out[i] = best(x)¤ask
-        stack.append(~who)
-        stack += kids[who]
-    return out¤done`, jump: 'Next answer ⏭',
+        change(node, 1)¤enter
+        for i, value in questions[node]:¤ask
+            answer[i] = best(value)¤ask
+        stack.append(~node)
+        stack += children[node]
+    return answer¤done`, jump: 'Next answer ⏭',
   run(add) {
     const par = [-1, 0, 1, 1], Q = [[0, 2], [3, 2], [2, 5]], bin = x => x.toString(2).padStart(3, '0'), P = plant([0, 1, 2, 3].map(bin)), born = new Set([0]), n = P.T.map(() => 0), out = ['', '', ''], names = Object.fromEntries([0, 1, 2, 3].map(x => [P.id(bin(x)), x]));
     const F = [{ v: 0, p: -1, d: 0, x: .5 }, { v: 1, p: 0, d: 1, x: .5 }, { v: 2, p: 1, d: 2, x: 0 }, { v: 3, p: 1, d: 2, x: 1 }]; let inn = [];
@@ -863,22 +904,23 @@ const LESSONS = [
   id: 'a-set-is-a-flat-trie', emoji: '🧺', name: 'A set is a flat trie', group: 'Tries that you never build',
   signal: 'You only need to know if a beginning exists', lc: [3043, 'Find the Length of the Longest Common Prefix', 'find-the-length-of-the-longest-common-prefix', 'Medium'],
   idea: ['Before you write a trie in an interview, ask yourself: what do I really need from it? If it’s only “**does this beginning exist?**”, then there’s something shorter. Put all beginnings of all words into a set.',
-    'Each entry in the set is one node of the trie. The set doesn’t know which node is below which one. But you don’t need that here, because you can **calculate** the parent: cut off the last letter, or for a number, `x // 10`.',
+    'Each entry in the set is one node of the trie. The set doesn’t know which node is below which one. But you don’t need that here, because you can **calculate** the parent: cut off the last letter, or for a number, `num // 10`.',
     'There’s one more small trick. Is a beginning already in the set? Then all of its shorter ones are in, too, so **stop**. That’s the same as sharing a path in a trie.'],
   edge: 'The digits of the numbers. But nobody draws them.', node: 'The beginning itself is the entry in the set.', why: 'A trie node and the text on the path to it are the same information.', cost: 'O(n · digits). For long texts, it’s O(length²) per word, and a real trie is better.',
   problem: 'Take one number from each array. How long can their common beginning be? Here: `[123, 1205, 18]` and `[1209, 56, 13]`.',
   trap: 'Go from **long to short** with the second array. The first hit is the longest one, and you can stop.',
   code: `def longestCommonPrefix(arr1, arr2):
     seen = set()¤init
-    for x in arr1:
-        while x and x not in seen:¤add
-            seen.add(x)¤add
-            x //= 10¤add
+    for num in arr1:
+        while num and num not in seen:¤add
+            seen.add(num)¤add
+            num //= 10¤add
     best = 0
-    for y in arr2:
-        while y and y not in seen:¤cut
-            y //= 10¤cut
-        if y: best = max(best, len(str(y)))¤hit
+    for num in arr2:
+        while num and num not in seen:¤cut
+            num //= 10¤cut
+        if num:¤hit
+            best = max(best, len(str(num)))¤hit
     return best¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [123, 1205, 18], B = [1209, 56, 13], seen = []; let best = 0;
@@ -898,29 +940,30 @@ const LESSONS = [
   id: 'the-trie-of-all-numbers', emoji: '🔢', name: 'The trie of all numbers', group: 'Tries that you never build',
   signal: 'Numbers in dictionary order', lc: [440, 'K-th Smallest in Lexicographical Order', 'k-th-smallest-in-lexicographical-order', 'Hard'],
   idea: ['Sort 1 to 25 like words in a dictionary: 1, 10, 11, …, 19, 2, 20, … That’s a walk through a trie! Below 1, there are 10 to 19. Below 2, there are 20 to 29. But for a billion numbers, you can’t build it.',
-    'You don’t have to. In this trie, you can **calculate** everything. The first child of x is `x * 10`, and the next brother is `x + 1`. So you can walk through a trie that doesn’t exist.',
+    'You don’t have to. In this trie, you can **calculate** everything. The first child of `prefix` is `prefix * 10`, and the next brother is `prefix + 1`. So you can walk through a trie that doesn’t exist.',
     'And the number of nodes below x is easy as well: count the range from x to x + 1, then from 10x to 10(x + 1), and so on, down to n. Is your target **behind** this whole branch? Jump over it. Is it inside? Go one step down.'],
   edge: 'The digits 0 to 9.', node: 'The number itself, and you can calculate how many are below it.', why: 'Dictionary order is exactly the order in which you meet the nodes from top to bottom, and from left to right.', cost: 'O(log² n). For a billion, that’s about a thousand steps.',
   problem: 'Sort the numbers from 1 to `n` like words. Which one is number `k`? Here: `n = 25` and `k = 15`.',
-  trap: 'The last level is often **not full**. So count only up to n: `min(hi, n + 1) - lo`.',
+  trap: 'The last level is often **not full**. So count only up to n: `min(high, n + 1) - low`.',
   code: `def findKthNumber(n, k):
-    def size(x):  # how many start with x?
-        lo, hi, total = x, x + 1, 0
-        while lo <= n:
-            total += min(hi, n + 1) - lo¤size
-            lo, hi = lo * 10, hi * 10
+    def count_from(prefix):  # how many start with prefix?
+        low, high, total = prefix, prefix + 1, 0
+        while low <= n:
+            total += min(high, n + 1) - low¤size
+            low *= 10
+            high *= 10
         return total
-    x = 1¤init
+    prefix = 1¤init
     k -= 1¤init
     while k:
-        s = size(x)
-        if s <= k:
-            k -= s¤jump
-            x += 1¤jump
+        count = count_from(prefix)
+        if count <= k:
+            k -= count¤jump
+            prefix += 1¤jump
         else:
             k -= 1¤down
-            x *= 10¤down
-    return x¤done`, jump: 'Next move ⏭',
+            prefix *= 10¤down
+    return prefix¤done`, jump: 'Next move ⏭',
   run(add) {
     const n = 25; let x = 1, k = 14; const size = v => { let lo = v, hi = v + 1, t = 0; while (lo <= n) { t += Math.min(hi, n + 1) - lo; lo *= 10; hi *= 10; } return t; }, done = new Set();
     const view = (x, c = 'now') => { const top = +String(x)[0]; return row(range(1, 9), { label: 'The first level, and how many numbers each branch has', cls: i => i + 1 === x ? c : i + 1 === top ? 'a' : i + 1 < top ? 'off' : '', names: range(1, 9).map(size) }) + row(range(top * 10, top * 10 + 9).map(v => v <= n && x > 1 ? v : ''), { label: x > 1 ? `Below the ${top}` : 'Below', cls: i => { const v = top * 10 + i; return x < 2 || v > n ? 'ghost' : v === x ? c : v < x && x > 9 ? 'off' : ''; } }) + (c === 'hit' ? '' : facts({ 'Still to go': k || '0' })); };

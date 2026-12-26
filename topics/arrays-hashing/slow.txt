@@ -59,21 +59,21 @@ end All the groups are ready | That took {P(N.cmp, 'comparison')} for {len(strs)
 ## 347
 def topKFrequent(nums, k):
     counts = []
-    for x in sorted(set(nums)):
+    for num in sorted(set(nums)):
         count = 0
         for i in range(len(nums)):
-            if nums[i] == x:¤look!
+            if nums[i] == num:¤look!
                 count += 1
-        counts.append((count, x))¤write
+        counts.append((count, num))¤write
     counts.sort(reverse=True)¤sort
-    return [x for count, x in counts[:k]]
+    return [num for count, num in counts[:k]]
 ---
-@ row(nums, now=i, hit=[j for j in range(i or 0) if nums[j] == x], ptr={'i': i}) && facts({'Looking for': x, 'Count': count}) && chips('Ready', [[x, f'{c}×'] for c, x in counts])
-look ?nums[i] == x? One more | That’s a {x}, so count it.
-look Not this one | You’re counting the {x}s, and this is a {nums[i]}.
-!write Write it down | The {x} is there {P(count, 'time')}. For the next number, you read the whole list again. @@ row(nums, hit=[j for j in range(len(nums)) if nums[j] == x]) && facts({'Looking for': x, 'Count': count}) && chips('Ready', [[x, f'{c}×'] for c, x in counts])
-sort Sort by the count | Now you know every count. Put the largest ones first. @@ chips('All the counts', [[x, f'{c}×'] for c, x in counts])
-end Take the first {k} | You read all {len(nums)} numbers {P(N.write, 'time')}, so {N.look} looks in total. @@ chips('Sorted by the count', [[x, f'{c}×'] for c, x in counts], hit=range(k))
+@ row(nums, now=i, hit=[j for j in range(i or 0) if nums[j] == num], ptr={'i': i}) && facts({'Looking for': num, 'Count': count}) && chips('Ready', [[num, f'{c}×'] for c, num in counts])
+look ?nums[i] == num? One more | That’s a {num}, so count it.
+look Not this one | You’re counting the {num}s, and this is a {nums[i]}.
+!write Write it down | The {num} is there {P(count, 'time')}. For the next number, you read the whole list again. @@ row(nums, hit=[j for j in range(len(nums)) if nums[j] == num]) && facts({'Looking for': num, 'Count': count}) && chips('Ready', [[num, f'{c}×'] for c, num in counts])
+sort Sort by the count | Now you know every count. Put the largest ones first. @@ chips('All the counts', [[num, f'{c}×'] for c, num in counts])
+end Take the first {k} | You read all {len(nums)} numbers {P(N.write, 'time')}, so {N.look} looks in total. @@ chips('Sorted by the count', [[num, f'{c}×'] for c, num in counts], hit=range(k))
 ## 271 wrong
 def encode(words):
     return ','.join(words)¤join!
@@ -90,50 +90,52 @@ end ?r and isinstance(r, list)? One word too many | 3 words went in, and {len(r)
 end The text | That’s what you send. @@ row(r, max=34)
 ## 238
 def productExceptSelf(nums):
-    out = []
+    result = []
     for i in range(len(nums)):
         product = 1
         for j in range(len(nums)):
             if j != i:
                 product *= nums[j]¤mul!
-        out.append(product)¤write
-    return out
+        result.append(product)¤write
+    return result
 ---
-@ row(nums, now=i, a=j, dim=[], ptr={'i': i, 'j': j}) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', out)
+@ row(nums, now=i, a=j, dim=[], ptr={'i': i, 'j': j}) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', result)
 mul Multiply | For place {i}, multiply by {nums[j]}: {product} · {nums[j]} = **{product * nums[j]}**.
-!write This place is ready | Without the {nums[i]}, it’s **{product}**. {'For the next place, you begin again with 1.' if i + 1 < len(nums) else 'That was the last place.'} @@ row(nums, now=i, hit=[j for j in range(len(nums)) if j != i]) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', out)
-end Every place is ready | That took {N.mul} multiplications for {len(nums)} numbers. With twice as many numbers, it’s four times as much. @@ row(nums, label='The list') && row(out, hit=range(len(out)), label='The result', max=60)
+!write This place is ready | Without the {nums[i]}, it’s **{product}**. {'For the next place, you begin again with 1.' if i + 1 < len(nums) else 'That was the last place.'} @@ row(nums, now=i, hit=[j for j in range(len(nums)) if j != i]) && facts({'Product': product, 'Multiplications': N.mul}) && chips('Result', result)
+end Every place is ready | That took {N.mul} multiplications for {len(nums)} numbers. With twice as many numbers, it’s four times as much. @@ row(nums, label='The list') && row(result, hit=range(len(result)), label='The result', max=60)
 ## 36
 def isValidSudoku(board):
-    rows = [list(row) for row in board]
-    cols = [[board[r][c] for r in range(9)] for c in range(9)]
-    boxes = [[board[r + i][c + j] for i in range(3) for j in range(3)]
-             for r in (0, 3, 6) for c in (0, 3, 6)]
-    for k, part in enumerate(rows + cols + boxes):
-        digits = [x for x in part if x != '.']¤part
+    rows = [list(line) for line in board]
+    cols = [[board[row][col] for row in range(9)]
+            for col in range(9)]
+    boxes = [[board[row + i][col + j]
+              for i in range(3) for j in range(3)]
+             for row in (0, 3, 6) for col in (0, 3, 6)]
+    for number, part in enumerate(rows + cols + boxes):
+        digits = [digit for digit in part if digit != '.']¤part
         if len(set(digits)) < len(digits):¤cmp!
             return False
     return True
 ---
 fig: One part after the other: first the rows, then the columns, then the boxes
-@ grid([[x if x != '.' else '' for x in row] for row in board], now=[(k, j) if k < 9 else (j, k - 9) if k < 18 else ((k - 18) // 3 * 3 + j // 3, (k - 18) % 3 * 3 + j % 3) for j in range(9)], max=34)
+@ grid([[digit if digit != '.' else '' for digit in line] for line in board], now=[(number, j) if number < 9 else (j, number - 9) if number < 18 else ((number - 18) // 3 * 3 + j // 3, (number - 18) % 3 * 3 + j % 3) for j in range(9)], max=34)
 part -
-!cmp ?k in (0, 9, 18)? {['Walk 1: the rows', 'Walk 2: the columns', 'Walk 3: the boxes'][k // 9]} | The first {['row', 'column', 'box'][k // 9]} has {L(digits)}. No digit is there twice.
-cmp {['Row', 'Column', 'Box'][k // 9]} {k % 9 + 1} | {f'Here are {L(digits)}. No digit is there twice.' if len(digits) > 1 else f'There’s only the {digits[0]}, so nothing can be there twice.'}
-end The board is valid | You walked over the whole board three times. That’s fast enough, but once is enough, too. @@ grid([[x if x != '.' else '' for x in row] for row in board], hit=[(r, c) for r in range(9) for c in range(9) if board[r][c] != '.'], max=34)
+!cmp ?number in (0, 9, 18)? {['Walk 1: the rows', 'Walk 2: the columns', 'Walk 3: the boxes'][number // 9]} | The first {['row', 'column', 'box'][number // 9]} has {L(digits)}. No digit is there twice.
+cmp {['Row', 'Column', 'Box'][number // 9]} {number % 9 + 1} | {f'Here are {L(digits)}. No digit is there twice.' if len(digits) > 1 else f'There’s only the {digits[0]}, so nothing can be there twice.'}
+end The board is valid | You walked over the whole board three times. That’s fast enough, but once is enough, too. @@ grid([[digit if digit != '.' else '' for digit in line] for line in board], hit=[(row, col) for row in range(9) for col in range(9) if board[row][col] != '.'], max=34)
 ## 128
 def longestConsecutive(nums):
     best = 0
-    for x in nums:
+    for num in nums:
         length = 1
-        while x + length in nums:¤find!
+        while num + length in nums:¤find!
             length += 1
         best = max(best, length)¤best
     return best
 ---
-@ row(nums, now=nums.index(x), hit=[nums.index(x + d) for d in range(1, length)], a=nums.index(x + length) if x + length in nums else None) && facts({'Chain': length, 'Longest': best, 'Searches': N.find})
-find ?x + length in nums? Search for {x + length} | Read the list from the front until you find {x + length}. It’s there!
-find Search for {x + length} | You read the whole list, but there’s no {x + length}. So the chain ends here.
-!best ?length > best? A new best chain | {f'From {x} to {x + length - 1}, that’s a chain of **{length}**.' if length > 1 else f'{x} is alone, but it’s the first chain. So the best length is 1.'} @@ row(nums, hit=[nums.index(x + d) for d in range(length)]) && facts({'Chain': length, 'Longest': length, 'Searches': N.find})
+@ row(nums, now=nums.index(num), hit=[nums.index(num + d) for d in range(1, length)], a=nums.index(num + length) if num + length in nums else None) && facts({'Chain': length, 'Longest': best, 'Searches': N.find})
+find ?num + length in nums? Search for {num + length} | Read the list from the front until you find {num + length}. It’s there!
+find Search for {num + length} | You read the whole list, but there’s no {num + length}. So the chain ends here.
+!best ?length > best? A new best chain | {f'From {num} to {num + length - 1}, that’s a chain of **{length}**.' if length > 1 else f'{num} is alone, but it’s the first chain. So the best length is 1.'} @@ row(nums, hit=[nums.index(num + d) for d in range(length)]) && facts({'Chain': length, 'Longest': length, 'Searches': N.find})
 best Not longer | This chain has {P(length, 'number')}. The best one has {best}.
 end The longest chain | {best} numbers. But you searched the list {N.find} times, and each time, you read it from the front. @@ row(nums, hit=[nums.index(v) for s in nums if all(s + d in nums for d in range(best)) for v in range(s, s + best)]) && facts({'Searches': N.find})

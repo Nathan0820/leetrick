@@ -39,15 +39,18 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, num }) => ({
   code: `def threeSum(nums):
     nums.sort()¤init
     result = []¤init
-    for i, x in enumerate(nums):
-        if i and x == nums[i - 1]: continue¤twin
+    for i, first in enumerate(nums):
+        if i and first == nums[i - 1]:¤twin
+            continue¤twin
         left, right = i + 1, len(nums) - 1¤fix!
         while left < right:
-            total = x + nums[left] + nums[right]
-            if total > 0: right -= 1¤big
-            elif total < 0: left += 1¤small
+            total = first + nums[left] + nums[right]
+            if total > 0:¤big
+                right -= 1¤big
+            elif total < 0:¤small
+                left += 1¤small
             else:
-                result.append([x, nums[left],¤hit
+                result.append([first, nums[left],¤hit
                                nums[right]])¤hit
                 left += 1¤hit
                 while (left < right and¤hit
@@ -64,8 +67,9 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, num }) => ({
     left, right = 0, len(height) - 1¤init
     best = 0¤init
     while left < right:
-        low = min(height[left], height[right])¤go
-        best = max(best, low * (right - left))¤go
+        water_level = min(height[left], height[right])¤go
+        width = right - left¤go
+        best = max(best, water_level * width)¤go
         if height[left] < height[right]:¤go
             left += 1  # the shorter one is done¤go!
         else:
@@ -78,15 +82,15 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, num }) => ({
   idea: ['Above each bar, the water rises up to the **lower one of two walls**: the highest bar on the left, and the highest one on the right.', 'Walk with two fingers, and remember the highest bar on each side. If the left one is lower, you already **know** the water level at the left finger, no matter what’s in the middle. So settle that place, and move on.'],
   code: `def trap(height):
     left, right = 0, len(height) - 1¤init
-    high_l = high_r = water = 0¤init
+    left_wall = right_wall = water = 0¤init
     while left <= right:
-        high_l = max(high_l, height[left])
-        high_r = max(high_r, height[right])
-        if high_l <= high_r:  # left is settled¤left!
-            water += high_l - height[left]¤left
+        left_wall = max(left_wall, height[left])
+        right_wall = max(right_wall, height[right])
+        if left_wall <= right_wall:  # left is settled¤left!
+            water += left_wall - height[left]¤left
             left += 1¤left
         else:
-            water += high_r - height[right]¤right
+            water += right_wall - height[right]¤right
             right -= 1¤right
     return water¤done`,
   run(s) { const A = [3, 0, 2, 0, 4, 1, 2], W = Array(7).fill(0); let l = 0, r = 6, a = 0, b = 0, t = 0; const v = is => [hills(A, { water: W, ptr: { L: l, R: r }, unit: 20, is }), facts({ 'Highest left': a, 'Highest right': b, Water: t })]; s('init', 'Two fingers, and no walls yet.', ...v({}));

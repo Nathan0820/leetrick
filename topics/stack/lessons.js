@@ -45,16 +45,18 @@ const LESSONS = [
   trap: 'Don’t forget what’s **left on the stack** at the end. Those open brackets have to go too.',
   code: `def minRemoveToMakeValid(s):
     stack, remove = [], set()¤init
-    for i, ch in enumerate(s):¤skip
-        if ch == "(":
+    for i, char in enumerate(s):¤skip
+        if char == "(":
             stack.append(i)¤open
-        elif ch == ")":
+        elif char == ")":
             if stack:
                 stack.pop()¤close
             else:
                 remove.add(i)¤extra
     remove.update(stack)¤rest
-    return "".join(ch for i, ch in enumerate(s) if i not in remove)¤done`, jump: 'Next letter ⏭',
+    kept = [char for i, char in enumerate(s)¤done
+            if i not in remove]¤done
+    return "".join(kept)¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'(a))b(c'], st = [], rm = new Set(), ok = new Set();
     const m = () => pile('Open brackets, by index', st);
@@ -84,8 +86,8 @@ const LESSONS = [
   trap: 'Measure **after** popping, from the new top. Measuring from the bracket you popped misses pairs that stand side by side, like `()()`.',
   code: `def longestValidParentheses(s):
     stack, best = [-1], 0¤init
-    for i, ch in enumerate(s):
-        if ch == "(":
+    for i, char in enumerate(s):
+        if char == "(":
             stack.append(i)¤open
         else:
             stack.pop()¤pop
@@ -122,14 +124,14 @@ const LESSONS = [
   problem: 'A `*` can stand for `(`, for `)` or for nothing. Can the string be valid? Here: `s = "(*))(*"`.',
   trap: 'The lowest count can’t go below 0. If it does, set it back to 0. It only means that some `*` shouldn’t have been a `)`.',
   code: `def checkValidString(s):
-    low = high = 0¤init
-    for ch in s:
-        low += 1 if ch == "(" else -1¤step
-        high += -1 if ch == ")" else 1¤step
-        if high < 0:
+    min_open = max_open = 0¤init
+    for char in s:
+        min_open += 1 if char == "(" else -1¤step
+        max_open += -1 if char == ")" else 1¤step
+        if max_open < 0:
             return False
-        low = max(low, 0)¤clamp
-    return low == 0¤done`, jump: 'Next letter ⏭',
+        min_open = max(min_open, 0)¤clamp
+    return min_open == 0¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'(*))(*']; let lo = 0, hi = 0;
     const m = () => panel('🃏', 'Open brackets', chips([['lowest', lo], ['highest', hi]]));
@@ -158,17 +160,17 @@ const LESSONS = [
   trap: 'A number can have several digits. Use `count * 10 + digit`, or `12[a]` will go wrong.',
   code: `def decodeString(s):
     stack, text, count = [], "", 0¤init
-    for ch in s:
-        if ch.isdigit():
-            count = count * 10 + int(ch)¤digit
-        elif ch == "[":
+    for char in s:
+        if char.isdigit():
+            count = count * 10 + int(char)¤digit
+        elif char == "[":
             stack.append((text, count))¤open
             text, count = "", 0¤open
-        elif ch == "]":
+        elif char == "]":
             before, times = stack.pop()¤close
             text = before + text * times¤close
         else:
-            text += ch¤letter
+            text += char¤letter
     return text¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'2[a3[b]]c'], st = []; let t = '', c = 0; const q = x => `“${x}”`;
@@ -199,15 +201,19 @@ const LESSONS = [
   trap: 'In Python, `-5 // 2` is −3, because it rounds **down**. The problem wants −2, so use `int(a / b)`.',
   code: `def calculate(s):
     stack, number, sign = [], 0, "+"¤init
-    for ch in s + "+":
-        if ch.isdigit():
-            number = number * 10 + int(ch)¤digit
-        elif ch != " ":
-            if sign == "+": stack.append(number)¤plus
-            if sign == "-": stack.append(-number)¤minus
-            if sign == "*": stack.append(stack.pop() * number)¤times
-            if sign == "/": stack.append(int(stack.pop() / number))¤divide
-            number, sign = 0, ch
+    for char in s + "+":
+        if char.isdigit():
+            number = number * 10 + int(char)¤digit
+        elif char != " ":
+            if sign == "+":¤plus
+                stack.append(number)¤plus
+            elif sign == "-":¤minus
+                stack.append(-number)¤minus
+            elif sign == "*":¤times
+                stack.append(stack.pop() * number)¤times
+            else:¤divide
+                stack.append(int(stack.pop() / number))¤divide
+            number, sign = 0, char
     return sum(stack)¤done`, jump: 'Next number ⏭',
   run(add) {
     const s = [...'14-5/2*3+1'], st = []; let n = 0, g = '+'; const show = { '*': '×', '/': '÷', '-': '−', '+': '+' };
@@ -285,14 +291,14 @@ const LESSONS = [
   trap: 'After a pop, don’t start the next letter from scratch. The group underneath still has its old count, and it goes on from there.',
   code: `def removeDuplicates(s, k):
     stack = []¤init
-    for ch in s:
-        if stack and stack[-1][0] == ch:
+    for char in s:
+        if stack and stack[-1][0] == char:
             stack[-1][1] += 1¤same
         else:
-            stack.append([ch, 1])¤new
+            stack.append([char, 1])¤new
         if stack[-1][1] == k:
             stack.pop()¤gone
-    return "".join(ch * n for ch, n in stack)¤done`, jump: 'Next letter ⏭',
+    return "".join(char * times for char, times in stack)¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'abbcccbd'], k = 3, st = [];
     const m = () => pile('Letters and how many in a row', st.map(([c, n]) => [c, n]));
@@ -358,17 +364,17 @@ const LESSONS = [
   problem: 'All numbers are different. Could these pushes and pops come from the same stack? Here: `pushed = [1,2,3,4,5]`, `popped = [2,4,3,1,5]`.',
   trap: 'Use `while` for the pops, not `if`. One push can set free several at once.',
   code: `def validateStackSequences(pushed, popped):
-    stack, i = [], 0¤init
-    for x in pushed:
-        stack.append(x)¤push
-        while stack and stack[-1] == popped[i]:
+    stack, next_pop = [], 0¤init
+    for num in pushed:
+        stack.append(num)¤push
+        while stack and stack[-1] == popped[next_pop]:
             stack.pop()¤pop
-            i += 1¤pop
+            next_pop += 1¤pop
     return not stack¤done`, jump: 'Next push ⏭',
   run(add) {
     const a = [1, 2, 3, 4, 5], b = [2, 4, 3, 1, 5], st = []; let i = 0;
     const m = () => pile('The stack right now', st);
-    const view = k => row(a, { label: 'pushed', cls: x => x === k ? 'now' : x < k ? 'dim' : '' }) + row(b, { label: 'popped', cls: x => x < i ? 'hit' : x === i ? 'b' : '', ptr: { i }, tone: 1 });
+    const view = k => row(a, { label: 'pushed', cls: x => x === k ? 'now' : x < k ? 'dim' : '' }) + row(b, { label: 'popped', cls: x => x < i ? 'hit' : x === i ? 'b' : '', ptr: { next_pop: i }, tone: 1 });
     add('init', 'The first one that has to come off is 2.', view(-1), m());
     a.forEach((x, k) => {
       st.push(x); add('push', `Push **${x}**. ${x === b[i] ? 'That’s the one we’re waiting for!' : `We’re waiting for ${b[i]}, so go on.`}`, view(k), m(), { g: 1 });
@@ -427,14 +433,15 @@ const LESSONS = [
   problem: 'Remove repeated letters so that each appears once and the result is the smallest in alphabetical order. Here: `s = "bcabdbc"`.',
   trap: 'Check “already on the stack” **first**. Otherwise a repeated letter throws out others for no reason.',
   code: `def removeDuplicateLetters(s):
-    last = {ch: i for i, ch in enumerate(s)}¤init
+    last_index = {letter: i for i, letter in enumerate(s)}¤init
     stack = []¤init
-    for i, ch in enumerate(s):
-        if ch in stack:
+    for i, letter in enumerate(s):
+        if letter in stack:
             continue¤skip
-        while stack and stack[-1] > ch and last[stack[-1]] > i:
+        while (stack and stack[-1] > letter
+               and last_index[stack[-1]] > i):
             stack.pop()¤throw
-        stack.append(ch)¤keep
+        stack.append(letter)¤keep
     return "".join(stack)¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'bcabdbc'], last = {}, st = []; s.forEach((c, i) => last[c] = i);
@@ -451,7 +458,7 @@ const LESSONS = [
     return st.join('');
   }, expect: 'abdc',
   quiz: [['The top is d, the next letter is b, and d doesn’t come again. What happens?', ['b lands on top of d', 'd is thrown out', 'b is skipped'], 0, 'The d can’t be replaced, so it stays. The result isn’t perfectly sorted, but it’s the best possible.'],
-    ['Why is `ch in stack` fast enough here?', ['Python sorts the stack in the background', 'The stack is always empty at that point', 'The stack has at most 26 letters'], 2, 'That’s a fixed limit. With many possible values, you’d keep a set next to the stack.']],
+    ['Why is `letter in stack` fast enough here?', ['Python sorts the stack in the background', 'The stack is always empty at that point', 'The stack has at most 26 letters'], 2, 'That’s a fixed limit. With many possible values, you’d keep a set next to the stack.']],
   practice: [[1081, 'Smallest Subsequence of Distinct Characters', 'smallest-subsequence-of-distinct-characters', 'Medium'], [2434, 'Using a Robot to Print the Lexicographically Smallest String', 'using-a-robot-to-print-the-lexicographically-smallest-string', 'Medium'], [2375, 'Construct Smallest Number From DI String', 'construct-smallest-number-from-di-string', 'Medium']],
 },
 // ------------------------------------------------------------------ monotonic
@@ -468,9 +475,9 @@ const LESSONS = [
     n, stack = len(nums), []¤init
     answer = [-1] * n¤init
     for i in range(2 * n):
-        x = nums[i % n]¤look
-        while stack and nums[stack[-1]] < x:
-            answer[stack.pop()] = x¤pop
+        num = nums[i % n]¤look
+        while stack and nums[stack[-1]] < num:
+            answer[stack.pop()] = num¤pop
         if i < n:
             stack.append(i)¤push
     return answer¤done`, jump: 'Next number ⏭',
@@ -539,12 +546,12 @@ const LESSONS = [
   trap: 'Check for the low number **before** you pop. The current number can’t be low and high at the same time.',
   code: `def find132pattern(nums):
     stack, middle = [], float("-inf")¤init
-    for x in reversed(nums):
-        if x < middle:
+    for num in reversed(nums):
+        if num < middle:
             return True¤done
-        while stack and stack[-1] < x:
+        while stack and stack[-1] < num:
             middle = stack.pop()¤pop
-        stack.append(x)¤push
+        stack.append(num)¤push
     return False`, jump: 'Next number ⏭',
   run(add) {
     const a = [2, 7, 4, 5, 6], st = []; let mid = -Infinity, hi = -1;
@@ -575,12 +582,14 @@ const LESSONS = [
   trap: 'With equal numbers, only one of them may count as the smallest. Use `>` on one side and `>=` on the other. The stack does it for you if you pop only for **strictly** smaller numbers.',
   code: `def sumSubarrayMins(arr):
     stack, total = [], 0¤init
-    for i, x in enumerate(arr + [0]):
-        while stack and arr[stack[-1]] > x:
-            mid = stack.pop()¤pop
+    for right, num in enumerate(arr + [0]):
+        while stack and arr[stack[-1]] > num:
+            middle = stack.pop()¤pop
             left = stack[-1] if stack else -1¤pop
-            total += arr[mid] * (mid - left) * (i - mid)¤pop
-        stack.append(i)¤push
+            starts = middle - left¤pop
+            ends = right - middle¤pop
+            total += arr[middle] * starts * ends¤pop
+        stack.append(right)¤push
     return total % (10 ** 9 + 7)¤done`, jump: 'Next number ⏭',
   run(add) {
     const a = [2, 4, 3, 1], b = [...a, 0], st = []; let t = 0;
@@ -611,12 +620,12 @@ const LESSONS = [
   trap: 'This stack is filled completely **first** and only then emptied. If you pop while you fill it, you lose starts that you still need.',
   code: `def maxWidthRamp(nums):
     stack, best = [], 0¤init
-    for i, x in enumerate(nums):¤skip
-        if not stack or x < nums[stack[-1]]:
-            stack.append(i)¤start
-    for j in range(len(nums) - 1, -1, -1):¤end
-        while stack and nums[stack[-1]] <= nums[j]:
-            best = max(best, j - stack.pop())¤pop
+    for left, num in enumerate(nums):¤skip
+        if not stack or num < nums[stack[-1]]:
+            stack.append(left)¤start
+    for right in range(len(nums) - 1, -1, -1):¤end
+        while stack and nums[stack[-1]] <= nums[right]:
+            best = max(best, right - stack.pop())¤pop
     return best¤done`, jump: 'Next position ⏭',
   run(add) {
     const a = [5, 2, 1, 8, 6, 3, 4], st = []; let best = 0, at;
@@ -648,15 +657,19 @@ const LESSONS = [
   code: `def maximalRectangle(matrix):
     heights, best = [0] * (len(matrix[0]) + 1), 0¤init
     for row in matrix:
-        for c, cell in enumerate(row):
-            heights[c] = heights[c] + 1 if cell == "1" else 0¤row
+        for col, cell in enumerate(row):
+            if cell == "1":¤row
+                heights[col] += 1¤row
+            else:¤row
+                heights[col] = 0¤row
         stack = []¤row
-        for i, h in enumerate(heights):
-            while stack and heights[stack[-1]] > h:
+        for right, height in enumerate(heights):
+            while stack and heights[stack[-1]] > height:
                 tall = heights[stack.pop()]¤pop
                 left = stack[-1] if stack else -1¤pop
-                best = max(best, tall * (i - left - 1))¤pop
-            stack.append(i)
+                width = right - left - 1¤pop
+                best = max(best, tall * width)¤pop
+            stack.append(right)
     return best¤done`, jump: 'Next row ⏭',
   run(add) {
     const G = [[1, 0, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]], h = [0, 0, 0, 0, 0]; let st = [], best = 0, at;
@@ -686,17 +699,20 @@ const LESSONS = [
   problem: 'Each tower has a maximum height. Choose heights that rise to a peak and then fall (equal is fine), with the largest possible sum. Here: `tops = [4,2,5,3,3]`.',
   trap: 'The peak is in **both** halves. Subtract its height once.',
   code: `def maximumSumOfHeights(tops):
-    def climb(h):
+    def sums_up_to(heights):
         stack, sums = [], []¤start
-        for i, x in enumerate(h):
-            while stack and h[stack[-1]] > x:
+        for i, height in enumerate(heights):
+            while stack and heights[stack[-1]] > height:
                 stack.pop()¤pop
             before = stack[-1] if stack else -1¤sum
-            sums.append((sums[before] if stack else 0) + x * (i - before))¤sum
+            own = height * (i - before)¤sum
+            sums.append(own + (sums[before] if stack else 0))¤sum
             stack.append(i)¤sum
         return sums
-    left, right = climb(tops), climb(tops[::-1])[::-1]¤done
-    return max(a + b - x for a, b, x in zip(left, right, tops))¤done`, jump: 'Next tower ⏭',
+    left = sums_up_to(tops)¤done
+    right = sums_up_to(tops[::-1])[::-1]¤done
+    sides = zip(left, right, tops)¤done
+    return max(up + down - top for up, down, top in sides)¤done`, jump: 'Next tower ⏭',
   run(add) {
     const a = [4, 2, 5, 3, 3], n = 5, S = [[], []]; let st = [], rev = 0;
     const real = i => rev ? n - 1 - i : i, h = i => a[real(i)];
@@ -739,18 +755,18 @@ class FreqStack:
     def __init__(self):
         self.count, self.levels = Counter(), []¤init
 
-    def push(self, x):
-        self.count[x] += 1¤push
-        if self.count[x] > len(self.levels):¤push
+    def push(self, val):
+        self.count[val] += 1¤push
+        if self.count[val] > len(self.levels):¤push
             self.levels.append([])¤push
-        self.levels[self.count[x] - 1].append(x)¤push
+        self.levels[self.count[val] - 1].append(val)¤push
 
     def pop(self):
-        x = self.levels[-1].pop()¤pop
-        self.count[x] -= 1¤pop
+        val = self.levels[-1].pop()¤pop
+        self.count[val] -= 1¤pop
         if not self.levels[-1]:¤pop
             self.levels.pop()¤pop
-        return x¤pop`, jump: 'Next step ⏭',
+        return val¤pop`, jump: 'Next step ⏭',
   run(add) {
     const c = {}, L = [], out = [];
     const m = () => panel('🔢', 'How often each number is inside', chips(Object.entries(c).filter(x => x[1])));
@@ -778,8 +794,8 @@ class FreqStack:
     def __init__(self):
         self.inbox, self.outbox = [], []¤init
 
-    def push(self, x):
-        self.inbox.append(x)¤push
+    def push(self, val):
+        self.inbox.append(val)¤push
 
     def peek(self):
         if not self.outbox:
@@ -825,9 +841,9 @@ class FreqStack:
     def __init__(self, maxSize):
         self.size, self.stack, self.notes = maxSize, [], []¤init
 
-    def push(self, x):
+    def push(self, value):
         if len(self.stack) < self.size:
-            self.stack.append(x)¤push
+            self.stack.append(value)¤push
             self.notes.append(0)¤push
 
     def pop(self):
@@ -838,9 +854,10 @@ class FreqStack:
             self.notes[-1] += note¤pop
         return self.stack.pop() + note¤pop
 
-    def increment(self, k, val):
+    def increment(self, k, extra):
         if self.stack:
-            self.notes[min(k, len(self.stack)) - 1] += val¤note`, jump: 'Next step ⏭',
+            top = min(k, len(self.stack)) - 1¤note
+            self.notes[top] += extra¤note`, jump: 'Next step ⏭',
   run(add) {
     const S = [], N = [], out = [];
     const m = () => panel('🎟️', 'What the pops returned', chips(out.map(x => [x])));

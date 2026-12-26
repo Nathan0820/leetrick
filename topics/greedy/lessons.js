@@ -41,7 +41,7 @@ const LESSONS = [
   problem: 'Each task costs energy, but you may only begin it if you have a certain minimum. How much energy do you need at the start to do all of them? Here as [cost, minimum]: `[1,3], [5,6], [2,7], [3,4]`.',
   trap: 'Don’t sort by the **minimum** alone. A task that needs a lot and also costs a lot isn’t urgent.',
   code: `def minimumEffort(tasks):
-    tasks.sort(key=lambda t: t[0] - t[1])¤sort
+    tasks.sort(key=lambda task: task[0] - task[1])¤sort
     start = energy = 0¤sort
     for cost, minimum in tasks:
         if energy < minimum:¤more
@@ -74,11 +74,11 @@ const LESSONS = [
   problem: 'You know the price to city A and to city B for each person. Exactly half of them must go to each city. What’s the lowest total price? Here: `[7,3], [3,8], [5,6], [4,7]`.',
   trap: 'Sorting by the price for **A alone** is wrong. Someone may be cheap for A, but even cheaper for B.',
   code: `def twoCitySchedCost(costs):
-    costs.sort(key=lambda c: c[0] - c[1])¤sort
+    costs.sort(key=lambda pair: pair[0] - pair[1])¤sort
     half = len(costs) // 2
     total = 0
-    for i, (a, b) in enumerate(costs):
-        total += a if i < half else b¤send
+    for i, (price_a, price_b) in enumerate(costs):
+        total += price_a if i < half else price_b¤send
     return total¤done`, jump: 'Next person ⏭',
   run(add) {
     const U = [[7, 3], [3, 8], [5, 6], [4, 7]], A = [[3, 8], [4, 7], [5, 6], [7, 3]]; let t = 0;
@@ -103,7 +103,7 @@ const LESSONS = [
   problem: 'Each person is [height, how many in front are at least as tall]. Put them in the right order. Here: `[7,0], [4,4], [7,1], [5,0], [6,1], [5,2]`.',
   trap: 'With the **same height**, the smaller number must go first. Otherwise, the places get mixed up.',
   code: `def reconstructQueue(people):
-    people.sort(key=lambda p: (-p[0], p[1]))¤sort
+    people.sort(key=lambda person: (-person[0], person[1]))¤sort
     line = []
     for height, front in people:
         line.insert(front, [height, front])¤put
@@ -130,7 +130,8 @@ const LESSONS = [
   problem: 'Put the marbles into k bags without changing their order. A bag costs its first plus its last marble. What’s the difference between the highest and the lowest total? Here: `[1, 3, 5, 1, 4]`, and k is 3.',
   trap: 'For k bags, there are only **k − 1** cuts.',
   code: `def putMarbles(weights, k):
-    pairs = sorted(a + b for a, b in pairwise(weights))¤pairs
+    pairs = sorted(left + right¤pairs
+                   for left, right in pairwise(weights))¤pairs
     cuts = k - 1
     most = sum(pairs[len(pairs) - cuts:])¤most
     least = sum(pairs[:cuts])¤least
@@ -164,9 +165,9 @@ const LESSONS = [
     nums.sort()¤sort
     first, last = nums[0], nums[-1]
     best = last - first  # no border¤sort
-    for a, b in pairwise(nums):  # a goes up, b down
-        low = min(first + k, b - k)¤try
-        high = max(a + k, last - k)¤try
+    for below, above in pairwise(nums):  # one up, one down
+        low = min(first + k, above - k)¤try
+        high = max(below + k, last - k)¤try
         best = min(best, high - low)¤try
     return best¤done`, jump: 'Next border ⏭',
   run(add) {
@@ -195,7 +196,8 @@ const LESSONS = [
     total = gain = 0¤sort
     for taste in satisfaction:
         gain += taste¤gain
-        if gain <= 0: break¤gain
+        if gain <= 0:¤gain
+            break¤gain
         total += gain¤add
     return total¤done`, jump: 'Next dish ⏭',
   run(add) {
@@ -276,11 +278,12 @@ const LESSONS = [
   problem: 'In one move, any number of machines each hand one piece to a neighbor. How many moves do you need until all have the same? If it’s impossible, return −1. Here: `[0, 0, 8, 0, 2]`.',
   trap: 'A machine that has too **little** can get two pieces at once, one from each side. So here you need `extra` without abs.',
   code: `def findMinMoves(machines):
-    each, left = divmod(sum(machines), len(machines))¤init
-    if left: return -1¤init
+    each, rest = divmod(sum(machines), len(machines))¤init
+    if rest:¤init
+        return -1¤init
     moves = flow = 0¤init
-    for m in machines:
-        extra = m - each¤look
+    for clothes in machines:
+        extra = clothes - each¤look
         flow += extra  # must cross to the right¤look
         moves = max(moves, abs(flow), extra)¤look
     return moves¤done`, jump: 'Next machine ⏭',
@@ -308,8 +311,8 @@ const LESSONS = [
   code: `def shortestSequence(rolls, k):
     seen = set()¤init
     rounds = 0¤init
-    for r in rolls:
-        seen.add(r)¤look
+    for roll in rolls:
+        seen.add(roll)¤look
         if len(seen) == k:¤full
             rounds += 1¤full
             seen.clear()¤full
@@ -336,14 +339,18 @@ const LESSONS = [
   problem: 'In one move, you swap two neighbors. How many moves do you need until k ones stand next to each other? Here: `[1, 0, 1, 0, 0, 1, 1, 0, 1]`, and k is 3.',
   trap: 'Subtract the number of the one, and not its place: the j-th one gets **− j**.',
   code: `def minMoves(nums, k):
-    ones = [i for i, x in enumerate(nums) if x]¤place
-    p = [i - j for j, i in enumerate(ones)]¤minus
-    pre = [0, *accumulate(p)]¤minus
+    ones = [place for place, num in enumerate(nums) if num]¤place
+    shifted = [place - before¤minus
+               for before, place in enumerate(ones)]¤minus
+    prefix = [0, *accumulate(shifted)]¤minus
     best = inf
-    for a in range(len(p) - k + 1):
-        m, b = a + k // 2, a + k
-        left = p[m] * (m - a) - (pre[m] - pre[a])¤slide
-        right = pre[b] - pre[m] - p[m] * (b - m)¤slide
+    for start in range(len(shifted) - k + 1):
+        middle, end = start + k // 2, start + k
+        target = shifted[middle]¤slide
+        left = target * (middle - start)¤slide
+        left -= prefix[middle] - prefix[start]¤slide
+        right = prefix[end] - prefix[middle]¤slide
+        right -= target * (end - middle)¤slide
         best = min(best, left + right)¤slide
     return best¤done`, jump: 'Next window ⏭',
   run(add) {
@@ -436,10 +443,10 @@ const LESSONS = [
   code: `def minimumReplacement(nums):
     steps = 0
     limit = nums[-1]¤init
-    for x in reversed(nums):
-        pieces = -(-x // limit)  # rounded up¤split
+    for num in reversed(nums):
+        pieces = -(-num // limit)  # rounded up¤split
         steps += pieces - 1¤split
-        limit = x // pieces  # the smallest piece¤split
+        limit = num // pieces  # the smallest piece¤split
     return steps¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [5, 12, 9, 4], P = [null, null, null, null]; let lim = 4, s = 0;
@@ -529,18 +536,20 @@ const LESSONS = [
   trap: 'Numbers that were taken in advance come up **again** in the loop. Skip them.',
   code: `def isPossible(nums):
     left = Counter(nums)¤init
-    ends = Counter()  # runs that end with x¤init
-    for x in nums:
-        if not left[x]: continue  # already taken¤skip
-        left[x] -= 1
-        if ends[x - 1]:¤join
-            ends[x - 1] -= 1¤join
-            ends[x] += 1¤join
-        elif left[x + 1] and left[x + 2]:¤start
-            left[x + 1] -= 1¤start
-            left[x + 2] -= 1¤start
-            ends[x + 2] += 1¤start
-        else: return False
+    ends = Counter()  # runs that end with this number¤init
+    for num in nums:
+        if not left[num]:  # already taken¤skip
+            continue¤skip
+        left[num] -= 1
+        if ends[num - 1]:¤join
+            ends[num - 1] -= 1¤join
+            ends[num] += 1¤join
+        elif left[num + 1] and left[num + 2]:¤start
+            left[num + 1] -= 1¤start
+            left[num + 2] -= 1¤start
+            ends[num + 2] += 1¤start
+        else:
+            return False
     return True¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [1, 2, 3, 4, 4, 5, 6], own = Array(7).fill(-1), R = [];
@@ -565,9 +574,9 @@ const LESSONS = [
   trap: 'The free place can also be **behind** you: after 5, the 7 stays at 7. So take the max.',
   code: `def minIncrementForUnique(nums):
     steps = free = 0¤init
-    for x in sorted(nums):¤init
-        place = max(x, free)¤sit
-        steps += place - x¤sit
+    for num in sorted(nums):¤init
+        place = max(num, free)¤sit
+        steps += place - num¤sit
         free = place + 1¤sit
     return steps¤done`, jump: 'Next number ⏭',
   run(add) {
@@ -592,16 +601,18 @@ const LESSONS = [
   problem: 'Find a table without negative numbers that has the given row sums and column sums. Here: the rows `[5, 7, 10]` and the columns `[8, 6, 8]`.',
   trap: 'If both rests become 0 at the same time, it doesn’t matter which way you go. The next cell simply gets a **0**.',
   code: `def restoreMatrix(rowSum, colSum):
-    m, n = len(rowSum), len(colSum)
-    table = [[0] * n for _ in range(m)]¤init
-    r = c = 0¤init
-    while r < m and c < n:
-        x = min(rowSum[r], colSum[c])¤fill
-        table[r][c] = x¤fill
-        rowSum[r] -= x¤fill
-        colSum[c] -= x¤fill
-        if rowSum[r] == 0: r += 1¤fill
-        else: c += 1¤fill
+    rows, cols = len(rowSum), len(colSum)
+    table = [[0] * cols for _ in range(rows)]¤init
+    row = col = 0¤init
+    while row < rows and col < cols:
+        amount = min(rowSum[row], colSum[col])¤fill
+        table[row][col] = amount¤fill
+        rowSum[row] -= amount¤fill
+        colSum[col] -= amount¤fill
+        if rowSum[row] == 0:¤fill
+            row += 1¤fill
+        else:¤fill
+            col += 1¤fill
     return table¤done`, jump: 'Next cell ⏭',
   run(add) {
     const R = [5, 7, 10], C = [8, 6, 8], T = range(0, 2).map(() => [0, 0, 0]); let r = 0, c = 0; const seen = new Set();
@@ -627,12 +638,12 @@ const LESSONS = [
   problem: 'You may flip rows and columns as often as you like. Each row is a binary number. How large can the sum be? Here: `[0,0,1,1], [1,0,1,0], [1,1,0,0]`.',
   trap: 'You don’t have to flip anything in the table: a bit is good if it’s **equal** to the first one of its row.',
   code: `def matrixScore(grid):
-    m, n = len(grid), len(grid[0])
-    total = m * 2**(n - 1)  # all rows begin with 1¤first
-    for c in range(1, n):
-        ones = sum(row[c] == row[0] for row in grid)¤column
-        ones = max(ones, m - ones)¤column
-        total += ones * 2**(n - 1 - c)¤column
+    rows, cols = len(grid), len(grid[0])
+    total = rows * 2**(cols - 1)  # all rows begin with 1¤first
+    for col in range(1, cols):
+        ones = sum(row[col] == row[0] for row in grid)¤column
+        ones = max(ones, rows - ones)¤column
+        total += ones * 2**(cols - 1 - col)¤column
     return total¤done`, jump: 'Next idea ⏭',
   run(add) {
     let G = [[0, 0, 1, 1], [1, 0, 1, 0], [1, 1, 0, 0]], t = 0; const V = [8, 4, 2, 1];
@@ -660,13 +671,15 @@ const LESSONS = [
   trap: 'If the digits already go down, there’s nothing to win. Then return the number **as it is**.',
   code: `def maximumSwap(num):
     digits = list(str(num))
-    last = {d: i for i, d in enumerate(digits)}¤last
-    for i, d in enumerate(digits):
-        for big in '987654321':¤look
-            if big <= d: break¤look
-            j = last.get(big, -1)¤look
-            if j > i:¤look
-                digits[i], digits[j] = big, d¤swap
+    last_index = {digit: i for i, digit in enumerate(digits)}¤last
+    for i, digit in enumerate(digits):
+        for larger in '987654321':¤look
+            if larger <= digit:¤look
+                break¤look
+            spot = last_index.get(larger, -1)¤look
+            if spot > i:¤look
+                digits[i] = larger¤swap
+                digits[spot] = digit¤swap
                 return int(''.join(digits))¤swap
     return num`, jump: 'Next idea ⏭',
   run(add) {
@@ -695,14 +708,16 @@ const LESSONS = [
   trap: 'If only zeros are left, the answer is **“0”**, and not “000”.',
   code: `def largestMultipleOfThree(digits):
     digits.sort()¤sort
-    r = sum(digits) % 3¤sort
-    if r:
-        one = [d for d in digits if d % 3 == r]¤find
-        two = [d for d in digits if d % 3 == 3 - r]¤find
-        for d in one[:1] or two[:2]:¤drop
-            digits.remove(d)¤drop
-    out = ''.join(map(str, digits[::-1]))¤done
-    return '0' if out[:1] == '0' else out¤done`, jump: 'Next idea ⏭',
+    rest = sum(digits) % 3¤sort
+    if rest:
+        one = [digit for digit in digits¤find
+               if digit % 3 == rest]¤find
+        two = [digit for digit in digits¤find
+               if digit % 3 == 3 - rest]¤find
+        for digit in one[:1] or two[:2]:¤drop
+            digits.remove(digit)¤drop
+    text = ''.join(map(str, digits[::-1]))¤done
+    return '0' if text[:1] == '0' else text¤done`, jump: 'Next idea ⏭',
   run(add) {
     const A = [0, 1, 6, 7, 8];
     const view = (cls = () => '', rem) => row(A, { label: 'The digits, sorted', max: 52, cls }) + row(A.map(x => rem ? x % 3 : ''), { label: 'The remainder of each one, divided by 3', max: 52, cls: k => rem ? cls(k) : 'ghost' });

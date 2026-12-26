@@ -27,9 +27,9 @@ function stripHTML(s) {
     const w = x => (x - s.min) / (s.max - s.min) * 100, [a, b] = s.kind === 'first' ? ['F', 'T'] : ['T', 'F'], bg = x => `background:var(--${x.toLowerCase()})`;
     const lw = w(s.lo), hw = 100 - w(s.hi);
     return q + `<div class="line"><div style="width:${lw}%;${bg(a)}">${lw > 5 ? a : ''}</div><div style="width:${100 - lw - hw}%"></div><div style="width:${hw}%;${bg(b)}">${hw > 5 ? b : ''}</div>${s.mid === undefined ? '' : `<s style="left:${w(s.mid)}%"></s>`}</div>
-      <div class="nums"><span><i class="p-lo">lo</i>${num(s.lo)}</span>${s.mid === undefined ? '' : `<span><i class="p-mid">mid</i>${num(s.mid)}</span>`}<span><i class="p-hi">hi</i>${num(s.hi)}</span></div>`;
+      <div class="nums"><span><i class="p-low">low</i>${num(s.lo)}</span>${s.mid === undefined ? '' : `<span><i class="p-mid">mid</i>${num(s.mid)}</span>`}<span><i class="p-high">high</i>${num(s.hi)}</span></div>`;
   }
-  return q + `<div><div class="tf">${s.labels.map((l, i) => `<div class="col ${i < s.lo || i > s.hi ? 'x' : ''} ${i === s.mid ? 'm' : ''}"><div class="v v${s.v[i] === '?' ? '' : s.v[i]}">${s.v[i]}</div><small>${l}</small><div class="ptrs">${tags({ lo: i === s.lo, mid: i === s.mid, hi: i === s.hi })}</div></div>`).join('')}</div></div>`;
+  return q + `<div><div class="tf">${s.labels.map((l, i) => `<div class="col ${i < s.lo || i > s.hi ? 'x' : ''} ${i === s.mid ? 'm' : ''}"><div class="v v${s.v[i] === '?' ? '' : s.v[i]}">${s.v[i]}</div><small>${l}</small><div class="ptrs">${tags({ low: i === s.lo, mid: i === s.mid, high: i === s.hi })}</div></div>`).join('')}</div></div>`;
 }
 
 BOOK({
@@ -39,9 +39,9 @@ BOOK({
   buttons: `<button id="hint">Open the middle one</button>`,
   recipe: [['Where do you search?', 'space'], ['What do you ask?', 'ask'], ['Why does halving work?', 'why'], ['What does it cost?', 'cost']],
   bugs: [
-    ['The loop never ends', 'If you write `lo = mid`, round up: `(lo + hi + 1) // 2`.'],
-    ['The answer is outside the range', 'Check both ends by hand. If the answer may not exist, let `hi` be one past the end and test it afterwards.'],
-    ['Overflow in Java and C++', 'Use `lo + (hi - lo) / 2`. Sums and counts often need `long` too.'],
+    ['The loop never ends', 'If you write `low = mid`, round up: `(low + high + 1) // 2`.'],
+    ['The answer is outside the range', 'Check both ends by hand. If the answer may not exist, let `high` be one past the end and test it afterwards.'],
+    ['Overflow in Java and C++', 'Use `low + (high - low) / 2`. Sums and counts often need `long` too.'],
     ['Off by one with bisect', '`bisect_left` is the first index ≥ x. `bisect_right` is the first index > x.']],
   jump: 'Next guess ⏭',
   // The strip of the step before stays up while the answer is shown.

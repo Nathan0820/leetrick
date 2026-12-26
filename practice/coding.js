@@ -7,7 +7,7 @@ const withData = f => { if (window.CODE_READY) return f(); const at = location.h
 const drafts = () => { try { return JSON.parse(localStorage.getItem(DRAFTS)) || {}; } catch { return {}; } }, keepDraft = (id, text) => { try { const d = drafts(); if (text === null) delete d[id]; else d[id] = text; localStorage.setItem(DRAFTS, JSON.stringify(d)); } catch {} };
 const lvl = id => S().code[id] || 0, up = (id, n) => { if (lvl(id) < n) { S().code[id] = n; save(); } };
 const LEVELS = [['🧩', 'Fill the gap'], ['🔢', 'Put in order'], ['⌨️', 'Write it']], dots = n => `<span class="stars"><span class="sr">${n} of 3 levels</span><span aria-hidden="true">${'●'.repeat(n)}<i>${'●'.repeat(3 - n)}</i></span></span>`;
-const pre = (rows, label = 'Python code') => `<pre tabindex="0" aria-label="${label}">${rows.map(r => typeof r === 'string' ? `<div>${py(r) || ' '}</div>` : `<div class="${r.c || ''}">${r.html}</div>`).join('')}</pre>`;
+const pre = (rows, label = 'Python code') => `<pre tabindex="0" aria-label="${label}">${((R, pad) => R.map((r, i) => `<div class="${r.c || ''}" style="${pad[i]}">${spaces(r.html)}</div>`))(...(R => [R, indents(R.map(r => r.html.replace(/<[^>]*>|&\w+;/g, '')))])(rows.map(r => typeof r === 'string' ? { html: py(r) || ' ' } : r))).join('')}</pre>`;
 const show = x => x === null ? 'None' : x === true ? 'True' : x === false ? 'False' : x === 'inf' || x === '-inf' ? x : Array.isArray(x) ? `[${x.map(show).join(', ')}]` : JSON.stringify(x);
 const PAIR = { 271: 'encode', 297: 'serialize' }; // these two are tested together with their partner
 const callOf = (P, args) => { const a = esc(args.replace(/\bnull\b/g, 'None')), x = PAIR[P.n]; return `<code>${P.ops ? a : x ? `${P.name}(${x}(${a}))` : `${P.name}(${a})`}</code>`; };

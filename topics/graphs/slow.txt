@@ -1,15 +1,16 @@
 ## 200
 def numIslands(grid):
-    land = [(r, c) for r, row in enumerate(grid)
-            for c, x in enumerate(row) if x == '1']
+    land = [(row, col) for row, line in enumerate(grid)
+            for col, value in enumerate(line) if value == '1']
     count = 0
     for start in land:
         island = [start]
-        for r, c in island:
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)¤near
-            for x in near:
-                if x in land and x not in island:
-                    island.append(x)
+        for row, col in island:
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))¤near
+            for cell in near:
+                if cell in land and cell not in island:
+                    island.append(cell)
         if min(island) == start:¤look!
             count += 1
     return count
@@ -32,112 +33,121 @@ copy Copy the {node.val} | Make a new node with a {node.val}. Then walk to its n
 end That never ends | You walk back and forth, and you copy the same nodes forever. In the end, Python stops with a RecursionError. So you have to remember what you’ve already copied.
 ## 286
 def wallsAndGates(rooms):
-    free = [(r, c) for r, row in enumerate(rooms)
-            for c, x in enumerate(row) if x != -1]
+    free = [(row, col) for row, line in enumerate(rooms)
+            for col, value in enumerate(line) if value != -1]
 
     def nearest(room):
         line, steps = [room], {room: 0}
-        for r, c in line:
-            if rooms[r][c] == 0:¤look!
-                return steps[r, c]
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
-            for x in near:
-                if x in free and x not in steps:
-                    steps[x] = steps[r, c] + 1
-                    line.append(x)
+        for row, col in line:
+            if rooms[row][col] == 0:¤look!
+                return steps[row, col]
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))
+            for cell in near:
+                if cell in free and cell not in steps:
+                    steps[cell] = steps[row, col] + 1
+                    line.append(cell)
         return inf
 
-    for r, c in free:
-        if rooms[r][c] > 0:
-            distance = nearest((r, c))
-            rooms[r][c] = distance¤write
+    for row, col in free:
+        if rooms[row][col] > 0:
+            distance = nearest((row, col))
+            rooms[row][col] = distance¤write
 ---
 case: [[inf, -1, 0], [inf, inf, inf], [0, -1, inf]]
-@ grid([['🧱' if v == -1 else '🚪' if v == 0 else '' if v == inf else v for v in row] for row in rooms], now=[(r, c)], a=[room], dim=steps) && facts({'Steps': steps[r, c], 'Cells looked at': N.look})
-look ?steps[r, c] == 0? A new search | Where’s the nearest gate for this room? Look around, and go one step further each time.
-look ?rooms[r][c] == 0? Here’s a gate | The nearest gate is **{P(steps[r, c], 'step')}** away.
-look No gate here | This cell is {P(steps[r, c], 'step')} away, but it isn’t a gate. Go on.
-!write Write it down | This room gets a **{distance}**. The next room starts its own search from zero. @@ grid([['🧱' if v == -1 else '🚪' if v == 0 else '' if v == inf else distance if (y, x) == (r, c) else v for x, v in enumerate(row)] for y, row in enumerate(rooms)], hit=[(r, c)]) && facts({'Cells looked at': N.look})
-end Every room is ready | You looked at {N.look} cells for {sum(v > 0 for row in rooms for v in row)} rooms. Rooms side by side walked almost the same way. @@ grid([['🧱' if v == -1 else '🚪' if v == 0 else v for v in row] for row in rooms], hit=[(r, c) for r, c in free if rooms[r][c] > 0]) && facts({'Cells looked at': N.look})
+@ grid([['🧱' if v == -1 else '🚪' if v == 0 else '' if v == inf else v for v in line] for line in rooms], now=[(row, col)], a=[room], dim=steps) && facts({'Steps': steps[row, col], 'Cells looked at': N.look})
+look ?steps[row, col] == 0? A new search | Where’s the nearest gate for this room? Look around, and go one step further each time.
+look ?rooms[row][col] == 0? Here’s a gate | The nearest gate is **{P(steps[row, col], 'step')}** away.
+look No gate here | This cell is {P(steps[row, col], 'step')} away, but it isn’t a gate. Go on.
+!write Write it down | This room gets a **{distance}**. The next room starts its own search from zero. @@ grid([['🧱' if v == -1 else '🚪' if v == 0 else '' if v == inf else distance if (y, cell) == (row, col) else v for cell, v in enumerate(line)] for y, line in enumerate(rooms)], hit=[(row, col)]) && facts({'Cells looked at': N.look})
+end Every room is ready | You looked at {N.look} cells for {sum(v > 0 for line in rooms for v in line)} rooms. Rooms side by side walked almost the same way. @@ grid([['🧱' if v == -1 else '🚪' if v == 0 else v for v in line] for line in rooms], hit=[(row, col) for row, col in free if rooms[row][col] > 0]) && facts({'Cells looked at': N.look})
 ## 994
 def orangesRotting(grid):
-    oranges = {(r, c): x for r, row in enumerate(grid)
-               for c, x in enumerate(row)}
+    oranges = {(row, col): value for row, line in enumerate(grid)
+               for col, value in enumerate(line)}
     minutes = 0
     while 1 in oranges.values():
-        new = []
-        for (r, c), state in oranges.items():
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)
+        rotten = []
+        for (row, col), state in oranges.items():
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))
             if state == 2:¤look!
-                new += [x for x in near if oranges.get(x) == 1]
-        if not new:¤minute
+                rotten += [cell for cell in near
+                           if oranges.get(cell) == 1]
+        if not rotten:¤minute
             return -1
-        for x in new:
-            oranges[x] = 2
+        for cell in rotten:
+            oranges[cell] = 2
         minutes += 1
     return minutes
 ---
-@ draw_grid([[['', '🍊', '🤢'][oranges[y, x]] for x in range(len(grid[0]))] for y in range(len(grid))], now=[(r, c)], bad=new) && facts({'Minute': minutes + 1, 'Cells looked at': N.look})
-look ?state == 2 and any(oranges.get(x) == 1 for x in near)? A rotten one | It’s rotten, and it has a fresh neighbor. So that one will rot, too.
+@ draw_grid([[['', '🍊', '🤢'][oranges[y, cell]] for cell in range(len(grid[0]))] for y in range(len(grid))], now=[(row, col)], bad=rotten) && facts({'Minute': minutes + 1, 'Cells looked at': N.look})
+look ?state == 2 and any(oranges.get(cell) == 1 for cell in near)? A rotten one | It’s rotten, and it has a fresh neighbor. So that one will rot, too.
 look ?state == 2? Rotten, but harmless | It’s rotten, but it has no fresh neighbors left. You look at it anyway.
 look ?state == 1? A fresh one | It’s fresh, so it can’t infect anybody. Go on.
 look An empty cell | Nothing is here. Go on.
-!minute Minute {minutes + 1} is over | The red ones rot now. For the next minute, you look at **the whole grid** again. @@ draw_grid([[['', '🍊', '🤢'][oranges[y, x]] for x in range(len(grid[0]))] for y in range(len(grid))], bad=new) && facts({'Minute': minutes + 1, 'Cells looked at': N.look})
-end Everything is rotten | You looked at {N.look} cells, although the grid only has {len(oranges)}. @@ draw_grid([[['', '🍊', '🤢'][oranges[y, x]] for x in range(len(grid[0]))] for y in range(len(grid))]) && facts({'Minutes': minutes, 'Cells looked at': N.look})
+!minute Minute {minutes + 1} is over | The red ones rot now. For the next minute, you look at **the whole grid** again. @@ draw_grid([[['', '🍊', '🤢'][oranges[y, cell]] for cell in range(len(grid[0]))] for y in range(len(grid))], bad=rotten) && facts({'Minute': minutes + 1, 'Cells looked at': N.look})
+end Everything is rotten | You looked at {N.look} cells, although the grid only has {len(oranges)}. @@ draw_grid([[['', '🍊', '🤢'][oranges[y, cell]] for cell in range(len(grid[0]))] for y in range(len(grid))]) && facts({'Minutes': minutes, 'Cells looked at': N.look})
 ## 417
 def pacificAtlantic(heights):
-    rows, cols, out = len(heights), len(heights[0]), []
-    high = {(r, c): h for r, row in enumerate(heights)
-            for c, h in enumerate(row)}
+    rows, cols, result = len(heights), len(heights[0]), []
+    high = {(row, col): height for row, line in enumerate(heights)
+            for col, height in enumerate(line)}
     for start in high:
         water = [start]
-        for r, c in water:
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)¤near
-            for x in near:
-                if high.get(x, inf) <= high[r, c] and x not in water:
-                    water.append(x)
-        pacific = any(r == 0 or c == 0 for r, c in water)
-        atlantic = any(r == rows - 1 or c == cols - 1 for r, c in water)
+        for row, col in water:
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))¤near
+            for cell in near:
+                if cell in water:
+                    continue
+                if high.get(cell, inf) <= high[row, col]:
+                    water.append(cell)
+        pacific = any(row == 0 or col == 0 for row, col in water)
+        atlantic = any(row == rows - 1 or col == cols - 1
+                       for row, col in water)
         if pacific and atlantic:¤look!
-            out.append([*start])
-    return out
+            result.append([*start])
+    return result
 ---
-@ grid(heights, now=[start], a=water) && facts({'Found': len(out), 'Cells walked': N.near})
+@ grid(heights, now=[start], a=water) && facts({'Found': len(result), 'Cells walked': N.near})
 near -
-!look ?pacific and atlantic? It reaches both oceans | From the {high[start]}, the water runs over {P(len(water), 'cell')}. It gets to the top or the left, and to the bottom or the right. @@ grid(heights, hit=[start], a=water) && facts({'Found': len(out) + 1, 'Cells walked': N.near})
+!look ?pacific and atlantic? It reaches both oceans | From the {high[start]}, the water runs over {P(len(water), 'cell')}. It gets to the top or the left, and to the bottom or the right. @@ grid(heights, hit=[start], a=water) && facts({'Found': len(result) + 1, 'Cells walked': N.near})
 look Only {'the Pacific' if pacific else 'the Atlantic' if atlantic else 'a puddle'} | From the {high[start]}, the water runs over {P(len(water), 'cell')}, but it doesn’t reach both oceans.
-end Every cell had its rain | The water walked over {N.near} cells, although the grid only has {rows * cols}. @@ grid(heights, hit=out) && facts({'Found': len(out), 'Cells walked': N.near})
+end Every cell had its rain | The water walked over {N.near} cells, although the grid only has {rows * cols}. @@ grid(heights, hit=result) && facts({'Found': len(result), 'Cells walked': N.near})
 ## 130
 def solve(board):
     rows, cols = len(board), len(board[0])
-    zeros = [(r, c) for r in range(rows) for c in range(cols)
-             if board[r][c] == 'O']
+    zeros = [(row, col)
+             for row in range(rows) for col in range(cols)
+             if board[row][col] == 'O']
     for start in zeros:
         group = [start]
-        for r, c in group:
-            near = (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1)¤near
-            for x in near:
-                if x in zeros and x not in group:
-                    group.append(x)
-        border = any(r in (0, rows - 1) or c in (0, cols - 1)
-                     for r, c in group)
-        r, c = start
+        for row, col in group:
+            near = ((row - 1, col), (row, col + 1),
+                    (row + 1, col), (row, col - 1))¤near
+            for cell in near:
+                if cell in zeros and cell not in group:
+                    group.append(cell)
+        border = any(row in (0, rows - 1) or col in (0, cols - 1)
+                     for row, col in group)
+        row, col = start
         if not border:¤look!
-            board[r][c] = 'X'
+            board[row][col] = 'X'
 ---
 case: [["X", "X", "X", "X", "X"], ["X", "O", "O", "O", "X"], ["X", "X", "O", "X", "X"], ["X", "O", "X", "X", "X"], ["X", "O", "O", "X", "X"]]
-@ grid(board, now=[(r, c)], a=group) && facts({'Cells searched': N.near})
+@ grid(board, now=[(row, col)], a=group) && facts({'Cells searched': N.near})
 near -
-!look ?not border? It can’t get out | From here, you can reach {P(len(group), 'O', 'O’s')}, and none of them is at the border. So this one becomes an X. @@ grid(board, bad=[(r, c)], a=group) && facts({'Cells searched': N.near})
-look It reaches the border | From here, you can reach {P(len(group), 'O', 'O’s')}, and one of them is at the border. So it stays. @@ grid(board, hit=[(r, c)], a=group) && facts({'Cells searched': N.near})
-end Every O is checked | You searched {N.near} cells. All the O’s of a group have the same answer, but you searched for it again each time. @@ grid(board, hit=[(r, c) for r, c in zeros if board[r][c] == 'O']) && facts({'Cells searched': N.near})
+!look ?not border? It can’t get out | From here, you can reach {P(len(group), 'O', 'O’s')}, and none of them is at the border. So this one becomes an X. @@ grid(board, bad=[(row, col)], a=group) && facts({'Cells searched': N.near})
+look It reaches the border | From here, you can reach {P(len(group), 'O', 'O’s')}, and one of them is at the border. So it stays. @@ grid(board, hit=[(row, col)], a=group) && facts({'Cells searched': N.near})
+end Every O is checked | You searched {N.near} cells. All the O’s of a group have the same answer, but you searched for it again each time. @@ grid(board, hit=[(row, col) for row, col in zeros if board[row][col] == 'O']) && facts({'Cells searched': N.near})
 ## 207
 from itertools import permutations
 
 def canFinish(numCourses, prerequisites):
     for order in permutations(range(numCourses)):
-        wrong = [[a, b] for a, b in prerequisites
-                 if order.index(a) < order.index(b)]
+        wrong = [[course, first] for course, first in prerequisites
+                 if order.index(course) < order.index(first)]
         if not wrong:¤try1!
             return True
     return False
@@ -152,8 +162,8 @@ from itertools import permutations
 
 def findOrder(numCourses, prerequisites):
     for order in permutations(range(numCourses)):
-        wrong = [[a, b] for a, b in prerequisites
-                 if order.index(a) < order.index(b)]
+        wrong = [[course, first] for course, first in prerequisites
+                 if order.index(course) < order.index(first)]
         if not wrong:¤try1!
             return list(order)
     return []
@@ -167,41 +177,43 @@ end+ Found one | {N.try1} orders for {len(order)} courses. You can’t begin wit
 ## 261
 def validTree(n, edges):
     lines = []
-    for a, b in edges:
-        group = [a]
+    for start, end in edges:
+        group = [start]
         for node in group:
-            near = [y if x == node else x for x, y in lines
-                    if node in (x, y)]
-            group += [x for x in near if x not in group]¤look!
-        if b in group:¤add
+            near = [other if one == node else one
+                    for one, other in lines
+                    if node in (one, other)]
+            group += [node for node in near if node not in group]¤look!
+        if end in group:¤add
             return False
-        lines.append([a, b])
+        lines.append([start, end])
     return len(edges) == n - 1
 ---
-@ net({0: [50, 0], 1: [10, 60], 2: [50, 75], 3: [90, 60], 4: [10, 130]}, lines or [], now=node, a=group) && facts({'New line': f'{a} to {b}', 'Nodes visited': N.look})
-look ?group == [a]? Can you get from {a} to {b}? | Look at the lines that you already have. Where can you go from {node}?
+@ net({0: [50, 0], 1: [10, 60], 2: [50, 75], 3: [90, 60], 4: [10, 130]}, lines or [], now=node, a=group) && facts({'New line': f'{start} to {end}', 'Nodes visited': N.look})
+look ?group == [start]? Can you get from {start} to {end}? | Look at the lines that you already have. Where can you go from {node}?
 look Go on from here | You can already reach {L(group)}. Now go on from {node}.
-!add Not yet, so add the line | From {a}, you can’t get to {b} yet. So the new line doesn’t close a ring. @@ net({0: [50, 0], 1: [10, 60], 2: [50, 75], 3: [90, 60], 4: [10, 130]}, [*lines, [a, b]], now=[a, b], line={'now': [len(lines)]}) && facts({'New line': f'{a} to {b}', 'Nodes visited': N.look})
+!add Not yet, so add the line | From {start}, you can’t get to {end} yet. So the new line doesn’t close a ring. @@ net({0: [50, 0], 1: [10, 60], 2: [50, 75], 3: [90, 60], 4: [10, 130]}, [*lines, [start, end]], now=[start, end], line={'now': [len(lines)]}) && facts({'New line': f'{start} to {end}', 'Nodes visited': N.look})
 end It’s a tree | No line closed a ring, and {len(edges)} lines are just enough for {n} nodes. But for each line, you searched the whole group again. @@ net({0: [50, 0], 1: [10, 60], 2: [50, 75], 3: [90, 60], 4: [10, 130]}, lines, hit=range(n)) && facts({'Nodes visited': N.look})
 ## 323
 def countComponents(n, edges):
     lines, groups = [], n
-    for a, b in edges:
-        group = [a]
+    for start, end in edges:
+        group = [start]
         for node in group:
-            near = [y if x == node else x for x, y in lines
-                    if node in (x, y)]
-            group += [x for x in near if x not in group]¤look!
-        if b not in group:¤add
+            near = [other if one == node else one
+                    for one, other in lines
+                    if node in (one, other)]
+            group += [node for node in near if node not in group]¤look!
+        if end not in group:¤add
             groups -= 1
-        lines.append([a, b])
+        lines.append([start, end])
     return groups
 ---
-@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, lines or [], now=node, a=group) && facts({'Groups': groups, 'New line': f'{a} to {b}', 'Nodes visited': N.look})
-look ?group == [a]? Can you get from {a} to {b}? | Look at the lines that you already have. Where can you go from {node}?
+@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, lines or [], now=node, a=group) && facts({'Groups': groups, 'New line': f'{start} to {end}', 'Nodes visited': N.look})
+look ?group == [start]? Can you get from {start} to {end}? | Look at the lines that you already have. Where can you go from {node}?
 look Go on from here | You can already reach {L(group)}. Now go on from {node}.
-!add ?b not in group? Two groups become one | From {a}, you can’t get to {b} yet. So the new line joins two groups. @@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, [*lines, [a, b]], now=[a, b], line={'now': [len(lines)]}) && facts({'Groups': groups - 1, 'New line': f'{a} to {b}', 'Nodes visited': N.look})
-!add The same group | You can already get from {a} to {b}. So the number of groups stays the same. @@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, [*lines, [a, b]], hit=[a, b], line={'hit': [len(lines)]}) && facts({'Groups': groups, 'New line': f'{a} to {b}', 'Nodes visited': N.look})
+!add ?end not in group? Two groups become one | From {start}, you can’t get to {end} yet. So the new line joins two groups. @@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, [*lines, [start, end]], now=[start, end], line={'now': [len(lines)]}) && facts({'Groups': groups - 1, 'New line': f'{start} to {end}', 'Nodes visited': N.look})
+!add The same group | You can already get from {start} to {end}. So the number of groups stays the same. @@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, [*lines, [start, end]], hit=[start, end], line={'hit': [len(lines)]}) && facts({'Groups': groups, 'New line': f'{start} to {end}', 'Nodes visited': N.look})
 end {groups} groups are left | For each line, you searched the whole group again, although you only asked: same group, or not? @@ net({0: [10, 0], 1: [50, 0], 2: [30, 70], 3: [90, 0], 4: [90, 70], 5: [60, 100]}, lines, hit=range(n)) && facts({'Groups': groups, 'Nodes visited': N.look})
 ## 684
 def findRedundantConnection(edges):
@@ -210,9 +222,10 @@ def findRedundantConnection(edges):
         rest = edges[:i] + edges[i + 1:]
         group = [1]
         for node in group:
-            near = [b if a == node else a for a, b in rest
-                    if node in (a, b)]
-            group += [x for x in near if x not in group]¤look!
+            near = [other if one == node else one
+                    for one, other in rest
+                    if node in (one, other)]
+            group += [node for node in near if node not in group]¤look!
         if len(group) == n:¤check
             return edges[i]
 ---
@@ -220,30 +233,33 @@ def findRedundantConnection(edges):
 look ?group == [1]? Leave out one line | Without the line from {edges[i][0]} to {edges[i][1]}: can you still get everywhere? Begin at 1.
 look Go on from here | You can already reach {L(group)}. Now go on from {node}.
 !check ?len(group) == n? You can still get everywhere | Without this line, you reach all {n} nodes. So it’s **one too many**. @@ net({1: [15, 0], 2: [85, 0], 3: [85, 90], 4: [15, 90], 5: [50, 45]}, edges, hit=group, line={'bad': [i]}) && facts({'Left out': f'{edges[i][0]} to {edges[i][1]}', 'Nodes visited': N.look})
-!check Now somebody is missing | Without this line, you only reach {L(group)}. So you need it. Put it back, and leave out the one before it. @@ net({1: [15, 0], 2: [85, 0], 3: [85, 90], 4: [15, 90], 5: [50, 45]}, edges, a=group, bad=[x for x in range(1, n + 1) if x not in group], line={'dim': [i]}) && facts({'Left out': f'{edges[i][0]} to {edges[i][1]}', 'Nodes visited': N.look})
+!check Now somebody is missing | Without this line, you only reach {L(group)}. So you need it. Put it back, and leave out the one before it. @@ net({1: [15, 0], 2: [85, 0], 3: [85, 90], 4: [15, 90], 5: [50, 45]}, edges, a=group, bad=[one for one in range(1, n + 1) if one not in group], line={'dim': [i]}) && facts({'Left out': f'{edges[i][0]} to {edges[i][1]}', 'Nodes visited': N.look})
 end That’s the line | You walked through almost the same graph again for each line that you left out. @@ net({1: [15, 0], 2: [85, 0], 3: [85, 90], 4: [15, 90], 5: [50, 45]}, edges, hit=group, line={'bad': [i]}) && facts({'Nodes visited': N.look})
 ## 127
 def ladderLength(beginWord, endWord, wordList):
-    words = [beginWord] + [w for w in wordList if w != beginWord]
-    near = {w: [] for w in words}
+    words = [beginWord] + [word for word in wordList
+                           if word != beginWord]
+    near = {word: [] for word in words}
     for i in range(len(words)):
         for j in range(i + 1, len(words)):
-            if sum(a != b for a, b in zip(words[i], words[j])) == 1:¤cmp!
+            changes = sum(letter1 != letter2 for letter1, letter2
+                          in zip(words[i], words[j]))
+            if changes == 1:¤cmp!
                 near[words[i]].append(words[j])
                 near[words[j]].append(words[i])
     line, seen = [(beginWord, 1)], {beginWord}
     for word, steps in line:
         if word == endWord:¤walk
             return steps
-        for w in near[word]:
-            if w not in seen:
-                seen.add(w)
-                line.append((w, steps + 1))
+        for other in near[word]:
+            if other not in seen:
+                seen.add(other)
+                line.append((other, steps + 1))
     return 0
 ---
 case: "hit", "cog", ["hot", "dot", "dog", "cog"]
-@ row(words, now=i, a=j, max=60) && net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[a, b] for a in near for b in near[a] if a < b]) && facts({'Pairs': N.cmp})
-!cmp ?sum(a != b for a, b in zip(words[i], words[j])) == 1? Only one letter is different | “{words[i]}” and “{words[j]}”: draw a line.
-cmp Too different | “{words[i]}” and “{words[j]}” differ in {sum(a != b for a, b in zip(words[i], words[j]))} letters. They have nothing to do with each other.
-walk Now walk along the lines | “{word}” is word number {steps} on the way. @@ net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[a, b] for a in near for b in near[a] if a < b], now=word, a=[w for w, s in line[:line.index((word, steps))]]) && facts({'Pairs': N.cmp, 'Words': steps})
-end+ The shortest way | {r} words. But before you could walk, you compared {N.cmp} pairs, and only {sum(map(len, near.values())) // 2} of them have a line. @@ net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[a, b] for a in near for b in near[a] if a < b], hit=['hit', 'hot', 'dot', 'dog', 'cog']) && facts({'Pairs': N.cmp})
+@ row(words, now=i, a=j, max=60) && net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[letter1, letter2] for letter1 in near for letter2 in near[letter1] if letter1 < letter2]) && facts({'Pairs': N.cmp})
+!cmp ?sum(letter1 != letter2 for letter1, letter2 in zip(words[i], words[j])) == 1? Only one letter is different | “{words[i]}” and “{words[j]}”: draw a line.
+cmp Too different | “{words[i]}” and “{words[j]}” differ in {sum(letter1 != letter2 for letter1, letter2 in zip(words[i], words[j]))} letters. They have nothing to do with each other.
+walk Now walk along the lines | “{word}” is word number {steps} on the way. @@ net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[letter1, letter2] for letter1 in near for letter2 in near[letter1] if letter1 < letter2], now=word, a=[other for other, s in line[:line.index((word, steps))]]) && facts({'Pairs': N.cmp, 'Words': steps})
+end+ The shortest way | {r} words. But before you could walk, you compared {N.cmp} pairs, and only {sum(map(len, near.values())) // 2} of them have a line. @@ net({'hit': [0, 45], 'hot': [28, 45], 'dot': [52, 0], 'dog': [80, 0], 'cog': [100, 80]}, [[letter1, letter2] for letter1 in near for letter2 in near[letter1] if letter1 < letter2], hit=['hit', 'hot', 'dot', 'dog', 'cog']) && facts({'Pairs': N.cmp})

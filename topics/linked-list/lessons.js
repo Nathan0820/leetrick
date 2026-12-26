@@ -39,32 +39,32 @@ const LESSONS = [
   signal: 'The first node itself may disappear', lc: [82, 'Remove Duplicates from Sorted List II', 'remove-duplicates-from-sorted-list-ii', 'Medium'],
   idea: ['To remove a node, you change the arrow of the node **before** it. That works for every node except the first, because nobody stands before the first.',
     'So hire an actor. Put a **dummy** in front of the list. Now every real node has someone before it, and the special case is gone.',
-    'In this problem, keep a second pointer called `last`: the last node that will surely stay. When a group of equal nodes ends, point `last` right behind the group. In the end, the answer starts at `dummy.next`, whoever that turns out to be.'],
-  hold: 'The last node that is safe.', arrows: 'Only the arrow of `last`. It jumps over the whole group.', why: 'With a dummy, every node that could go has a node before it.', cost: 'O(n) time and O(1) space.',
+    'In this problem, keep a second pointer called `last_kept`: the last node that will surely stay. When a group of equal nodes ends, point `last_kept` right behind the group. In the end, the answer starts at `dummy.next`, whoever that turns out to be.'],
+  hold: 'The last node that is safe.', arrows: 'Only the arrow of `last_kept`. It jumps over the whole group.', why: 'With a dummy, every node that could go has a node before it.', cost: 'O(n) time and O(1) space.',
   problem: 'The list is sorted. Remove **every** number that appears more than once. Here: `1 → 1 → 2 → 3 → 3 → 4`.',
-  trap: 'Don’t move `last` after a cut. The node behind the group might be the start of another group that has to go.',
+  trap: 'Don’t move `last_kept` after a cut. The node behind the group might be the start of another group that has to go.',
   code: `def deleteDuplicates(head):
-    dummy = last = ListNode(0, head)¤init
+    dummy = last_kept = ListNode(0, head)¤init
     while head:
         if head.next and head.val == head.next.val:
             while head.next and head.val == head.next.val:
                 head = head.next¤skip
-            last.next = head.next¤cut
+            last_kept.next = head.next¤cut
         else:
-            last = head¤keep
+            last_kept = head¤keep
         head = head.next
     return dummy.next¤done`, jump: 'Next group ⏭',
   run(add) {
     const v = ['D', 1, 1, 2, 3, 3, 4], nx = seq(7), gone = new Set(); let last = 0, hot = [];
     const view = (h, on = []) => chain(v, { next: nx, hot, room: 32, cls: i => gone.has(i) ? 'off' : on.includes(i) ? 'bad' : i === h ? 'now' : i === last ? 'a' : '', ptr: { last, head: h } });
     const m = () => panel('🎭', 'Safe so far', chips(range(1, 6).filter(i => i <= last && !gone.has(i)).map(i => [v[i]]), 'Only the dummy'));
-    add('init', 'D is the **dummy**. It has no real value, but it stands before the first node. `last` starts there.', view(1), m());
+    add('init', 'D is the **dummy**. It has no real value, but it stands before the first node. `last_kept` starts there.', view(1), m());
     for (let h = 1; h < 7;) {
       let e = h; while (e < 6 && v[e + 1] === v[h]) e++;
       if (e > h) {
         add('skip', `Two nodes with a **${v[h]}**. Walk to the end of the group. None of them may stay.`, view(e, range(h, e)), m(), { g: 1 });
         nx[last] = nx[e]; range(h, e).forEach(i => gone.add(i)); hot = [last]; add('cut', `Point ${last ? `the ${v[last]}` : 'the dummy'} at the **${v[e + 1]}**. One arrow removes the whole group.`, view(e), m()); hot = [];
-      } else { last = h; add('keep', `The ${v[h]} is alone, so it’s **safe**. \`last\` moves here.`, view(h), m(), { g: 1 }); }
+      } else { last = h; add('keep', `The ${v[h]} is alone, so it’s **safe**. \`last_kept\` moves here.`, view(h), m(), { g: 1 }); }
       h = e + 1;
     }
     const out = []; for (let i = nx[0]; i !== null; i = nx[i]) out.push(v[i]);
@@ -72,7 +72,7 @@ const LESSONS = [
     return out;
   }, expect: [2, 4],
   quiz: [['Why do you return `dummy.next` and not `head`?', ['Because `head` may have been removed', 'Because the dummy has the wrong value', 'Because it saves one more variable'], 0, '`head` has also walked to the end by now. Only the dummy still knows where the list begins.'],
-    ['What happens to `last` right after a group is cut out?', ['It moves to the next node', 'It moves back to the dummy', 'It stays where it is'], 2, 'We don’t know yet if the next node is safe. It could start another group.']],
+    ['What happens to `last_kept` right after a group is cut out?', ['It moves to the next node', 'It moves back to the dummy', 'It stays where it is'], 2, 'We don’t know yet if the next node is safe. It could start another group.']],
   practice: [[203, 'Remove Linked List Elements', 'remove-linked-list-elements', 'Easy'], [83, 'Remove Duplicates from Sorted List', 'remove-duplicates-from-sorted-list', 'Easy'], [3217, 'Delete Nodes From Linked List Present in Array', 'delete-nodes-from-linked-list-present-in-array', 'Medium'], [1836, 'Remove Duplicates From an Unsorted Linked List', 'remove-duplicates-from-an-unsorted-linked-list', 'Medium', 1]],
 },
 {
@@ -90,10 +90,10 @@ const LESSONS = [
         before = before.next¤walk
     tail = before.next¤walk
     for _ in range(right - left):
-        pull = tail.next¤take
-        tail.next = pull.next¤around
-        pull.next = before.next¤front
-        before.next = pull¤front
+        moved = tail.next¤take
+        tail.next = moved.next¤around
+        moved.next = before.next¤front
+        before.next = moved¤front
     return dummy.next¤done`, jump: 'Next pull ⏭',
   run(add) {
     let v = ['D', 1, 2, 3, 4, 5]; let b = 0, t = -1, pulls = 0;
@@ -129,16 +129,17 @@ const LESSONS = [
     while before.next:
         end, count = before, 0¤count
         while end.next and count < size:
-            end, count = end.next, count + 1¤count
+            end = end.next¤count
+            count += 1¤count
         if count % 2:
             before = end¤odd
         else:
             tail = before.next¤flip
             for _ in range(count - 1):
-                pull = tail.next¤flip
-                tail.next = pull.next¤flip
-                pull.next = before.next¤flip
-                before.next = pull¤flip
+                moved = tail.next¤flip
+                tail.next = moved.next¤flip
+                moved.next = before.next¤flip
+                before.next = moved¤flip
             before = tail¤flip
         size += 1
     return head¤done`, jump: 'Next group ⏭',
@@ -174,18 +175,18 @@ const LESSONS = [
   problem: 'Put all nodes smaller than `x` in front of the others, and keep the order inside both parts. Here: `1 → 4 → 3 → 2 → 5 → 2` with `x = 3`.',
   trap: 'Close the second rope with `None`. Its last node still has its **old arrow**, and that can point back into the first rope. Then your list is a loop.',
   code: `def partition(head, x):
-    small = a = ListNode()¤init
-    large = b = ListNode()¤init
+    small = small_end = ListNode()¤init
+    large = large_end = ListNode()¤init
     while head:
         if head.val < x:
-            a.next = head¤small
-            a = head¤small
+            small_end.next = head¤small
+            small_end = head¤small
         else:
-            b.next = head¤large
-            b = head¤large
+            large_end.next = head¤large
+            large_end = head¤large
         head = head.next
-    b.next = None¤close
-    a.next = large.next¤tie
+    large_end.next = None¤close
+    small_end.next = large.next¤tie
     return small.next¤done`,
   run(add) {
     const v = [1, 4, 3, 2, 5, 2], A = ['D'], B = ['D'];
@@ -193,16 +194,16 @@ const LESSONS = [
     const view = (h, o = {}) => chain(v, { label: 'The old list', ptr: { head: h }, tone: 2, cls: i => i < h || h < 0 ? 'dim' : i === h ? 'now' : '' })
       + chain(fill(A), { label: 'Rope 1: smaller than 3', next: A.map((_, i) => i < A.length - 1 ? i + 1 : undefined), cls: i => i ? 'a' : '', hot: o.a ? [A.length - 2] : [] })
       + chain(fill(B), { label: 'Rope 2: the others', next: B.map((_, i) => i < B.length - 1 ? i + 1 : o.end ? null : undefined), cls: i => i ? 'b' : '', hot: o.b ? [B.length - 2] : o.end ? [B.length - 1] : [] });
-    const m = () => panel('🪢', 'The ends of the ropes', chips([['a', A.at(-1)], ['b', B.at(-1)]]));
+    const m = () => panel('🪢', 'The ends of the ropes', chips([['small_end', A.at(-1)], ['large_end', B.at(-1)]]));
     add('init', 'Two ropes, each with a **dummy** to tie the first node to.', view(0), m());
-    v.forEach((x, i) => { const s = x < 3; (s ? A : B).push(x); add(s ? 'small' : 'large', `${x} is ${s ? 'smaller than 3. Tie it to **rope 1**' : 'not smaller than 3. Tie it to **rope 2**'}.`, view(i, s ? { a: 1 } : { b: 1 }), m(), { g: 1 }); });
+    v.forEach((x, i) => { const s = x < 3; (s ? A : B).push(x); add(s ? 'small' : 'large', `${x} is ${s ? 'smaller than 3. Tie it to **rope 1**' : 'not smaller than 3. Tie it to **rope 2**'}.`, view(i, s ? { small_end: 1 } : { large_end: 1 }), m(), { g: 1 }); });
     add('close', 'The 5 still points at the old last node, the 2. **Cut that arrow**, or we’d get a loop.', view(-1, { end: 1 }), m(), { g: 1 });
     const out = [...A.slice(1), ...B.slice(1)];
     add('tie', 'Tie the end of rope 1 to the first real node of rope 2. The second dummy falls away.', chain(out, { label: 'One list again', hot: [2], cls: i => i < 3 ? 'a' : 'b' }), m(), { g: 1 });
     add('done', `The result: **${out.join(' → ')}**. Both parts kept their order. 🎉`, chain(out, { label: 'One list again', cls: () => 'hit' }), m(), { win: 1 });
     return out;
   }, expect: [1, 2, 2, 4, 3, 5],
-  quiz: [['You forget `b.next = None`. When does it go wrong?', ['Always, for every list', 'When the old last node went to rope 1', 'When rope 2 is empty'], 1, 'Then the end of rope 2 still points at a node of rope 1. If the last node is on rope 2, it already points at `None`.'],
+  quiz: [['You forget `large_end.next = None`. When does it go wrong?', ['Always, for every list', 'When the old last node went to rope 1', 'When rope 2 is empty'], 1, 'Then the end of rope 2 still points at a node of rope 1. If the last node is on rope 2, it already points at `None`.'],
     ['How would you sort a list that holds only 0, 1 and 2?', ['Swap neighbors until the whole list is sorted', 'Use three ropes and tie them together', 'Reverse it once for each number'], 1, 'One rope per number, one pass, no comparisons. Two ropes were just the smallest case.']],
   practice: [[328, 'Odd Even Linked List', 'odd-even-linked-list', 'Medium'], [2161, 'Partition Array According to Given Pivot', 'partition-array-according-to-given-pivot', 'Medium'], [21, 'Merge Two Sorted Lists', 'merge-two-sorted-lists', 'Easy']],
 },
@@ -211,17 +212,19 @@ const LESSONS = [
   signal: 'Rotate, or start somewhere else', lc: [61, 'Rotate List', 'rotate-list', 'Medium'],
   idea: ['Rotating by one means taking the last node and moving it to the front. Doing that `k` times is slow, and `k` can be two billion.',
     'Look at it differently. If you **tie the end to the start**, you get a ring, and a ring has no first node. All rotations are the same ring. They’re just cut open at different places.',
-    'So close the ring, walk to the right place, and cut once. After `n` rotations you’re back where you began, so only `k % n` counts.'],
+    'So close the ring, walk to the right place, and cut once. After `length` rotations you’re back where you began, so only `k % length` counts.'],
   hold: 'The tail and the length.', arrows: 'Two: one closes the ring, and one cuts it.', why: 'Rotating a ring changes nothing but where you start.', cost: 'O(n) time and O(1) space, however large `k` is.',
   problem: 'Rotate the list to the right by `k` places. Here: `1 → 2 → 3 → 4 → 5` with `k = 12`.',
-  trap: 'You need the **new tail**, one node before the new head. From the old tail, that’s `n − k % n` steps.',
+  trap: 'You need the **new tail**, one node before the new head. From the old tail, that’s `length − k % length` steps.',
   code: `def rotateRight(head, k):
-    if not head: return None
-    tail, n = head, 1¤init
+    if not head:
+        return None
+    tail, length = head, 1¤init
     while tail.next:
-        tail, n = tail.next, n + 1¤count
+        tail = tail.next¤count
+        length += 1¤count
     tail.next = head¤ring
-    for _ in range(n - k % n):
+    for _ in range(length - k % length):
         tail = tail.next¤walk
     head = tail.next¤cut
     tail.next = None¤cut
@@ -240,7 +243,7 @@ const LESSONS = [
     return out;
   }, expect: [4, 5, 1, 2, 3],
   quiz: [['The list has 5 nodes, and `k = 10`. What happens?', ['The list gets rotated ten times, node by node', 'The code divides by zero', 'The ring is cut where it was closed'], 2, '`10 % 5` is 0, so you walk 5 steps, once around, and cut at the old tail.'],
-    ['How do you rotate to the **left** by `k` instead?', ['Reverse the list first, then rotate it to the right', 'Close the ring at the third node, not at the head', 'Walk only `k % n` steps from the old tail'], 2, 'The first `k` nodes go to the back, so the k-th node is the new tail.']],
+    ['How do you rotate to the **left** by `k` instead?', ['Reverse the list first, then rotate it to the right', 'Close the ring at the third node, not at the head', 'Walk only `k % length` steps from the old tail'], 2, 'The first `k` nodes go to the back, so the k-th node is the new tail.']],
   practice: [[189, 'Rotate Array', 'rotate-array', 'Medium'], [1823, 'Find the Winner of the Circular Game', 'find-the-winner-of-the-circular-game', 'Medium'], [2674, 'Split a Circular Linked List', 'split-a-circular-linked-list', 'Medium', 1], [708, 'Insert into a Sorted Circular Linked List', 'insert-into-a-sorted-circular-linked-list', 'Medium', 1]],
 },
 {
@@ -339,23 +342,28 @@ const LESSONS = [
   id: 'fair-pieces', emoji: '🍰', name: 'Cut fair pieces', group: 'Measure first',
   signal: 'Split into k parts of almost equal size', lc: [725, 'Split Linked List in Parts', 'split-linked-list-in-parts', 'Medium'],
   idea: ['Sometimes one pass isn’t worth the headache. **Two passes are still O(n)**. So count the nodes first, and then you know everything.',
-    'Divide `n` by `k`. The quotient is the size every piece gets at least. The remainder says how many pieces get **one extra**. Give the extras to the first pieces, and all sizes differ by at most 1.',
+    'Divide `length` by `k`. The quotient is the size every piece gets at least. The remainder says how many pieces get **one extra**. Give the extras to the first pieces, and all sizes differ by at most 1.',
     'Then walk to the end of each piece and cut. Before you cut, remember what comes next, or the rest of the cake falls on the floor.'],
-  hold: 'The node where the next piece begins.', arrows: 'One cut at the end of every piece.', why: '`k` pieces of `size`, plus `extra` single nodes, are exactly `n`.', cost: 'O(n + k) time, and O(k) space for the answer.',
+  hold: 'The node where the next piece begins.', arrows: 'One cut at the end of every piece.', why: '`k` pieces of `size`, plus `extra` single nodes, are exactly `length`.', cost: 'O(n + k) time, and O(k) space for the answer.',
   problem: 'Split the list into `k` parts. Sizes may differ by at most 1, and larger parts come first. Here: `1 → 2 → … → 7` with `k = 3`.',
-  trap: 'If `k` is larger than `n`, some parts are empty. So check `if node` before you walk or cut.',
+  trap: 'If `k` is larger than `length`, some parts are empty. So check `if node` before you walk or cut.',
   code: `def splitListToParts(head, k):
-    n, node = 0, head
+    length, node = 0, head
     while node:
-        n, node = n + 1, node.next¤count
-    size, extra = divmod(n, k)¤divide
+        length += 1¤count
+        node = node.next¤count
+    size, extra = divmod(length, k)¤divide
     parts, node = [], head
     for i in range(k):
         parts.append(node)¤start
-        for _ in range(size + (i < extra) - 1):
-            if node: node = node.next¤walk
+        piece = size + 1 if i < extra else size
+        for _ in range(piece - 1):
+            if node:¤walk
+                node = node.next¤walk
         if node:
-            node.next, node = None, node.next¤cut
+            rest = node.next¤cut
+            node.next = None¤cut
+            node = rest¤cut
     return parts¤done`, jump: 'Next piece ⏭',
   run(add) {
     const v = range(1, 7), nx = seq(7), of = {}, parts = []; let node = 0;
@@ -388,18 +396,24 @@ const LESSONS = [
   problem: 'Sort the list. Here: `4 → 2 → 6 → 1 → 5 → 3`.',
   trap: 'Start `fast` at `head.next`. If both start at the head, two nodes get split into 2 and 0, and the recursion never ends.',
   code: `def sortList(head):
-    if not head or not head.next: return head
+    if not head or not head.next:
+        return head
     slow, fast = head, head.next¤cut
     while fast and fast.next:
         slow, fast = slow.next, fast.next.next¤cut
-    right, slow.next = slow.next, None¤cut
-    a, b = sortList(head), sortList(right)
+    middle = slow.next¤cut
+    slow.next = None¤cut
+    left, right = sortList(head), sortList(middle)
     dummy = tail = ListNode()¤merge
-    while a and b:
-        if a.val <= b.val: tail.next, a = a, a.next¤merge
-        else: tail.next, b = b, b.next¤merge
+    while left and right:
+        if left.val <= right.val:¤merge
+            tail.next = left¤merge
+            left = left.next¤merge
+        else:¤merge
+            tail.next = right¤merge
+            right = right.next¤merge
         tail = tail.next¤merge
-    tail.next = a or b¤merge
+    tail.next = left or right¤merge
     return dummy.next¤done`, jump: 'Next merge ⏭',
   run(add) {
     const v = [4, 2, 6, 1, 5, 3], cuts = new Set(); let depth = 0;
@@ -432,18 +446,20 @@ const LESSONS = [
   problem: 'Turn the sorted list into a search tree in which both sides of every node are about equally deep. Here: `1 → 2 → 4 → 6 → 7 → 9`.',
   trap: 'Build the left part **before** you take the root’s value. In the other order, the root gets the smallest number.',
   code: `def sortedListToBST(head):
-    n, node = 0, head
+    length, node = 0, head
     while node:
-        n, node = n + 1, node.next¤count
+        length += 1¤count
+        node = node.next¤count
     def build(size):
         nonlocal head
-        if size == 0: return None
+        if size == 0:
+            return None
         left = build(size // 2)¤left
         root = TreeNode(head.val, left)¤take
         head = head.next¤take
         root.right = build(size - size // 2 - 1)¤right
         return root
-    return build(n)¤done`, jump: 'Next node ⏭',
+    return build(length)¤done`, jump: 'Next node ⏭',
   run(add) {
     const v = [1, 2, 4, 6, 7, 9], T = []; let h = 0;
     const tree = () => `<div class="tree" style="--n:6;--d:3"><svg viewBox="0 0 6 3" preserveAspectRatio="none" aria-hidden="true">${T.filter(t => t.up).map(t => `<path d="M${t.x + .5} ${t.d + .5}L${t.up.x + .5} ${t.up.d + .5}"/>`).join('')}</svg>${T.map(t => `<div class="cell ${t.c}" style="grid-area:${t.d + 1}/${t.x + 1}">${t.v ?? '?'}</div>`).join('')}</div>`;
@@ -475,13 +491,17 @@ const LESSONS = [
   problem: 'Each list is a number, first digit first. Add them, and don’t change the lists. Here: `9 → 2 → 4 → 3` plus `8 → 6 → 4`.',
   trap: 'Keep going while there’s a **carry**, even if both stacks are empty. Otherwise 9243 + 864 loses its first digit.',
   code: `def addTwoNumbers(l1, l2):
-    a, b = [], []¤init
-    while l1: a.append(l1.val); l1 = l1.next¤init
-    while l2: b.append(l2.val); l2 = l2.next¤init
+    digits1, digits2 = [], []¤init
+    while l1:¤init
+        digits1.append(l1.val)¤init
+        l1 = l1.next¤init
+    while l2:¤init
+        digits2.append(l2.val)¤init
+        l2 = l2.next¤init
     head, carry = None, 0¤init
-    while a or b or carry:
-        carry += a.pop() if a else 0¤add
-        carry += b.pop() if b else 0¤add
+    while digits1 or digits2 or carry:
+        carry += digits1.pop() if digits1 else 0¤add
+        carry += digits2.pop() if digits2 else 0¤add
         head = ListNode(carry % 10, head)¤front
         carry //= 10¤front
     return head¤done`, jump: 'Next digit ⏭',
@@ -490,7 +510,7 @@ const LESSONS = [
     const nx = r => r.map((x, i) => x === '' ? undefined : i === 4 ? null : i + 1);
     const view = (p, hot) => chain(A, { label: 'First number', next: nx(A), cls: i => i === p ? 'a' : i > p ? 'dim' : '' }) + chain(B, { label: 'Second number', next: nx(B), cls: i => i === p ? 'b' : i > p ? 'dim' : '' }) + chain(O, { label: 'The answer, growing to the left', next: nx(O), hot: hot ? [p] : [], cls: i => i === p && hot ? 'now' : 'hit' });
     const st = r => r.filter(x => x !== '').join(' ') || 'empty', left = p => r => r.slice(0, Math.max(0, p + 1));
-    const m = p => panel('🥞', 'The stacks (top on the right) and the carry', chips([['a', st(left(p)(A))], ['b', st(left(p)(B))], ['carry', c]]));
+    const m = p => panel('🥞', 'The stacks (top on the right) and the carry', chips([['digits1', st(left(p)(A))], ['digits2', st(left(p)(B))], ['carry', c]]));
     add('init', 'Put the digits of both numbers on stacks. The **last** digits are now on top.', view(5), m(4));
     for (let i = 4; i >= 0; i--) {
       const x = A[i], y = B[i], old = c, s = (x || 0) + (y || 0) + c;
@@ -554,7 +574,10 @@ const LESSONS = [
     def reverse(node):
         before = None
         while node:
-            node.next, before, node = before, node, node.next
+            after = node.next
+            node.next = before
+            before = node
+            node = after
         return before
     head = node = reverse(head)¤reverse
     while node.next:
@@ -594,15 +617,15 @@ const LESSONS = [
   trap: 'You need the **last** node with each total, not the first. So let later nodes overwrite the map, and finish that pass before you start cutting.',
   code: `def removeZeroSumSublists(head):
     dummy = ListNode(0, head)
-    last, total, node = {}, 0, dummy¤init
+    last_node, total, node = {}, 0, dummy¤init
     while node:
         total += node.val¤note
-        last[total] = node¤note
+        last_node[total] = node¤note
         node = node.next
     total, node = 0, dummy¤again
     while node:
         total += node.val
-        node.next = last[total].next¤jump
+        node.next = last_node[total].next¤jump
         node = node.next
     return dummy.next¤done`, jump: 'Next node ⏭',
   run(add) {
@@ -759,13 +782,16 @@ class Solution:
     node = head¤init
     while node:
         if node.child:
-            after, node.next = node.next, node.child¤down
-            node.child.prev, node.child = node, None¤down
+            after = node.next¤down
+            node.next = node.child¤down
+            node.child.prev = node¤down
+            node.child = None¤down
             tail = node.next¤tail
             while tail.next:
                 tail = tail.next¤tail
             tail.next = after¤tie
-            if after: after.prev = tail¤tie
+            if after:¤tie
+                after.prev = tail¤tie
         node = node.next¤walk
     return head¤done`, jump: 'Next floor ⏭',
   run(add) {
@@ -795,33 +821,39 @@ class Solution:
   id: 'list-without-nodes', emoji: '🗃️', name: 'A list without nodes', group: 'Lists in bigger machines',
   signal: 'Neighbors in an array keep merging', lc: [3510, 'Minimum Pair Removal to Sort Array II', 'minimum-pair-removal-to-sort-array-ii', 'Hard'],
   idea: ['Removing from the middle of an array is slow, because everything after it has to move. A linked list does it in O(1). But then you can’t jump to an index any more. Can you have both?',
-    'Yes. Leave the array as it is, and keep two more arrays: `nxt[i]` and `prv[i]`, the **indexes of the neighbors** that are still there. That’s a doubly linked list without a single node object.',
+    'Yes. Leave the array as it is, and keep two more arrays: `next_of[first]` and `prev_of[first]`, the **indexes of the neighbors** that are still there. That’s a doubly linked list without a single node object.',
     'Here, a heap tells us which pair to merge next. It can’t delete old entries, so when we pop one, we first check if it’s **still true**. If the numbers have changed since, we throw it away.'],
-  hold: '`nxt` and `prv`, a heap of pairs, and a count of bad neighbors.', arrows: 'Two per merge: around the removed index, in both directions.', why: 'Only the two pairs next to a merge change. All the others stay valid.', cost: 'O(n log n) time and O(n) space.',
+  hold: '`next_of` and `prev_of`, a heap of pairs, and a count of bad neighbors.', arrows: 'Two per merge: around the removed index, in both directions.', why: 'Only the two pairs next to a merge change. All the others stay valid.', cost: 'O(n log n) time and O(n) space.',
   problem: 'In each step, replace the neighbors with the **smallest sum** by their sum (the leftmost pair, if there’s a tie). How many steps until the array never goes down? Here: `[4, 5, 2, 3, 1]`.',
   trap: 'Old heap entries are lies. Compare the stored sum with the **current** one before you believe it.',
   code: `from heapq import heapify, heappush, heappop
 
 def minimumPairRemoval(nums):
     n, steps = len(nums), 0
-    nxt = list(range(1, n + 1))¤init
-    prv = list(range(-1, n - 1))¤init
-    down = lambda a, b: 0 <= a and b < n and nums[a] > nums[b]
-    bad = sum(down(i, i + 1) for i in range(n))¤init
+    next_of = list(range(1, n + 1))¤init
+    prev_of = list(range(-1, n - 1))¤init
+    def is_drop(a, b):
+        return a >= 0 and b < n and nums[a] > nums[b]
+    drops = sum(is_drop(i, i + 1) for i in range(n))¤init
     heap = [(nums[i] + nums[i + 1], i) for i in range(n - 1)]¤init
     heapify(heap)¤init
-    while bad:
-        total, i = heappop(heap)¤stale
-        j = nxt[i]¤stale
-        if j == n or nums[i] + nums[j] != total: continue¤stale
-        h, k = prv[i], nxt[j]¤merge
-        bad -= down(h, i) + down(i, j) + down(j, k)¤merge
-        nums[i], nxt[i], nxt[j] = total, k, n¤merge
-        bad += down(h, i) + down(i, k)¤merge
-        if k < n:
-            prv[k] = i¤update
-            heappush(heap, (total + nums[k], i))¤update
-        if h >= 0: heappush(heap, (nums[h] + total, h))¤update
+    while drops:
+        total, first = heappop(heap)¤stale
+        second = next_of[first]¤stale
+        if second == n or nums[first] + nums[second] != total:¤stale
+            continue  # an old pair¤stale
+        left, right = prev_of[first], next_of[second]¤merge
+        drops -= is_drop(left, first) + is_drop(first, second)¤merge
+        drops -= is_drop(second, right)¤merge
+        nums[first] = total¤merge
+        next_of[first] = right¤merge
+        next_of[second] = n¤merge
+        drops += is_drop(left, first) + is_drop(first, right)¤merge
+        if right < n:
+            prev_of[right] = first¤update
+            heappush(heap, (total + nums[right], first))¤update
+        if left >= 0:¤update
+            heappush(heap, (nums[left] + total, left))¤update
         steps += 1¤update
     return steps¤done`, jump: 'Next pair ⏭',
   run(add) {
@@ -842,7 +874,7 @@ def minimumPairRemoval(nums):
     return steps;
   }, expect: 2,
   quiz: [['Why not delete the old pairs from the heap right away?', ['The heap would lose its order for good', 'It would make the answer wrong', 'Finding them there takes O(n)'], 2, 'So we leave them in and check when they come out. This is called lazy deletion.'],
-    ['Index 3 has been removed. What must still be correct?', ['`nxt` and `prv` of its old neighbors', '`nums[3]`, because the heap still needs it', 'The positions of all later indexes'], 0, 'Nobody points at index 3 any more, so nobody will ever visit it.']],
+    ['Index 3 has been removed. What must still be correct?', ['`next_of` and `prev_of` of its old neighbors', '`nums[3]`, because the heap still needs it', 'The positions of all later indexes'], 0, 'Nobody points at index 3 any more, so nobody will ever visit it.']],
   practice: [[3507, 'Minimum Pair Removal to Sort Array I', 'minimum-pair-removal-to-sort-array-i', 'Easy'], [2349, 'Design a Number Container System', 'design-a-number-container-system', 'Medium'], [2289, 'Steps to Make Array Non-decreasing', 'steps-to-make-array-non-decreasing', 'Medium']],
 },
 {
@@ -858,17 +890,17 @@ def minimumPairRemoval(nums):
 
 class LFUCache:
     def __init__(self, capacity):
-        self.room, self.low = capacity, 0¤init
+        self.capacity, self.lowest = capacity, 0¤init
         self.count = {}¤init
         self.lists = defaultdict(OrderedDict)¤init
 
     def use(self, key):
-        c = self.count[key]¤use
-        value = self.lists[c].pop(key)¤use
-        if c == self.low and not self.lists[c]:
-            self.low += 1¤use
-        self.count[key] = c + 1¤use
-        self.lists[c + 1][key] = value¤use
+        times = self.count[key]¤use
+        value = self.lists[times].pop(key)¤use
+        if times == self.lowest and not self.lists[times]:
+            self.lowest += 1¤use
+        self.count[key] = times + 1¤use
+        self.lists[times + 1][key] = value¤use
         return value
 
     def get(self, key):
@@ -878,10 +910,11 @@ class LFUCache:
         if key in self.count:
             self.use(key)
         else:
-            if len(self.count) == self.room:
-                old, _ = self.lists[self.low].popitem(last=False)¤evict
-                del self.count[old]¤evict
-            self.count[key] = self.low = 1¤new
+            if len(self.count) == self.capacity:
+                least_used = self.lists[self.lowest]¤evict
+                oldest, _ = least_used.popitem(last=False)¤evict
+                del self.count[oldest]¤evict
+            self.count[key] = self.lowest = 1¤new
         self.lists[self.count[key]][key] = value¤new`, jump: 'Next call ⏭',
   run(add) {
     const L = { 1: [], 2: [], 3: [] }, cnt = {}; let low = 0; const out = [];
@@ -898,7 +931,7 @@ class LFUCache:
     return out.map(o => o[1]);
   }, expect: ['found', 'found', '-1', 'found'],
   quiz: [['The lowest count is 4, and a new key comes in. What’s the lowest count now?', ['5', '4', '1'], 2, 'The new key has been used once. So you never have to search for the minimum.'],
-    ['Why does `low += 1` work when the lowest list runs empty?', ['The next list always holds the most items', 'The lists are always filled without gaps', 'The item that left it is now one higher'], 2, 'There may be gaps higher up. But at `low + 1`, there’s at least the item that has just moved.']],
+    ['Why does `lowest += 1` work when the lowest list runs empty?', ['The next list always holds the most items', 'The lists are always filled without gaps', 'The item that left it is now one higher'], 2, 'There may be gaps higher up. But at `lowest + 1`, there’s at least the item that has just moved.']],
   practice: [[146, 'LRU Cache', 'lru-cache', 'Medium'], [432, 'All O`one Data Structure', 'all-oone-data-structure', 'Hard'], [895, 'Maximum Frequency Stack', 'maximum-frequency-stack', 'Hard']],
 },
 {
@@ -923,7 +956,8 @@ class Skiplist:
     def path(self, num):
         node, path = self.head, []¤start
         for lane in range(15, -1, -1):
-            while node.next[lane] and node.next[lane].val < num:
+            while (node.next[lane]
+                   and node.next[lane].val < num):
                 node = node.next[lane]¤ride
             path.append(node)¤down
         return path[::-1]
@@ -937,12 +971,14 @@ class Skiplist:
         for lane, before in enumerate(self.path(num)):
             node.next.append(before.next[lane])¤link
             before.next[lane] = node¤link
-            if random() < 0.5: break¤coin
+            if random() < 0.5:¤coin
+                break¤coin
 
     def erase(self, num):
         path = self.path(num)
         node = path[0].next[0]
-        if not node or node.val != num: return False
+        if not node or node.val != num:
+            return False
         for lane, after in enumerate(node.next):
             path[lane].next[lane] = after
         return True`, jump: 'Next step ⏭',

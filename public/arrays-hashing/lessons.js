@@ -38,12 +38,12 @@ const LESSONS = [
   problem: 'Return how many contiguous subarrays sum to exactly `k`. Here: `nums = [1,-1,3,1,2,-3]`, `k = 3`.',
   trap: 'Look up first, then store. If `k` is 0 and you store first, the current total matches itself and you count an empty stretch.',
   code: `def subarraySum(nums, k):
-    seen = {0: 1}¤init
+    sums_seen = {0: 1}¤init
     total = count = 0
-    for x in nums:
-        total += x¤add
-        count += seen.get(total - k, 0)¤look
-        seen[total] = seen.get(total, 0) + 1¤put
+    for num in nums:
+        total += num¤add
+        count += sums_seen.get(total - k, 0)¤look
+        sums_seen[total] = sums_seen.get(total, 0) + 1¤put
     return count¤done`,
   run(add) {
     const a = [1, -1, 3, 1, 2, -3], k = 3, seen = new Map([[0, 1]]), tot = [0]; let total = 0, count = 0;
@@ -77,14 +77,14 @@ const LESSONS = [
   problem: 'Return the length of the longest contiguous subarray with as many 0s as 1s. Here: `nums = [0,1,1,1,1,0,0]`.',
   trap: 'Start the map with `0 → -1`, not `0 → 0`. A stretch from index 0 to `i` is `i + 1` long, and `i − (−1)` gives exactly that.',
   code: `def findMaxLength(nums):
-    first = {0: -1}¤init
+    first_index = {0: -1}¤init
     total = best = 0
-    for i, x in enumerate(nums):
-        total += 1 if x == 1 else -1¤add
-        if total in first:
-            best = max(best, i - first[total])¤hit
+    for i, num in enumerate(nums):
+        total += 1 if num == 1 else -1¤add
+        if total in first_index:
+            best = max(best, i - first_index[total])¤hit
         else:
-            first[total] = i¤put
+            first_index[total] = i¤put
     return best¤done`,
   run(add) {
     const a = [0, 1, 1, 1, 1, 0, 0], first = new Map([[0, -1]]), tot = [0]; let total = 0, best = 0, at;
@@ -104,7 +104,7 @@ const LESSONS = [
     return best;
   }, expect: 4,
   quiz: [['A total comes up a second time. Why not store its new index?', ['A later start can only make the stretch shorter', 'The map can’t hold the same total twice', 'The same stretch would then be counted twice'], 0, 'To make `i - start` as big as possible, you want the earliest start.'],
-    ['You need the longest subarray that sums to exactly `k`. What do you look up?', ['`first[total]`', '`first[total + k]`', '`first[total - k]`'], 2, 'It’s the same lookup as when you count, but the map holds first indexes. That solves LC 325.']],
+    ['You need the longest subarray that sums to exactly `k`. What do you look up?', ['`first_index[total]`', '`first_index[total + k]`', '`first_index[total - k]`'], 2, 'It’s the same lookup as when you count, but the map holds first indexes. That solves LC 325.']],
   practice: [[697, 'Degree of an Array', 'degree-of-an-array', 'Easy'], [1124, 'Longest Well-Performing Interval', 'longest-well-performing-interval', 'Medium'], [325, 'Maximum Size Subarray Sum Equals k', 'maximum-size-subarray-sum-equals-k', 'Medium', 1]],
 },
 {
@@ -117,14 +117,14 @@ const LESSONS = [
   problem: 'Return how many contiguous subarrays have a sum divisible by `k`. Here: `nums = [4,5,0,-2,-3,1]`, `k = 5`.',
   trap: 'In Java, C++ and JavaScript, `-3 % 5` is `-3`, which has no box. Use `((total % k) + k) % k`. Python’s `%` is already fine.',
   code: `def subarraysDivByK(nums, k):
-    boxes = [0] * k
-    boxes[0] = 1¤init
+    remainder_count = [0] * k
+    remainder_count[0] = 1¤init
     total = count = 0
-    for x in nums:
-        total += x¤mod
-        r = total % k¤mod
-        count += boxes[r]¤look
-        boxes[r] += 1¤put
+    for num in nums:
+        total += num¤mod
+        remainder = total % k¤mod
+        count += remainder_count[remainder]¤look
+        remainder_count[remainder] += 1¤put
     return count¤done`,
   run(add) {
     const a = [4, 5, 0, -2, -3, 1], k = 5, box = [1, 0, 0, 0, 0], tot = [0]; let total = 0, count = 0;
@@ -151,21 +151,21 @@ const LESSONS = [
   id: 'switches', emoji: '🎚️', name: 'Pack the state into bits', group: 'Prefix sums + a hash map',
   signal: 'Even or odd counts of several things at once', lc: [1371, 'Find the Longest Substring Containing Vowels in Even Counts', 'find-the-longest-substring-containing-vowels-in-even-counts', 'Medium'],
   idea: ['Tracking five vowels sounds like five running totals. But you only care whether each count is **even or odd**, and that’s one bit each. All five fit into one small number.',
-    'Reading a vowel flips its switch: `mask ^= 1 << i`. If the switches look the same at two places, every vowel in between appeared an even number of times.',
+    'Reading a vowel flips its switch: `odd_vowels ^= 1 << i`. If the switches look the same at two places, every vowel in between appeared an even number of times.',
     'After that it’s the longest-stretch trick again: remember the first index of each switch pattern, and measure back to it.'],
   store: 'The first index of each switch pattern.', look: 'The current pattern.', why: 'Same switches at both ends means each one was flipped an even number of times in between.', cost: 'O(n) time. There are only 2⁵ = 32 patterns, so O(1) space.',
   problem: 'Return the length of the longest substring in which a, e, i, o and u each appear an even number of times (zero counts). Here: `s = "icecream"`.',
   trap: 'Consonants don’t flip a switch, but you still have to check the map there. Skip them and you lose length.',
   code: `def findTheLongestSubstring(s):
-    first = {0: -1}¤init
-    mask = best = 0
-    for i, ch in enumerate(s):
-        if ch in "aeiou":¤skip
-            mask ^= 1 << "aeiou".index(ch)¤flip
-        if mask in first:
-            best = max(best, i - first[mask])¤hit
+    first_index = {0: -1}¤init
+    odd_vowels = best = 0
+    for i, letter in enumerate(s):
+        if letter in "aeiou":¤skip
+            odd_vowels ^= 1 << "aeiou".index(letter)¤flip
+        if odd_vowels in first_index:
+            best = max(best, i - first_index[odd_vowels])¤hit
         else:
-            first[mask] = i¤put
+            first_index[odd_vowels] = i¤put
     return best¤done`,
   run(add) {
     const s = [...'icecream'], V = [...'aeiou'], first = new Map([['all even', -1]]); let mask = 0, best = 0, at;
@@ -201,11 +201,11 @@ const LESSONS = [
   problem: 'You may pick any columns and flip every bit in them. What is the largest number of rows that can end up all 0s or all 1s? Here: five rows of four bits.',
   trap: 'Python lists can’t be dictionary keys, because they can change. Use a tuple or a string.',
   code: `def maxEqualRowsAfterFlips(matrix):
-    seen = {}¤init
+    count = {}¤init
     for row in matrix:
-        key = tuple(bit ^ row[0] for bit in row)¤key
-        seen[key] = seen.get(key, 0) + 1¤put
-    return max(seen.values())¤done`, jump: 'Next row ⏭',
+        pattern = tuple(bit ^ row[0] for bit in row)¤key
+        count[pattern] = count.get(pattern, 0) + 1¤put
+    return max(count.values())¤done`, jump: 'Next row ⏭',
   run(add) {
     const M = [[0, 1, 1, 0], [1, 0, 0, 1], [0, 0, 1, 1], [0, 1, 1, 0], [1, 1, 0, 0]], seen = new Map(), keys = [];
     const m = o => panel('The map: key → rows that have it', chips([...seen], o));
@@ -237,12 +237,13 @@ const LESSONS = [
   problem: '`rev(x)` reverses the digits, so `rev(120)` is 21. Count the pairs where `x + rev(y) = y + rev(x)`. Here: `nums = [13,10,35,24,76]`.',
   trap: 'There can be billions of pairs. LeetCode wants the count modulo 10⁹ + 7, and Java or C++ needs a `long` to hold it until then.',
   code: `def countNicePairs(nums):
-    seen = {}¤init
+    key_count = {}¤init
     pairs = 0
-    for x in nums:
-        key = x - int(str(x)[::-1])¤key
-        pairs += seen.get(key, 0)¤look
-        seen[key] = seen.get(key, 0) + 1¤put
+    for num in nums:
+        flipped = int(str(num)[::-1])¤key
+        key = num - flipped¤key
+        pairs += key_count.get(key, 0)¤look
+        key_count[key] = key_count.get(key, 0) + 1¤put
     return pairs % (10**9 + 7)¤done`,
   run(add) {
     const a = [13, 10, 35, 24, 76], rev = x => +[...String(x)].reverse().join(''), seen = new Map(), keys = []; let pairs = 0;
@@ -274,14 +275,14 @@ const LESSONS = [
   problem: 'Given four lists of the same length, count the ways to pick one number from each so that they add up to 0. Here: `A = [1,2]`, `B = [-2,-1]`, `C = [-1,1]`, `D = [1,2]`.',
   trap: 'Split evenly. One list against three still costs O(n³), because the bigger half sets the pace.',
   code: `def fourSumCount(A, B, C, D):
-    half = {}¤init
+    pair_sums = {}¤init
     for a in A:
         for b in B:
-            half[a + b] = half.get(a + b, 0) + 1¤put
+            pair_sums[a + b] = pair_sums.get(a + b, 0) + 1¤put
     count = 0
     for c in C:
         for d in D:
-            count += half.get(-(c + d), 0)¤look
+            count += pair_sums.get(-(c + d), 0)¤look
     return count¤done`, jump: 'Next sum ⏭',
   run(add) {
     const A = [1, 2], B = [-2, -1], C = [-1, 1], D = [1, 2], half = new Map(), S = {}, T = {}; let count = 0;
@@ -307,7 +308,7 @@ const LESSONS = [
 {
   id: 'buckets', emoji: '🪣', name: 'Buckets for near matches', group: 'Choose a clever key',
   signal: 'Values that are close to each other, not equal', lc: [220, 'Contains Duplicate III', 'contains-duplicate-iii', 'Hard'],
-  idea: ['A hash map finds **equal** values, but sometimes you need values that are merely close. So make closeness into equality: drop numbers into buckets of width `t + 1`, using `x // (t + 1)` as the key.',
+  idea: ['A hash map finds **equal** values, but sometimes you need values that are merely close. So make closeness into equality: drop numbers into buckets of width `t + 1`, using `num // (t + 1)` as the key.',
     'Two numbers in the same bucket are at most `t` apart, so that’s an instant yes. Two close numbers in different buckets must be in **neighboring** buckets, so check just those two as well.',
     'Each bucket holds one number at most, because a second one would have ended the search. When a number is too far back to matter, empty its bucket.'],
   store: 'One number per bucket, for recent numbers only.', look: 'My bucket, and the ones on its left and right.', why: 'Same bucket means at most `t` apart. Two or more buckets away means more than `t` apart.', cost: 'O(n) time, and space for the last `indexDiff` numbers.',
@@ -316,16 +317,18 @@ const LESSONS = [
   code: `def containsNearbyAlmostDuplicate(nums, indexDiff, valueDiff):
     width = valueDiff + 1¤init
     buckets = {}
-    for i, x in enumerate(nums):
-        b = x // width¤key
-        if b in buckets:¤same
+    for i, num in enumerate(nums):
+        bucket = num // width¤key
+        if bucket in buckets:¤same
             return True
-        for near in (b - 1, b + 1):¤near
-            if near in buckets and abs(x - buckets[near]) <= valueDiff:¤near
+        for near in (bucket - 1, bucket + 1):¤near
+            if (near in buckets and¤near
+                    abs(num - buckets[near]) <= valueDiff):¤near
                 return True¤done
-        buckets[b] = x¤put
+        buckets[bucket] = num¤put
         if i >= indexDiff:
-            del buckets[nums[i - indexDiff] // width]¤drop
+            too_old = nums[i - indexDiff]¤drop
+            del buckets[too_old // width]¤drop
     return False`,
   run(add) {
     const a = [8, 20, 3, 15, 27, 17], D = 3, V = 3, W = 4, B = new Map();
@@ -364,12 +367,12 @@ const LESSONS = [
   trap: 'Remove the outgoing letter **before** you shift. Its digit is in the highest place, so subtract `digit × 10^(L−1)`, not just the digit.',
   code: `def findRepeatedDnaSequences(s, L=10):
     digit = {"A": 1, "C": 2, "G": 3, "T": 4}¤init
-    top = 10 ** (L - 1)
+    first_place = 10 ** (L - 1)
     window, seen, repeated = 0, set(), set()
-    for i, ch in enumerate(s):
+    for i, letter in enumerate(s):
         if i >= L:
-            window -= digit[s[i - L]] * top¤drop
-        window = window * 10 + digit[ch]¤add
+            window -= digit[s[i - L]] * first_place¤drop
+        window = window * 10 + digit[letter]¤add
         if i >= L - 1:
             if window in seen:
                 repeated.add(s[i - L + 1:i + 1])¤hit
@@ -401,24 +404,24 @@ const LESSONS = [
   idea: ['Some processes depend only on their **current state**. If a state ever comes back, everything after it plays out exactly as before. You’ve found a loop.',
     'So write down every state and when you saw it. The moment a state is already in the map, you know where the loop starts and how long it is.',
     'Long division is such a process, because the next digit depends only on the remainder. And if a problem asks for the state after a billion rounds, find the loop and skip it with `%`.'],
-  store: 'Each remainder, and the position of the digit it leads to.', look: 'The current remainder.', why: 'There are fewer than `d` remainders to go around, so either the division ends or one comes back.', cost: 'O(d) time and space at worst, for a denominator `d`.',
+  store: 'Each remainder, and the position of the digit it leads to.', look: 'The current remainder.', why: 'There are fewer than `divisor` remainders to go around, so either the division ends or one comes back.', cost: 'O(d) time and space at worst, for the denominator d.',
   problem: 'Write a fraction as a decimal, with the repeating part in brackets. Here: `7 / 22`, which is 0.3181818…',
-  trap: 'Use `long` in Java and C++. The absolute value of −2³¹ and `rest * 10` can both overflow an `int`.',
+  trap: 'Use `long` in Java and C++. The absolute value of −2³¹ and `remainder * 10` can both overflow an `int`.',
   code: `def fractionToDecimal(numerator, denominator):
     sign = "-" if numerator * denominator < 0 else ""
-    d = abs(denominator)
-    whole, rest = divmod(abs(numerator), d)¤init
-    digits, seen = [], {}¤init
-    while rest:
-        if rest in seen:
-            digits.insert(seen[rest], "(")¤hit
+    divisor = abs(denominator)
+    whole, remainder = divmod(abs(numerator), divisor)¤init
+    digits, position = [], {}¤init
+    while remainder:
+        if remainder in position:
+            digits.insert(position[remainder], "(")¤hit
             digits.append(")")¤hit
             break
-        seen[rest] = len(digits)¤put
-        digit, rest = divmod(rest * 10, d)¤div
+        position[remainder] = len(digits)¤put
+        digit, remainder = divmod(remainder * 10, divisor)¤div
         digits.append(str(digit))¤div
-    dot = "." if digits else ""
-    return sign + str(whole) + dot + "".join(digits)¤done`, jump: 'Next digit ⏭',
+    point = "." if digits else ""
+    return sign + str(whole) + point + "".join(digits)¤done`, jump: 'Next digit ⏭',
   run(add) {
     const n = 7, d = 22, seen = new Map(), rests = [n], dig = []; let r = n;
     const m = o => panel('The map: remainder → position of its digit', chips([...seen], o));
@@ -438,7 +441,7 @@ const LESSONS = [
       add('div', `Add a zero and divide: ${o * 10} ÷ 22 = **${q}**, with ${r} left over.`, view([i + 1, i]), m());
     }
   }, expect: '0.3(18)',
-  quiz: [['The division never ends. Why must a remainder come back?', ['The digits are random, so one repeats by chance', 'There are only so many remainders below `d`', 'Every fraction ends sooner or later anyway'], 1, 'After at most `d` steps you’re out of new ones. That’s why every fraction either ends or repeats.'],
+  quiz: [['The division never ends. Why must a remainder come back?', ['The digits are random, so one repeats by chance', 'There are only so many remainders below `divisor`', 'Every fraction ends sooner or later anyway'], 1, 'After at most `divisor` steps you’re out of new ones. That’s why every fraction either ends or repeats.'],
     ['LC 957 asks for the cells after a billion days. Day 15 looks exactly like day 1. What now?', ['Keep going, one day at a time', 'Return the cells of day 15', 'Go on from day 1 for just `(N - 1) % 14` days'], 2, 'The loop is 14 days long, so a billion days shrink to 13 at most.']],
   practice: [[202, 'Happy Number', 'happy-number', 'Easy'], [957, 'Prison Cells After N Days', 'prison-cells-after-n-days', 'Medium'], [1015, 'Smallest Integer Divisible by K', 'smallest-integer-divisible-by-k', 'Medium'], [466, 'Count The Repetitions', 'count-the-repetitions', 'Hard']],
 },
@@ -449,22 +452,22 @@ const LESSONS = [
   idea: ['Count every number, and treat the counts like **stock on a shelf**. Each time you use a number, take one off.',
     'Then always look at the **smallest number still in stock**. Nothing that’s left could be half of it, so it must be an original, and its partner is forced: the number twice as big. Take both off the shelf.',
     'If a partner is out of stock, the answer is “impossible”, with no guessing and no going back. The same idea sorts cards into runs, because the smallest card left has to start one.'],
-  store: 'How many copies of each number are left.', look: 'Is `2 * x` still in stock?', why: 'The smallest number left has only one possible partner, so there’s never a choice to make.', cost: 'O(n log n) time for the sort, and O(n) space.',
+  store: 'How many copies of each number are left.', look: 'Is `2 * num` still in stock?', why: 'The smallest number left has only one possible partner, so there’s never a choice to make.', cost: 'O(n log n) time for the sort, and O(n) space.',
   problem: 'Someone took an array, added the double of every number, and shuffled everything. Return the original array, or an empty one if that’s impossible. Here: `changed = [2,6,1,4,2,3]`.',
-  trap: 'Take `x` off the shelf before you look for `2 * x`. Zero is its own double, so a single 0 would pair up with itself.',
+  trap: 'Take `num` off the shelf before you look for `2 * num`. Zero is its own double, so a single 0 would pair up with itself.',
   code: `from collections import Counter
 
 def findOriginalArray(changed):
     stock = Counter(changed)¤init
     original = []
-    for x in sorted(changed):
-        if stock[x] == 0:¤gone
+    for num in sorted(changed):
+        if stock[num] == 0:¤gone
             continue¤gone
-        stock[x] -= 1¤take
-        if stock[2 * x] == 0:
+        stock[num] -= 1¤take
+        if stock[2 * num] == 0:
             return []
-        stock[2 * x] -= 1¤pair
-        original.append(x)¤pair
+        stock[2 * num] -= 1¤pair
+        original.append(num)¤pair
     return original¤done`,
   run(add) {
     const c = [2, 6, 1, 4, 2, 3], a = [...c].sort((x, y) => x - y), stock = new Map(), own = Array(6).fill(''), out = [];
@@ -500,7 +503,7 @@ def findOriginalArray(changed):
 def largestNumber(nums):
     def order(a, b):
         return -1 if a + b > b + a else 1¤cmp
-    words = [str(x) for x in nums]¤init
+    words = [str(num) for num in nums]¤init
     words.sort(key=cmp_to_key(order))¤put
     if words[0] == "0":
         return "0"
@@ -570,38 +573,42 @@ def largestNumber(nums):
 {
   id: 'rectangles', emoji: '🧇', name: 'Any rectangle in four lookups', group: 'Totals and ranges',
   signal: 'Many rectangle sums in a grid that doesn’t change', lc: [304, 'Range Sum Query 2D - Immutable', 'range-sum-query-2d-immutable', 'Medium'],
-  idea: ['Take prefix sums to two dimensions. `P[r][c]` holds the sum of the whole rectangle from the top-left corner down to that spot.',
+  idea: ['Take prefix sums to two dimensions. `prefix[row][col]` holds the sum of the whole rectangle from the top-left corner down to that spot.',
     'Now any rectangle takes four lookups: start with the big corner, cut off the strip above, cut off the strip on the left, and **add back** the small corner you just cut twice.',
-    'Give `P` an extra row and column of zeros. Then rectangles that touch the edge need no special cases.'],
-  store: 'The sum from the top-left corner down to each cell.', look: 'Four corners of `P`.', why: 'The two strips overlap. Cutting both removes the overlap twice, so you add it back once.', cost: 'O(rows × columns) once, then O(1) per question.',
+    'Give `prefix` an extra row and column of zeros. Then rectangles that touch the edge need no special cases.'],
+  store: 'The sum from the top-left corner down to each cell.', look: 'Four corners of `prefix`.', why: 'The two strips overlap. Cutting both removes the overlap twice, so you add it back once.', cost: 'O(rows × columns) once, then O(1) per question.',
   problem: 'Answer many questions like “what is the sum of this rectangle?” Here: a 4 × 4 grid, and one question about rows 1 to 2 and columns 1 to 2.',
-  trap: '`P` is shifted by one: `P[r+1][c+1]` includes cell `(r, c)`. So use `r1` and `c1` as they are, but `r2 + 1` and `c2 + 1`.',
+  trap: '`prefix` is shifted by one: `prefix[row+1][col+1]` includes cell `(row, col)`. So use `row1` and `col1` as they are, but `row2 + 1` and `col2 + 1`.',
   code: `class NumMatrix:
     def __init__(self, matrix):
         rows, cols = len(matrix), len(matrix[0])
-        self.P = [[0] * (cols + 1) for _ in range(rows + 1)]¤init
-        for r in range(rows):
-            for c in range(cols):
-                self.P[r+1][c+1] = (matrix[r][c] + self.P[r][c+1]¤fill
-                                    + self.P[r+1][c] - self.P[r][c])¤fill
+        self.prefix = [[0] * (cols + 1)¤init
+                       for _ in range(rows + 1)]¤init
+        for row in range(rows):
+            for col in range(cols):
+                self.prefix[row+1][col+1] = (¤fill
+                    matrix[row][col]¤fill
+                    + self.prefix[row][col+1]¤fill
+                    + self.prefix[row+1][col]¤fill
+                    - self.prefix[row][col])¤fill
 
-    def sumRegion(self, r1, c1, r2, c2):¤ask
-        P = self.P
-        return (P[r2+1][c2+1]¤big
-                - P[r1][c2+1]¤top
-                - P[r2+1][c1]¤left
-                + P[r1][c1])¤back`, jump: 'Next row ⏭',
+    def sumRegion(self, row1, col1, row2, col2):¤ask
+        prefix = self.prefix
+        return (prefix[row2+1][col2+1]¤big
+                - prefix[row1][col2+1]¤top
+                - prefix[row2+1][col1]¤left
+                + prefix[row1][col1])¤back`, jump: 'Next row ⏭',
   run(add) {
     const M = [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1], [4, 1, 0, 1]], P = Array.from({ length: 5 }, () => Array(5).fill(0)); let filled = 0;
     const m = (hot = {}) => panel('P: the sum from the top-left corner', grid(P.map((r, i) => r.map((v, j) => i && j && (i - 1) * 4 + j > filled ? '' : v)), (i, j) => `slim ${hot[i + '' + j] || (i && j && (i - 1) * 4 + j > filled ? 'ghost' : i && j ? '' : 'dim')}`, 54));
     const view = (cls, res) => grid(M, cls, 54) + facts({ 'Rectangle sum': res ?? '–' });
-    add('init', '`P` starts with an extra row and column of zeros.', view(() => ''), m());
+    add('init', '`prefix` starts with an extra row and column of zeros.', view(() => ''), m());
     M.forEach((R, r) => R.forEach((v, c) => {
       P[r + 1][c + 1] = v + P[r][c + 1] + P[r + 1][c] - P[r][c]; filled++;
       add('fill', `${v} here, + ${P[r][c + 1]} from above, + ${P[r + 1][c]} from the left, − ${P[r][c]} that was counted twice: **${P[r + 1][c + 1]}**.`, view((i, j) => i === r && j === c ? 'now' : i <= r && j <= c ? 'edge' : ''), m({ [`${r + 1}${c + 1}`]: 'now', [`${r}${c + 1}`]: 'edge', [`${r + 1}${c}`]: 'edge', [`${r}${c}`]: 'bad' }), c ? {} : { g: 1 });
     }));
     const inT = (i, j) => i > 0 && i < 3 && j > 0 && j < 3; let res;
-    add('ask', 'Now the question: what do the four outlined cells add up to? We won’t touch the grid at all, only `P`.', view((i, j) => inT(i, j) ? 'edge' : 'dim'), m(), { g: 1 });
+    add('ask', 'Now the question: what do the four outlined cells add up to? We won’t touch the grid at all, only `prefix`.', view((i, j) => inT(i, j) ? 'edge' : 'dim'), m(), { g: 1 });
     const cover = (top, left, back) => (i, j) => { let n = i < 3 && j < 3 ? 1 : 0; if (top && i < 1 && j < 3) n--; if (left && i < 3 && j < 1) n--; if (back && !i && !j) n++; return n > 0 ? 'hit' : n < 0 ? 'bad' : 'dim'; };
     res = P[3][3]; add('big', `Start with the big corner: P[3][3] = **${res}**. That covers too much.`, view(cover(), res), m({ 33: 'hit' }));
     res -= P[1][3]; add('top', `Cut off the strip above: − P[1][3] = ${P[1][3]}. That leaves ${res}.`, view(cover(1), res), m({ 33: 'hit', 13: 'bad' }));
@@ -610,7 +617,7 @@ def largestNumber(nums):
     return res;
   }, expect: 11,
   quiz: [['What’s the best way to count submatrices that sum to a target (LC 1074)?', ['Go through every rectangle, with four lookups for each', 'Fix two rows and use the prefix map on what’s between', 'Sort the rows by their sum, then use binary search'], 1, 'Squash the rows in between into one array, and it’s the first lesson again. That costs O(rows² × columns) instead of O(rows² × columns²).'],
-    ['What if the numbers in the grid keep changing between questions?', ['It still works, because `P` is built only once', 'You just have to update four cells of `P`', 'One change can affect most of `P`'], 2, 'Changing the top-left cell changes every entry. For lots of updates, a Fenwick tree does both jobs in O(log² n).']],
+    ['What if the numbers in the grid keep changing between questions?', ['It still works, because `prefix` is built only once', 'You just have to update four cells of `prefix`', 'One change can affect most of `prefix`'], 2, 'Changing the top-left cell changes every entry. For lots of updates, a Fenwick tree does both jobs in O(log² n).']],
   practice: [[1314, 'Matrix Block Sum', 'matrix-block-sum', 'Medium'], [1074, 'Number of Submatrices That Sum to Target', 'number-of-submatrices-that-sum-to-target', 'Hard'], [363, 'Max Sum of Rectangle No Larger Than K', 'max-sum-of-rectangle-no-larger-than-k', 'Hard'], [2132, 'Stamping the Grid', 'stamping-the-grid', 'Hard']],
 },
 {
@@ -623,14 +630,14 @@ def largestNumber(nums):
   problem: 'The end of the array connects back to its start. Return the largest sum of a non-empty stretch. Here: `nums = [4,-1,-6,2,-3,5]`.',
   trap: 'If every number is negative, the worst stretch is the whole array, and skipping it leaves you with nothing. That isn’t allowed, so return the normal Kadane answer.',
   code: `def maxSubarraySumCircular(nums):
-    total = hi = lo = 0¤init
+    total = high_end = low_end = 0¤init
     best = worst = nums[0]¤init
-    for x in nums:
-        total += x¤hi
-        hi = max(hi + x, x)¤hi
-        best = max(best, hi)¤hi
-        lo = min(lo + x, x)¤lo
-        worst = min(worst, lo)¤lo
+    for num in nums:
+        total += num¤hi
+        high_end = max(high_end + num, num)¤hi
+        best = max(best, high_end)¤hi
+        low_end = min(low_end + num, num)¤lo
+        worst = min(worst, low_end)¤lo
     if best < 0:¤neg
         return best
     return max(best, total - worst)¤done`,
@@ -639,7 +646,7 @@ def largestNumber(nums):
     const donut = cls => { const pt = (r, t) => `${(110 + r * Math.sin(t)).toFixed(1)} ${(110 - r * Math.cos(t)).toFixed(1)}`;
       return `<svg class="donut" viewBox="0 0 220 220" role="img" aria-label="The six numbers in a ring">${a.map((v, i) => { const p = 2 * Math.PI * i / n + .03, q = 2 * Math.PI * (i + 1) / n - .03, [x, y] = pt(80, (p + q) / 2).split(' ');
         return `<g class="${cls(i)}"><path d="M${pt(106, p)}A106 106 0 0 1 ${pt(106, q)}L${pt(54, q)}A54 54 0 0 0 ${pt(54, p)}Z"/><text x="${x}" y="${+y + 6}">${num(v)}</text></g>`; }).join('')}</svg>`; };
-    const m = put => panel('Five numbers, no map', chips([['total', total], ['hi', hi], ['best', best], ['lo', lo], ['worst', worst]], { put }));
+    const m = put => panel('Five numbers, no map', chips([['total', total], ['high_end', hi], ['best', best], ['low_end', lo], ['worst', worst]], { put }));
     const view = (i, bars = [], ring) => `<div class="sides mid">${donut(ring || (j => j === i ? 'now' : ''))}<div class="grow">${row(a.map(num), { label: 'nums', cls: j => j === i ? 'now' : '', bars, room: 2 })}</div></div>`;
     add('init', 'Track two stretches that end at the current number: the **largest** and the **smallest**.', view(-1), m());
     a.forEach((x, i) => {
@@ -666,16 +673,17 @@ def largestNumber(nums):
     'Add up these shares and you’re done. The same swap turns many scary Hard problems into one short loop.'],
   store: 'The positions of each letter.', look: 'The previous copy and the next copy.', why: 'Adding up by substring or by letter gives the same grand total.', cost: 'O(n) time and O(n) space.',
   problem: 'For every substring, count the letters that appear exactly once in it. Return the sum of all those counts. Here: `s = "LEETCODE"`.',
-  trap: 'Count the letter itself on both sides: `i − prev` starts and `next − i` ends. Being off by one here ruins the product.',
+  trap: 'Count the letter itself on both sides: `i − before` starts and `next − i` ends. Being off by one here ruins the product.',
   code: `def uniqueLetterString(s):
-    spots = {}
-    for i, ch in enumerate(s):
-        spots.setdefault(ch, [-1]).append(i)¤collect
+    positions = {}
+    for i, letter in enumerate(s):
+        positions.setdefault(letter, [-1]).append(i)¤collect
     total = 0
-    for ch, where in spots.items():
-        where.append(len(s))
-        for prev, i, nxt in zip(where, where[1:], where[2:]):¤reach
-            total += (i - prev) * (nxt - i)¤share
+    for letter, places in positions.items():
+        places.append(len(s))
+        neighbors = zip(places, places[1:], places[2:])¤reach
+        for before, i, after in neighbors:¤reach
+            total += (i - before) * (after - i)¤share
     return total¤done`, jump: 'Next letter ⏭',
   run(add) {
     const s = [...'LEETCODE'], n = 8, spots = new Map(); let total = 0;
@@ -707,13 +715,13 @@ def largestNumber(nums):
   trap: 'Use `<=`, not `<`. Equal numbers may sit on both sides of a cut.',
   code: `def maxChunksToSorted(arr):
     n = len(arr)
-    smallest = [float("inf")] * (n + 1)¤init
+    smallest_right = [float("inf")] * (n + 1)¤init
     for i in range(n - 1, -1, -1):
-        smallest[i] = min(arr[i], smallest[i + 1])¤right
-    largest, chunks = float("-inf"), 0
+        smallest_right[i] = min(arr[i], smallest_right[i + 1])¤right
+    largest_left, chunks = float("-inf"), 0
     for i in range(n):
-        largest = max(largest, arr[i])¤left
-        if largest <= smallest[i + 1]:¤left
+        largest_left = max(largest_left, arr[i])¤left
+        if largest_left <= smallest_right[i + 1]:¤left
             chunks += 1¤cut
     return chunks¤done`,
   run(add) {
@@ -793,22 +801,23 @@ def largestNumber(nums):
   problem: 'Return all numbers that appear more than n/3 times. Here: `nums = [1,1,2,1,3,2,3,4]`, so a number needs at least 3 copies.',
   trap: 'Check for a match with **either** candidate before you fill an empty place. Otherwise one value can end up in both places.',
   code: `def majorityElement(nums):
-    a = b = None¤init
+    candidate_a = candidate_b = None¤init
     votes_a = votes_b = 0
-    for x in nums:
-        if x == a:
+    for num in nums:
+        if num == candidate_a:
             votes_a += 1¤votea
-        elif x == b:
+        elif num == candidate_b:
             votes_b += 1¤voteb
         elif votes_a == 0:
-            a, votes_a = x, 1¤newa
+            candidate_a, votes_a = num, 1¤newa
         elif votes_b == 0:
-            b, votes_b = x, 1¤newb
+            candidate_b, votes_b = num, 1¤newb
         else:
             votes_a -= 1¤cancel
             votes_b -= 1¤cancel
-    return [x for x in (a, b)¤check
-            if x is not None and nums.count(x) > len(nums) // 3]¤check`,
+    needed = len(nums) // 3¤check
+    return [num for num in (candidate_a, candidate_b)¤check
+            if num is not None and nums.count(num) > needed]¤check`,
   run(add) {
     const nums = [1, 1, 2, 1, 3, 2, 3, 4]; let a = null, b = null, ia = [], ib = []; const out = new Set();
     const side = (n, v, w, c, hot) => `<div class="${c} ${hot ? 'hot' : ''}"><small>Candidate ${n}</small><b>${v ?? '–'}</b><span>${w ? '●'.repeat(w) : 'no votes'}</span></div>`;
@@ -839,41 +848,41 @@ def largestNumber(nums):
 {
   id: 'three-zones', emoji: '🚩', name: 'Three zones, one pass', group: 'No extra memory',
   signal: 'Only a few kinds of values, sort in place', lc: [75, 'Sort Colors', 'sort-colors', 'Medium'],
-  idea: ['Three kinds of values need only two walls. Everything left of `low` is 0, everything right of `high` is 2, and everything from `low` up to `i` is 1. What’s between `i` and `high` is still unknown.',
+  idea: ['Three kinds of values need only two walls. Everything left of `zero_end` is 0, everything right of `two_start` is 2, and everything from `zero_end` up to `i` is 1. What’s between `i` and `two_start` is still unknown.',
     'Look at `nums[i]`. Swap a 0 to the left wall, swap a 2 to the right wall, and step over a 1. Each time, the unknown zone shrinks by one.',
     'This is known as the Dutch national flag algorithm. It’s also the core of a quicksort that handles duplicates well: smaller, equal, larger.'],
   store: 'Three pointers that mark the edges of the zones.', look: 'Is this value 0, 1 or 2?', why: 'The zones stay correct after every step, and the unknown zone always shrinks.', cost: 'O(n) time, O(1) space, one pass.',
   problem: 'Sort an array of 0s, 1s and 2s in place, without using a library sort. Here: `nums = [1,2,0,1,2,0,1,0]`.',
   trap: 'After swapping a 2 to the right, do **not** move `i`. The number you got back is unknown, so it still needs a look.',
   code: `def sortColors(nums):
-    low = i = 0¤init
-    high = len(nums) - 1¤init
-    while i <= high:¤look
+    zero_end = i = 0¤init
+    two_start = len(nums) - 1¤init
+    while i <= two_start:¤look
         if nums[i] == 0:
-            nums[low], nums[i] = nums[i], nums[low]¤zero
-            low += 1¤zero
+            nums[zero_end], nums[i] = nums[i], nums[zero_end]¤zero
+            zero_end += 1¤zero
             i += 1¤zero
         elif nums[i] == 2:
-            nums[high], nums[i] = nums[i], nums[high]¤two
-            high -= 1¤two
+            nums[two_start], nums[i] = nums[i], nums[two_start]¤two
+            two_start -= 1¤two
         else:
             i += 1¤one`,
   run(add) {
     const a = [1, 2, 0, 1, 2, 0, 1, 0]; let low = 0, i = 0, high = 7;
-    const m = () => panel('Three pointers, no map', chips([['low', low], ['i', i], ['high', high]]));
-    const view = () => row(a, { label: 'Red is 0, white is 1, blue is 2. Dark cells are still unknown', max: 56, ptr: { low, i, high }, cls: j => j < low ? 'red' : j < i ? 'white' : j > high ? 'blue' : 'unk c' + a[j] + (j === i ? ' ring' : '') });
-    add('init', 'Everything is unknown, so the unknown zone runs from `i` to `high`.', view(), m());
+    const m = () => panel('Three pointers, no map', chips([['zero_end', low], ['i', i], ['two_start', high]]));
+    const view = () => row(a, { label: 'Red is 0, white is 1, blue is 2. Dark cells are still unknown', max: 56, ptr: { zero_end: low, i, two_start: high }, cls: j => j < low ? 'red' : j < i ? 'white' : j > high ? 'blue' : 'unk c' + a[j] + (j === i ? ' ring' : '') });
+    add('init', 'Everything is unknown, so the unknown zone runs from `i` to `two_start`.', view(), m());
     while (i <= high) {
       const v = a[i], hi = high, lo = low;
       add('look', `\`nums[${i}]\` is **${v}**. ${v === 0 ? 'It belongs on the left.' : v === 2 ? 'It belongs on the right.' : 'It’s fine in the middle.'}`, view(), m(), { g: 1 });
-      if (v === 0) { [a[low], a[i]] = [a[i], a[low]]; low++; i++; add('zero', `Swap it to index ${lo}. ${i - 1 === lo ? 'It’s already there.' : 'What comes back is a 1, which we’ve already checked.'} Both \`low\` and \`i\` move on.`, view(), m()); }
+      if (v === 0) { [a[low], a[i]] = [a[i], a[low]]; low++; i++; add('zero', `Swap it to index ${lo}. ${i - 1 === lo ? 'It’s already there.' : 'What comes back is a 1, which we’ve already checked.'} Both \`zero_end\` and \`i\` move on.`, view(), m()); }
       else if (v === 2) { [a[high], a[i]] = [a[i], a[high]]; high--; add('two', `Swap it to index ${hi}. We got **${a[i]}** back and haven’t looked at it yet, so \`i\` stays put.`, view(), m()); }
       else { i++; add('one', 'Step over it.', view(), m()); }
     }
-    add('look', '`i` has passed `high`, so nothing is unknown any more. Sorted in one pass. 🎉', view(), m(), { win: 1 });
+    add('look', '`i` has passed `two_start`, so nothing is unknown any more. Sorted in one pass. 🎉', view(), m(), { win: 1 });
     return a;
   }, expect: [0, 0, 0, 1, 1, 1, 2, 2],
-  quiz: [['After swapping a 0 to the left, why may `i` move on?', ['What came back has been checked already', 'What came back is always a 0', 'It may not, `i` has to stay put'], 0, 'Everything between `low` and `i` is a 1. And if `low` and `i` are the same cell, you just checked it.'],
+  quiz: [['After swapping a 0 to the left, why may `i` move on?', ['What came back has been checked already', 'What came back is always a 0', 'It may not, `i` has to stay put'], 0, 'Everything between `zero_end` and `i` is a 1. And if `zero_end` and `i` are the same cell, you just checked it.'],
     ['Quickselect: you split around a pivot into smaller, equal and larger. Index k falls into the “equal” zone. Now what?', ['Keep searching in the smaller zone', 'Keep searching in the larger zone', 'The pivot is the answer'], 2, 'That early exit is why three zones beat two when there are many duplicates.']],
   practice: [[283, 'Move Zeroes', 'move-zeroes', 'Easy'], [905, 'Sort Array By Parity', 'sort-array-by-parity', 'Easy'], [2161, 'Partition Array According to Given Pivot', 'partition-array-according-to-given-pivot', 'Medium'], [324, 'Wiggle Sort II', 'wiggle-sort-ii', 'Medium']],
 },
@@ -887,15 +896,15 @@ def largestNumber(nums):
   problem: 'Rearrange the numbers in place into the next larger arrangement. If there is none, go back to the smallest. Here: `nums = [2,3,6,5,4,1]`.',
   trap: 'Compare with `>=` and `<=`. With duplicates like `[1,5,5]`, strict signs pick the wrong pivot, or swap two equal numbers.',
   code: `def nextPermutation(nums):
-    i = len(nums) - 2¤init
-    while i >= 0 and nums[i] >= nums[i + 1]:¤test
-        i -= 1¤walk
-    if i >= 0:
-        j = len(nums) - 1¤find
-        while nums[j] <= nums[i]:¤found
-            j -= 1¤skip
-        nums[i], nums[j] = nums[j], nums[i]¤swap
-    left, right = i + 1, len(nums) - 1¤rev
+    pivot = len(nums) - 2¤init
+    while pivot >= 0 and nums[pivot] >= nums[pivot + 1]:¤test
+        pivot -= 1¤walk
+    if pivot >= 0:
+        bigger = len(nums) - 1¤find
+        while nums[bigger] <= nums[pivot]:¤found
+            bigger -= 1¤skip
+        nums[pivot], nums[bigger] = nums[bigger], nums[pivot]¤swap
+    left, right = pivot + 1, len(nums) - 1¤rev
     while left < right:¤done
         nums[left], nums[right] = nums[right], nums[left]¤flip
         left += 1¤flip
@@ -905,11 +914,11 @@ def largestNumber(nums):
     const m = () => panel('Two positions, no map', chips(Object.entries(P)));
     const view = (cls = () => '') => `<div class="hills">${a.map((v, x) => `<div class="col"><div class="hill ${cls(x)}" style="height:${v * 19 + 10}px"><b>${v}</b></div><small>${x}</small><div class="ptrs">${Object.entries(P).filter(p => p[1] === x).map(p => `<i class="p-${p[0]}">${p[0]}</i>`).join('')}</div></div>`).join('')}</div>`;
     const tail = x => x > i ? 'tail' : '';
-    P = { i }; add('init', 'Start at the second number from the right.', view(x => x === i ? 'now' : ''), m());
-    while (a[i] >= a[i + 1]) { const o = i; i--; P = { i }; add('walk', `${a[o]} is at least ${a[o + 1]}, so the tail still goes down. Move left.`, view(x => x === i ? 'now' : x > o - 1 ? 'tail' : ''), m()); }
+    P = { pivot: i }; add('init', 'Start at the second number from the right.', view(x => x === i ? 'now' : ''), m());
+    while (a[i] >= a[i + 1]) { const o = i; i--; P = { pivot: i }; add('walk', `${a[o]} is at least ${a[o + 1]}, so the tail still goes down. Move left.`, view(x => x === i ? 'now' : x > o - 1 ? 'tail' : ''), m()); }
     add('test', `${a[i]} is smaller than ${a[i + 1]}: the first rise. **${a[i]}** is the pivot, and everything after it goes down.`, view(x => x === i ? 'now' : tail(x)), m(), { g: 1 });
-    j = n - 1; P = { i, j }; add('find', `Which number in the tail should replace ${a[i]}? The smallest one that’s bigger. Search from the right.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m(), { g: 1 });
-    while (a[j] <= a[i]) { const o = a[j]; j--; P = { i, j }; add('skip', `${o} isn’t bigger than ${a[i]}. Move left.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m()); }
+    j = n - 1; P = { pivot: i, bigger: j }; add('find', `Which number in the tail should replace ${a[i]}? The smallest one that’s bigger. Search from the right.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m(), { g: 1 });
+    while (a[j] <= a[i]) { const o = a[j]; j--; P = { pivot: i, bigger: j }; add('skip', `${o} isn’t bigger than ${a[i]}. Move left.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m()); }
     add('found', `**${a[j]}** is bigger than ${a[i]}, and it’s the first one, so it’s the smallest that works.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m());
     [a[i], a[j]] = [a[j], a[i]]; add('swap', `Swap them. The tail still goes down, because ${a[j]} took the right place.`, view(x => x === i ? 'now' : x === j ? 'nb' : tail(x)), m(), { g: 1 });
     let l = i + 1, r = n - 1; P = { left: l, right: r }; add('rev', 'Now make the tail as small as possible. It goes down, so reversing it is enough.', view(x => x === l || x === r ? 'nb' : tail(x)), m(), { g: 1 });
@@ -917,7 +926,7 @@ def largestNumber(nums):
     P = {}; add('done', `**[${a}]** comes right after [2,3,6,5,4,1]. 🎉`, view(x => x >= i ? 'win' : ''), panel('Two positions, no map', chips([['pivot', i], ['swapped with', j]])), { win: 1 });
     return a;
   }, expect: [2, 4, 1, 3, 5, 6],
-  quiz: [['What does the code do with `[3,2,1]`?', ['It crashes, because `i` becomes −1', 'It turns it into `[1,2,3]`', 'It leaves it alone, as it’s the largest'], 1, 'There’s no pivot, so the swap is skipped and the whole array counts as the tail. Reversed, it’s the smallest arrangement, just as the problem asks.'],
+  quiz: [['What does the code do with `[3,2,1]`?', ['It crashes, because `pivot` becomes −1', 'It turns it into `[1,2,3]`', 'It leaves it alone, as it’s the largest'], 1, 'There’s no pivot, so the swap is skipped and the whole array counts as the tail. Reversed, it’s the smallest arrangement, just as the problem asks.'],
     ['How do you rotate an array right by k with nothing but reversals (LC 189)?', ['Reverse the first k, and then all of it', 'Reverse the last k, and then the first k', 'Reverse all of it, then the first k, then the rest'], 2, '`[1,2,3,4,5]` with k = 2: `[5,4,3,2,1]`, then `[4,5,3,2,1]`, then `[4,5,1,2,3]`.']],
   practice: [[189, 'Rotate Array', 'rotate-array', 'Medium'], [1053, 'Previous Permutation With One Swap', 'previous-permutation-with-one-swap', 'Medium'], [556, 'Next Greater Element III', 'next-greater-element-iii', 'Medium'], [1850, 'Minimum Adjacent Swaps to Reach the Kth Smallest Number', 'minimum-adjacent-swaps-to-reach-the-kth-smallest-number', 'Medium']],
 },
@@ -932,17 +941,20 @@ def largestNumber(nums):
   trap: 'Always read neighbors with `& 1`. A cell you’ve already updated may hold 2 or 3, and adding that directly breaks the count.',
   code: `def gameOfLife(board):
     rows, cols = len(board), len(board[0])¤init
-    for r in range(rows):
-        for c in range(cols):
-            alive = -(board[r][c] & 1)
-            for i in range(max(0, r - 1), min(rows, r + 2)):
-                for j in range(max(0, c - 1), min(cols, c + 2)):
-                    alive += board[i][j] & 1¤count
-            if alive == 3 or (alive == 2 and board[r][c] & 1):¤rule
-                board[r][c] |= 2¤mark
-    for r in range(rows):
-        for c in range(cols):
-            board[r][c] >>= 1¤shift`, jump: 'Next cell ⏭',
+    for row in range(rows):
+        for col in range(cols):
+            was_alive = board[row][col] & 1
+            alive = -was_alive  # don't count itself
+            for near_row in (row - 1, row, row + 1):
+                for near_col in (col - 1, col, col + 1):
+                    if (0 <= near_row < rows
+                            and 0 <= near_col < cols):
+                        alive += board[near_row][near_col] & 1¤count
+            if alive == 3 or (alive == 2 and was_alive):¤rule
+                board[row][col] |= 2¤mark
+    for row in range(rows):
+        for col in range(cols):
+            board[row][col] >>= 1¤shift`, jump: 'Next cell ⏭',
   run(add) {
     const G = [[0, 1, 0], [0, 1, 0], [0, 1, 0]], done = new Set(); let shifted = false;
     const m = v => panel('Extra memory: none. What a cell’s number means', chips([[0, 'dead, stays dead'], [1, 'alive, dies'], [2, 'dead, comes alive'], [3, 'alive, survives']], { put: v }));
@@ -978,23 +990,23 @@ def largestNumber(nums):
 
 class RandomizedSet:
     def __init__(self):
-        self.items, self.where = [], {}¤init
+        self.items, self.position = [], {}¤init
 
     def insert(self, val):
-        if val in self.where:
+        if val in self.position:
             return False¤dup
-        self.where[val] = len(self.items)¤ins
+        self.position[val] = len(self.items)¤ins
         self.items.append(val)¤ins
         return True
 
     def remove(self, val):
-        if val not in self.where:
+        if val not in self.position:
             return False¤miss
-        hole, last = self.where[val], self.items[-1]¤find
+        hole, last = self.position[val], self.items[-1]¤find
         self.items[hole] = last¤move
-        self.where[last] = hole¤fix
+        self.position[last] = hole¤fix
         self.items.pop()¤pop
-        del self.where[val]¤pop
+        del self.position[val]¤pop
         return True
 
     def getRandom(self):
@@ -1036,10 +1048,10 @@ class RandomizedSet:
         self.count, self.piles, self.highest = {}, {}, 0¤init
 
     def push(self, val):
-        f = self.count.get(val, 0) + 1¤cnt
-        self.count[val] = f¤cnt
-        self.piles.setdefault(f, []).append(val)¤put
-        self.highest = max(self.highest, f)¤put
+        times = self.count.get(val, 0) + 1¤cnt
+        self.count[val] = times¤cnt
+        self.piles.setdefault(times, []).append(val)¤put
+        self.highest = max(self.highest, times)¤put
 
     def pop(self):
         val = self.piles[self.highest].pop()¤pop
@@ -1078,12 +1090,12 @@ class RandomizedSet:
 const CLASSICS = [
   [[217, 'Contains Duplicate', 'contains-duplicate', 'Easy'], 'Is it already in the set? Then it’s a duplicate.'],
   [[242, 'Valid Anagram', 'valid-anagram', 'Easy'], 'Count letters up for one word and down for the other. All zeros means yes.'],
-  [[1, 'Two Sum', 'two-sum', 'Easy'], 'Look for `target - x` among the numbers you’ve passed.'],
+  [[1, 'Two Sum', 'two-sum', 'Easy'], 'Look for `target - num` among the numbers you’ve passed.'],
   [[49, 'Group Anagrams', 'group-anagrams', 'Medium'], 'Words with the same sorted letters share one key.'],
   [[347, 'Top K Frequent Elements', 'top-k-frequent-elements', 'Medium'], 'Put each number in the bucket for its count, then read from the top.'],
   [[271, 'Encode and Decode Strings', 'encode-and-decode-strings', 'Medium', 1], 'Write each word’s length in front of it, like `4#code`.'],
   [[238, 'Product of Array Except Self', 'product-of-array-except-self', 'Medium'], 'Multiply everything on the left by everything on the right.'],
-  [[36, 'Valid Sudoku', 'valid-sudoku', 'Medium'], 'Keep a set per row, column and box. The box is `(r // 3, c // 3)`.'],
+  [[36, 'Valid Sudoku', 'valid-sudoku', 'Medium'], 'Keep a set per row, column and box. The box is `(row // 3, col // 3)`.'],
   [[128, 'Longest Consecutive Sequence', 'longest-consecutive-sequence', 'Medium'], 'Only start counting at `x` if `x - 1` isn’t there.'],
 ];
 if (typeof module !== 'undefined') module.exports = { LESSONS, CLASSICS };

@@ -49,11 +49,12 @@ const LESSONS = [
   problem: 'Remove all intervals that lie completely inside another one. How many are left? Here: `[1,4], [3,6], [2,8], [1,6], [7,9]`.',
   trap: 'Only `intervals.sort()` puts [1, 4] **before** [1, 6]. Then you count one too many.',
   code: `def removeCoveredIntervals(intervals):
-    intervals.sort(key=lambda x: (x[0], -x[1]))¤sort
+    intervals.sort(key=lambda pair: (pair[0], -pair[1]))¤sort
     count = far = 0¤sort
-    for a, b in intervals:
-        if b > far:¤look
-            count, far = count + 1, b¤keep
+    for start, end in intervals:
+        if end > far:¤look
+            count += 1¤keep
+            far = end¤keep
     return count¤done`, jump: 'Next interval ⏭',
   run(add) {
     const U = [[1, 4], [3, 6], [2, 8], [1, 6], [7, 9]], A = [[1, 6], [1, 4], [2, 8], [3, 6], [7, 9]], st = {};
@@ -78,16 +79,17 @@ const LESSONS = [
   problem: 'Find the smallest set of numbers, so that each interval contains at least two of them. How large is it? Here: `[1,3], [3,7], [8,9], [2,5]`.',
   trap: 'If one nail is missing, the old **right one** becomes the left one. Don’t forget to move it.',
   code: `def intersectionSizeTwo(intervals):
-    intervals.sort(key=lambda x: (x[1], -x[0]))¤sort
-    p = q = -1  # the last two nails, p < q¤sort
+    intervals.sort(key=lambda pair: (pair[1], -pair[0]))¤sort
+    nail1 = nail2 = -1  # the last two, nail1 < nail2¤sort
     count = 0
-    for a, b in intervals:
-        if a <= p: continue  # both are inside¤both
-        if a <= q:¤one
-            p, q = q, b¤one
+    for start, end in intervals:
+        if start <= nail1:  # both are inside¤both
+            continue¤both
+        if start <= nail2:¤one
+            nail1, nail2 = nail2, end¤one
             count += 1¤one
         else:¤none
-            p, q = b - 1, b¤none
+            nail1, nail2 = end - 1, end¤none
             count += 2¤none
     return count¤done`, jump: 'Next interval ⏭',
   run(add) {
@@ -113,13 +115,16 @@ const LESSONS = [
   trap: 'If the furthest end doesn’t move at all, there’s a **hole**. Return −1, or the loop never ends.',
   code: `def videoStitching(clips, time):
     clips.sort()¤sort
-    count = end = far = i = 0¤sort
+    count = end = far = next_clip = 0¤sort
     while end < time:
-        while i < len(clips) and clips[i][0] <= end:¤look
-            far = max(far, clips[i][1])¤look
-            i += 1¤look
-        if far == end: return -1  # a hole¤take
-        count, end = count + 1, far¤take
+        while (next_clip < len(clips)¤look
+               and clips[next_clip][0] <= end):¤look
+            far = max(far, clips[next_clip][1])¤look
+            next_clip += 1¤look
+        if far == end:  # a hole¤take
+            return -1¤take
+        count += 1¤take
+        end = far¤take
     return count¤done`, jump: 'Next clip we take ⏭',
   run(add) {
     const A = [[0, 2], [1, 5], [1, 9], [4, 6], [5, 9], [8, 10]], took = []; let end = 0, i = 0, far = 0, w = -1;
@@ -143,19 +148,23 @@ const LESSONS = [
   problem: 'Find as many pieces as possible that don’t overlap. If a letter is in a piece, all of the same letters must be in it. If there are several ways, take the shortest one. Here: `adefaddaccc`.',
   trap: 'Look at the **new** letters, too, while the end moves. A normal `for` loop with a fixed end misses them.',
   code: `def maxNumOfSubstrings(s):
-    first = {c: s.index(c) for c in set(s)}¤ends
-    last = {c: s.rindex(c) for c in set(s)}¤ends
-    out, end = [], -1
-    for l, c in enumerate(s):
-        if first[c] != l: continue
-        i, r = l, last[c]¤grow
-        while i <= r and first[s[i]] >= l:¤grow
-            r = max(r, last[s[i]])¤grow
-            i += 1¤grow
-        if i <= r: continue  # it began too far left¤bad
-        if l > end: out.append('')¤take
-        out[-1], end = s[l:r + 1], r¤take
-    return out¤done`, jump: 'Next letter ⏭',
+    first = {letter: s.index(letter) for letter in set(s)}¤ends
+    last = {letter: s.rindex(letter) for letter in set(s)}¤ends
+    pieces, end = [], -1
+    for start, letter in enumerate(s):
+        if first[letter] != start:
+            continue
+        at, stop = start, last[letter]¤grow
+        while at <= stop and first[s[at]] >= start:¤grow
+            stop = max(stop, last[s[at]])¤grow
+            at += 1¤grow
+        if at <= stop:  # it began too far left¤bad
+            continue¤bad
+        if start > end:¤take
+            pieces.append('')¤take
+        pieces[-1] = s[start:stop + 1]¤take
+        end = stop¤take
+    return pieces¤done`, jump: 'Next letter ⏭',
   run(add) {
     const S = 'adefaddaccc', C = [...new Set(S)], F = c => S.indexOf(c), L = c => S.lastIndexOf(c), out = []; let end = -1;
     const view = (l = 99, r = -1, col = 'now', bad = -1) => row([...S], { label: 'The string', max: 34, names: range(0, 10), cls: k => `slim ${k === bad ? 'bad' : k >= l && k <= r ? col : ''}` }) + time(C.map(c => [F(c), L(c)]), 10, { days: 1, ticks: 0, label: 'Each letter, from its first place to its last', cls: k => S[l] === C[k] ? 'now' : '', text: k => C[k] });
@@ -182,12 +191,12 @@ const LESSONS = [
   problem: 'Cut the array into parts, so that equal numbers are always in the same part. In how many ways can you do that? Here: `[1, 2, 1, 3, 4, 3, 5]`.',
   trap: 'It’s the number of **borders** that counts, and that’s one less than the number of blocks.',
   code: `def numberOfGoodPartitions(nums):
-    last = {x: i for i, x in enumerate(nums)}¤last
+    last_index = {num: i for i, num in enumerate(nums)}¤last
     ways, end = 1, 0¤last
-    for i, x in enumerate(nums):
+    for i, num in enumerate(nums):
         if i > end:¤cut
             ways = ways * 2 % (10**9 + 7)¤cut
-        end = max(end, last[x])¤grow
+        end = max(end, last_index[num])¤grow
     return ways¤done`, jump: 'Next border ⏭',
   run(add) {
     const A = [1, 2, 1, 3, 4, 3, 5], V = [1, 2, 3, 4, 5], B = [[0, 2], [3, 5], [6, 6]], F = x => A.indexOf(x), L = x => A.lastIndexOf(x); let e = 0, w = 1;
@@ -213,9 +222,9 @@ const LESSONS = [
   trap: 'Between 6 and 8, there’s **one** free day: 8 − 6 − 1. For points in time, there’s no −1.',
   code: `def countDays(days, meetings):
     free, end = 0, 0¤sort
-    for a, b in sorted(meetings):¤sort
-        free += max(0, a - end - 1)¤gap
-        end = max(end, b)¤gap
+    for start, stop in sorted(meetings):¤sort
+        free += max(0, start - end - 1)¤gap
+        end = max(end, stop)¤gap
     return free + days - end¤done`, jump: 'Next meeting ⏭',
   run(add) {
     const A = [[2, 6], [3, 4], [8, 9]], st = {}; let f = 0, e = 0; const F = [];
@@ -225,7 +234,7 @@ const LESSONS = [
     F.push(...range(e + 1, 10)); f += 10 - e; add('done', `And at the end, there’s ${10 - e} more, so **${f}** free days. 🎉`, view(), '', { win: 1 });
     return f;
   }, expect: 3,
-  quiz: [['You write `end = b` instead of `max(end, b)`. When is that wrong?', ['When a meeting lies inside a longer one', 'When two meetings begin on the same day', 'When there’s a hole before the first one'], 0, 'After [2, 6] and [3, 4], you’d think that day 5 is free.'],
+  quiz: [['You write `end = stop` instead of `max(end, stop)`. When is that wrong?', ['When a meeting lies inside a longer one', 'When two meetings begin on the same day', 'When there’s a hole before the first one'], 0, 'After [2, 6] and [3, 4], you’d think that day 5 is free.'],
     ['Several employees each have their own calendar. How do you find the time when **all** are free?', ['Find the holes of each one, and count them', 'Take only the longest calendar', 'Put all the meetings into one list'], 2, 'As soon as anyone is busy, it isn’t free for all. So the holes of the common list are the answer.']],
   practice: [[759, 'Employee Free Time', 'employee-free-time', 'Hard', 1], [163, 'Missing Ranges', 'missing-ranges', 'Easy', 1], [228, 'Summary Ranges', 'summary-ranges', 'Easy'], [2274, 'Maximum Consecutive Floors Without Special Floors', 'maximum-consecutive-floors-without-special-floors', 'Medium']],
 },
@@ -240,13 +249,15 @@ const LESSONS = [
   trap: 'If it doesn’t fit anywhere, you can still **push it** to the edge. Then you get both holes, but not its length.',
   code: `def maxFreeTime(eventTime, startTime, endTime):
     n, best = len(startTime), 0
-    gaps = [a - b for a, b in zip(startTime + [eventTime],¤gaps
-                                  [0] + endTime)]¤gaps
-    order = sorted(range(n + 1), key=lambda i: -gaps[i])¤big
+    starts = startTime + [eventTime]¤gaps
+    ends = [0] + endTime¤gaps
+    gaps = [start - end for start, end in zip(starts, ends)]¤gaps
+    largest = sorted(range(n + 1),¤big
+                     key=lambda i: gaps[i], reverse=True)¤big
     for i in range(n):
         size = endTime[i] - startTime[i]¤move
-        fits = any(gaps[j] >= size for j in order[:3]¤move
-                   if j not in (i, i + 1))¤move
+        fits = any(gaps[gap] >= size for gap in largest[:3]¤move
+                   if gap not in (i, i + 1))¤move
         free = gaps[i] + gaps[i + 1] + size * fits¤move
         best = max(best, free)¤move
     return best¤done`, jump: 'Next meeting ⏭',
@@ -275,11 +286,11 @@ const LESSONS = [
   code: `def maxTwoEvents(events):
     best = over = 0¤init
     running = []  # (end, value)¤init
-    for a, b, value in sorted(events):
-        while running and running[0][0] < a:¤over
+    for start, end, value in sorted(events):
+        while running and running[0][0] < start:¤over
             over = max(over, heappop(running)[1])¤over
         best = max(best, over + value)¤pair
-        heappush(running, (b, value))¤pair
+        heappush(running, (end, value))¤pair
     return best¤done`, jump: 'Next event ⏭',
   run(add) {
     const A = [[1, 3, 4], [2, 5, 6], [4, 6, 3], [5, 9, 8], [6, 8, 5]], H = [], st = {}; let best = 0, over = 0;
@@ -306,16 +317,17 @@ const LESSONS = [
   trap: 'The last piece can **stick out** at the end of the carpet. Subtract what’s outside.',
   code: `def maximumWhiteTiles(tiles, carpetLen):
     tiles.sort()¤sort
-    starts = [a for a, b in tiles]¤sort
+    starts = [left for left, right in tiles]¤sort
     before = [0]  # white tiles before piece i¤sort
-    for a, b in tiles:¤sort
-        before.append(before[-1] + b - a + 1)¤sort
+    for left, right in tiles:¤sort
+        before.append(before[-1] + right - left + 1)¤sort
     best = 0
-    for i, a in enumerate(starts):
-        end = a + carpetLen - 1¤lay
-        j = bisect_right(starts, end) - 1  # last piece¤lay
-        out = max(0, tiles[j][1] - end)¤count
-        best = max(best, before[j + 1] - before[i] - out)¤count
+    for i, left in enumerate(starts):
+        end = left + carpetLen - 1¤lay
+        last = bisect_right(starts, end) - 1  # last piece¤lay
+        cut_off = max(0, tiles[last][1] - end)¤count
+        white = before[last + 1] - before[i] - cut_off¤count
+        best = max(best, white)¤count
     return best¤done`, jump: 'Next place ⏭',
   run(add) {
     const T = [[1, 2], [5, 6], [8, 11], [14, 14]], B = [0, 2, 4, 8, 9], n = 14; let best = 0;
@@ -346,10 +358,10 @@ const LESSONS = [
     def book(self, start, end):
         self.change[start] += 1¤book
         self.change[end] -= 1¤book
-        now = most = 0
-        for t in sorted(self.change):¤sweep
-            now += self.change[t]¤sweep
-            most = max(most, now)¤sweep
+        running = most = 0
+        for moment in sorted(self.change):¤sweep
+            running += self.change[moment]¤sweep
+            most = max(most, running)¤sweep
         return most¤sweep`, jump: 'Next booking ⏭',
   run(add) {
     const A = [[2, 4], [10, 12], [2, 8], [1, 3], [1, 2], [5, 11]], D = Array(13).fill(0), out = []; let sw = 0;
@@ -376,14 +388,15 @@ const LESSONS = [
   trap: 'Where the sum is **0**, there’s no paint at all. Leave this part out.',
   code: `def splitPainting(segments):
     change = defaultdict(int)¤edges
-    for a, b, color in segments:
-        change[a] += color¤edges
-        change[b] -= color¤edges
-    out, mix = [], 0
-    for a, b in pairwise(sorted(change)):¤sweep
-        mix += change[a]¤sweep
-        if mix: out.append([a, b, mix])¤sweep
-    return out¤done`, jump: 'Next part ⏭',
+    for start, end, color in segments:
+        change[start] += color¤edges
+        change[end] -= color¤edges
+    pieces, mix = [], 0
+    for start, end in pairwise(sorted(change)):¤sweep
+        mix += change[start]¤sweep
+        if mix:¤sweep
+            pieces.append([start, end, mix])¤sweep
+    return pieces¤done`, jump: 'Next part ⏭',
   run(add) {
     const S = [[1, 4, 1], [1, 4, 6], [4, 8, 2], [4, 8, 5], [9, 11, 3]], C = { 1: 7, 4: 0, 8: -7, 9: 3, 11: -3 }, E = [1, 4, 8, 9, 11], out = []; let mix = 0;
     const view = (i = -1, e = 0) => time(S, 11, { lo: 1, label: 'The paint, with the number of each color', rowOf: k => k % 2, cls: k => i >= 0 && S[k][0] <= E[i] && S[k][1] >= E[i + 1] ? 'now' : 'a', text: k => S[k][2], marks: e ? E.map(x => [x, 'line']) : [] }) + time(out.length ? out : [[1, 11]], 11, { lo: 1, label: 'The result', rowOf: () => 0, ticks: 0, cls: k => out.length ? k === out.length - 1 && i >= 0 && out[k][0] === E[i] ? 'hit' : 'nb' : 'ghost', text: k => out.length ? out[k][2] : '' });
@@ -407,14 +420,14 @@ const LESSONS = [
   problem: 'Each flower blooms from its start to its end, with both ends. How many flowers does each person see? Here: `[1,6], [3,7], [9,12], [4,13]`, and the people come at `2, 3, 7, 11`.',
   trap: 'On its last day, a flower is still in bloom. So for the ends, count only those that are **strictly smaller**: `bisect_left`.',
   code: `def fullBloomFlowers(flowers, people):
-    starts = sorted(a for a, b in flowers)¤sort
-    ends = sorted(b for a, b in flowers)¤sort
-    out = []
-    for t in people:
-        begun = bisect_right(starts, t)¤ask
-        ended = bisect_left(ends, t)¤ask
-        out.append(begun - ended)¤ask
-    return out¤done`, jump: 'Next person ⏭',
+    starts = sorted(start for start, end in flowers)¤sort
+    ends = sorted(end for start, end in flowers)¤sort
+    answer = []
+    for day in people:
+        begun = bisect_right(starts, day)¤ask
+        ended = bisect_left(ends, day)¤ask
+        answer.append(begun - ended)¤ask
+    return answer¤done`, jump: 'Next person ⏭',
   run(add) {
     const A = [[1, 6], [3, 7], [9, 12], [4, 13]], P = [2, 3, 7, 11], S = [1, 3, 4, 9], E = [6, 7, 12, 13], out = [];
     const view = (t = 0) => time(A, 13, { lo: 1, days: 1, label: 'The flowers', cls: k => t && A[k][0] <= t && t <= A[k][1] ? 'hit' : '', text: k => iv(A[k]), marks: t ? [[t + .5, 'line']] : [] }) + row(S, { label: 'All the starts, sorted', max: 46, cls: k => t && S[k] <= t ? 'a' : '' }) + row(E, { label: 'All the ends, sorted', max: 46, cls: k => t && E[k] < t ? 'bad' : '' }) + facts({ Answers: out.join(', ') || '–' });
@@ -439,12 +452,12 @@ const LESSONS = [
   code: `def minMoves(nums, limit):
     change = [0] * (2 * limit + 2)¤init
     for i in range(len(nums) // 2):
-        a, b = sorted((nums[i], nums[-1 - i]))¤pair
+        smaller, larger = sorted((nums[i], nums[-1 - i]))¤pair
         change[2] += 2  # normally, two moves¤pair
-        change[a + 1] -= 1  # from here, one is enough¤pair
-        change[a + b] -= 1  # the sum as it is¤pair
-        change[a + b + 1] += 1¤pair
-        change[b + limit + 1] += 1  # two again¤pair
+        change[smaller + 1] -= 1  # from here, one is enough¤pair
+        change[smaller + larger] -= 1  # the sum as it is¤pair
+        change[smaller + larger + 1] += 1¤pair
+        change[larger + limit + 1] += 1  # two again¤pair
     costs = list(accumulate(change))[2:-1]¤sum
     return min(costs)¤done`, jump: 'Next pair ⏭',
   run(add) {
@@ -473,12 +486,13 @@ const LESSONS = [
   code: `def bestRotation(nums):
     n = len(nums)
     change = [0] * n¤init
-    for i, x in enumerate(nums):
-        a = (i + 1) % n  # now it's at the end¤find
-        b = (i + 1 - x) % n  # now it's too far left¤find
-        change[a] += 1¤find
-        change[b] -= 1¤find
-        if a >= b: change[0] += 1  # around the corner¤find
+    for i, num in enumerate(nums):
+        start = (i + 1) % n  # now it's at the end¤find
+        stop = (i + 1 - num) % n  # now it's too far left¤find
+        change[start] += 1¤find
+        change[stop] -= 1¤find
+        if start >= stop:  # around the corner¤find
+            change[0] += 1¤find
     points = list(accumulate(change))¤sum
     return points.index(max(points))¤done`, jump: 'Next number ⏭',
   run(add) {
@@ -511,13 +525,17 @@ const LESSONS = [
     for i, need in enumerate(nums):
         power += change[i]¤move
         while power < need:
-            if used == len(queries): return -1
-            a, b, v = queries[used]¤more
+            if used == len(queries):
+                return -1
+            start, stop, amount = queries[used]¤more
             used += 1¤more
-            if b < i: continue  # it's over already¤more
-            change[b + 1] -= v¤more
-            if a > i: change[a] += v  # for later¤more
-            else: power += v  # it helps at once¤more
+            if stop < i:¤more
+                continue  # it's over already¤more
+            change[stop + 1] -= amount¤more
+            if start > i:  # for later¤more
+                change[start] += amount¤more
+            else:  # it helps at once¤more
+                power += amount¤more
     return used¤done`, jump: 'Next step ⏭',
   run(add) {
     const A = [2, 3, 1, 3], Q = [[0, 1, 1], [1, 3, 2], [0, 2, 1], [2, 3, 1], [0, 0, 1]], C = Array(5).fill(0); let p = 0, u = 0;
@@ -547,12 +565,13 @@ const LESSONS = [
         self.once, self.twice = [], []¤init
 
     def book(self, start, end):
-        for a, b in self.twice:¤check
-            if start < b and a < end: return False¤check
-        for a, b in self.once:¤note
-            if start < b and a < end:¤note
-                both = max(start, a), min(end, b)¤note
-                self.twice.append(both)¤note
+        for other_start, other_end in self.twice:¤check
+            if start < other_end and other_start < end:¤check
+                return False¤check
+        for other_start, other_end in self.once:¤note
+            if start < other_end and other_start < end:¤note
+                self.twice.append((max(start, other_start),¤note
+                                   min(end, other_end)))¤note
         self.once.append((start, end))¤note
         return True¤note`, jump: 'Next booking ⏭',
   run(add) {
@@ -578,22 +597,28 @@ const LESSONS = [
   problem: 'Add ranges, remove ranges, and answer if a whole range is inside. The right end never belongs to it. Here: add `[2,7)` and `[9,12)`, ask `[3,6)`, add `[5,10)`, remove `[4,6)`, ask `[5,8)`.',
   trap: 'For the left end, use `bisect_left`, and for the right end `bisect_right`. So ranges that **touch** each other grow together.',
   code: `class RangeModule:
-    def __init__(self): self.edges = []¤init
+    def __init__(self):¤init
+        self.edges = []¤init
 
     def change(self, left, right, inside):
-        i = bisect_left(self.edges, left)¤change
-        j = bisect_right(self.edges, right)¤change
-        new = [left] if i % 2 == inside else []¤change
-        if j % 2 == inside: new.append(right)¤change
-        self.edges[i:j] = new¤change
+        first = bisect_left(self.edges, left)¤change
+        last = bisect_right(self.edges, right)¤change
+        new_edges = []¤change
+        if first % 2 == inside:¤change
+            new_edges.append(left)¤change
+        if last % 2 == inside:¤change
+            new_edges.append(right)¤change
+        self.edges[first:last] = new_edges¤change
 
-    def addRange(self, a, b): self.change(a, b, 0)¤change
-    def removeRange(self, a, b): self.change(a, b, 1)¤change
+    def addRange(self, left, right):¤change
+        self.change(left, right, 0)¤change
+    def removeRange(self, left, right):¤change
+        self.change(left, right, 1)¤change
 
     def queryRange(self, left, right):
-        i = bisect_right(self.edges, left)¤ask
-        j = bisect_left(self.edges, right)¤ask
-        return i == j and i % 2 == 1¤ask`, jump: 'Next command ⏭',
+        first = bisect_right(self.edges, left)¤ask
+        last = bisect_left(self.edges, right)¤ask
+        return first == last and first % 2 == 1¤ask`, jump: 'Next command ⏭',
   run(add) {
     let E = []; const out = [], O = [['add', 2, 7], ['add', 9, 12], ['ask', 3, 6], ['add', 5, 10], ['remove', 4, 6], ['ask', 5, 8]];
     const prs = L => range(0, L.length / 2 - 1).map(k => [L[2 * k], L[2 * k + 1]]);
@@ -621,17 +646,20 @@ const LESSONS = [
   code: `class SummaryRanges:
     def __init__(self):
         self.seen = set()¤init
-        self.right, self.left = {}, {}¤init
+        self.right_of, self.left_of = {}, {}¤init
 
-    def addNum(self, x):
-        if x in self.seen: return¤twice
-        self.seen.add(x)
-        a = self.left.pop(x - 1, x)  # ends at x - 1?¤add
-        b = self.right.pop(x + 1, x)  # begins at x + 1?¤add
-        self.right[a], self.left[b] = b, a¤add
+    def addNum(self, value):
+        if value in self.seen:¤twice
+            return¤twice
+        self.seen.add(value)
+        left = self.left_of.pop(value - 1, value)¤add
+        right = self.right_of.pop(value + 1, value)¤add
+        self.right_of[left] = right¤add
+        self.left_of[right] = left¤add
 
     def getIntervals(self):
-        return sorted([a, b] for a, b in self.right.items())¤done`, jump: 'Next number ⏭',
+        ranges = self.right_of.items()¤done
+        return sorted([left, right] for left, right in ranges)¤done`, jump: 'Next number ⏭',
   run(add) {
     const R = {}, L = {}, seen = new Set();
     const ivs = () => Object.entries(R).map(([a, b]) => [+a, b]);
@@ -657,17 +685,17 @@ const LESSONS = [
   problem: 'Every day, you paint from a to b, and the cell b doesn’t belong to it. How many **new** cells are there each day? Here: `[1,4), [5,7), [2,8), [3,9)`.',
   trap: 'Read the **old sign** first, and only then write the new one. Otherwise, you jump over cells that aren’t painted yet.',
   code: `def amountPainted(paint):
-    sign = {}  # painted cell: where to go on¤init
-    out = []
-    for a, b in paint:
-        new = 0¤jump
-        while a < b:
-            after = sign.get(a, a + 1)¤jump
-            new += a not in sign¤jump
-            sign[a] = max(after, b)¤jump
-            a = after¤jump
-        out.append(new)¤jump
-    return out¤done`, jump: 'Next day ⏭',
+    next_cell = {}  # painted cell: where to go on¤init
+    answer = []
+    for cell, end in paint:
+        fresh = 0¤jump
+        while cell < end:
+            after = next_cell.get(cell, cell + 1)¤jump
+            fresh += cell not in next_cell¤jump
+            next_cell[cell] = max(after, end)¤jump
+            cell = after¤jump
+        answer.append(fresh)¤jump
+    return answer¤done`, jump: 'Next day ⏭',
   run(add) {
     const P = [[1, 4], [5, 7], [2, 8], [3, 9]], S = Array(9).fill(null), out = [], c = range(1, 8);
     const view = (d = -1, a = -1, neu = [], old) => time(P, 9, { lo: 1, label: 'What’s painted each day', cls: k => k === d ? 'now' : k < d || d < 0 && out.length ? 'dim' : '', text: k => `day ${k + 1}`, marks: [] }) + below(c.map(x => S[x]), 'The signs: from this cell, go on at …', { lo: 1, cls: k => neu.includes(k + 1) ? 'hit' : k + 1 === a ? 'now' : S[k + 1] !== null ? 'a' : '' }) + facts({ 'New cells': out.join(', ') || '–' });
@@ -691,14 +719,15 @@ const LESSONS = [
     'Now count the groups of shadows that are connected. Between two groups, you can cut. For **three parts**, you need three groups. Do it once for x and once for y, with the same function. Whenever you see rectangles, ask: is one direction enough?'],
   sort: 'The shadows, by start.', keep: 'The furthest end, and the number of groups.', why: 'A straight cut hits a rectangle exactly when it hits its shadow.', cost: 'O(n log n), done twice.',
   problem: 'Can you divide the sheet into three parts with two parallel cuts, so that no rectangle is cut and each part has at least one? Here: `[0,0,2,2], [2,1,4,2], [0,2,3,3], [4,2,5,3], [0,3,4,5]` on a 5 × 5 sheet.',
-  trap: 'Shadows that only **touch** can still be cut there. So a new group begins with `a >= end`, not with `>`.',
+  trap: 'Shadows that only **touch** can still be cut there. So a new group begins with `start >= end`, not with `>`.',
   code: `def checkValidCuts(n, rectangles):
-    def groups(k):
+    def groups(axis):
         count = end = 0
-        for a, b in sorted((r[k], r[k + 2])¤look
-                           for r in rectangles):¤look
-            count += a >= end  # a new group¤count
-            end = max(end, b)¤count
+        sides = [(rect[axis], rect[axis + 2])¤look
+                 for rect in rectangles]¤look
+        for start, stop in sorted(sides):¤look
+            count += start >= end  # a new group¤count
+            end = max(end, stop)¤count
         return count
     return groups(0) >= 3 or groups(1) >= 3¤done`, jump: 'Next side ⏭',
   run(add) {
@@ -726,16 +755,17 @@ const LESSONS = [
   problem: 'How large is the area that’s covered by at least one rectangle? Here: `[0,0,3,2], [1,1,4,4], [2,3,6,5]`.',
   trap: 'Start each piece at `max(y1, end)`, or you’ll count the overlap in the strip **twice**.',
   code: `def rectangleArea(rectangles):
-    xs = sorted({x for r in rectangles for x in r[::2]})¤cut
-    rectangles.sort(key=lambda r: r[1])  # from below¤cut
+    xs = sorted({x for rect in rectangles¤cut
+                 for x in rect[::2]})¤cut
+    rectangles.sort(key=lambda rect: rect[1])  # from below¤cut
     area = 0
     for left, right in pairwise(xs):
-        high = end = 0
+        covered = end = 0
         for x1, y1, x2, y2 in rectangles:
             if x1 <= left and right <= x2:¤strip
-                high += max(0, y2 - max(y1, end))¤strip
+                covered += max(0, y2 - max(y1, end))¤strip
                 end = max(end, y2)¤strip
-        area += high * (right - left)¤strip
+        area += covered * (right - left)¤strip
     return area % (10**9 + 7)¤done`, jump: 'Next strip ⏭',
   run(add) {
     const R = [[0, 0, 3, 2], [1, 1, 4, 4], [2, 3, 6, 5]], X = [0, 1, 2, 3, 4, 6]; let area = 0; const F = [];
@@ -761,13 +791,16 @@ const LESSONS = [
   trap: 'You need **both** tests. If two pieces lie exactly on top of each other, their corners cancel out, and only the area notices it.',
   code: `def isRectangleCover(rectangles):
     area, corners = 0, set()¤init
-    for a, b, c, d in rectangles:
-        area += (c - a) * (d - b)¤add
-        corners ^= {(a, b), (a, d), (c, b), (c, d)}¤add
-    a, b = min(corners, default=(0, 0))¤test
-    c, d = max(corners, default=(0, 0))¤test
-    return (corners == {(a, b), (a, d), (c, b), (c, d)}¤done
-            and area == (c - a) * (d - b) > 0)¤done`, jump: 'Next piece ⏭',
+    for left, bottom, right, top in rectangles:
+        area += (right - left) * (top - bottom)¤add
+        corners ^= {(left, bottom), (left, top),¤add
+                    (right, bottom), (right, top)}¤add
+    left, bottom = min(corners, default=(0, 0))¤test
+    right, top = max(corners, default=(0, 0))¤test
+    outer = {(left, bottom), (left, top),¤done
+             (right, bottom), (right, top)}¤done
+    size = (right - left) * (top - bottom)¤done
+    return corners == outer and area == size > 0¤done`, jump: 'Next piece ⏭',
   run(add) {
     const R = [[1, 1, 3, 3], [3, 1, 4, 2], [3, 2, 4, 4], [1, 3, 2, 4], [2, 3, 3, 4]].map(r => r.map(x => x - 1)), S = new Set(); let area = 0;
     const view = (k = -1, gone = [], n = 5) => plane(R.slice(0, n), 3, 3, { unit: 66, label: 'The pieces, and the corners that are left', cls: i => i === k ? 'now' : 'a', dots: [...[...S].map(s => [...s.split(',').map(Number), 'on']), ...gone.map(s => [...s.split(',').map(Number), 'gone'])] }) + facts({ Area: area || '0', Corners: S.size || '0' });

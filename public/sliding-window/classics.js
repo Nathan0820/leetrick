@@ -17,11 +17,11 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
   idea: ['Stretch the window to the right, one letter at a time. As long as the new letter isn’t inside yet, all is well.', 'If it **is** already inside, the window is broken. Then shrink it from the left until the old one is gone. The window is always the longest valid piece that ends here.'],
   code: `def lengthOfLongestSubstring(s):
     inside, left, best = set(), 0, 0¤init
-    for right, c in enumerate(s):
-        while c in inside:¤shrink!
+    for right, letter in enumerate(s):
+        while letter in inside:¤shrink!
             inside.remove(s[left])¤shrink
             left += 1¤shrink
-        inside.add(c)¤grow
+        inside.add(letter)¤grow
         best = max(best, right - left + 1)¤grow
     return best¤done`,
   run(s) { const T = [...'abcbade']; let l = 0, best = 0; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], is: { ...is, hit: i => i >= l && i <= r, dim: i => i < l } }), facts({ Window: Math.max(0, r - l + 1), Best: best })]; s('init', 'The window is still empty.', ...v(-1));
@@ -32,9 +32,9 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
   code: `def characterReplacement(s, k):
     count = defaultdict(int)¤init
     left = most = 0¤init
-    for right, c in enumerate(s):
-        count[c] += 1¤grow
-        most = max(most, count[c])¤grow
+    for right, letter in enumerate(s):
+        count[letter] += 1¤grow
+        most = max(most, count[letter])¤grow
         if right - left + 1 - most > k:¤shrink!
             count[s[left]] -= 1¤shrink
             left += 1¤shrink
@@ -48,7 +48,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
     size, need = len(s1), Counter(s1)¤init
     window = Counter(s2[:size])¤init
     for right in range(size, len(s2) + 1):
-        if window == need: return True¤test!
+        if window == need:¤test!
+            return True¤test
         if right < len(s2):
             window[s2[right]] += 1¤move
             window[s2[right - size]] -= 1¤move
@@ -61,15 +62,17 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
   code: `def minWindow(s, t):
     need, missing = Counter(t), len(t)¤init
     left, best = 0, ''¤init
-    for right, c in enumerate(s):
-        if need[c] > 0: missing -= 1¤grow
-        need[c] -= 1¤grow
+    for right, letter in enumerate(s):
+        if need[letter] > 0:¤grow
+            missing -= 1¤grow
+        need[letter] -= 1¤grow
         while missing == 0:  # valid, so shrink¤shrink!
             size = right - left + 1¤shrink
             if not best or size < len(best):¤shrink
                 best = s[left:right + 1]¤shrink
             need[s[left]] += 1¤shrink
-            if need[s[left]] > 0: missing += 1¤shrink
+            if need[s[left]] > 0:¤shrink
+                missing += 1¤shrink
             left += 1¤shrink
     return best¤done`,
   run(s) { const T = [...'adobecba'], N = { a: 1, b: 1, c: 1 }; let m = 3, l = 0, best = ''; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], max: 38, is: { ...is, hit: i => i >= l && i <= r && 'abc'.includes(T[i]), a: i => i >= l && i <= r, dim: i => i < l } }), chips('Still needed', Object.entries(N).filter(([k]) => 'abc'.includes(k))), facts({ Missing: m, Best: best || '–' })]; s('init', 'We need an a, a b and a c. So three letters are missing.', ...v(-1));
@@ -78,15 +81,15 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
   ask: 'A window of size k slides over the numbers. What’s the largest number in each window?',
   idea: ['When a large number comes in, all the smaller ones **before it** are finished: they’re smaller, and they leave earlier. They can never be the largest again.', 'So keep a line of candidates. A newcomer throws out the smaller ones **at the back**, and then lines up. That way, the largest one is always **in front**. And if the front has left the window, take it away.'],
   code: `def maxSlidingWindow(nums, k):
-    line, result = deque(), []  # positions¤init
-    for i, x in enumerate(nums):
-        while line and nums[line[-1]] <= x:¤go!
-            line.pop()¤go
-        line.append(i)¤go
-        if line[0] == i - k:  # left the window¤go
-            line.popleft()¤go
+    candidates, result = deque(), []  # positions¤init
+    for i, num in enumerate(nums):
+        while candidates and nums[candidates[-1]] <= num:¤go!
+            candidates.pop()¤go
+        candidates.append(i)¤go
+        if candidates[0] == i - k:  # left the window¤go
+            candidates.popleft()¤go
         if i >= k - 1:¤go
-            result.append(nums[line[0]])¤go
+            result.append(nums[candidates[0]])¤go
     return result¤done`,
   run(s) { const A = [1, 3, -1, -3, 5, 3], Q = [], R = []; const v = (i, is = {}) => [row(A, { frame: i < 0 ? null : [Math.max(0, i - 2), Math.min(i, A.length - 1)], is: { ...is, now: i, a: j => j > i - 3 && j < i } }), chips('The line of candidates', Q.map(j => A[j]), { is: { hit: 0 } }), chips('Largest per window', R, { none: 'No full window yet' })]; s('init', 'The window has size **3**. Nobody is in line yet.', ...v(-1));
     A.forEach((x, i) => { const out = []; while (Q.length && A[Q.at(-1)] <= x) out.push(A[Q.pop()]); Q.push(i); const old = Q[0] === i - 3; if (old) Q.shift(); if (i > 1) R.push(A[Q[0]]); s('go', `**${num(x)}** comes. ${out.length ? `${list(out.map(num))} ${out.length > 1 ? 'are' : 'is'} smaller, and can go.` : Q.length > 1 ? 'Nobody at the back is smaller, so line up.' : 'It’s the first in line.'}${old ? ' The front has left the window.' : ''}${i > 1 ? ` The largest one is **${num(A[Q[0]])}**.` : ''}`, ...v(i)); }); s('done', 'Each window has its largest number. 🎉', ...v(-9)); return R; } },
