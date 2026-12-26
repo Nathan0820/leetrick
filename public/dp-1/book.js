@@ -28,6 +28,8 @@ function progress() {
 // A trick is done when both of its exercises are solved. They're kept as id0 and id1.
 const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
 
+const pathDone = () => { const s = {}; return STOPS.filter(({ site, id }) => { const d = s[site] ||= stored(CHAPTERS.find(c => c[0] === site)[4]); return d[id + 0] && d[id + 1]; }).length; };
+
 // ---------- light and dark ----------
 // The page follows the device, until you choose. If you choose what the device has, it follows the device again.
 const THEME = 'leetrick-theme', isDark = () => document.documentElement.dataset.theme === 'dark';
@@ -48,7 +50,7 @@ function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
   const links = [['learn', 'Learn', hub || './'], ['practice', 'Practice', hub + 'practice/'], ['nc', 'NeetCode 150', hub + 'neetcode/'], ['patterns', 'Patterns', hub + 'practice/#patterns']].map(([k, t, to]) => `<a href="${to}" data-nav="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}${t}</a>`).join('');
   // One level at a time: a lesson shows the list of its own chapter, every other page shows the chapters.
   return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><button class="look" id="find" aria-label="Search" aria-expanded="false">${icon('search')}${icon('close')}</button>`}${themeButton()}</header>
-  <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>${inside ? `<a class="all" href="${hub}"><span aria-hidden="true">←</span>All chapters</a>` : ''}`}${CHAPTERS.filter(c => !(alone || inside) || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
+  <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>${inside ? `<a class="all" href="${hub}"><span aria-hidden="true">←</span>All chapters</a>` : ''}`}${alone || inside ? '' : `<a class="${me === 'path' ? 'me' : ''}" href="${hub}path/"${me === 'path' ? ' aria-current="page"' : ''}><span aria-hidden="true">⭐</span>Must-know path<small>${pathDone()}/${STOPS.length}</small></a>`}${CHAPTERS.filter(c => !(alone || inside) || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
     return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on && inside ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
 }
 const menu = open => { document.body.classList.toggle('menu', open); document.getElementById('menu')?.setAttribute('aria-expanded', open); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
@@ -130,6 +132,11 @@ app.addEventListener('click', e => { const d = e.target.closest('#side summary')
 // The whole list from top to bottom: each trick, then the NeetCode problems under it. "Next" always goes one line down.
 const LIST = groups.flatMap(g => part(g).flatMap(L => [[L.id, L.emoji, L.name], ...under(L).map(c => [c.href, '🔥', c.p[1], c])]));
 const nextOf = id => { const n = LIST[LIST.findIndex(x => x[0] === id) + 1]; return n ? [`#${n[0]}`, `Next: ${n[1]} ${n[2]}`] : ['#home', 'Back to all tricks']; };
+// You came from the must-know path (?path in the address): then "Next" goes on to its next stop. In the chapter list, you leave the path.
+const walking = () => HUB && location.search === '?path', leave = () => { if (walking()) history.replaceState(null, '', location.pathname + location.hash); };
+const stopLink = i => { const s = STOPS[i]; return s ? [`${s.site === site.slug ? '' : `${HUB}${s.site}/`}?path#${s.id}`, STOP_NAMES[i]] : [`${HUB}path/`, 'the end 🎉']; };
+const level = id => { const i = stopOf(site.slug, id), say = i >= 0 ? `⭐ Must know, ${i + 1} of ${STOPS.length}` : isRare(site.slug, id) ? '🦄 Rare' : '👍 Good to know'; return HUB ? `<a href="${HUB}path/" title="How useful is it in interviews? See the must-know path">${say}</a>` : `<span>${say}</span>`; };
+app.addEventListener('click', e => { if (e.target.closest('#side .in a')) leave(); });
 function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
   app.innerHTML = frame(HUB, 'learn', main, { me: site.slug, inside: open ? inside(open) : '', alone: !HUB }); if (look && $('#look')) $('#look').value = look;
@@ -140,20 +147,26 @@ const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('
 
 // ---------- the chapter's first page ----------
 const shown = new Map(); // the sections that you opened or folded yourself
+let only = false; // only the must-know tricks
+const star = id => stopOf(site.slug, id) >= 0 ? '\u00a0<span class="mk"><span class="sr">must know</span><span aria-hidden="true" title="Must know">⭐</span></span>' : isRare(site.slug, id) ? '\u00a0<span class="mk"><span class="sr">rare</span><span aria-hidden="true" title="Rare: seldom asked in interviews">🦄</span></span>' : '';
 function home() {
+  leave();
   mine = known(); const done = LESSONS.filter(isDone).length, next = LESSONS.find(L => !isDone(L));
   document.title = `${NAME} | Leetrick`;
   put(`<main class="wide" style="--k:${COLOR}"><section><div class="head"><div class="mini" aria-hidden="true">${EMOJI}</div><div><p class="kick">Chapter ${no}</p><h1>${safe(NAME)}</h1><p class="pen">${done ? done === LESSONS.length ? `All ${done} tricks learned. Well done! 🎉` : `${done} of ${LESSONS.length} tricks learned` : `${LESSONS.length} tricks, and the NeetCode 150 problems that go with them`}</p></div></div>
     <div class="starts"><a class="go" href="#${(next || LESSONS[0]).id}">${next ? `${done ? 'Go on with' : 'Start with'} ${next.emoji} ${next.name} →` : 'Visit the first trick again →'}</a><button id="togame">Play the game 🎲</button></div></section>
-  <section><div class="over"><h2>Which trick does your problem need?</h2><button id="openall"></button></div><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem.</p>
+  <section><div class="over"><h2>Which trick does your problem need?</h2><div class="pair"><button id="stars" aria-pressed="false" aria-label="Only the must-know tricks">Only ⭐</button><button id="openall"></button></div></div><p class="lead">Match your problem to a clue. Solve both exercises of a trick to earn a ✓. A 🔥 is a NeetCode 150 problem. ${HUB ? `A ⭐ is on the <a href="${HUB}path/">must-know path</a>` : 'A ⭐ is a must-know trick'}, and a 🦄 is seldom asked.</p>
     ${groups.map((g, i) => `<details class="group panel" data-part="${i}" ${shown.get(i) ?? g === (next || LESSONS[0]).group ? 'open' : ''}><summary>${icon('fold')}<h3>${g}</h3><span class="peek" aria-hidden="true">${part(g).map(L => L.emoji).join(' ')}</span><small title="Tricks learned">${tally(g)}</small></summary><ul>${part(g).map(L => { const own = NC.some(c => c.own && c.href === L.id);
-      return `<li><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></details>`).join('')}</section>
+      return `<li${stopOf(site.slug, L.id) < 0 ? ' data-more' : ''}><a href="#${L.id}"><span class="em" aria-hidden="true">${L.emoji}</span><b>${L.name}${star(L.id)}</b><span class="clue">${md(L.signal)}</span><small${own ? ' title="NeetCode 150"' : ''}>${own ? '🔥 ' : ''}${FACE[L.lc[3]]} ${L.lc[0]}</small><span class="tick">${isDone(L) ? '<span class="sr">done</span><span aria-hidden="true">✓</span>' : ''}${strong(L.id) ? KNOWN : ''}</span></a>${NC.filter(c => c.under === L.id && !c.own).map(c => `<a class="sub" href="#${c.href}"><span class="em" aria-hidden="true">🔥</span><span>${c.p[1]}</span><small>${FACE[c.p[3]]} ${c.p[0]}</small><span class="tick">${tickOf(c)}</span></a>`).join('')}</li>`; }).join('')}</ul></details>`).join('')}</section>
   <section class="panel game" id="game"><p class="kick">A small game in three rounds 🎲</p><h2 id="gname"></h2><div class="tabs rounds" id="rounds" role="tablist" aria-label="Rounds"></div><div id="round" role="tabpanel"></div></section>
   <section><h2>Four bugs that bite everyone 🐛</h2><div class="bugs">${site.bugs.map(b => `<div class="panel"><h3>${md(b[0])}</h3><p>${md(b[1])}</p></div>`).join('')}</div></section></main>`);
   // The section with your next trick is open. To compare all the clues, open all of them.
   const folds = [...app.querySelectorAll('.group')], every = () => folds.every(d => d.open), label = () => { $('#openall').textContent = every() ? 'Fold all' : 'Open all'; };
   $('#openall').onclick = () => { const to = !every(); folds.forEach((d, i) => { d.open = to; shown.set(i, to); }); label(); }; label();
   folds.forEach((d, i) => d.firstElementChild.onclick = () => { shown.set(i, !d.open); setTimeout(label); });
+  // Only the must-know tricks: the others and the empty sections are hidden.
+  const thin = () => { const b = $('#stars'); b.setAttribute('aria-pressed', only); $('main').classList.toggle('thin', only); app.querySelectorAll('.group li[data-more]').forEach(li => { li.hidden = only; }); folds.forEach(d => { d.hidden = only && !d.querySelector('li:not([data-more])'); if (only) d.open = true; }); $('#openall').hidden = only; };
+  $('#stars').onclick = () => { only = !only; if (!only) folds.forEach((d, i) => { d.open = shown.get(i) ?? groups[i] === (next || LESSONS[0]).group; }); thin(); label(); }; if (only) thin();
   $('#togame').onclick = () => $('#game').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   ROUNDS(site, app);
 }
@@ -192,13 +205,14 @@ function simple(n, idea, id) {
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
 }
 function lesson(L, k) {
+  const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1), onward = way && walking() ? [way[0], `Next on the path: ${way[1]}`] : nextOf(L.id);
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
-  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
+  page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${md(L.problem)}`, fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map((q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')}
-      <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && PATTERN_OF[L.id] ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
-  play({ id: L.id, ran: RAN[L.id], quiz: L.quiz, last: 'Take the quiz 🧠', next: nextOf(L.id), done: isDone }, steps, lines, glow);
+      <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
+  play({ id: L.id, ran: RAN[L.id], quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
 }
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
@@ -325,7 +339,7 @@ function play(L, steps, lines, glow) {
   }
   const go = i => { stop(); show(i); };
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); if (!at) return open('learn'); go(at - 1); };
-  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return void (location.hash = L.next[0]); stop(); at === end ? open('more') : ahead(); }; label();
+  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return void (L.next[0][0] === '#' ? location.hash = L.next[0] : location.href = L.next[0]); stop(); at === end ? open('more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
   $('#play').onclick = () => { if (timer) return stop(); if (tab !== 'steps') open('steps', 1); if (at === end) show(0); start(); };

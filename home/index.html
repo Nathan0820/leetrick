@@ -27,14 +27,16 @@
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stats a{padding:13px 16px 14px;font-size:14.5px;color:var(--soft);display:block;text-decoration:none}.stats b{font:800 27px/1.1 var(--head);color:var(--ink);font-variant-numeric:tabular-nums}.stats .of{font-weight:600}.stats .meter{margin-top:9px;height:7px}
 @media(max-width:899px){.stats{grid-template-columns:1fr 1fr;gap:10px}}
 .foot{border-top:1.5px solid var(--line);padding-top:18px;color:var(--soft);font-size:14.5px}.foot p{margin:0}.foot a{display:inline-block;padding:4px 0}
+.path{background:var(--pap);border-color:var(--line)}.path .go{background:var(--pap);color:var(--ink)}.path .go:hover{background:var(--acc2)}
 </style></head><body>
 <div id="app" class="plain"><main class="wide">
 <section class="hero"><div><h1>LeetCode tricks you can watch</h1><p id="intro">Every trick is explained first and then solved step by step.</p><a class="go" id="go" href="#"></a></div>
 <div class="panel demo" aria-hidden="true"><div id="demo"></div><p id="say"></p></div></section>
 <section class="stats" id="stats" aria-label="Your progress" hidden></section>
+<section class="panel today path" aria-labelledby="pathhead"><div><h2 id="pathhead">The must-know path ⭐</h2><p id="pathsay"></p></div><ol class="prog" id="pathbar"></ol><a class="go" href="path/">See the path →</a></section>
 <section class="panel today" aria-labelledby="fivehead"><div><h2 id="fivehead">Today’s practice 🎯</h2><p id="fivesay"></p></div><ol class="prog" id="fivebar"></ol><a class="go" id="five" href="practice/">Start today’s practice →</a></section>
-<section><h2>Your roadmap 🗺️</h2><p class="lead">Start at the top and follow the lines.</p><div class="map panel" id="map"></div></section>
+<section><h2>Your roadmap 🗺️</h2><p class="lead">All 18 topics. Start at the top and follow the lines, or go where you’re weak.</p><div class="map panel" id="map"></div></section>
 <footer class="foot"><p>Your progress stays in this browser. The <a href="https://github.com/Nathan0820/leetrick">code is on GitHub</a>. Python in the browser is <a href="https://pyodide.org">Pyodide</a>.</p></footer>
 </main></div>
-<script src="tricks.js"></script><script src="book.js"></script><script src="motion.js"></script><script src="home.js"></script>
+<script src="tricks.js"></script><script src="path.js"></script><script src="book.js"></script><script src="motion.js"></script><script src="home.js"></script>
 </body></html>

@@ -24,9 +24,9 @@ const stepPages = () => { const pages = [], cases = JSON.parse(fs.readFileSync(p
 if (process.argv.includes('--steps')) { process.stdout.write(JSON.stringify(stepPages())); return; }
 if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
 const out = path.join(__dirname, 'public');
-fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true });
+fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true }); fs.cpSync(path.join(__dirname, 'path'), path.join(out, 'path'), { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const BOOK = ['book.css', 'book.js', 'motion.js', 'kit.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'rounds.js'];
+const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'rounds.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {
@@ -71,6 +71,13 @@ for (const s of SITES) {
     tricks.push({ site: s.slug, id: L.id, emoji: L.emoji, name: L.name, clue: L.signal, lc: L.lc.slice(0, 4), quiz: L.quiz.length, more: L.practice.map(p => [p[0], p[1]]) });
   }
 }
+// The must-know path: every stop is a real trick, and nothing is there twice.
+{ const [STOPS, RARE] = new Function(fs.readFileSync(book('path.js'), 'utf8') + '\nreturn [STOPS, RARE]')(), all = [...STOPS.map(s => `${s.site}/${s.id}`), ...Object.entries(RARE).flatMap(([s, ids]) => ids.split(' ').map(id => `${s}/${id}`))];
+  const wrong = all.filter((x, i) => !tricks.some(t => `${t.site}/${t.id}` === x) || all.indexOf(x) !== i); if (wrong.length || STOPS.length !== 60 || Object.keys(RARE).length !== SITES.length) throw Error(`path.js: ${STOPS.length} stops, and check ${wrong.join(', ')}`);
+  console.log(`path: ${STOPS.length} must-know, ${tricks.length - all.length} good to know, ${all.length - STOPS.length} rare`);
+  // The chapters only know their own tricks, so the names of all the stops come along.
+  const names = STOPS.map(s => { const t = tricks.find(t => t.site === s.site && t.id === s.id); return `${t.emoji} ${t.name}`; });
+  for (const dir of [out, ...SITES.flatMap(s => [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)])]) fs.appendFileSync(path.join(dir, 'path.js'), `// Added by build.js.\nconst STOP_NAMES = ${JSON.stringify(names)};\n`); }
 fs.writeFileSync(path.join(out, 'tricks.js'), `// Made by build.js from the chapters.\nconst INDEX = ${JSON.stringify({ tricks, classics })};\n`);
 // The practice page asks for the pattern of a problem. bank.txt has the answers, the texts come from the chapters.
 const from = path.join(__dirname, 'practice'), to = path.join(out, 'practice'), { PATTERNS, PAIRS } = new Function(['patterns', 'pairs'].map(f => fs.readFileSync(path.join(from, f + '.js'), 'utf8')).join('\n') + '\nreturn { PATTERNS, PAIRS }')();

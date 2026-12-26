@@ -9,12 +9,15 @@ app.innerHTML = frame('', 'learn', app.innerHTML); wire('');
 const $ = id => document.getElementById(id), link = t => `${t.site}/#${t.id}`; let G; // G: what you've done so far
 
 function map() {
-  const done = TRICKS.filter(G.done).length, next = TRICKS.find(t => !G.done(t)), here = done && next ? next.site : '';
+  const done = TRICKS.filter(G.done).length, stops = STOPS.map(s => TRICKS.find(t => t.site === s.site && t.id === s.id)), stop = stops.find(t => !G.done(t)), next = stop || TRICKS.find(t => !G.done(t)), here = done && next ? next.site : '';
   $('map').innerHTML = `<svg viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">${LINES.map(l => { const [[a, r], [b, s]] = l.split(' ').map(k => SPOTS[k]), y = r * 100 + 60, z = s * 100 + 60, m = (y + z) / 2; return `<path d="M${a} ${y}C${a} ${m} ${b} ${m} ${b} ${z}"/>`; }).join('')}</svg>`
     + CHAPTERS.map(([slug, name, e, k, , n]) => { const [x, y] = SPOTS[slug], d = TRICKS.filter(t => t.site === slug && G.done(t)).length;
       return `<a class="node ${slug === here ? 'here' : ''}" href="${slug}/" style="--x:${x};--y:${y};--k:${k}"><span class="e" aria-hidden="true">${e}</span><b>${safe(name)}</b><span class="meter"><i style="width:${Math.round(d / n * 100)}%"></i></span><small>${d === n ? '✓ done' : `${d}/${n}`}</small></a>`; }).join('');
+  const k = stops.filter(G.done).length, legs = PATH.map(p => p.stops.map(s => stops[STOPS.indexOf(s)])), leg = legs.findIndex(l => l.includes(stop));
+  $('pathsay').textContent = !stop ? 'You’ve learned all 60. 🎉 Now pick from the others whatever you like.' : k ? `${k} of 60 learned. You’re in stage ${leg + 1} of 8: ${PATH[leg].name} ${PATH[leg].emoji}` : 'These 60 tricks help the most in interviews. Learn them first, in 8 stages.';
+  $('pathbar').innerHTML = legs.map((l, i) => { const d = l.filter(G.done).length; return `<li class="${d === l.length ? 'ok' : i === leg ? 'now' : ''}"><span class="sr">Stage ${i + 1}: ${d} of ${l.length}</span></li>`; }).join('');
   $('intro').textContent = `${TRICKS.length} tricks and all of the NeetCode 150. Each one is explained in simple words, and then you see it work, step by step.${done ? ` You’ve finished ${done} tricks so far. 🎉` : ''}`;
-  $('go').href = next ? link(next) : 'arrays-hashing/'; $('go').textContent = !next ? 'Visit them again →' : done ? `Next: ${next.emoji} ${next.name} →` : 'Start the first trick →';
+  $('go').href = stop ? `${stop.site}/?path#${stop.id}` : next ? link(next) : 'arrays-hashing/'; $('go').textContent = !next ? 'Visit them again →' : done ? `Next: ${next.emoji} ${next.name} →` : 'Start the first trick →';
 }
 // The practice page's own notes: today's practice, and what's due again.
 function practice() {

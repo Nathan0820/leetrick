@@ -207,3 +207,4 @@ button.r{border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}button.r:hover:
 .rd .full{width:100%}.r .note{padding:0 8px;border-radius:5px;background:var(--mid);color:var(--ink);font-weight:700}.r.parity{font:600 14px/1.2 var(--body);min-height:34px}
 .town .r.place{gap:0;width:54px;min-height:54px}.town .r.place span{font-size:20px;line-height:1.1}.town .r.place small{font:700 14px/1.1 var(--mono);color:var(--ink)}
 .rd .chips{justify-content:center}#again.main:has(~#onward:not([hidden])){background:var(--pap);color:var(--ink);border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}
+.pair{display:flex;gap:8px}.over button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc)}.thin .group summary small{visibility:hidden}.group[hidden],.group li[hidden],.over [hidden]{display:none}

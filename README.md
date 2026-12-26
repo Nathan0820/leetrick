@@ -31,10 +31,14 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 
 | Place | What it's for |
 | --- | --- |
-| 📖 Learn | The map of the chapters, and where you left off |
+| 📖 Learn | The must-know path, the map of the chapters, and where you left off |
 | 🎯 Practice | Today's practice, drills, code and mock interviews |
 | ✅ NeetCode 150 | The one list of all 150 problems |
 | 🧩 Patterns | Look it up: all patterns, the clue guide, and what the input size tells you |
+
+## The must-know path ⭐
+
+Not all of the tricks matter equally. [The path](https://leetrick.vercel.app/path/) has the 60 that help the most in interviews, in 8 stages, and says why each one is there. If you follow it, “Next” leads from stop to stop, across the chapters. All the other tricks are marked as good to know 👍 or rare 🦄. This is a judgment and not a statistic. The list is in `book/path.js`, and you can move anything there.
 
 ## Practice 🎯
 
@@ -87,9 +91,10 @@ and go to http://localhost:8000.
 | Folder | What's inside |
 | --- | --- |
 | `topics/` | One folder per chapter: `lessons.js` (text, code, steps, quizzes), `classics.js` (the NeetCode 150 pages), `notes.js` (the line to remember and other short notes), `heads.txt` (the short headline of every step; `build.js` stops if one is missing), `slow.txt` (the slow way of each NeetCode problem: code, texts and pictures) and `slow.json` (its recorded steps), `app.js` (the free round of the game), `game.js` (the guided round, and the idea in code) |
-| `book/` | The shared look (`book.css`), the page engine (`book.js`), the animations (`motion.js`), the three rounds of a game (`rounds.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
+| `book/` | The shared look (`book.css`), the page engine (`book.js`), the must-know path (`path.js`), the animations (`motion.js`), the three rounds of a game (`rounds.js`) and the drawing helpers for the NeetCode pages (`kit.js`) |
 | `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines), `cases.json` (test inputs), `calls.txt` (the examples of the animations), `steps.py` (which lines run in each step, in `steps.json`), `slowways.py` (records the slow ways) and `races.py` (counts the steps for the races, in `races.json`) |
 | `home/` | The home page with the map |
+| `path/` | The page of the must-know path |
 | `neetcode/` | The list of the NeetCode 150, with what you've watched, recognized and written |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 
