@@ -4,6 +4,7 @@
 <meta name="description" content="An interactive course on 20 advanced sliding window tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and a lit-up window, followed by a quiz and practice links. It starts with a sushi belt game on the first screen. Also: fixed and variable windows, at most k, exactly k, monotonic deque, rolling hash, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
@@ -12,8 +13,8 @@
 /* the belt */
 .belt{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.8vw,10px);padding-inline:clamp(6px,1.6vw,20px)}
 .dish{display:grid;justify-items:center;gap:6px;border:1.25px solid #0000;border-radius:3px;padding:8px 0}.dish span{font-size:clamp(20px,4.4vw,46px);line-height:1.1}
-.dish b{width:min(100% - 4px,58px);border:1.25px solid var(--ink);border-radius:50%;background:#fffaf0;font:700 clamp(16px,2.2vw,22px)/1.5 var(--body);text-align:center}
-.dish.in{background:var(--lo);border-color:var(--ink)}.dish.over{background:var(--f);border-color:var(--ink)}.dish.win{background:var(--t);border-color:var(--ink)}.dish.gone span{opacity:.4}.dish.gone b{background:none;border-color:var(--line2);color:var(--faint)}
+.dish b{width:min(100% - 4px,58px);border:1.25px solid var(--edge);border-radius:50%;background:var(--up);font:700 clamp(16px,2.2vw,22px)/1.5 var(--body);text-align:center}
+.dish.in{background:var(--lo);border-color:var(--edge)}.dish.over{background:var(--f);border-color:var(--edge)}.dish.win{background:var(--t);border-color:var(--edge)}.dish.gone span{opacity:.4}.dish.gone b{background:none;border-color:var(--line2);color:var(--faint)}
 /* one-off drawings */
 .cell.head.lit{color:var(--blue)}.bars .plain{background:none;border-color:#0000;overflow:visible;display:grid;justify-content:center}
 </style></head><body>

@@ -4,6 +4,7 @@
 <meta name="claude:search" content="An interactive course on 22 advanced graph tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. It starts with a maze game with one hammer. Also: BFS with states, 0-1 BFS, bidirectional search, topological sort, cycles, weighted union-find, bipartite, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
@@ -17,7 +18,7 @@
 .net .cell{position:absolute;transform:translate(-50%,-50%);width:36px;min-height:36px;border-radius:50%;font-size:16px}.net .cell.sq{border-radius:5px}.net .cell.off,.net .cell.bad{text-decoration:none}
 .net small,.net em{position:absolute;white-space:nowrap;font:700 13px/16px var(--body);color:var(--soft);background:var(--up);padding:0 3px;border-radius:3px}.net small{transform:translateX(-50%)}.net em{transform:translate(-50%,-50%);color:var(--ink);font-family:var(--mono)}
 .net .box{position:absolute;border:1.5px dashed var(--line2);border-radius:6px;font:italic 400 13px/1 var(--body);color:var(--soft);text-align:center}.net .box{padding-top:3px}
-.cell.wall{background:var(--ink)}.lab + .net,.net + .facts{margin-top:4px}
+.cell.wall{background:var(--wall,var(--ink))}.lab + .net,.net + .facts{margin-top:4px}
 @media(min-width:481px){.net{zoom:1.2}}
 #view:has(.op){gap:8px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
 </style></head><body>

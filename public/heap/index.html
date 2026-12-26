@@ -4,6 +4,7 @@
 <meta name="description" content="An interactive course on 22 advanced heap and priority queue tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. It starts with a pie game on the first screen. Also: lazy deletion, two heaps, greedy with regret, k-way merge, Huffman, skyline, trapping rain water, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
@@ -12,8 +13,8 @@
 /* the pie shelf: one line per pie, one column per day */
 .shelf{display:grid;gap:7px;width:min(100%,600px);margin:auto;position:relative}.shelf .days,.shelf .pie{display:grid;grid-template-columns:46px repeat(6,minmax(0,1fr));align-items:center}
 .shelf .days b{text-align:center;font:400 15px var(--body);color:var(--soft)}.shelf .days b.now{font-weight:700;color:var(--ink);background:var(--mid);border-radius:3px}
-.shelf .pie{width:100%;min-height:46px;padding:0;background:none;border:0;box-shadow:none;opacity:1;color:var(--ink)}.shelf .pie span{font-size:25px;line-height:1;grid-area:1/1}.shelf .pie i{grid-row:1;height:32px;margin:0 2px;border:1.5px solid var(--ink);border-radius:4px;background:var(--mid);font:700 15px/29px var(--body);text-align:center;white-space:nowrap;overflow:hidden}
-.shelf .pie:disabled i{background:var(--up);border-style:dashed;border-color:var(--line2);color:var(--soft)}.shelf .pie.ate i{background:var(--t);border:1.5px solid var(--ink);color:var(--ink)}.shelf .pie.old i{background:var(--dim);color:var(--red)}.shelf .pie.old span{filter:grayscale(1);opacity:.6}
+.shelf .pie{width:100%;min-height:46px;padding:0;background:none;border:0;box-shadow:none;opacity:1;color:var(--ink)}.shelf .pie span{font-size:25px;line-height:1;grid-area:1/1}.shelf .pie i{grid-row:1;height:32px;margin:0 2px;border:1.5px solid var(--edge);border-radius:4px;background:var(--mid);font:700 15px/29px var(--body);text-align:center;white-space:nowrap;overflow:hidden}
+.shelf .pie:disabled i{background:var(--up);border-style:dashed;border-color:var(--line2);color:var(--soft)}.shelf .pie.ate i{background:var(--t);border:1.5px solid var(--edge);color:var(--ink)}.shelf .pie.old i{background:var(--dim);color:var(--red)}.shelf .pie.old span{filter:grayscale(1);opacity:.6}
 /* trees: every node has its own column, so nothing overlaps on a phone */
 .tree{position:relative;width:min(100%,var(--w)*58px);margin:auto}.tree svg{position:absolute;inset:0;width:100%;height:100%}.tree path{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .tree .cell{position:absolute;transform:translate(-50%,-50%);width:38px;min-height:38px;border-radius:50%;font-size:16px}

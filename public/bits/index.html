@@ -4,14 +4,15 @@
 <meta name="description" content="An interactive course on 22 advanced bit manipulation tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and tables of bits, followed by a quiz and practice links. It starts with a game of Nim with cookies. Also: XOR, AND, OR, bitmask, subsets, XOR basis, Gray code, sum over subsets, popcount, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔢</text></svg>">
 <style>
 /* the last cookie */
-.plates{display:grid;gap:12px;justify-items:center}.plate{display:flex;gap:2px;justify-content:center;width:min(100%,262px);padding:4px 6px;background:var(--up);border:1.5px solid var(--ink);border-radius:26px}
-.plate .cookie{display:grid;place-content:center;width:34px;min-height:46px;padding:0;background:none;border:1.5px solid transparent;border-radius:6px;box-shadow:none;color:var(--ink);opacity:1;font-size:23px;line-height:1}.plate .cookie:enabled:is(:hover,:focus-visible),.plate .cookie:enabled:is(:hover,:focus-visible) ~ .cookie:enabled{background:var(--mid)}.plate .cookie.won{background:var(--t);border-color:var(--ink)}
+.plates{display:grid;gap:12px;justify-items:center}.plate{display:flex;gap:2px;justify-content:center;width:min(100%,262px);padding:4px 6px;background:var(--up);border:1.5px solid var(--edge);border-radius:26px}
+.plate .cookie{display:grid;place-content:center;width:34px;min-height:46px;padding:0;background:none;border:1.5px solid transparent;border-radius:6px;box-shadow:none;color:var(--ink);opacity:1;font-size:23px;line-height:1}.plate .cookie:enabled:is(:hover,:focus-visible),.plate .cookie:enabled:is(:hover,:focus-visible) ~ .cookie:enabled{background:var(--mid)}.plate .cookie.won{background:var(--t);border-color:var(--edge)}
 .table .left{text-align:center;margin:14px 0 0}.left b + b{margin-left:8px}.gamebar button:disabled .candles{opacity:.6}@media(min-width:481px){.plates{zoom:1.15}}
 /* numbers as rows of bits */
 .bt{gap:4px}.cell.hd{background:none;border-color:transparent;color:var(--soft);white-space:nowrap}.grid.bt .cell{min-height:36px}.bt .cell.hd:nth-child(-n+9){font-size:15px}

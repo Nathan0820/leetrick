@@ -25,7 +25,7 @@
 | 🔢 Bit Manipulation | 22 |
 | 📐 Math & Geometry | 22 |
 
-Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with a short idea, an animation and Python code. The home page has a checklist of all 150. You get 👀 for watching an animation to the end, and 💪 for recognizing the problem in practice. Each chapter opens with a small game. Your progress is saved in your browser.
+Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with a short idea, an animation and Python code. The home page has a checklist of all 150. You get 👀 for watching an animation to the end, and 💪 for recognizing the problem in practice. Each chapter opens with a small game. Your progress is saved in your browser. There’s a light and a dark mode. The site follows your device, until you choose one with the button at the top.
 
 ## Practice 🎯
 

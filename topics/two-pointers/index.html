@@ -4,18 +4,20 @@
 <meta name="claude:search" content="An interactive course on 20 advanced two pointer tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and shows why each move is safe, followed by a quiz and practice links. It starts with a frog-hopping game on the first screen. Also: k-sum, fast and slow pointers, linked list cycle, in-place merge, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <style>
+:root{--ripple:#24507a26;--pond:#c4d0c6;--leaf:#a9c18d;--gone:#6f7f74;--gone2:#4d5a50}[data-theme=dark]{--ripple:#9cc4ea1f;--pond:#1c2f33;--leaf:#3d6136;--gone:#7f9186;--gone2:#b3c2b8}
 /* the pond */
-.pond{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,1vw,14px);background:repeating-radial-gradient(120% 60% at 50% 120%,#0000 0 21px,#24507a26 21px 22.5px),#c4d0c6;padding:18px clamp(8px,2vw,26px) 26px}
+.pond{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,1vw,14px);background:repeating-radial-gradient(120% 60% at 50% 120%,#0000 0 21px,var(--ripple) 21px 22.5px),var(--pond);padding:18px clamp(8px,2vw,26px) 26px}
 .spot{display:grid;justify-items:center;gap:4px}.spot span{font-size:clamp(23px,5vw,50px);line-height:1.1;height:1.15em}
-.pad{width:100%;aspect-ratio:1/.74;border:1.5px solid var(--ink);border-radius:50%;background:#a9c18d;display:grid;place-content:center;font:700 clamp(16px,2.6vw,29px)/1 var(--body)}
-.pad.l{background:var(--lo)}.pad.r{background:var(--hi)}.pad.x{background:none;border:1.25px dashed #6f7f74;color:#4d5a50}.pad.w{background:var(--mid)}
+.pad{width:100%;aspect-ratio:1/.74;border:1.5px solid var(--edge);border-radius:50%;background:var(--leaf);display:grid;place-content:center;font:700 clamp(16px,2.6vw,29px)/1 var(--body)}
+.pad.l{background:var(--lo)}.pad.r{background:var(--hi)}.pad.x{background:none;border:1.25px dashed var(--gone);color:var(--gone2)}.pad.w{background:var(--mid)}
 /* one-off drawings */
-.tri{display:grid;gap:4px;justify-content:center}.tri span{border:1.25px solid var(--ink);border-radius:2px;background:var(--up);font:700 14px/24px var(--mono);text-align:center}.tri .hit{background:var(--t)}.tri .off{background:var(--dim);border-color:var(--line2);color:var(--faint);text-decoration:line-through}.tri .ring{outline:2.5px solid var(--hot)}.tri .none{visibility:hidden}
-.times{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;font:700 17px var(--mono)}.times div{position:relative;height:34px;border-bottom:1.5px solid var(--ink);overflow:hidden}.times i{position:absolute;top:0;bottom:0;border:1.25px solid var(--ink);border-bottom:0;background:var(--up);font:700 14px/32px var(--body);text-align:center;white-space:nowrap}.times .a,.times .b,.times .hit,.times .now{background:var(--c)}.times .gone{background:var(--dim);border-color:var(--line2);color:var(--faint)}
+.tri{display:grid;gap:4px;justify-content:center}.tri span{border:1.25px solid var(--edge);border-radius:2px;background:var(--up);font:700 14px/24px var(--mono);text-align:center}.tri .hit{background:var(--t)}.tri .off{background:var(--dim);border-color:var(--line2);color:var(--faint);text-decoration:line-through}.tri .ring{outline:2.5px solid var(--hot)}.tri .none{visibility:hidden}
+.times{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;font:700 17px var(--mono)}.times div{position:relative;height:34px;border-bottom:1.5px solid var(--edge);overflow:hidden}.times i{position:absolute;top:0;bottom:0;border:1.25px solid var(--edge);border-bottom:0;background:var(--up);font:700 14px/32px var(--body);text-align:center;white-space:nowrap}.times .a,.times .b,.times .hit,.times .now{background:var(--c)}.times .gone{background:var(--dim);border-color:var(--line2);color:var(--faint)}
 .loop{display:block;width:min(100%,400px);margin:auto}.loop circle{fill:var(--up);stroke:var(--ink);stroke-width:1.5}.loop line{stroke:var(--ink);stroke-width:2}.loop marker path{fill:var(--ink)}.loop text{fill:var(--ink);font:700 17px var(--mono);text-anchor:middle}.loop :is(.a,.b,.c,.now,.hit) circle{fill:var(--c)}.loop .c{--c:var(--mid)}
 </style></head><body>
 <div id="app"><main class="wide"><section class="band"><h1>Two pointers, one good reason to move</h1><p>Loading 20 tricks…</p></section></main></div>

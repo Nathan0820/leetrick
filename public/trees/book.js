@@ -16,15 +16,25 @@ const mark = (e, say) => `<span class="mk"><span class="sr">${say}</span><span a
 // A trick is done when both of its exercises are solved. They're kept as id0 and id1.
 const doneIn = key => { const s = stored(key); return Object.keys(s).filter(k => /^(?!lc-).+0$/.test(k) && s[k.slice(0, -1) + 1]).length; };
 
+// ---------- light and dark ----------
+// The page follows the device, until you choose. If you choose what the device has, it follows the device again.
+const THEME = 'leetrick-theme', isDark = () => document.documentElement.dataset.theme === 'dark';
+const themeButton = () => `<button id="theme" aria-label="${isDark() ? 'Light mode' : 'Dark mode'}" title="${isDark() ? 'Light mode' : 'Dark mode'}">${icon('moon')}${icon('sun')}</button>`;
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'; const b = document.getElementById('theme'), m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = dark ? '#15131d' : '#f7f3ea'; if (b) b.title = b.ariaLabel = dark ? 'Light mode' : 'Dark mode';
+}
+const night = () => matchMedia('(prefers-color-scheme:dark)'), themeNow = () => { let t; try { t = localStorage.getItem(THEME); } catch {} setTheme(t ? t === 'dark' : night().matches); };
+
 // ---------- the frame ----------
 // Controls have line icons that take the color of the text. Emojis are for the content.
 const ICONS = { learn: 'M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zm0 0v13', practice: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-4 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', nc: 'M3.5 6 5 7.5 8 4.5M3.5 12.5 5 14l3-3M3.5 19 5 20.5l3-3M12 6h8.5M12 12.5h8.5M12 19h8.5',
-  guide: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-5.5-3.5-2 5-5 2 2-5z', menu: 'M4 7h16M4 12h16M4 17h16', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
-const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+  guide: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-5.5-3.5-2 5-5 2 2-5z', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
+const icon = k => `<svg class="ico i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 // hub: the way to the home page. tab: which tab of the top bar is open. me: the open chapter, inside: its lessons.
 function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
   const links = [['learn', 'Learn', hub || './'], ['practice', 'Practice', hub + 'practice/'], ['nc', 'NeetCode 150', hub + '#nc'], ['guide', 'Clue guide', hub + 'practice/#guide']].map(([k, t, to]) => `<a href="${to}" data-nav="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}${t}</a>`).join('');
-  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><a class="look" href="${hub}#stuck" aria-label="Search">${icon('search')}</a>`}</header>
+  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><a class="look" href="${hub}#stuck" aria-label="Search">${icon('search')}</a>`}${themeButton()}</header>
   <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>`}${CHAPTERS.filter(c => !alone || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
     return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
 }
@@ -46,6 +56,8 @@ function search(text) {
 }
 // The frame's own buttons. hub: the way to the home page.
 function wire(hub) {
+  night().addEventListener('change', themeNow); addEventListener('storage', e => { if (e.key === THEME) themeNow(); }); addEventListener('pageshow', e => { if (e.persisted) themeNow(); });
+  document.addEventListener('click', e => { if (!e.target.closest?.('#theme')) return; const dark = !isDark(); try { dark === night().matches ? localStorage.removeItem(THEME) : localStorage.setItem(THEME, dark ? 'dark' : 'light'); } catch {} setTheme(dark); });
   const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; };
   document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); return; } if (e.target.closest('#menu')) return menu(!document.body.classList.contains('menu')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) close(); });
   document.addEventListener('input', async e => { if (e.target.id !== 'look') return; const box = e.target; try { await withIndex(hub); } catch { hits().hidden = false; hits().innerHTML = '<p>The search didn’t load. Check your connection.</p>'; loading = null; return; }

@@ -4,6 +4,7 @@
 <meta name="description" content="An interactive course on 22 advanced greedy tricks for coding interviews. Each lesson explains the trick, why it’s safe and when it fails, then steps through a LeetCode solution with highlighted Python code and moving drawings, followed by a quiz and practice links. It starts with a game about errands and bread. Also: exchange argument, sorting, two passes, median, lower bound, jump game, gas station, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
@@ -14,21 +15,21 @@
 .trip{display:grid;gap:7px;width:min(100%,460px);margin:auto}
 .trip .errand{display:grid;grid-template-columns:30px minmax(0,1fr) 66px 66px 24px;gap:6px;align-items:center;min-height:46px;padding:4px 10px;text-align:left;font:400 16px/1.2 var(--body);color:var(--ink);background:var(--up);border:1.25px solid var(--line2);border-radius:4px;box-shadow:none;opacity:1}
 .trip .who{font-size:21px}.trip .num b{font:700 17px/1 var(--mono)}.trip .no{font:700 18px/1 var(--mono);text-align:center}
-.trip .can{border-color:var(--ink);outline:2.5px solid var(--green);outline-offset:-2px}.trip .got{background:var(--mid);border-color:var(--ink)}.trip .won{background:var(--t);border-color:var(--ink)}.trip .shut{background:var(--dim);border-style:dashed}
+.trip .can{border-color:var(--edge);outline:2.5px solid var(--green);outline-offset:-2px}.trip .got{background:var(--mid);border-color:var(--edge)}.trip .won{background:var(--t);border-color:var(--edge)}.trip .shut{background:var(--dim);border-style:dashed}
 @media(max-width:400px){.trip .errand{grid-template-columns:26px minmax(0,1fr) 58px 58px 20px;gap:4px;padding:4px 6px;font-size:15px}.trip .num b{font-size:15px}}
 .gamebar button:disabled .candles{opacity:.6}
 /* towers of blocks */
 .towers{display:grid;gap:4px;justify-content:center;align-items:end}.towers div{display:grid;justify-items:center;align-content:end;gap:3px}.towers b{font:700 15px/1.2 var(--mono)}
-.towers i{display:block;width:100%;box-sizing:border-box;border:1.25px solid var(--ink);border-bottom-width:0;background:repeating-linear-gradient(0deg,#0000 0 calc(var(--u) - 1px),var(--line2) calc(var(--u) - 1px) var(--u)),var(--up)}
+.towers i{display:block;width:100%;box-sizing:border-box;border:1.25px solid var(--edge);border-bottom-width:0;background:repeating-linear-gradient(0deg,#0000 0 calc(var(--u) - 1px),var(--line2) calc(var(--u) - 1px) var(--u)),var(--up)}
 .towers i[style^="height:0"]{visibility:hidden}.towers i.a{background-color:var(--lo)}.towers i.nb{background-color:var(--hi)}.towers i.now{background-color:var(--mid)}.towers i.hit{background-color:var(--t)}.towers i.soft{background-color:var(--up)}
-.towers:not(.names){border-bottom:2px solid var(--ink);width:fit-content;max-width:100%;margin:auto;grid-auto-flow:row}.towers.names{height:auto;margin-top:3px}.towers.names small{font:400 14px/1.2 var(--body);color:var(--soft);text-align:center}
+.towers:not(.names){border-bottom:2px solid var(--edge);width:fit-content;max-width:100%;margin:auto;grid-auto-flow:row}.towers.names{height:auto;margin-top:3px}.towers.names small{font:400 14px/1.2 var(--body);color:var(--soft);text-align:center}
 /* marbles in bags */
-.bagrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 4px}.bagrow span{display:flex;gap:4px;padding:5px 7px;border:1.5px solid var(--ink);border-radius:4px 4px 16px 16px;background:var(--up)}
-.bagrow b{display:grid;place-content:center;min-width:26px;height:26px;border-radius:50%;border:1.25px solid var(--ink);background:var(--pap);font:700 15px/1 var(--mono)}.bagrow .a{background:var(--lo)}.bagrow .now{background:var(--mid)}.bagrow .hit{background:var(--t)}.bagrow .bad{background:var(--f)}
+.bagrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 4px}.bagrow span{display:flex;gap:4px;padding:5px 7px;border:1.5px solid var(--edge);border-radius:4px 4px 16px 16px;background:var(--up)}
+.bagrow b{display:grid;place-content:center;min-width:26px;height:26px;border-radius:50%;border:1.25px solid var(--edge);background:var(--pap);font:700 15px/1 var(--mono)}.bagrow .a{background:var(--lo)}.bagrow .now{background:var(--mid)}.bagrow .hit{background:var(--t)}.bagrow .bad{background:var(--f)}
 /* the way back */
-.path{display:flex;flex-wrap:wrap;gap:8px 5px;justify-content:center;align-items:center;min-height:92px;align-content:center}.path b{display:grid;place-content:center;min-width:40px;height:38px;padding:0 5px;border:1.25px solid var(--ink);border-radius:4px;font:700 17px/1 var(--mono)}.path .a{background:var(--lo)}.path .now{background:var(--mid)}.path em{font:400 14px/1 var(--body);white-space:nowrap}
+.path{display:flex;flex-wrap:wrap;gap:8px 5px;justify-content:center;align-items:center;min-height:92px;align-content:center}.path b{display:grid;place-content:center;min-width:40px;height:38px;padding:0 5px;border:1.25px solid var(--edge);border-radius:4px;font:700 17px/1 var(--mono)}.path .a{background:var(--lo)}.path .now{background:var(--mid)}.path em{font:400 14px/1 var(--body);white-space:nowrap}
 /* how far the coins reach */
-.reach{position:relative;height:26px;width:min(100%,420px);margin:auto;border:1.25px solid var(--ink);background:var(--up);overflow:hidden}.reach i,.reach u{position:absolute;inset:0 auto 0 0}.reach i{width:var(--p);background:var(--mid)}.reach u{width:var(--o);background:var(--t)}
+.reach{position:relative;height:26px;width:min(100%,420px);margin:auto;border:1.25px solid var(--edge);background:var(--up);overflow:hidden}.reach i,.reach u{position:absolute;inset:0 auto 0 0}.reach i{width:var(--p);background:var(--mid)}.reach u{width:var(--o);background:var(--t)}
 .upto{position:relative;width:min(100%,420px);height:20px;margin:2px auto 0}.upto small{position:absolute;right:calc(100% - var(--x));font:400 14px/1.3 var(--body);color:var(--soft)}
 .rowwrap + .rowwrap,.rowwrap + .lab{margin-top:10px}.rowwrap + .facts{margin-top:14px}#mem .chips + :is(p,.chips){margin-top:12px}#mem:empty{display:none}
 </style></head><body>

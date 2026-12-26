@@ -4,13 +4,14 @@
 <meta name="description" content="An interactive course on 21 advanced stack tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and the live stack, followed by a quiz and practice links. It starts with a digit-tossing game on the first screen. Also: monotonic stack, brackets, basic calculator, histogram, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥞</text></svg>">
 <style>
 .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,12px);margin-top:6px}.table .tiles+p{margin-top:16px}
-.tile{display:grid;place-content:center;height:clamp(46px,8vw,76px);border:1.5px solid var(--ink);border-radius:3px;background:#fffaf0;font:700 clamp(23px,4vw,40px)/1 var(--body)}
+.tile{display:grid;place-content:center;height:clamp(46px,8vw,76px);border:1.5px solid var(--edge);border-radius:3px;background:var(--up);font:700 clamp(23px,4vw,40px)/1 var(--body)}
 .tile.top{background:var(--lo)}.tile.next{background:var(--hi)}.tile.good{background:var(--t)}.tile.wait{color:var(--soft);border-color:var(--line2);background:none}.tile.no{background:none;border:1.25px dashed var(--line2)}
 /* one-off drawings */
 .towers{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:clamp(20px,8vw,70px);justify-content:center}.tower{display:grid;gap:5px}

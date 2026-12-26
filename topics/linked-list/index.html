@@ -4,14 +4,16 @@
 <meta name="claude:search" content="An interactive course on 22 advanced linked list tricks for coding interviews. Each lesson explains the trick, then steps through a LeetCode solution with highlighted Python code and arrows that move, followed by a quiz and practice links. It starts with a dark tunnel game on the first screen. Also: dummy node, reverse in groups, LFU cache, skip list, reservoir sampling, algorithm visualizer, LeetCode tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
+<script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="book.css">
 <style>
+:root{--rock:#5b4a38;--rock2:#21150c55;--lit:#e8d3a0;--night:#3b2d20;--softar:#8d7450}[data-theme=dark]{--rock:#2a2219;--rock2:#0005;--lit:#6b5530;--night:#120e0a;--softar:#a99069}
 /* the tunnel */
-.tunnel{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:#5b4a38;padding:10px 0;border-block:3px solid var(--ink)}
-.room{height:clamp(84px,13vw,132px);display:grid;grid-template-rows:1.2em 1.2em 20px;align-content:center;justify-items:center;align-items:center;border-left:1.5px solid #21150c55;background:#e8d3a0;font-size:clamp(19px,4.2vw,36px);line-height:1}.room:first-child{border-left:0}
-.room b{font:700 16px/1 var(--body);color:var(--soft)}.room.dark{background:#3b2d20}.room.gone{background:none;border-color:#0000}.room.gold{background:var(--mid)}
+.tunnel{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--rock);padding:10px 0;border-block:3px solid var(--edge)}
+.room{height:clamp(84px,13vw,132px);display:grid;grid-template-rows:1.2em 1.2em 20px;align-content:center;justify-items:center;align-items:center;border-left:1.5px solid var(--rock2);background:var(--lit);font-size:clamp(19px,4.2vw,36px);line-height:1}.room:first-child{border-left:0}
+.room b{font:700 16px/1 var(--body);color:var(--ink)}.room.dark{background:var(--night)}.room.gone{background:none;border-color:#0000}.room.gold{background:var(--mid)}
 /* linked lists: nodes are rounded, and the arrows between them are drawn with plain CSS */
 .chain{width:min(100%,(3*var(--n) + 1)*24px);margin:auto}.beads{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(0,2fr) minmax(0,1fr));grid-template-rows:minmax(42px,auto);align-items:center}
 .beads .cell{border-radius:11px;min-height:42px;white-space:nowrap}.beads small{padding-top:3px;white-space:nowrap;justify-self:center}.beads .ptrs{justify-self:center;width:0}
@@ -19,7 +21,7 @@
 .ar:is(.r,.d)::after,.ar:is(.l,.d)::before{content:"";position:absolute;top:1px;border:5px solid #0000}.ar:is(.r,.d)::after{right:0;border-left:7px solid var(--ar);border-right:0}.ar:is(.l,.d)::before{left:0;border-right:7px solid var(--ar);border-left:0}
 .ar.nil{background-position:0 50%;background-size:55% 2px}.ar.nil::after{content:"";position:absolute;left:55%;top:-1px;width:2.5px;height:14px;background:var(--ar)}.ar.nil.left{transform:scaleX(-1)}
 .arcs{position:relative}.arcs svg{position:absolute;inset:0;width:100%;height:100%}.arcs path{fill:none;stroke:var(--ar,var(--ink));stroke-width:2;vector-effect:non-scaling-stroke}.arcs i{position:absolute;bottom:0;margin-left:-5px;border:5px solid #0000;border-top:8px solid var(--ar,var(--ink));border-bottom:0}
-.arcs .soft{--ar:#8d7450}.arcs .blue{--ar:var(--blue)}
+.arcs .soft{--ar:var(--softar)}.arcs .blue{--ar:var(--blue)}
 @media(max-width:480px){.ar.d::after{border-width:4px;border-left-width:5px;border-right:0;top:2px}.ar.d::before{border-width:4px;border-right-width:5px;border-left:0;top:2px}}
 /* one-off drawings */
 .tree{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--d),58px);place-items:center;position:relative;width:min(100%,400px);margin:auto}.tree svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.tree path{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}.tree .cell{width:42px;min-height:42px;border-radius:50%}.tree .cell.ghost{background:var(--pap)}
