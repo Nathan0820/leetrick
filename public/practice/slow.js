@@ -46,7 +46,8 @@ const KINDS = {
 const nice = lim => lim.replace('1,000,000,000,000,000,000', '10¹⁸');
 const steps = x => Math.round(x) === 1 ? 'step' : 'steps', about = x => x < 1e6 || x >= 1e300 ? say(x) : `about ${say(x)}`, fact = x => `${about(x)} ${steps(x)}, ${time(x)}`;
 function deal() {
-  const M = mine(), back = M.back || {}, seen = M.seen || {}, take = (k, n) => { const ids = mix(KINDS[k].ids.map(i => `${k}:${i}`)); return order(ids, id => id in back ? 0 : id in seen ? 2 : 1).slice(0, n); };
+  const M = mine(), back = M.back || {}, seen = M.seen || {}, take = (k, n) => { const ids = mix(KINDS[k].ids.map(i => `${k}:${i}`)), old = ids.filter(id => id in back).slice(0, Math.ceil(n / 2)); // at most half of them were missed before, so there's always something new
+    return mix([...old, ...order(ids.filter(id => !(id in back)), id => +(id in seen)), ...ids.filter(id => id in back && !old.includes(id))].slice(0, n)); };
   const L = take('L', 3), R = take('R', 2), ids = [...mix([L[0], L[1], R[0]]), ...mix([...take('I', 3), ...take('C', 2), L[2], R[1]])]; // it begins with the easy kinds
   return { cards: ids.map(id => { const [k, x] = [id[0], id.slice(2)]; return { id, ...KINDS[k].card(k === 'R' ? x : +x) }; }), at: 0, res: [], ms: 0 };
 }
@@ -63,7 +64,7 @@ function intro(top) {
 }
 function result(s) {
   const M = mine(), ok = s.res.filter(Boolean).length, had = M.ok !== undefined, top = !had || ok > M.ok || ok === M.ok && s.ms < M.ms; if (top) Object.assign(M, { ok, ms: s.ms }); save(); run = null;
-  intro(`<section>${head('Speed drill', `${ok} of ${N} in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${M.ok} of ${N} in ${secs(M.ms)}`)}<ul class="rows">${s.cards.map((c, i) => `<li><div class="line panel"><span class="e">${s.res[i] ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small></span></div></li>`).join('')}</ul>${ok < N ? '<p style="margin:14px 0 0">🔁 The ones that you missed come back first in your next round.</p>' : ''}<div class="next"><button class="main" id="next">Ten more 🐢</button><a class="btn" href="#drills">All drills</a></div></section>`);
+  intro(`<section>${head('Speed drill', `${ok} of ${N} in ${secs(s.ms)}`, top ? 'That’s your new best! 🏁' : `Your best: ${M.ok} of ${N} in ${secs(M.ms)}`)}<ul class="rows">${s.cards.map((c, i) => `<li><div class="line panel"><span class="e">${s.res[i] ? '💪<span class="sr">right</span>' : '🔁<span class="sr">missed</span>'}</span><span>${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small></span></div></li>`).join('')}</ul>${ok < N ? '<p style="margin:14px 0 0">🔁 The ones that you missed will come back in one of your next rounds.</p>' : ''}<div class="next"><button class="main" id="next">Ten more 🐢</button><a class="btn" href="#drills">All drills</a></div></section>`);
 }
 function show() {
   const s = run, c = s.cards[s.at]; if (!c) { result(s); return top(); }
