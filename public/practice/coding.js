@@ -115,11 +115,19 @@ function run(P, code, tell) {
     const id = Math.random(), res = []; let clock = 0, prints = [];
     const end = x => { clearTimeout(clock); busy = null; done(x); };
     busy = { id, awake: () => tell('Running the tests …'), broken: why => end({ broken: why }),
-      on: m => { if (m.end) return end(res); clearTimeout(clock);
+      on: m => { if (m.end) { if (res.some(r => r?.error === 'Crash')) stop(); return end(res); } clearTimeout(clock);
         if ('start' in m) clock = setTimeout(() => { res[m.start] = { ok: false, error: 'slow' }; stop(); end(res); }, LIMIT);
         else { res[m.i] = { ...m.r, printed: m.printed }; } } };
     const w = python(); tell(alive ? 'Running the tests …' : 'Loading Python. The first time, that’s about 6 MB …');
     w.postMessage({ id, n: P.n, name: P.name, code, cases: P.cases });
+  });
+}
+// The other jobs of hunt.py, for “Fix the bug”: try an input, or write down every step. Resolves to its answer, or to { broken }.
+function job(kind, data, tell) {
+  return new Promise(done => {
+    const id = Math.random(); let clock = 0; const end = x => { clearTimeout(clock); busy = null; done(x); }, wait = () => { tell(kind === 'watch' ? 'Writing down every step …' : 'Trying it …'); clock = setTimeout(() => { stop(); end({ crash: 'slow' }); }, 2.5 * LIMIT); };
+    busy = { id, awake: wait, broken: why => end({ broken: why }), on: m => { if (m.out.crash) stop(); end(m.out); } }; // after a crash, only a new Python is safe
+    const w = python(); if (alive) wait(); else tell('Loading Python. The first time, that’s about 6 MB …'); w.postMessage({ id, job: kind, data: JSON.stringify(data) });
   });
 }
 // The text box for code: Tab moves by four spaces, and Enter keeps the indentation.
@@ -312,7 +320,7 @@ function report(m) {
 }
 const leave = () => { clearInterval(tick); if (S()?.mock) save(); };
 addEventListener('pagehide', () => { if (S()?.mock) save(); });
-return { pre, asked, withData, problemBox, run, outcome, OFFLINE, show, callOf, gives, HELP, bareLine, STEPS,
+return { pre, asked, withData, problemBox, run, job, outcome, OFFLINE, show, callOf, gives, HELP, bareLine, STEPS,
   code: path => withData(() => { const id = path.slice(0, 2).join('/'); CODE[id] ? problem(id, +path[2]) : hub(); }),
   mock: site => withData(() => mock(site)), leave, skeleton,
 };
