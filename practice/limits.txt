@@ -81,9 +81,9 @@
 200 | m, n ≤ 300 rows and columns | m · n | Exploring the whole island again from every cell ~ m² · n²
 202 | n ≤ 2,147,483,647 | = The number has at most 10 digits, so the next one is at most 730. After that, there are only 730 numbers that you can meet, and a circle must come soon.
 206 | n ≤ 5,000 nodes | n
-207 | n ≤ 2,000 courses, e ≤ 5,000 rules | n + e | Trying every order ~ n!
+207 | n ≤ 2,000 courses, E ≤ 5,000 rules | n + E | Trying every order ~ n!
 208 | q ≤ 30,000 calls, w ≤ 2,000 letters | = Comparing with all the words again in each call means up to 900 million comparisons. In the tree, a call takes one step for each letter, no matter how many words there are.
-210 | n ≤ 2,000 courses, e ≤ 3,998,000 rules | n + e | Trying every order ~ n!
+210 | n ≤ 2,000 courses, E ≤ 3,998,000 rules | n + E | Trying every order ~ n!
 211 | q ≤ 10,000 calls, w ≤ 25 letters | = LeetCode also promises at most 2 dots in a word. So a search follows at most 26 · 26 = 676 paths. A word full of dots could visit the whole tree.
 212 | m, n ≤ 12 rows and columns, w ≤ 30,000 words | = Searching the grid for each word means 30,000 searches, and each one can start at 144 cells. With the tree, you walk through the grid once, and look for all the words at the same time.
 213 | n ≤ 100 houses | n | Trying every choice ~ 2ⁿ
@@ -97,7 +97,7 @@
 242 | n ≤ 50,000 letters | n | Searching the other word for every letter ~ n²
 252 | n ≤ 10,000 meetings | n log n | Comparing every pair ~ n²
 253 | n ≤ 10,000 meetings | n log n | Comparing every pair ~ n²
-261 | n ≤ 2,000 nodes, e ≤ 5,000 lines | n + e | Starting a new search for every line ~ n · e
+261 | n ≤ 2,000 nodes, E ≤ 5,000 lines | n + E | Starting a new search for every line ~ n · E
 268 | n ≤ 10,000 numbers | n | Searching the list for every number ~ n²
 269 | n ≤ 100 words, w ≤ 100 letters each | = There are at most 10,000 letters in total, and you read each one once. Trying all the orders of 26 letters would mean about 4 · 10²⁶ alphabets.
 271 | n ≤ 200 words, k ≤ 200 letters each | n · k
@@ -109,7 +109,7 @@
 309 | n ≤ 5,000 days | n | Trying every plan ~ 3ⁿ
 312 | n ≤ 300 balloons | n³ | Trying every order ~ n!
 322 | c ≤ 12 coins, a ≤ 10,000 as the amount | = The table takes 12 · 10,000 = 120,000 steps. The amount is a clue here: with 10,000, a table is fine. With a billion, it would be too large.
-323 | n ≤ 2,000 nodes, e ≤ 5,000 lines | n + e | Starting a new search for every line ~ n · e
+323 | n ≤ 2,000 nodes, E ≤ 5,000 lines | n + E | Starting a new search for every line ~ n · E
 329 | m, n ≤ 200 rows and columns | = If you walk every path again from every cell, their number explodes. If you remember the results, you calculate each of the 40,000 cells only once.
 332 | n ≤ 300 tickets | n log n | Trying every order ~ n!
 338 | n ≤ 100,000 | n | Counting the bits of every number ~ n log n
@@ -133,11 +133,11 @@
 703 | q ≤ 10,000 calls, n ≤ 10,000 numbers | q log n | Sorting again after every number ~ q · n log n
 704 | n ≤ 10,000 numbers | log n | Walking through the whole list ~ n
 739 | n ≤ 100,000 days | n | Looking ahead from every day ~ n²
-743 | n ≤ 100 nodes, e ≤ 6,000 arrows | e log e | Going over all the arrows n times ~ n · e
+743 | n ≤ 100 nodes, E ≤ 6,000 arrows | E log E | Going over all the arrows n times ~ n · E
 746 | n ≤ 1,000 stairs | n | Trying every way ~ 2ⁿ
 763 | n ≤ 500 letters | n | Searching for the last place of every letter again ~ n²
 778 | n ≤ 50 rows and columns | n² log n | Starting a new search for every time ~ n⁴
-787 | n ≤ 100 cities, e ≤ 4,950 flights, k ≤ 99 stops | k · e | Trying every route ~ n!
+787 | n ≤ 100 cities, E ≤ 4,950 flights, k ≤ 99 stops | k · E | Trying every route ~ n!
 846 | n ≤ 10,000 cards | n log n | Searching all the cards for every next one ~ n²
 853 | n ≤ 100,000 cars | n log n | Comparing every pair ~ n²
 875 | n ≤ 10,000 piles, p ≤ 1,000,000,000 bananas in each | n log p | Trying the speeds 1, 2, 3 and so on ~ n · p

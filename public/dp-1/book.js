@@ -261,7 +261,7 @@ function slowly(c) {
 const times = x => x < 10 ? `${+x.toFixed(1)}` : Math.round(x).toLocaleString('en-US');
 function race(c) {
   const n = c.p[0], { what, rows } = RACES[n], [way, waste, cost] = SIMPLE[n], L = c.own && LESSONS.find(L => L.id === c.href), name = c.p[1], fast = (L ? L.cost : c.X.cost).replace(/`/g, '').match(/^O\((?:[^()]|\([^()]*\))*\)/)?.[0], many = rows.length > 1, num = x => x.toLocaleString('en-US'), seen = new Set();
-  const lane = (k, e, t, o) => `<div class="lane" data-k="${k}"><p><b>${t}</b>${o}<output>0 steps</output></p><div class="run"><i></i><span aria-hidden="true">${e}</span><em aria-hidden="true">🏁</em></div></div>`;
+  const lane = (k, e, t, o) => `<div class="lane" data-k="${k}"><p><b>${t}</b>${o}<output>0 steps</output></p><div class="runway"><i></i><span aria-hidden="true">${e}</span><em aria-hidden="true">🏁</em></div></div>`;
   document.title = `${name}: the race | Leetrick`;
   put(`<main class="wide race"><section><div class="ttl"><div><p class="kick"><a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the race</p><h1>${name}</h1></div><p class="pills">${problem(c.p)}</p></div>${ways(n, c.href, '/race')}
     <p class="lead">Both ways get the same input, and every step takes the same time. Who’s done first?</p>
@@ -271,7 +271,7 @@ function race(c) {
     <section><h2>The numbers</h2><div class="panel tally"><table><thead><tr><th>${what[0].toUpperCase() + what.slice(1)}</th><th>🐢 Slow way</th><th>🐇 Better way</th></tr></thead><tbody></tbody></table></div><p class="grow"></p>
       <details class="deep"><summary>What counts as a step?</summary><p>Each line of code counts as one step. A line that reads a whole list, like <code>sorted(nums)</code> or <code>x in nums</code>, counts one step for each number that it reads. Both codes really ran, and these are their steps. The inputs keep them busy, so a lucky find at the start doesn’t end the race early. With other inputs, the gap can be smaller. And steps aren’t seconds: some take longer than others, like adding or multiplying very long numbers.</p></details></section></main>`, c.href);
   const lanes = [...app.querySelectorAll('.lane')], go = $('#go'), more = $('#more'), won = $('#won'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let at = 0, run = 0;
-  const draw = (k, done) => { const all = rows[at][k + 1], l = lanes[k]; l.querySelector('output').textContent = `${num(Math.round(done))} steps`; l.querySelector('.run').style.setProperty('--at', done / all); l.classList.toggle('home', done >= all); };
+  const draw = (k, done) => { const all = rows[at][k + 1], l = lanes[k]; l.querySelector('output').textContent = `${num(Math.round(done))} steps`; l.querySelector('.runway').style.setProperty('--at', done / all); l.classList.toggle('home', done >= all); };
   const table = () => { $('tbody').innerHTML = rows.map((r, i) => `<tr><th>${num(r[0])}</th>${[1, 2].map(k => `<td>${seen.has(i) ? num(r[k]) : '?'}</td>`).join('')}</tr>`).join('');
     const S = [...seen].sort((a, b) => a - b), [a, b] = [rows[S[0]], rows[S.at(-1)]]; $('.grow').innerHTML = S.length > 1 ? `📈 <b>From ${num(a[0])} to ${num(b[0])}</b>: the slow way needs ${times(b[1] / a[1])}× as many steps, and the better way ${times(b[2] / a[2])}×.` : many ? 'Race with another size, too. Then you see how fast the steps grow.' : ''; };
   const word = () => { const [, a, b] = rows[at], q = a / b, [, a0, b0] = rows[0], [, a9, b9] = rows.at(-1), flat = many && a9 / b9 < 1.5 * a0 / b0;
@@ -346,12 +346,14 @@ function play(L, steps, lines, glow) {
   // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
   function size() {
     if (!view.offsetParent) { sized = 0; return; } sized = 1;
-    const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), touch = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); if (p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1))) el.classList.add('slimptr'); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
-    view.classList.remove('slimptr'); mem.classList.remove('slimptr'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
+    const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), near = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); return p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1)); },
+      // Pointers that touch become plain words. If even the words touch, each pointer gets a line of its own.
+      touch = el => { for (const c of ['slimptr', 'stair']) if (!el.classList.contains(c) && near(el)) el.classList.add(c); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
+    view.classList.remove('slimptr', 'stair'); mem.classList.remove('slimptr', 'stair'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
     mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : ''; const hh = hold(head, i => safe(steps[i].head)); head.style.minHeight = hh ? Math.ceil(hh) + 'px' : '';
     view.style.flex = 'none';
     let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
-    measure(); let z = 1;
+    measure(); if (view.classList.contains('stair')) measure(); let z = 1;
     if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
     view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
   }

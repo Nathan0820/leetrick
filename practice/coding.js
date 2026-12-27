@@ -147,7 +147,7 @@ function editor(box, id, P, passed) {
 }
 function write(id, P, q, box) {
   let peek = false;
-  box.innerHTML = `<section class="two codetwo wr"><div>${problemBox(P, q)}<div class="recipe panel eg"><dl><dt>Example</dt><dd>${callOf(P, P.cases[0][0])}<br>gives <code>${esc(show(P.cases[0][1]))}</code></dd></dl></div><div class="next"><button id="hint">Show the skeleton 🦴</button><button id="solution">Show the solution</button></div><div id="help"></div></div><div id="edit"></div></section><section id="go"></section>`;
+  box.innerHTML = `<section class="two codetwo wr"><div>${problemBox(P, q)}<div class="recipe panel howto"><dl><dt>How your code is called</dt><dd>${callOf(P, P.cases[0][0])}<br>gives <code>${esc(show(P.cases[0][1]))}</code></dd></dl></div><div class="next"><button id="hint">Show the skeleton 🦴</button><button id="solution">Show the solution</button></div><div id="help"></div></div><div id="edit"></div></section><section id="go"></section>`;
   editor($('#edit'), id, P, () => {
     if (!peek) up(id, 3);
     const next = Object.keys(CODE).filter(x => lvl(x) < 3 && x !== id).sort((a, b) => lvl(b) - lvl(a) || (x => x(b) - x(a))(x => x.split('/')[0] === id.split('/')[0]))[0];

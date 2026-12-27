@@ -15,7 +15,7 @@
 .inn{position:relative;width:min(100%,520px);margin:auto;display:grid;gap:4px}
 .inn .guest{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;min-height:44px;padding:0;background:repeating-linear-gradient(90deg,var(--line2) 0 1px,#0000 1px calc(100%/12));border:0;border-right:1px solid var(--line2);border-radius:0;box-shadow:none;color:var(--ink);opacity:1}
 .inn .guest span{display:block;height:32px;font-size:17px;line-height:29px;text-align:center;background:var(--up);border:1.25px solid var(--line2);border-radius:3px}
-.inn .guest.can span{outline:2.5px solid var(--green);outline-offset:-2px;border-color:var(--edge)}.inn .guest.got span{background:var(--mid);border-color:var(--edge)}.inn .guest.won span{background:var(--t);border-color:var(--edge)}.inn .guest.full span{background:var(--dim);border-style:dashed}
+@media(max-width:480px){.inn .guest span{font-size:14px}}.inn .guest.can span{outline:2.5px solid var(--green);outline-offset:-2px;border-color:var(--edge)}.inn .guest.got span{background:var(--mid);border-color:var(--edge)}.inn .guest.won span{background:var(--t);border-color:var(--edge)}.inn .guest.full span{background:var(--dim);border-style:dashed}
 .inn .days{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font:400 14px/1.3 var(--body);color:var(--soft);text-align:center}
 .table .left{text-align:center;margin:12px 0 0}.gamebar button:disabled .candles{opacity:.6}
 /* bars on a line. The columns are the units */

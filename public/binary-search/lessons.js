@@ -3,7 +3,7 @@
 // Text fields use `code` and **bold**.
 
 const md = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  .replace(/`([^`]+)`/g, (_, c) => `<code${c.length < 19 ? ' class="nb"' : ''}>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, (_, b) => `<b${/^\S+ .{1,9}$/.test(b) ? ' class="nb"' : ''}>${b}</b>`);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const num = x => String(+x.toFixed(5)).replace('-', '−');
 

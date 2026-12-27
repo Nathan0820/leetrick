@@ -9,7 +9,7 @@ const PLAY = (() => {
   // Deal until ok(g) says yes.
   const until = (make, ok) => { for (;;) { const g = make(); if (ok(g)) return g; } };
   // One field. v: it can be tapped. c: its color, like now, a, nb, hit, bad, dim, ghost or none.
-  const cell = (text, c = '', v, label) => v === undefined ? `<div class="r ${c}">${text}</div>` : `<button class="r ${c}" data-v="${v}" ${label ? `aria-label="${label}"` : ''}>${text}</button>`;
+  const cell = (text, c = '', v, label) => v === undefined ? `<div class="gc ${c}">${text}</div>` : `<button class="gc ${c}" data-v="${v}" ${label ? `aria-label="${label}"` : ''}>${text}</button>`;
   const grid = (cells, n, w = 52, c = '') => `<div class="rs ${c}" style="--n:${n};--w:${w}px">${cells.join('')}</div>`;
   const lab = s => `<p class="lab">${s}</p>`;
   return { rand, mix, until, cell, grid, lab };

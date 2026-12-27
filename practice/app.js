@@ -4,7 +4,7 @@ document.getElementById('app').innerHTML = frame('../', 'practice', document.get
 if (location.search === '?plan') document.querySelector('.wide').insertAdjacentHTML('afterbegin', '<a class="btn toplan" href="../plan/">← Back to your plan 📅</a>');
 const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', WAIT = [1, 3, 7, 21];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const md = s => esc(s).replace(/`([^`]+)`/g, (_, c) => `<code${c.length < 19 ? ' class="nb"' : ''}>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, (_, b) => `<b${/^\S+ .{1,9}$/.test(b) ? ' class="nb"' : ''}>${b}</b>`);
 const today = dayNo;
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q])), name = k => `${PATTERNS[k][0]} ${PATTERNS[k][1]}`, when = k => md(PATTERNS[k][2]);
@@ -300,7 +300,6 @@ function route(stay) {
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === area ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', topic: 'drills', run: S.run?.kind === 'topic' ? 'ready' : 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
   tabs.querySelectorAll('a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  view.className = 'pv ' + tab;
   if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }

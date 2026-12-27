@@ -3,7 +3,7 @@
 // Each step is add(tag, note, stage, memory, options). Text fields use `code` and **bold**.
 
 const md = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  .replace(/`([^`]+)`/g, (_, c) => `<code${c.length < 19 ? ' class="nb"' : ''}>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, (_, b) => `<b${/^\S+ .{1,9}$/.test(b) ? ' class="nb"' : ''}>${b}</b>`);
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 const num = x => String(x).replace('-', '−');
 const list = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0];
@@ -331,7 +331,7 @@ const LESSONS = [
     return best¤done`, jump: 'Next place ⏭',
   run(add) {
     const T = [[1, 2], [5, 6], [8, 11], [14, 14]], B = [0, 2, 4, 8, 9], n = 14; let best = 0;
-    const view = (i = -1, e = 0) => time([...T, i < 0 ? [1, 6] : [T[i][0], Math.min(e, 14)]], n, { lo: 1, days: 1, label: 'The white tiles, and the carpet below them', rowOf: k => k < 4 ? 0 : 1, cls: k => k === 4 ? i < 0 ? 'none' : 'bad' : i >= 0 && T[k][0] >= T[i][0] && T[k][0] <= e ? 'hit' : '', text: k => k === 4 ? 'carpet' : T[k][1] - T[k][0] + 1 }) + row(B, { label: 'White tiles before each piece', max: 48, names: ['1st', '2nd', '3rd', '4th', 'end'], cls: k => i >= 0 && k === i ? 'a' : i >= 0 && k === T.filter(t => t[0] <= e).length ? 'now' : '' }) + facts({ Best: best || '0' });
+    const view = (i = -1, e = 0) => time([...T, i < 0 ? [1, 6] : [T[i][0], Math.min(e, 14)]], n, { lo: 1, days: 1, label: 'The white tiles, and the carpet below them', rowOf: k => k < 4 ? 0 : 1, cls: k => k === 4 ? i < 0 ? 'none' : 'bad' : i >= 0 && T[k][0] >= T[i][0] && T[k][0] <= e ? 'hit' : '', text: k => k === 4 ? i === 3 ? '' : 'carpet' : T[k][1] - T[k][0] + 1 }) + row(B, { label: 'White tiles before each piece', max: 48, names: ['1st', '2nd', '3rd', '4th', 'end'], cls: k => i >= 0 && k === i ? 'a' : i >= 0 && k === T.filter(t => t[0] <= e).length ? 'now' : '' }) + facts({ Best: best || '0' });
     add('sort', 'Four white pieces. Count how many white tiles come **before** each piece.', view(), '');
     T.forEach(([a], i) => { const e = a + 5, j = T.filter(t => t[0] <= e).length - 1, o = Math.max(0, T[j][1] - e), r = B[j + 1] - B[i] - o; add('lay', `Put the carpet at the start of piece ${i + 1}: from **${a}** to **${e}**. ${j > i ? `Below it are the pieces ${i + 1} to ${j + 1}` : `Below it, there’s only piece ${j + 1}`}.`, view(i, e), '', { g: 1 }); best = Math.max(best, r); add('count', `That’s ${B[j + 1]} − ${B[i]} = ${s1(r + o, 'white tile')}${o ? `, and ${o} of them ${o > 1 ? 'stick' : 'sticks'} out. So **${r}**` : ', and nothing sticks out'}.`, view(i, e), ''); });
     add('done', `At most **${best}** white tiles, if the carpet begins at 5. 🎉`, view(1, 10), '', { win: 1 });

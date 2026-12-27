@@ -4,7 +4,7 @@ const BASICS = (({ net, chips, row }) => ({
   title: 'What is a trie?', test: 'hasPrefix(["car", "cat", "dog"], "ca")', fig: 'Does one of the words car, cat and dog begin with “ca”?', ask: 'A trie is a **tree of letters**. Words with the same beginning share the same way.',
   what: ['Your phone does this when you type: with each letter, you go one step down, and everything below is a word that’s still possible. The word itself isn’t written anywhere. It’s the **way** from the top.', 'In Python, a trie can be made of dicts: each node is a dict from a letter to the next node. A small mark says that a word **ends** here.'],
   ops: [['Add a word with k letters', 'node = node.setdefault(c, {})', 'O(k)'], ['Look up a word', 'if c not in node: return False', 'O(k)'], ['Is there a word with this beginning?', 'the same, without the end mark', 'O(k)']],
-  use: ['The problem says “prefix” or “starts with”', 'You check many words against one text', 'You search for words in a grid', 'You want the best partner for a XOR, bit by bit'],
+  use: ['The problem says “prefix” or “starts with”', 'You check many words against one text', 'You search for words in a grid', 'You want the best partner for an XOR, bit by bit'],
   trap: '“ca” is a beginning, but it isn’t a word here. For whole words, you also need to check the **end mark**.',
   code: `def hasPrefix(words, prefix):
     root = {}¤init

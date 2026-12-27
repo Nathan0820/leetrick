@@ -3,7 +3,7 @@
 // Each step is add(tag, note, stage, memory, options). Text fields use `code` and **bold**.
 
 const md = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  .replace(/`([^`]+)`/g, (_, c) => `<code${c.length < 19 ? ' class="nb"' : ''}>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, (_, b) => `<b${/^\S+ .{1,9}$/.test(b) ? ' class="nb"' : ''}>${b}</b>`);
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 const num = x => String(x).replace('-', '−');
 const list = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0];
@@ -471,7 +471,7 @@ const LESSONS = [
         distance = self.dist[start][end]¤ask
         return distance if distance < inf else -1¤ask`, jump: 'Next call ⏭',
   run(add) {
-    const n = 4, P = { 0: [40, 92], 1: [132, 34], 2: [224, 92], 3: [132, 150] }, E = [[0, 2, 5], [0, 1, 2], [1, 2, 1], [3, 0, 3]], D = range(0, 3).map(i => range(0, 3).map(j => i === j ? 0 : inf)), out = []; E.forEach(([a, b, w]) => D[a][b] = w);
+    const n = 4, P = { 0: [40, 70], 1: [104, 28], 2: [224, 70], 3: [104, 150] }, E = [[0, 2, 5], [0, 1, 2], [1, 2, 1], [3, 0, 3]], D = range(0, 3).map(i => range(0, 3).map(j => i === j ? 0 : inf)), out = []; E.forEach(([a, b, w]) => D[a][b] = w);
     for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
     const view = (cur = [], ch = [], hot) => net(P, E.map(([x, y, w], i) => [x, y, hot && i === 4 ? 'hot' : '', w]), { h: 190, dir: 1, cls: x => cur[0] === +x ? 'a' : cur[1] === +x ? 'nb' : '' }) + lab('The distance, from the row to the column') + grid([['', 0, 1, 2, 3], ...D.map((r, i) => [i, ...r.map(shown)])], (r, c) => !r || !c ? 'hd' : r - 1 === cur[0] && c - 1 === cur[1] ? 'now' : ch.some(([a, b]) => a === r - 1 && b === c - 1) ? 'hit' : D[r - 1][c - 1] === inf ? 'dim' : '', 44);
     add('init', 'Once with Floyd–Warshall: now we know the distance of **every pair**.', view(), '');

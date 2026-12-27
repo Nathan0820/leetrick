@@ -370,7 +370,7 @@ t O(m · n) | O((m · n)²) | O(m · n · log(m · n)) | O(m + n)
 ? Can the same pair be there twice? ~ No, each pair is there once.
 - Do the courses have names? ~ No, they’re numbers from 0 to n − 1.
 - How long is a course? ~ That doesn’t matter here.
-s n! | n + e | n²
+s n! | n + E | n²
 x Check whether two courses need each other ~ A ring can also go through three courses, or more.
 x Count the rules: with fewer rules than courses, it works ~ Two rules are enough for a ring, no matter how many courses there are.
 t O(V + E) | O(V · E) | O(V²) | O(log V)
@@ -526,7 +526,7 @@ t O(m · n) | O(m + n) | O(2ᵐ) | O(n log n)
 ? Can an arrow have a negative time? ~ No, never.
 - Do the nodes have names? ~ No, they’re numbered from 1 to n.
 - Can there be two arrows from a to b? ~ No, at most one.
-s n · e | n | e
+s n · E | n | E
 x Add up the times of all the arrows ~ The signal runs along many arrows at the same time.
 x From each node, follow only the fastest arrow ~ Then the signal never gets to all the other nodes.
 t O(E log E) | O(V) | O(2ᵛ) | O(E²)
@@ -552,7 +552,7 @@ t O(n²) | O(n) | O(2ⁿ) | O(n³)
 ? Does “k stops” count the start and the goal? ~ No, only the cities in between. So k stops are k + 1 flights.
 - Can I fly in both directions? ~ Only if there’s a flight for it.
 - Are the prices in dollars? ~ That doesn’t matter.
-s n! | k · e | n²
+s n! | k · E | n²
 x Always take the cheapest flight from where you are ~ It can lead to a city from which everything is expensive.
 x Take the route with the fewest stops ~ A direct flight can cost more than two short ones.
 t O(k · E) | O(E) | O(V!) | O(log E)

@@ -59,7 +59,7 @@ two-calendars | For example, [0, 2] and [1, 5] are both busy from 1 to 2. [5, 10
 subsequence | “apple” is in there: a, p, p, l, e. “places” is longer, but there’s no s. “ale” fits too, but it’s shorter.
 skip-blanks | The L slides one place to the left. The first R slides three places to the right, and the second one slides one place.
 run-by-run | “hello” works: e becomes eee, and o becomes ooo. “hi” has other letters, and “helo” would need ll, but a stretched run must have at least 3.
-glue | Without 10, 4, 2, the rest is 1, 2, 3, 3, 5. Two neighbors less aren’t enough.
+glue | Without 10, 4, 2, the rest is 1, 2, 3, 3, 5. Taking out only two numbers isn’t enough.
 many-pointers | The first ten are 1, 2, 3, 4, 5, 6, 8, 9, 10 and 12. The 7 and the 11 are missing, because they’re primes themselves.
 tortoise | The last node points back to node 2, so the loop is 2, 3, 4, 5, 6, and then 2 again.
   in: head = [0, 1, 2, 3, 4, 5, 6], and the last node points to node 2
@@ -289,7 +289,7 @@ draw-the-skyline | At 1, the outline rises to 3, and at 2 to 5. At 4, the high b
 lc-703 | After the 3, the largest ones are 8, 5, 4, so number 3 is a 4. After the second 5, they’re 8, 5, 5, and after the 10, they’re 10, 8, 5.
   in: KthLargest(3, [4, 5, 8, 2]), add(3), add(5), add(10)
 lc-1046 | 8 and 7 leave a 1. 4 and 2 leave a 2. That 2 and a 1 leave a 1. Two 1s destroy each other, and one stone with weight 1 remains.
-lc-973 | Without the root, the distances are 18, 26, 20 and 2. The two smallest are 2 and 18.
+lc-973 | Without the square root, the distances are 18, 26, 20 and 2. The two smallest are 2 and 18.
 lc-215 | From large to small, it’s 8, 6, 5, 4, 3, 2. Number 4 is the 4.
   in: nums = [3, 2, 8, 5, 6, 4]; k = 4
 lc-621 | For example: A, B, C, A, B, wait, A. Between two A’s, there are always two other units.
