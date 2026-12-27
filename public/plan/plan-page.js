@@ -30,7 +30,7 @@ function task(key) {
   const { kind, site, id } = part(key), P = '../practice/?plan#';
   if (kind === 'day') return ['🎯', 'Today’s practice', 'Short questions, old and new', `${P}today`];
   if (kind === 'full') return ['🎤', 'A full mock interview', 'You write the whole solution. Talk out loud!', `${P}mock`];
-  if (kind === 'clues') return ['🧭', 'Read the clue guide once more', 'Nothing new today. Then stop early, and sleep well. 😴', `${P}guide`];
+  if (kind === 'clues') return ['📄', 'Read the cheat sheets once more', 'Nothing new today. Then stop early, and sleep well. 😴', `${P}sheets`];
   if (kind === 'base') return ['🌱', `The basics: ${safe(chapter(site)[1])}`, 'What it is, and when to use it', `../${site}/?plan#basics`];
   if (kind === 'trick') { const t = INDEX.tricks.find(t => t.site === site && t.id === id); return [t.emoji, t.name, `Learn the trick, ${title(site)}`, `../${site}/?plan#${id}`]; }
   if (kind === 'write') { const c = PLAN.problems[site].find(c => c.id === id); return ['⌨️', c.name, `Write the code, ${title(site)} ${FACE[c.lc[3]]} LC ${c.lc[0]}`, `${P}code/${site}/${id}`]; }

@@ -68,6 +68,7 @@ Knowing a trick is one thing, and seeing that you need it is another. The practi
 
 - **All patterns:** 47 patterns with stars, when each one fits, when it breaks, its code skeleton, and which ones you take for each other.
 - **Clue guide:** a few questions that lead you to a pattern to try.
+- **Cheat sheets:** each chapter on one page: its clues, skeletons, must-know tricks, NeetCode problems, costs and bugs. You can print them. All the texts come from the chapters.
 - **Input size:** how slow you may be for each size of n, and which patterns are left.
 
 Every animation also has a guess mode, with its button above the code: it stops and asks which line of code comes next.

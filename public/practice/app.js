@@ -78,7 +78,7 @@ function paint(box, words) {
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
 // Each part of the page has its own picture, and a pattern has its own emoji.
-const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', limits: '📏', ready: '📊' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', limits: 'Input size', ready: 'Am I ready?' };
+const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', sheets: '📄', limits: '📏', ready: '📊' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', sheets: 'Cheat sheets', limits: 'Input size', ready: 'Am I ready?' };
 const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦', topic: CHAPTERS.find(c => c[0] === S.run?.k)?.[2] }[S.run?.kind] || FACES[tab] || '🎯'; };
 const head = (kick, title, pen, more = '') => `<div class="head"><div class="mini" aria-hidden="true">${face()}</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p>${more}</div></div>`;
 // A small bar: which questions are done, and which one is open.
@@ -290,18 +290,18 @@ function patterns(k) {
 }
 
 const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs }),
-  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) }), { ready } = READY({ $, view, head, esc, state: () => S, QUESTIONS, asked: coding.asked });
+  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) }), { ready } = READY({ $, view, head, esc, state: () => S, QUESTIONS, asked: coding.asked }), { cheat, title } = CHEAT({ $, view, head, esc, md, name, when, Q, skeleton: coding.skeleton, FACE });
 // Two places of the site live on this page. Each one has its own tabs.
-const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview'], ['ready', 'Ready?']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['limits', 'Input size']] };
+const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview'], ['ready', 'Ready?']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['sheets', 'Cheat sheets'], ['limits', 'Input size']] };
 function route(stay) {
   coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
-  document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || NAMES[tab] || 'Practice'} | Leetrick`;
-  const area = ['patterns', 'weak', 'guide', 'limits'].includes(tab) ? 'patterns' : 'practice', tabs = $('.wide>.tabs');
+  document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || tab === 'sheets' && title(path[0]) || NAMES[tab] || 'Practice'} | Leetrick`;
+  const area = ['patterns', 'weak', 'guide', 'sheets', 'limits'].includes(tab) ? 'patterns' : 'practice', tabs = $('.wide>.tabs');
   if (tabs.dataset.area !== area) { tabs.dataset.area = area; tabs.ariaLabel = NAMES[area] || 'Practice'; tabs.innerHTML = TABS[area].map(([to, t]) => `<a href="#${to}">${t}</a>`).join(''); }
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === area ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', topic: 'drills', run: S.run?.kind === 'topic' ? 'ready' : 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
   tabs.querySelectorAll('a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
+  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'sheets') cheat(path[0]); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
   else if (tab === 'topic' && CHAPTERS.some(c => c[0] === path[0])) { topic(path[0]); return void location.replace('#run'); }
