@@ -21,8 +21,8 @@ const stepPages = () => { const pages = [], cases = JSON.parse(fs.readFileSync(p
     for (const part of h.split(/<div class="(?:row|kr)[ "]/).slice(1)) { const cells = [...part.matchAll(/<div class="cell[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => strip(m[1])); [...part.matchAll(/<div class="(?:ptrs|kp)[^"]*">((?:<i[^>]*>[^<]*<\/i>)*)<\/div>/g)].forEach((p, k) => { for (const i of p[1].matchAll(/<i[^>]*>([^<]*)<\/i>/g)) o.push(['pointer', i[1], k, cells[k] ?? '']); }); } return o; };
   for (const { slug } of SITES) { const read = f => fs.readFileSync(path.join(__dirname, 'topics', slug, f), 'utf8'), { LESSONS, CLASSICS = [] } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
     const B = basics(slug, KIT), look = []; pages.push({ id: `${slug}/basics`, n: 0, kind: 'basics', code: split(B.code), test: B.test, answer: B.run((tag, head, note, ...v) => { look.push([tag, note, seen(v.join(''))]); }), steps: look });
-    for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', code: split(L.code), steps, answer }); }
-    for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view)]), answer: S.answer }); } } }
+    for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', ask: L.problem, code: split(L.code), steps, answer }); }
+    for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', ask: X.ask, name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view)]), answer: S.answer }); } } }
   return pages; };
 if (process.argv.includes('--steps')) { process.stdout.write(JSON.stringify(stepPages())); return; }
 if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
@@ -43,12 +43,18 @@ function heads(slug, LESSONS, KIT, PAGES) {
   for (const n in PAGES) if (PAGES[n].under) check('lc-' + n, KIT.steps(PAGES[n]).map(s => [s.tag, s.note]));
   for (const id in H) for (const x of H[id]) if (!used.has(x)) wrong.push(`never used: ${id}, ${x}`);
   if (wrong.length) throw Error(`topics/${slug}/heads.txt\n${wrong.join('\n')}`);
-  return `// Made by build.js from heads.txt and steps.json.\nconst HEADS = ${JSON.stringify(H)};\nconst RAN = ${JSON.stringify(ran[slug])};\n`;
+  return `// Made by build.js from heads.txt, steps.json and examples.json.\nconst HEADS = ${JSON.stringify(H)};\nconst RAN = ${JSON.stringify(ran[slug])};\nconst EXAMPLES = ${JSON.stringify(egs[slug])};\n`;
 }
 // steps.json: which lines really run in each step. steps.py recorded it, so it must belong to the codes and steps as they are now.
 const RAN = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/steps.json'), 'utf8')), sha = s => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10), ran = {};
 if (!process.env.WIP) { const pages = stepPages(), old = pages.filter(d => RAN[d.id]?.sum !== sha(JSON.stringify([d.code, d.steps.map(s => s.slice(0, 2))]))).map(d => d.id);
   if (old.length || pages.length !== Object.keys(RAN).length) throw Error(`steps.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/steps.py`); }
+// examples.json: input, output and explanation of each question. examples.py ran the code for it.
+const EG = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/examples.json'), 'utf8')), egs = {};
+if (!process.env.WIP) { const calls = {}; let slug = ''; for (const l of fs.readFileSync(path.join(__dirname, 'practice/calls.txt'), 'utf8').split('\n')) { if (l.startsWith('## ')) slug = l.slice(3); else if (l && l[0] !== '#') { const [page, call] = l.split('|').map(w => w.trim()); calls[`${slug}/${page}`] = call; } }
+  const pages = stepPages().filter(d => d.kind !== 'basics'), old = pages.filter(d => EG[d.id]?.sum !== sha(JSON.stringify([d.code.map(l => l[0]), calls[d.id] || d.test]))).map(d => d.id);
+  if (old.length || pages.length !== Object.keys(EG).length) throw Error(`examples.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/examples.py`); }
+for (const id in EG) { const [slug, page] = id.split('/'), x = EG[id]; (egs[slug] ||= {})[page] = [x.in, x.out, x.why]; }
 for (const id in RAN) { const [slug, page] = id.split('/'); (ran[slug] ||= {})[page] = RAN[id].on.map((on, i) => `${on}|${RAN[id].via[i]}`); }
 const tricks = [], classics = [], texts = {};
 for (const s of SITES) {
@@ -137,12 +143,13 @@ const LISTS = 'The nodes of a list have `val` and `next`, and `ListNode(val)` ma
 const GIVEN = { 143: LISTS + ' Change the list itself. You don’t have to return it.', 141: LISTS + ' The second value says at which place the loop begins, but your function only gets the list.', 138: 'The nodes have `val`, `next` and `random`, and `Node(val)` makes a new one. In the tests, each node is written as [value, place of the random node].', 133: 'The nodes have `val` and `neighbors`, and `Node(val)` makes a new one. In the tests, there’s a list of neighbors for each node.',
   146: 'You can use `Node(key, val)`. It has `key`, `val`, `prev` and `next`.', 235: TREES + ' p and q are nodes, too.', 105: TREES, 297: TREES, 212: 'You may change the board while you search.' };
 for (const n of [206, 19, 21, 2, 25, 23]) GIVEN[n] = LISTS; for (const n of [226, 104, 543, 110, 100, 572, 102, 199, 1448, 98, 230, 124]) GIVEN[n] = TREES; for (const n of [286, 130, 48, 73]) GIVEN[n] = CHANGE;
+const pageOf = Object.fromEntries(stepPages().filter(d => d.kind === 'trick').map(d => [d.n, d.id])), egOf = (id, n) => { const e = EG[id] || EG[pageOf[n]]; if (!e) throw Error('no example for ' + id); return [e.in, e.out, e.why]; }; // two problems have a trick as their page
 for (const { id, n, code, cost, nc } of codes) { if (!nc) continue;
   const X = EX[id], lines = code.split('\n'); if (!X || X.sum !== sum(code)) throw Error(`exercises.json is old for ${id}. Run: python3 practice/exercises.py`);
   // What stands there when you begin: the head of the function, or of the class and its methods.
   const cls = lines.findIndex(l => /^class /.test(l)), want = n === 271 ? ['encode', 'decode'] : n === 297 ? ['serialize', 'deserialize'] : [X.name];
   const start = (cls >= 0 ? [lines[cls], ...lines.slice(cls).filter(l => /^    def /.test(l)).map(l => l.replace(/:.*$/, ':') + '\n        pass\n')] : want.map(w => { const l = lines.find(l => l.startsWith(`def ${w}(`)); if (!l) throw Error(`${id}: no def ${w}`); return l.replace(/\):.*$/, '):') + '\n    ' + (want.length > 1 ? 'pass\n' : ''); })).join('\n');
-  CODE[id] = { n, name: X.name, code: lines, key: X.key, wrong: X.wrong, parts: X.parts, cases: X.cases, cost, start, ...cls >= 0 && { ops: 1 }, ...GIVEN[n] && { given: GIVEN[n] } };
+  CODE[id] = { n, name: X.name, code: lines, key: X.key, wrong: X.wrong, parts: X.parts, cases: X.cases, cost, start, ...cls >= 0 && { ops: 1 }, ...GIVEN[n] && { given: GIVEN[n] }, eg: egOf(id, n) };
 }
 // mock.txt: what the interviewer asks about 45 of the problems.
 const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d+\n)/).slice(1).map(part => {
@@ -184,6 +191,8 @@ for (const s of SITES) {
   for (const n of has) { const R = RACE[n], better = codes.find(c => c.nc && c.n === n); if (!R !== (!!slow[n].bad || n === 17)) throw Error(`races.py: ${n} ${R ? 'can’t race' : 'has no race'}`); if (!R) continue;
     if (R.sum !== sum(`${slow[n].code.map(l => l[0]).join('\n')}\n${better.code}`)) throw Error(`races.json is old for ${n}. Run: python3 practice/races.py`); races[n] = { what: R.what, rows: R.rows }; }
   for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
+  // Some slow ways are animated with a smaller example than the question has. The page says so.
+  for (const n of has) { const e = EG[`${s.slug}/lc-${n}`], tight = t => t.replace(/\s/g, '').replace(/'/g, '"'), fig = tight(slow[n].fig); if (e && n !== 141 && (/^`\w+\(/.test(fig) ? !e.in.every(x => fig.includes(tight(x[1]).replace(/∞/g, 'inf'))) : [207, 210, 211, 2013].includes(n))) slow[n].other = 1; }
   for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');

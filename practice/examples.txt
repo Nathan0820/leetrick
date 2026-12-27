@@ -1,0 +1,631 @@
+# Why the example of each question has this output. practice/examples.py adds the input and the output: it really runs the code.
+# in: and out: under a line are for calls that aren't one simple function. A ; separates the parts of an input.
+
+## arrays-hashing
+prefix-map | These six stretches have the sum 3: [1, -1, 3], [-1, 3, 1], [3], [1, 2], [3, 1, 2, -3], and the whole array.
+first-sighting | The last four numbers, 1, 1, 0, 0, have two 1s and two 0s. No longer stretch is balanced.
+remainders | The seven stretches are [5], [0], [5, 0], [-2, -3], [0, -2, -3], [5, 0, -2, -3] and the whole array. Their sums are 5, 0 or −5.
+switches | “cecre” has two e’s and no other vowel. Anything longer contains the i or the a, and each of them is there only once.
+same-key | Flip the two middle columns. Then the rows 0110, 1001 and 0110 become 0000, 1111 and 0000.
+rearrange | The pairs are (13, 35), (13, 24), (35, 24) and (10, 76). For example, 13 + 53 = 35 + 31.
+meet-in-middle | The three ways are 1 − 2 − 1 + 2, 1 − 1 − 1 + 1 and 2 − 2 − 1 + 1.
+buckets | 15 and 17 differ by only 2, and they’re only 2 places apart (indexes 3 and 5).
+rolling-hash | GAC begins at the places 0 and 3, and ACG at the places 1 and 4. All other pieces appear once.
+loop | 7 / 22 = 0.3181818… The 18 repeats forever, so it goes into brackets.
+stock | The doubles of 1, 2 and 3 are 2, 4 and 6. Together, these six numbers are exactly the list.
+own-order | 9 comes first, then 5, 34, 3 and 30. The 3 stands in front of the 30, because 330 is larger than 303.
+difference | Flight 2 is in all three bookings: 10 + 20 + 25 = 55. Flight 1 is only in the first one, and flights 4 and 5 only in the last one.
+rectangles | The rectangle has the numbers 6, 3, 2 and 0. Their sum is 11.
+  in: matrix = [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1], [4, 1, 0, 1]]; row1 = 1; col1 = 1; row2 = 2; col2 = 2
+ring | The 5 at the end and the 4 at the beginning are neighbors in the circle: 5 + 4 = 9.
+shares | There are 36 substrings. “L” counts 1, “LE” counts 2, and “LEE” counts only 1, because the E is there twice. All the counts together are 92.
+both-ends | Cut it into [2, 1], [3], [6, 4, 5] and [7]. If you sort each chunk, the whole array is sorted. The 6 needs the 4 and the 5 in its chunk, so more cuts aren’t possible.
+seats | 1, 2, 3 and 4 are in the array. The 5 is the first one that’s missing.
+voting | There are 8 numbers, and 8 / 3 is about 2.7. The 1 is there three times. The 2 and the 3 are there only twice.
+three-zones | First the three 0s, then the three 1s, then the two 2s.
+next-order | No arrangement lies between 2, 3, 6, 5, 4, 1 and 2, 4, 1, 3, 5, 6. With the 3 in second place, there’s nothing larger, so the 4 takes over.
+two-in-one | The cell in the middle has two live neighbors and survives. Its upper and lower neighbors have only one and die. On the left and on the right, there are exactly three, so new cells are born.
+swap-delete | The second insert(20) is false, because the 20 is already there. The second remove(20) is false, because it’s gone. At the end, the set has 10, 30 and 40, and getRandom picks one of them, here the 40.
+  in: RandomizedSet(), insert(10), insert(20), insert(30), insert(40), insert(20), remove(20), remove(20), insert(50), remove(50), getRandom()
+  out: [true, true, true, true, false, true, false, true, true, 40]
+piles | 5 is there three times, so it goes first. Then 5 and 7 are there twice each, and the 7 is newer. After that comes the 5. Now each value is there once, and the 4 is the newest.
+lc-217 | The 1 is there twice.
+lc-242 | Both words have one t, one e and one a.
+lc-1 | 2 + 7 = 9. The 2 is at position 2, and the 7 at position 3.
+lc-49 | “eat” and “tea” have the same letters, and so do “tan” and “ant”. Nobody fits with “bat”.
+lc-347 | The 5 appears three times, the 2 twice, and the 9 only once.
+lc-271 | The list goes into one string and comes out unchanged, even though one word has a # in it.
+  in: strs = ["we", "4#", "say"]
+lc-238 | 60 = 3 · 4 · 5, 40 = 2 · 4 · 5, 30 = 2 · 3 · 5 and 24 = 2 · 3 · 4.
+lc-36 | No digit appears twice in a row, a column or a box.
+lc-128 | The longest chain is 1, 2, 3, 4. The 10 and the 20 have no neighbors.
+
+## two-pointers
+fix-and-squeeze | −2 − 1 + 1 + 2 = 0, −2 + 0 + 0 + 2 = 0 and −1 + 0 + 0 + 1 = 0. There are no other sets.
+whole-batch | There are 10 triples. Only two fail: 3, 4, 8 and 3, 5, 8. There, the two short sides aren’t longer than the 8 together.
+heaviest-first | The boats are 6, 5 + 1, 4 + 2 and 3 + 3.
+horse-race | 24 beats 13, 32 beats 25, and 12 beats 11. Nobody can beat the 32, so the weakest number, 8, loses there.
+one-pardon | Without the d, it’s “eabcbae”, and that reads the same from both ends.
+fill-from-back | The numbers 1, 4, 6 and 2, 3, 7 are now in one sorted row.
+  in: nums1 = [1, 4, 6, 0, 0, 0]; m = 3; nums2 = [2, 3, 7]; n = 3
+right-corner | The 13 is in the last row, in the second place.
+grow-outward | 4, 3, 7, 4, 5 has the smallest number 3 and the length 5: 3 · 5 = 15. It contains index 3, the 7.
+read-backward | In “xy#z”, the # deletes the y. In “xzz#”, it deletes the second z. Both become “xz”.
+read-and-write | The third 1 and the third 3 are too many. That leaves 6 numbers: 1, 1, 2, 2, 3, 3. What’s behind them doesn’t matter.
+  in: nums = [1, 1, 1, 2, 2, 3, 3, 3]
+  out: 6
+chase | The pairs are (1, 3) and (3, 5). The 1 is there twice, but the same pair counts only once.
+two-calendars | For example, [0, 2] and [1, 5] are both busy from 1 to 2. [5, 10] and [1, 5] share only the moment 5.
+subsequence | “apple” is in there: a, p, p, l, e. “places” is longer, but there’s no s. “ale” fits too, but it’s shorter.
+skip-blanks | The L slides one place to the left. The first R slides three places to the right, and the second one slides one place.
+run-by-run | “hello” works: e becomes eee, and o becomes ooo. “hi” has other letters, and “helo” would need ll, but a stretched run must have at least 3.
+glue | Without 10, 4, 2, the rest is 1, 2, 3, 3, 5. Two neighbors less aren’t enough.
+many-pointers | The first ten are 1, 2, 3, 4, 5, 6, 8, 9, 10 and 12. The 7 and the 11 are missing, because they’re primes themselves.
+tortoise | The last node points back to node 2, so the loop is 2, 3, 4, 5, 6, and then 2 again.
+  in: head = [0, 1, 2, 3, 4, 5, 6], and the last node points to node 2
+  out: node 2
+fold-in-half | Backward, it’s also 1, 2, 3, 3, 2, 1.
+switch-tracks | From the 8 on, both lists use the same nodes. The 1s before it have the same value, but they’re two different nodes.
+  in: headA = 4 → 1 → 8 → 4 → 5; headB = 5 → 6 → 1 → 8 → 4 → 5
+  out: node 8
+lc-125 | Without the comma, the exclamation mark and the capital letter, it’s “noon”.
+lc-167 | 4 + 9 = 13. Counted from 1, these are the numbers 2 and 4.
+lc-15 | −1 − 1 + 2 = 0 and −1 + 0 + 1 = 0. The −1 is there twice, but each triple is in the answer only once.
+lc-11 | Between the 6 and the 7, the water is 6 high and 4 wide: 6 · 4 = 24.
+lc-42 | Between the 3 and the 4, there are 3 + 1 + 3 = 7 units. Between the 4 and the 2, there’s 1 more.
+
+## stack
+store-positions | The second ) has nothing to close, and the last ( is never closed. Without these two, it’s valid.
+wall-at-the-bottom | The last six characters, “(()())”, are valid. The third character is a ) without a partner, so nothing can go past it.
+two-counters | Let the first * be a ( and the second one a ). Then it’s “(())()”.
+save-your-place | 3[b] is bbb, so a3[b] is abbb. This is there twice, and then comes the c.
+wait-with-the-plus | 5 / 2 is 2 without the decimals, and 2 · 3 = 6. So it’s 14 − 6 + 1 = 9.
+who-is-running | Function 0 is there from second 0 to 7. That’s 8 seconds. Function 1 takes 3 of them and function 2 takes 1, so 4 are left for function 0.
+count-the-run | Delete ccc. Then the b’s stand together, so delete bbb. “ad” is left.
+let-them-fight | The 7 destroys the −5, and then the 7 and the −7 destroy each other. The −6 destroys the 4. The 3 flies to the right, away from the −6.
+just-play-it | Push 1 and 2, pop 2. Push 3 and 4, pop 4, 3 and 1. Push 5, and pop it.
+throw-out-the-bigger | Without the 5, the 8 and the 4, it’s 2317. No other three digits leave a smaller number.
+only-if-it-returns | After “ab”, a c would be nice. But then the d would be missing, because it’s only there once, before the last c. So the d must come before the c.
+go-around-twice | After the 4 comes the beginning again: 3, 1, 2, 5. So its next larger number is 5. Nothing is larger than the 5, so it gets −1.
+swallow-the-smaller | On the day with price 6, the last four prices were 3, 4, 2, 6, and none was above 6. So the answer is 4. On the last day, all six days count.
+  in: StockSpanner(), next(7), next(3), next(4), next(2), next(6), next(8)
+last-one-thrown-out | Take 2, 7, 6: the 2 is the smallest, and the 7 in the middle is the largest.
+count-the-kingdom | The single numbers give 2 + 4 + 3 + 1 = 10. The pairs give 2 + 3 + 1 = 6, the triples 2 + 1 = 3, and the whole array 1. Together, that’s 20.
+widest-pair | The 2 is at position 1, and the 4 is at position 6. 2 is at most 4, and 6 − 1 = 5.
+row-by-row | The last two columns have a 1 in all three rows. That’s 2 · 3 = 6.
+  in: matrix = ["1011", "1111", "0111"]
+jump-to-the-smaller | With the peak at the 5, the heights are 2, 2, 5, 3, 3. Their sum is 15.
+stack-of-stacks | 4 is there three times, so it goes first. Then 4 and 8 are there twice each, and the 8 is closer to the top. After that comes the 4. Now each item is there once, and the 1 is on top.
+  in: FreqStack(), push(4), push(8), push(4), push(8), push(4), push(1), pop(), pop(), pop(), pop()
+pour-it-over | Whoever came first leaves first: 1, 2, 3, 4. The 4 came later, so it waits behind the 2 and the 3.
+leave-a-note | The first pop returns the 3, because the 10 only went to the 1 and the 2. Then 100 is added to everything: 4 becomes 104, 12 becomes 112, and 11 becomes 111.
+lc-20 | Each bracket is closed by its own partner, from the inside to the outside.
+lc-155 | With 5, 2 and 7 on the stack, the smallest is 2. After two pops, only the 5 is left.
+  in: MinStack(), push(5), push(2), push(7), getMin(), pop(), pop(), getMin()
+lc-150 | 4 + 3 = 7, then 7 · 2 = 14, then 14 − 9 = 5.
+lc-22 | These are all the ways to arrange three pairs, so that no ) comes before its (.
+lc-739 | After the 74, the first warmer day is the 76, four days later. The 76 at the end never gets a warmer day, so it’s 0.
+lc-853 | The cars at 10 and 8 both arrive after 1 hour, so they’re one group. The car at 3 catches the slow one at 5. The car at 0 arrives alone.
+lc-84 | The bars 5 and 6 stand side by side. A rectangle of height 5 and width 2 fits inside them: 5 · 2 = 10.
+
+## sliding-window
+one-in-one-out | 9 + 4 + 3 = 16, and all three are different. [2, 2, 9] doesn’t count, because the 2 is there twice.
+whats-left | Take the 9 from the left, and the 4 and the 8 from the right: 9 + 4 + 8 = 21.
+around-the-corner | In the circle, the last three cells and the first one are 1, 0, 1, 1. Swap the 0 with the remaining 1, and all four stand together.
+word-by-word | At index 0 there’s “abcd” (ab, cd), and at index 4 there’s “cdab” (cd, ab).
+rolling-code | All eight codes are in there: 000, 001, 010, 101, 011, 111, 110 and 100.
+two-baskets | The stretch 1, 3, 3, 1, 3 has only the kinds 1 and 3. Before it and after it, there’s a 2.
+never-shrink | Flip the 0 between the last two pairs of 1s. Then there are five 1s in a row.
+look-outside | There are 8 letters, so each one should appear twice. There’s one Q and one W too many, and one E and one R are missing. The last two letters, QW, can become ER.
+sort-then-slide | Raise the 5 by 1 and the 4 by 2. That takes 3 steps and gives three 6s. A fourth number would need too many steps.
+light-switches | 8, 3, 16 and 4 are 1000, 11, 10000 and 100 in binary. No place has a 1 twice. With the 2, there would be a clash with the 3.
+fix-the-kinds | In “abab”, both letters appear twice. With the c, it doesn’t work, because the c is there only once.
+count-by-end | The five single numbers count, the four pairs of neighbors count, and so does [3, 4, 1] with the product 12. [2, 5, 3] has the product 30, and that isn’t less than 30.
+count-by-start | They are aabc, aabcb, aabcba, abc, abcb, abcba, bcba and cba.
+exactly-k | They are [1, 2], [2, 1], [1, 2, 1], [1, 3], [3, 1] and [1, 3, 1].
+last-seen | They are [3, 1, 5], [1, 5], [3, 1, 5, 2], [1, 5, 2] and [5, 1]. The 7 is too large, so nothing may go past it.
+two-queues | In [5, 9, 7, 6], the largest and the smallest number differ by 4, and that’s allowed.
+negatives | 5 + 2 = 7, and that’s at least 6. No single number is large enough.
+feed-a-dp | Land on 3, −2, 4, −1 and 2. The sum is 6. You can’t jump over both −2 and −5, so take the smaller loss.
+sorted-window | The windows are [5, 2, 8], [2, 8, 1], [8, 1, 9] and [1, 9, 4]. If you sort them, 5, 2, 8 and 4 are in the middle.
+two-windows | [1, 2, 1] at the beginning has length 3, and [1, 3] or [3, 1] at the end has length 2. 3 + 2 = 5.
+lc-121 | Buy at 1, and sell at 6 on the next day. The 7 is higher, but it comes before the 1.
+lc-3 | The longest piece is “cbade”. Together with the b before it, the b would be there twice.
+lc-424 | Change the B in “ABAA”, and you get four A’s. With only one change, five equal letters aren’t possible.
+lc-567 | “ba” is in “cbdbaa”, and that’s “ab” shuffled.
+lc-76 | “cba” has an a, a b and a c. Nothing shorter can have three letters.
+lc-239 | The windows are [1, 3, -1], [3, -1, -3], [-1, -3, 5] and [-3, 5, 3].
+
+## binary-search
+first-true | The first 8 is at index 3, and the last one is at index 5.
+minimize-max | Cut it into [7, 2, 5] and [10, 8], with the sums 14 and 18. With any other cut, the larger sum is above 18.
+maximize-min | Place the balls at 1, 4 and 8. The gaps are 3 and 4, so the smallest one is 3.
+kth-count | In order, it’s 1, 5, 9, 10, 11, 12, 13, 13, 15. Number 8 is a 13.
+slope | The 5 at index 2 is larger than the 3 and the 4 next to it. Index 6 would also be a right answer.
+parity | 1, 3, 4 and 8 are there twice, and the 2 only once.
+duplicates | The sorted array 0, 1, 2, 2, 2, 2 was rotated. Its smallest number is 0.
+window | 8 is 0 away from x, and 7 and 9 are 1 away. All the others are further away.
+partition | Together, it’s 1, 3, 7, 8, 9, 11, 15, 18, 19, 21, 25. The 11 is in the middle, with five numbers on each side.
+prefix | Think of the weights as planks: 1–3, 4, 5–8, 9–10, 11–15, and so on. The dart at 12 lands on the plank with index 4.
+  in: w = [3, 1, 4, 2, 5, 1, 3]; dart = 12
+patience | For example, 2, 3, 7, 18 goes up and has 4 numbers. No list with 5 is possible.
+dp-lookup | The jobs (1, 3), (4, 6) and (6, 9) don’t overlap: 20 + 70 + 60 = 150. The single job with 100 is worth less.
+graph-check | The way 0, 1, 9, 4, 5, 6, 8 has the highest cell 9. Every other way has a cell with 10 or more.
+real-numbers | In order, the fractions begin with 1/7, 1/5, 2/7, 1/3 and 2/5. The fifth one is 2/5.
+guess-average | (12 − 5 − 6 + 50) / 4 = 51 / 4 = 12.75. The 50 alone would be too short.
+lc-704 | The 16 is at position 4, counted from 0.
+lc-74 | The 16 is in the second row.
+lc-875 | At speed 4, the piles take 1 + 2 + 2 + 3 = 8 hours. At speed 3, they would take 1 + 2 + 3 + 4 = 10.
+lc-153 | The sorted list 0, 1, 2, 4, 5, 6, 7 was turned. The 0 is the smallest.
+lc-33 | The 2 is at position 5, counted from 0.
+lc-981 | At time 5, the latest value is the one from time 4. At time 7, there’s a new one. At time 0, nothing was stored yet.
+  in: TimeMap(), set("mood", "happy", 1), set("mood", "tired", 4), set("mood", "awake", 7), get("mood", 5), get("mood", 7), get("mood", 0)
+
+## linked-list
+dummy-in-front | The 1 and the 3 are there twice, so all of them go. Only the 2 and the 4 stay.
+pull-to-the-front | The nodes at positions 2 to 4 are 2, 3, 4. Turned around, they’re 4, 3, 2. The 1 and the 5 stay in their places.
+count-then-flip | The groups are 1 | 2, 3 | 4, 5, 6 | 7, 8. The second and the last one have 2 nodes, and that’s even. So these two are turned around.
+two-ropes | 1, 2 and 2 are smaller than 3, so they come first. 4, 3 and 5 follow, in their old order.
+close-the-ring | After 5 places, the list looks the same again. So 12 places are the same as 2: the 4 and the 5 move to the front.
+become-your-neighbor | The 5 is gone, and the rest is connected.
+  in: head = [4, 5, 1, 9]; node = 5
+stop-one-early | There are 6 nodes, and 6 // 2 = 3. The node at index 3 is the 7.
+keep-the-distance | The second node from the front is the 2, and the second one from the end is the 5. They change places.
+fair-pieces | 7 nodes in 3 parts: one part gets 3 nodes, and the others get 2.
+  in: head = [1, 2, 3, 4, 5, 6, 7]; k = 3
+cut-and-merge | These are the same six numbers, from small to large.
+list-sets-the-pace | The 6 is the root. On the left, there’s the 2 with 1 and 4. On the right, there’s the 9 with the 7. The answer lists the tree floor by floor.
+build-from-the-back | 9243 + 864 = 10107.
+peek-ahead | 2 · 62947 = 125894.
+reverse-solve-reverse | The 13 stands to the right of the 5 and the 2, and the 8 to the right of the 3. Nothing larger comes after the 13 and the 8.
+same-total | 2 − 3 + 1 = 0, so these three nodes go. 5 and 4 are left.
+count-the-endings | The groups are 4, 0 and 5 and 3. The 2 and the 1 aren’t in nums, so they separate the groups.
+weave-the-copies | Each pair is a value and the index of the node where its random arrow goes. The copy looks exactly the same, but all its nodes are new.
+  in: head = [[7, 2], [3, 0], [9, 1]]
+  out: [[7, 2], [3, 0], [9, 1]]
+pick-one-fairly | With these dice, it’s the 30. With others, it could be any of the five, each with the chance 1/5.
+  in: head = [10, 20, 30, 40, 50]; getRandom()
+unfold-the-branches | After the 2 comes its child list, which begins with 7, 8. After the 8 comes its own child, the 11. Then it goes on with the 9, and back upstairs with 3 and 4.
+  in: head = 1 ⇄ 2 ⇄ 3 ⇄ 4; child of 2 = 7 ⇄ 8 ⇄ 9; child of 8 = 11
+list-without-nodes | The smallest sum is 3 + 1 = 4, which gives [4, 5, 2, 4]. Then it’s 2 + 4 = 6, which gives [4, 5, 6]. That never goes down.
+list-for-every-count | When D comes, the cache is full. A and B were used twice, and C only once, so C is thrown out. That’s why get("C") is −1.
+  in: LFUCache(3), put("A", 1), put("B", 1), put("C", 1), get("A"), get("B"), put("D", 1), get("C"), get("D"), put("E", 1)
+  out: [1, 1, -1, 1]
+express-lanes | The 14 is there, so the search returns true. After that, the 12 stands between the 9 and the 14.
+  in: Skiplist with 3, 6, 9, 14, 18; then search(14), add(12)
+  out: true, and then the list is 3, 6, 9, 12, 14, 18
+lc-206 | The last node is now the first one, and all the arrows point the other way.
+lc-21 | All six numbers are now in one sorted list.
+lc-143 | First 1, last 5, second 2, second to last 4, and the 3 in the middle.
+lc-19 | Counted from the end, the 5 is number 1 and the 4 is number 2. So the 4 goes.
+lc-138 | Each pair is a value and the index of the node where the second arrow goes. The copy looks exactly the same, but all its nodes are new.
+lc-2 | The lists mean 742 and 465. Their sum is 1207, and with the last digit first, that’s [7, 0, 2, 1].
+lc-141 | After the 5 comes the 2 again, then 3, 4, 5, and so on forever.
+  in: head = [1, 2, 3, 4, 5], and the last node points back to the 2
+lc-287 | The 2 is there twice.
+lc-146 | There’s room for 2. When key 3 comes, key 2 is thrown out, because key 1 was just used. So get(2) is −1.
+  in: LRUCache(2), put(1, "A"), put(2, "B"), get(1), put(3, "C"), get(2), get(3)
+lc-23 | All eight numbers are now in one sorted list.
+lc-25 | The groups are 1, 2 and 3, 4. Each one is turned around. The 5 is alone, so it stays.
+
+## trees
+return-two-answers | Take the 4 and the 5: 4 + 5 = 9. With the root, you could only add the lowest floor: 3 + 1 + 3 + 1 = 8.
+count-the-crossings | The left node keeps one of its 3 coins and gives one to its left child. The right child of that node has one too many. In total, two coins go up to the root, and one goes on to the right: 1 + 1 + 2 + 1 = 5 moves.
+leaves-first | Put cameras on D, E and A. D sees F, G and B, and E sees H and C. Only A is left, so it needs one, too.
+full-report | The node 3 with 2 on the left, and 5 with 4 and 6 on the right, is a search tree: 3 + 2 + 5 + 4 + 6 = 20. The whole tree isn’t one.
+pass-it-down | The 8 is above the 1, and 8 − 1 = 7. The 14 and the 1 differ more, but neither of them is above the other.
+undo-on-the-way-out | The paths are 5 → 3 and −3 → 11. Both have the sum 8.
+who-hears-both | The 6 is on the left below the 5, and the 4 is on the right below it. The 3 also has both below it, but it’s higher up.
+  in: root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]; p = 6; q = 4
+walk-in-all-directions | From the 5, go up to the 3, down to the 1, and then to the 0 or the 8. That’s 3 edges.
+  in: root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]; target = 5; k = 3
+three-regions | Take the 1. Then the other player only gets 3, 6 and 7, and the 8 other nodes are yours. That’s more than half of 11.
+  in: root = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; n = 11; x = 3
+move-the-root | From node 0, nodes 1 and 2 are 1 away, and nodes 3, 4 and 5 are 2 away: 1 + 1 + 2 + 2 + 2 = 8.
+peel-the-leaves | The longest path is 0–1–2–3–4–5. Its two middle nodes are 2 and 3. From there, no node is more than 3 edges away.
+jump-in-powers | Five steps up from 7: 6, 5, 4, 3, 2.
+  in: n = 8; parent = [-1, 0, 1, 2, 3, 4, 5, 6]; node = 7; k = 5
+a-subtree-is-a-range | Without the 4 and everything below it, the longest way is 1 → 3 → 2, with 2 edges. Without the 3, it’s 1 → 4 → 5 → 7, with 3 edges.
+number-the-seats | On the last floor, the 6 is in the first of 8 possible seats, and the 7 is in the seventh one. The empty seats between them count, too.
+use-the-finished-level | Each floor is now connected from left to right. The 5 points to the 7, although there’s a gap between them, and the 8 points to the 9.
+  in: root = [1, 2, 3, 4, 5, null, 7, 8, null, null, null, null, 9]
+  out: 1 | 2 → 3 | 4 → 5 → 7 | 8 → 9
+compare-the-slopes | The floors have 1, 2, 4 and 3 nodes. Together, that’s 10.
+  in: root = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+spot-the-dips | The 6 was on the left of the 4, and the 2 was on the right. They change places, and now everything on the left is smaller.
+  in: root = [4, 6, 2, 1, 3, 5, 7]
+  out: [4, 2, 6, 1, 3, 5, 7]
+borrow-the-next | The next larger value after the 10 is the 12. It takes the place of the 10, and the 13 moves up to where the 12 was.
+  in: root = [20, 10, 30, 5, 15, null, null, null, null, 12, 18, null, 13]; key = 10
+  out: [20, 12, 30, 5, 15, null, null, null, null, 13, 18]
+press-pause | In a search tree, the order left, root, right gives the values from small to large.
+  in: BSTIterator([7, 3, 15, 1, 5, 9, 20]), and then next() seven times
+leave-a-thread | First the left side 1, 2, 3, then the root 4, then the right side 5, 6, 7.
+let-the-limits-decide | The 8 is the root. 5, 1 and 7 are smaller and go to the left. 10 and 12 are larger and go to the right. The answer lists the tree floor by floor.
+name-every-subtree | The leaf 4 is there three times. The 2 with a 4 on its left is there twice.
+  in: root = [1, 2, 3, 4, null, 2, 4, null, null, 4]
+  out: [[4], [2, 4]]
+count-the-open-places | The 9 is the root, with the leaf 3 on the left, and the 2 on the right. The 2 has only the leaf 6 on its right. Nothing is missing, and nothing is left over.
+lc-226 | The 2 and the 7 change places, and so do 1 and 3, and 6 and 9.
+lc-104 | The floors are 3, then 9 and 20, then 15 and 7.
+lc-543 | The longest path is 6 – 4 – 2 – 1 – 3. It has 4 lines.
+lc-110 | On the left of the root, there are 3 floors, and on the right only 1. The difference is 2.
+lc-100 | On the right, one tree has a 3, and the other one has a 4.
+lc-572 | The left child of the root is a 4 with 1 and 2 below it. That’s exactly the second tree.
+lc-235 | 3 and 5 are both children of the 4.
+lc-102 | One list for each floor.
+lc-199 | On each floor, you see only the last node. On the lowest floor, that’s the 6, although it’s on the left side.
+lc-1448 | The good ones are the root 3, the 3 at the bottom left, the 4 and the 5. Above both 1s, there’s something larger.
+lc-98 | The 4 is on the right side of the 5, but it’s smaller than 5.
+lc-230 | In order, the values are 1, 2, 3, 4, 5, 6. The third one is 3.
+lc-105 | Preorder begins with the root, 3. In inorder, the 9 is on the left of it, and 15, 20, 7 are on the right.
+lc-124 | 15 + 20 + 7 = 42. Every way over the −10 is worth less.
+lc-297 | The tree goes into a text and comes out unchanged.
+  in: root = [1, 2, 3, null, null, 4, 5]
+
+## heap
+let-it-sink | These are the same six numbers, from small to large.
+worst-on-top | “fig” is there three times. “pea” and “yam” are there twice, and “pea” comes first in the alphabet.
+ignore-the-ghosts | The sushi falls to 4, so the ramen is the best with 8. Then the ramen falls to 3, and the udon is the best with 5. At the end, the sushi is the best again.
+move-the-border | The first get returns the best place, Cairo. For the second one, the order is Cairo, Bath, Delhi, so it’s Bath. Then Essen comes in, and Bath is now number 3. Number 4 is Delhi.
+locked-and-ready | First, only the project with profit 1 is possible. Then the one with 3 gives you 4 coins, and the one with 4 gives you 8.
+free-and-busy | Room 1 is busy from 1 to 8 with a single meeting. The other four are all in room 0, and two of them had to wait.
+sweep-from-both-sides | Remove the 9 and the 1. Then A is 7, 5 and B is 8, 3: 12 − 11 = 1.
+pay-when-you-must | 30 liters take you to kilometer 20, where you get 50 more. At kilometer 60, you get another 30. That’s 110 liters. With one stop, you’d have at most 80.
+swap-out-the-worst | For example, the courses with 3, 4 and 2 days. The four shortest ones already take 3 + 5 + 4 + 2 = 14 days, and that’s after the last day of each one.
+best-tool-for-the-worst | Use 3 bricks from 2 to 5, the ladder from 3 to 9, and 2 bricks from 9 to 11. Now nothing is left for the climb to 16.
+fix-the-weakest | Choose the positions 0, 2 and 3: (1 + 3 + 2) · 2 = 12. With position 1, the smallest value would be only 1.
+biggest-gain-next | Two extra students go to the first class (3 of 4), and one goes to the third (3 of 7). The average of 3/4, 3/5 and 3/7 is about 0.593.
+most-urgent-first | Day 1 is for [1, 1], day 2 for one of the two [2, 2], day 3 for [2, 3], and day 4 for [1, 4]. The other [2, 2] is only open on day 2, so you miss it.
+invite-the-neighbors | Their sums are 3, 4, 6, 7 and 8. The next one would be 1 + 8 = 9 or 6 + 3 = 9.
+one-from-each | From 10 to 13, there’s the 10 from the first list, the 12 from the second one, and the 13 from the third one. No range is smaller.
+add-or-swap | The sums are 8, 7, 5, 4, 3, 2, 0 and −1. The fifth one is 3.
+lowest-wall-first | The second row has the inner cells 2, 1, 3, 2, and the water stands at height 3. So 1 + 2 + 0 + 1 = 4 units stay.
+bench-the-last-one | No two neighbors are equal. Other orders like “abacab” would also be right.
+glue-the-smallest | 1 + 2 = 3, then 3 + 3 = 6, then 4 + 6 = 10, then 6 + 10 = 16. You pay 3 + 6 + 10 + 16 = 35.
+one-way-only | Double the 1 to 2, halve the 4 to 2, and halve the 20 twice to 5. Now all the numbers are from 2 to 5.
+play-it-backward | [1, 1, 1] → [1, 3, 1] → [1, 3, 5] → [9, 3, 5] → [17, 3, 5]. Each new number is the sum of all three.
+draw-the-skyline | At 1, the outline rises to 3, and at 2 to 5. At 4, the high building ends, so it falls back to 3. At 5, it rises to 4, and at 8 it falls to the ground.
+lc-703 | After the 3, the largest ones are 8, 5, 4, so number 3 is a 4. After the second 5, they’re 8, 5, 5, and after the 10, they’re 10, 8, 5.
+  in: KthLargest(3, [4, 5, 8, 2]), add(3), add(5), add(10)
+lc-1046 | 8 and 7 leave a 1. 4 and 2 leave a 2. That 2 and a 1 leave a 1. Two 1s destroy each other, and one stone with weight 1 remains.
+lc-973 | Without the root, the distances are 18, 26, 20 and 2. The two smallest are 2 and 18.
+lc-215 | From large to small, it’s 8, 6, 5, 4, 3, 2. Number 4 is the 4.
+  in: nums = [3, 2, 8, 5, 6, 4]; k = 4
+lc-621 | For example: A, B, C, A, B, wait, A. Between two A’s, there are always two other units.
+lc-355 | Person 1 follows person 2, so the first feed has the tweets from both, with the newest first. After the unfollow, only their own tweets are left.
+  in: Twitter(), post(1, "a"), post(2, "b"), post(2, "c"), follow(1, 2), post(1, "d"), feed(1), unfollow(1, 2), feed(1)
+lc-295 | With 2, 5, 8, the middle one is 5. With 2, 5, 8, 9, it’s the average of 5 and 8: 6.5.
+  in: MedianFinder(), add(5), add(2), add(8), median(), add(9), median()
+
+## backtracking
+leave-no-trace | Walk 7, 8, 9: 7 + 8 + 9 = 24. Every way leads through the 8, and there’s room for only one neighbor before it and one after it.
+twins-stand-in-line | The 2 can be in the last, the middle or the first place. The two 1s look the same, so there are only 3 orders.
+a-list-per-floor | For example, 4, 6, 7 never goes down. 7, 6 does, so it’s not in the list. 4, 7 is possible twice, but it counts once.
+pick-a-kind | They are A, AA, AAB, AB, ABA, B, BA and BAA.
+know-the-damage | There’s one ) too many. Without the first ), you get (())(). Without the second or the third one, you get ()()().
+can-it-still-work | 5 + 8 + 9 = 22 and 6 + 7 + 9 = 22. There are no other sets of three different digits.
+one-empty-bucket | The 6 needs the 1. Then 4, 4, 4 and 2 are left, and no selection of them gives 7.
+big-ones-first | The sides are 5 + 1, 5 + 1, 4 + 2 and 3 + 3.
+beat-the-best | One child gets 8 + 7 = 15, and the other one gets 6 + 5 + 4 = 15. There are 30 cookies, so it can’t be fairer.
+tightest-spot-first | All ten empty cells are filled, and each row, each column and each box has the digits 1 to 9.
+  in: board = ["534678912", "672195348", "198342567", "..9.6142.", "..6.53791", ".13924856", "961537284", "..7419635", "345286179"]
+  out: ["534678912", "672195348", "198342567", "859761423", "426853791", "713924856", "961537284", "287419635", "345286179"]
+fill-the-first-hole | Two squares of 3 × 3 side by side, and three squares of 2 × 2 below them.
+first-hit-wins | The two 5s are 5 places apart, the two 4s 4 places, the two 3s 3 places, and the two 2s 2 places. A larger sequence isn’t possible.
+two-decide-everything | 11 + 2 = 13 and 2 + 13 = 15. Together, that’s 1121315.
+skip-whole-branches | Six orders begin with a 1. Then come 2134, 2143 and 2314. The last one is number 9.
+carry-the-last-term | 2 + 3 · 2 = 8 and 2 · 3 + 2 = 8.
+three-rows-of-lamps | From top to bottom, the queens are in the columns 2, 4, 1, 3 or 3, 1, 4, 2.
+a-word-is-a-number | “cha” + “ers” or “act” + “ers” has 6 different letters. “see” can never be used, because it has two e’s itself.
+every-step-counts | Start at the 1. Go left, down, down, right, right, up, and then left to the exit. All the other ways miss a cell.
+same-leftovers | Offer P for 6, offer Q for 4, and one pear for 4. That’s 3 apples and 2 pears for 14. One by one, they’d cost 17.
+make-them-lose | Start with the 1. If the other player takes 2, you take 4 and reach 7. If they take 3 or 4, you can also reach the goal with your next card.
+remember-the-endings | “cat” + “sand” + “dog” and “cats” + “and” + “dog”.
+meet-in-the-middle | 7 − 9 − 2 = −4, and that’s 1 away from −5. Exactly −5 isn’t possible.
+lc-78 | Each number is in or out, so there are 2 · 2 · 2 = 8 subsets.
+lc-39 | 2 + 2 + 3 = 7, and the 7 alone.
+lc-40 | 1 + 2 + 2 = 5, and the 5 alone. The 2 is there three times, but the combination counts only once.
+lc-46 | Three numbers can come first, then two are left, and then one: 3 · 2 · 1 = 6.
+lc-90 | The two 2s look the same, so [2] and [1, 2] are in the answer only once.
+lc-79 | Start at the B in the first row. Go right to the C, down to the C, down to the E, and left to the D.
+lc-131 | Both “aa” and “bb” can stay together or be cut. That’s 2 · 2 = 4 ways.
+lc-17 | The 2 stands for a, b, c, and the 3 for d, e, f. That’s 3 · 3 = 9 texts.
+lc-51 | A dot is an empty cell. In both solutions, no two queens share a row, a column or a diagonal.
+
+## tries
+count-at-every-door | For “tea”: 3 words start with t, 2 with te, and 1 with tea. 3 + 2 + 1 = 6.
+stop-at-the-first-flag | “cattle” starts with ca and with cat, and ca is shorter. “been” starts with be. “barking” has no root, so it stays.
+send-the-difference | First it’s only the 3, then 3 + 4 = 7. Then ape becomes 1, so it’s 1 + 4 = 5.
+keep-the-best-three | All five begin with b, and the first three in the alphabet are bag, bat and bed. After “ba”, two are left, and after “bat”, only one.
+write-it-backward | “time#lime#bell#” has 15 characters. “me” is the end of “time”, so it’s in there already.
+glue-end-to-front | Both words begin with a and end with e, and the larger index is 1. Only “ape” begins with ap and ends with pe. Nothing begins with c.
+two-letters-in-one | “a” is the beginning and the end of “ana” and of “anana”, and “ana” is the beginning and the end of “anana”. “a” isn’t the beginning of “ban”.
+a-name-is-a-letter | /a/b is inside /a, and /c/d/e is inside /c/d. But /ab isn’t inside /a: it’s a different name.
+write-down-the-shape | The folders a and c both contain only an empty folder b, so both are deleted. The folder d contains something else, so it stays.
+carry-your-mistakes | Change one letter of cat, and you get car. The cat itself doesn’t count, because one letter must change. From cow, you can’t get any word with one change.
+  in: MagicDictionary(), buildDict(["cat", "car", "dog"]), search("cat"), search("cow")
+the-rest-is-a-mirror | They are a + bba = abba, abb + a = abba, abb + bba = abbbba and bba + abb = bbaabb.
+newest-letter-first | After t, e, n, the last letters are “ten”. After the last two letters, a and n, they’re “an”. In between, nothing fits.
+  in: StreamChecker(["ten", "an"]), query("t"), query("e"), query("n"), query("i"), query("n"), query("a"), query("n")
+one-walk-all-words | “ant” + “eat” is the whole string, so no letter is left over.
+saw-off-the-branch | “cat” is the first row. “cars” goes c, a, down to r, right to s. “rat” goes r, up to a, right to t. There’s no e for “sea”.
+  in: board = ["cat", "ors"]; words = ["cat", "cars", "rat", "sea"]
+opposites-attract | 2 is 0010 and 9 is 1001. Their XOR is 1011, and that’s 11.
+answer-in-another-order | (5, 2): only the 1 is allowed, and 5 ^ 1 = 4. (5, 7): all are allowed, and 5 ^ 3 = 6 is the best. (1, 0): no number is 0 or less, so −1.
+take-the-whole-side | 1 ^ 4 = 5, 1 ^ 7 = 6, 4 ^ 2 = 6 and 2 ^ 7 = 5. The other two pairs give 3.
+come-in-go-out | (0, 2): only person 0, and 2 ^ 0 = 2. (3, 2): persons 3, 1 and 0, and 2 ^ 1 = 3 is the best. (2, 5): persons 2, 1 and 0, and 5 ^ 2 = 7 is the best.
+a-set-is-a-flat-trie | 1205 and 1209 both begin with 120. That’s 3 digits.
+the-trie-of-all-numbers | Sorted like words, it begins with 1, 10, 11, … 19. That’s 11 numbers. Then come 2, 20, 21 and 22, and the 22 is number 15.
+lc-208 | “ca” is only the beginning of a word, so search is false, but startsWith is true. “dog” was never inserted, only “do”.
+  in: Trie(), insert("car"), insert("cat"), insert("do"), search("car"), search("ca"), startsWith("ca"), search("dog")
+lc-211 | “.ad” fits bad and mad, and “b..” fits bad. For “.o.”, a word would need an o in the middle.
+  in: WordDictionary(), addWord("bad"), addWord("mad"), search(".ad"), search("b.."), search(".o.")
+
+## graphs
+name-the-islands | Change the 0 in the middle. It connects the island with 3 cells and the island with 1 cell: 3 + 1 + 1 = 5.
+zoom-in | The first row is “/\” and the second one is “\/”. That’s a diamond: four corners outside, and one region inside.
+grow-until-you-touch | For example, go from the top island one cell down and two to the right. After these 3 water cells, you touch the other island.
+the-place-isnt-enough | Go down, two to the right, up, then through the wall, two more to the right, and down: 8 steps. If you break the first wall, a second one is in your way later.
+keys-in-your-pocket | Two steps to the right for the a. Then four steps to the left, through the door A, for the b.
+free-rides-first | The first arrow points right, but the second one points back to the left. Turn it around. The third one points down to the goal.
+dig-from-both-sides | For example 0000 → 0001 → 0011 → 0111. None of these is forbidden, and three wheels must turn.
+the-bus-is-a-node | Take the first bus from stop 1 to stop 4, and there the second bus to stop 6.
+use-the-shortcut-once | Jump from the first 5 to the other 5. Then go one step to the right to the 4, and one more to the 8 at the end.
+walk-the-arrows-backward | From 5, there’s no arrow. From 2 and 4, you only get to 5. But 0 → 1 → 3 → 0 is a circle, so these three aren’t safe.
+the-last-one-decides | Course 3 begins when course 1 is over, after 3 months, and takes 4. Course 4 then takes 1 more: 3 + 4 + 1 = 8.
+sort-the-boxes-too | The 4 is before the 2, and 0 and 1 are before the 3. The boxes 0, 2 and 1, 3 stay together.
+what-lies-on-top | First paint everything with 1. Then paint the 2 at the top right and the 4 at the bottom left. Last, paint the 3 in the middle, on top of both.
+leave-a-timestamp | 1 → 2 → 3 → 1 is a cycle with 3 nodes. The other one, 4 → 5 → 4, has only 2.
+the-round-table | 0 and 1 like each other. Next to the 0 sits the 2, and next to it the 3. Next to the 1 sits the 4. That’s 5 people. The circle 5, 6, 7 has only 3.
+carry-the-ratio | a / d = a / b · b / d = 2 · 3 = 6. a / c = 6 / 4 = 1.5. Nobody knows the x, so it’s −1.
+rows-meet-columns | The four stones in the corners belong together, so you can take away three of them. The stone in the middle is alone in its row and its column, so it stays.
+rewind-time | After the first shot, the two bricks in the bottom row have no connection to the top. After the second shot, the brick below it falls.
+forget-the-meeting | At time 1, neither 3 nor 4 knows it. At time 2, it goes from 1 to 2 and on to 3. At time 3, neither 4 nor 5 knows it.
+count-the-rings | Swap the 3 and the 1. Then 0 and 1 sit together. Swap the 5 and the 3, and 2 and 3 as well as 4 and 5 sit together, too.
+the-opposite-side | 2, 3 and 4 all dislike each other. With only two teams, two of them would be in the same one.
+two-suspects | Two arrows lead to the 1: from 2 and from 3. The arrow 2 → 1 is also part of the circle 1 → 4 → 2 → 1. Without it, both problems are gone.
+lc-200 | One island is at the top left with 3 cells, and one is at the right with 3 cells.
+lc-695 | The left island has 1 + 2 + 1 = 4 cells. The right one has only 2.
+lc-133 | Each list has the neighbors of one node. The copy has the same lists, but all its nodes are new.
+lc-286 | The top left room is 3 steps away from the gate below it. The walls keep their −1, and the gates their 0.
+lc-994 | It spreads by one step per minute. The orange at the bottom right is 4 steps away from the rotten one.
+lc-417 | Only the 1 and the 2 are missing. From there, the water can’t get to the right side or to the bottom. Each pair in the answer is a row and a column.
+lc-130 | The two O’s in the second row are surrounded, so they turn into X’s. The O at the bottom touches the border and stays.
+lc-207 | For example, take the courses in the order 0, 1, 2, 3, 4.
+lc-210 | Course 0 comes first, then 1 and 2, and the 3 needs both of them. 0, 2, 1, 3 would also be right.
+lc-261 | All 5 nodes are connected with 4 lines, and there’s no ring.
+lc-323 | The groups are 0, 1, 2, then 3, 4, and the 5 alone.
+lc-684 | 1–2–3–4–1 is a ring. The last line in the list that belongs to it is 1–4.
+lc-127 | One way is hit → hot → dot → dog → cog. That’s 5 words.
+
+## dp-1
+turn-it-into-houses | Take all three 3s and the 6: 9 + 6 = 15. The 2s and the 4 disappear.
+one-joker | Delete the −6. Then 5 and 7 are neighbors: 5 + 7 = 12.
+hold-or-not | Buy for 1 and sell for 8, then buy for 4 and sell for 9. That’s 7 + 5 = 12, minus two fees: 12 − 4 = 8.
+swapped-or-not | Swap the 4 and the 7. Then it’s 1, 3, 5, 7, 9 and 1, 2, 3, 4, 8, and both go up.
+only-the-remainder | All the numbers together are 23. Leave out the 5, and you get 18, which is divisible by three.
+start-at-the-end | Solve the questions 0, 2 and 5: 2 + 4 + 4 = 10 points.
+days-not-tickets | A ticket for 7 days costs 7, and covers days 1 to 7. A single ticket for day 10 costs 2.
+the-last-piece | The pieces are 1, 6 and 4, 8, 3. They become 6, 6 and 8, 8, 8, and the sum is 36.
+lowest-first | For example, start at the 6, jump to the 5, and then to the 3.
+only-the-lead | Alice takes 2 and 4, and that’s 6. Then only −3 and 5 are left, and Bob can’t get more than 2 from them.
+order-or-no-order | They are 1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2, 1+3 and 3+1.
+subtract-the-last-time | They are a, b, aa, ab, ba, bb, aab, aba, abb, bab and abab.
+the-ragged-edge | There are 5 ways with only dominoes, and 6 ways that use L-shaped pieces.
+best-and-how-many | They are 1, 4, 5, 6 and 1, 3, 5, 6.
+what-does-the-new-one-add | The four single letters give 4. The pairs ab, bb, ba give 2 + 1 + 2 = 5. abb, bba and abba give 2 each. Together, that’s 15.
+a-running-count | Jump from 0 to 3, then to 5, then to 7. There’s a 0 in each of these places.
+ask-the-dictionary | The longest one is 7, 5, 3, 1. It goes down by 2 each time.
+shift-the-whole-row | 6 and 2 leave a 4, and 4 and 1 leave a 3. The groups are 6 and 2 + 1.
+jump-in-powers-of-two | With one letter, there are 5 strings. With two, there are already 10. After that, it’s 19, 35, 68 and 129.
+leave-a-trail | In 1, 2, 4, 8, each number divides all the larger ones. The 3 and the 9 don’t fit with the 2.
+grow-from-the-middle | Cut it into aba, cc and a. The whole string isn’t a palindrome, and one cut isn’t enough.
+digit-by-digit | There are 3 numbers with one digit and 9 with two digits. With three digits, there are 16 up to 352, and the last one is 351.
+lc-70 | There are 8 ways to stair 5, and 5 ways to stair 4. From there, one last step takes you to the top: 8 + 5 = 13.
+lc-746 | Begin at stair 1 for 15, go to stair 3 for 5, and from there to the top. That’s 20.
+lc-198 | Take the houses with 2, 9 and 1. No two of them are neighbors.
+lc-213 | Take the 4 and the 7. The 4 and the 5 are neighbors in the circle, so 4, 2 and 5 isn’t allowed.
+lc-5 | “abba” reads the same from both sides.
+lc-647 | The four single letters, then “bb” and “abba”.
+lc-91 | 2 2 6 1 is BBFA, 22 6 1 is VFA, and 2 26 1 is BZA. 61 is larger than 26, so it isn’t a letter.
+lc-322 | 3 + 3 = 6. With the 4, you’d need three coins: 4 + 1 + 1.
+lc-152 | 2 · (−3) · 4 · (−1) = 24. The two minus signs cancel out. After that comes the 0, and it would destroy everything.
+lc-139 | “cats” + “and”, or “cat” + “sand”.
+lc-300 | For example 2, 3, 4, 6.
+lc-416 | 1 + 5 = 6 and 3 + 3 = 6.
+
+## intervals
+the-tie-decides | [1, 4] lies inside [1, 6], and [3, 6] lies inside [2, 8]. The other three stay.
+two-nails | Take 2, 3, 7, 8 and 9. [8, 9] needs two numbers of its own, and [1, 3] needs two more. These have only the 3 in common with [3, 7], so a fifth one is necessary.
+cover-the-line | [0, 2], [1, 9] and [8, 10] cover everything. Only one clip begins at 0, and only one ends at 10, and there’s a gap between them.
+grow-until-it-closes | The e, the f and the c’s stand alone. A piece with an a or a d would have to go from the beginning to the last a.
+everything-is-an-interval | The blocks 1, 2, 1 and 3, 4, 3 and 5 can’t be cut inside. There are two borders between them, and you can cut each one or not: 2 · 2 = 4.
+the-furthest-end | The days 1, 7 and 10 are free.
+three-are-enough | Move the meeting from 3–4 to 8–9. Then you’re free from 1 to 7, and that’s 6 hours.
+the-best-one-thats-over | [1, 3] with 4 and [5, 9] with 8 don’t overlap: 4 + 8 = 12.
+start-at-an-edge | Put the carpet on 5 to 10. It covers the tiles 5, 6, 8, 9 and 10.
+plus-one-minus-one | After the fourth booking, [2, 4), [2, 8) and [1, 3) all include the time from 2 to 3. That’s three at once, and it never gets more.
+  in: MyCalendarThree(), book(2, 4), book(10, 12), book(2, 8), book(1, 3), book(1, 2), book(5, 11)
+cut-at-every-edge | From 1 to 4, it’s 1 + 6 = 7, and from 4 to 8, it’s 2 + 5 = 7. These are different colors, so they stay two parts. Between 8 and 9, there’s no paint.
+begun-minus-ended | At time 2, only [1, 6] blooms. At time 3, [3, 7] has begun as well. At time 7, it’s [3, 7] and [4, 13], and at time 11, it’s [9, 12] and [4, 13].
+ask-each-target | The pairs are 1 + 3 = 4 and 2 + 4 = 6. Replace the 4 by a 2, and both sums are 4.
+around-the-corner | Turned by 3, it’s [4, 0, 2, 3, 1]. Only the 4 is larger than its place, so there are 4 points.
+only-when-you-need-it | After three queries, the last number can only be lowered by 2, and it’s a 3. The fourth query lowers it by 1 more, and then everything can be 0.
+keep-the-overlaps | [3, 6) is refused: from 4 to 5, there would be three at the same time, with [2, 5) and [4, 9).
+  in: MyCalendarTwo(), book(2, 5), book(8, 10), book(4, 9), book(3, 6), book(9, 12), book(5, 8)
+one-list-of-edges | [3, 6) is inside of [2, 7), so the first answer is true. Later, the part from 4 to 6 is removed. Then the 5 is missing in [5, 8).
+only-the-ends-know | 1, 2, 3 are in a row, and so are 6, 7. The second 2 changes nothing.
+  in: SummaryRanges(), addNum(1), addNum(3), addNum(7), addNum(2), addNum(6), addNum(2), getIntervals()
+jump-over-the-paint | On day 3, the cells 2 to 7 are painted, but only 4 and 7 are new. On day 4, only the 8 is new.
+look-from-one-side | Cut at the heights 2 and 3. Two rectangles are in the first part, two in the middle one, and one in the last part.
+sweep-the-plane | The rectangles have the areas 6, 9 and 8. That’s 23, but two overlaps of 2 each were counted twice: 23 − 4 = 19.
+corners-cancel | Together, they fill the square from (1, 1) to (4, 4), without a gap and without an overlap.
+lc-57 | [4, 8] touches [3, 5], [6, 7] and [8, 10]. All of them together are [3, 10].
+lc-56 | [1, 4] and [2, 6] overlap, and so do [8, 10] and [9, 13].
+lc-435 | Remove [1, 5] and [5, 9]. Then [2, 4], [4, 6] and [7, 8] are left, and they don’t overlap.
+lc-252 | [9, 12] begins before [8, 10] is over.
+lc-253 | Between 2 and 3, the meetings [0, 6], [1, 3] and [2, 5] all take place.
+lc-1851 | For the 5, only [3, 6] works, with the length 4. For the 2, the shortest one is [2, 4], and for the 4 it’s [4, 4].
+
+## greedy
+swap-two-neighbors | All the tasks together cost 11. After the last one, at least 1 is always left over, so you need 12. With the order [2, 7], [1, 3], [5, 6], [3, 4], it works.
+sort-by-the-difference | The second and the fourth person go to A for 3 + 4. The others go to B for 3 + 6. Together, that’s 16.
+tallest-first | For example, the [4, 4] has 5, 7, 5 and 6 in front, and these four are all at least as tall.
+only-the-cuts-count | The highest total is 1 + 3, 5 + 5, 1 + 4 = 19, and the lowest one is 1 + 1, 3 + 1, 4 + 4 = 14. The difference is 5.
+try-every-border | 1 + 2 = 3, 3 + 2 = 5, 6 − 2 = 4 and 9 − 2 = 7. The numbers go from 3 to 7, so the difference is 4.
+as-long-as-it-helps | Take −1, 0 and 5: 1 · (−1) + 2 · 0 + 3 · 5 = 14. The −8 and the −9 would make it worse.
+only-the-climbs | From 0 to 2 takes 2 steps, from 2 to 3 takes 1, and from 1 to 4 takes 3. That’s 6. Going down costs nothing.
+only-the-largest-matters | The project with 5 needs breaks, and the others have only 3 milestones for that. So it’s 4 weeks with this project and 3 with the others.
+what-must-pass-through | Each machine should have 2 pieces. The one with 8 has to give away 6, and it can only hand over one per move.
+collect-them-all | All sequences with 2 numbers are in there. But 3, 1, 1 isn’t: after the first 3, there’s only one 1 left, at the very end.
+the-middle-wins | The 1s at the places 5, 6 and 8 are almost together. Move the last one a single step to the left.
+once-from-each-side | The children get 1, 3, 2, 1, 2, 1. The one with 4 needs three, because 3 and 2 come after it.
+go-backward | One way is 3 → 2 → 4 → 8 → 7 → 14 → 13. That’s 6 steps, and there’s no shorter way.
+as-equal-as-possible | The 9 becomes 3, 3, 3 in 2 steps, the 12 becomes 3, 3, 3, 3 in 3 steps, and the 5 becomes 2, 3 in 1 step.
+the-first-one-decides | [0, 1, 1, 1, 0, 0] → [1, 0, 0, 1, 0, 0] → [1, 1, 1, 0, 0, 0] → [1, 1, 1, 1, 1, 1].
+close-the-first-gap | With 1 and 2, you can only pay up to 3. With a 4, it’s up to 7, and with an 8 up to 15. Together with the 9 and the 10, you get to 34.
+extend-before-you-start | The runs are 1, 2, 3, 4 and 4, 5, 6.
+the-next-free-place | The numbers become 1, 2, 3, 4, 5 and 7. Their sum was 16, and now it’s 22, so it takes 6 steps.
+fill-it-up | The rows have the sums 5, 3 + 4 and 2 + 8, and the columns 5 + 3, 4 + 2 and 8. Other tables would also be right.
+one-big-beats-all-small | Flip the first row, and then the last two columns. The rows are now 1111, 1001 and 1111: 15 + 9 + 15 = 39.
+swap-with-the-last-one | Swap the 6 with the last 8. With the first 8, there would be nothing to gain.
+remove-as-little-as-possible | The sum of the digits is 22, and that isn’t divisible by three. Without the 1, it’s 21. The other digits from large to small are 8760.
+lc-53 | 3 − 1 + 4 = 6. The −1 is worth it, because the 4 comes after it.
+lc-55 | Every way ends at place 3, and there’s a 0. The last place is out of reach.
+lc-45 | Jump from place 0 to 1, then to 4, and then to the end at 5.
+lc-134 | From station 1, the tank has 4, 3, 2, 4 and 1 after each way. It never gets below 0. From station 0, you wouldn’t even get to the next one.
+lc-846 | The groups are 1, 2, 3 and 2, 3, 4 and 6, 7, 8.
+lc-1899 | Merge [2, 5, 3], [1, 2, 5] and [5, 2, 3]. The [5, 7, 5] can’t be used, because the 7 is too large.
+lc-763 | The pieces are “aba”, “cdc” and “ee”.
+lc-678 | Let the last star be a ), and the others nothing. Then it’s “()()”.
+
+## dp-2
+walk-back-through-the-table | “abacd” contains b, a, c and also a, b, c, d in the right order. With 4 letters, it would have to be “abcd” itself, and there’s no a after the b.
+the-star-stays | a stands for itself, * for “dc”, ? for “e”, and b for itself.
+at-least-one-pair | Take 2 and −2 from the first list, and 3 and −6 from the second one: 2 · 3 + (−2) · (−6) = 18.
+count-the-columns-first | For example, take the a from column 0 of acca, the b from column 1 of bbbb, and the a from column 3 of acca. There are 6 such ways.
+ask-from-the-end | Go right, right, down, down. From 7, the health is 5, 2, 5, 6 and 1. With 6 at the beginning, it would drop to 0.
+two-walk-at-once | All 5 cherries can be collected: go down the left side and along the bottom, and come back through the 1 at the top.
+the-best-and-the-runner-up | 1 from the first row, 3 from the second one, and 1 from the third one. The columns are 0, 2 and 1, so no neighbors are the same.
+lose-one-per-step | Take 6, 7 and 5. That’s 18. You move 2 columns, and then 1 more, so you lose 3.
+the-smallest-of-three | There are 10 squares of size 1, 4 of size 2, and 1 of size 3.
+short-pieces-first | For example, “mbdadbm”. One letter isn’t enough.
+who-is-the-third | The triangles are 1, 4, 2 and 1, 2, 5 and 3, 1, 5. They cost 8 + 10 + 15 = 33.
+share-the-first-stroke | First print aaaaa, then bbb on top, and then the c.
+wait-for-your-friends | Remove 2, 2 for 4 points and the 1 for 1 point. Now the three 3s stand together, and they give 9.
+expect-the-worst | Guess the 4 first. If it’s smaller, guess the 2. Then you know it, and in the worst case you’ve paid 4 + 2 = 6.
+make-a-price-list-first | One mailbox for 1 and 4 costs 3, and one for 8 and 10 costs 2. The third one is right at 20 and costs nothing.
+enough-is-enough | Job 1 alone brings 3. The jobs 0 and 1, 0 and 2, and 1 and 2 also bring at least 3. All three would need 7 people.
+only-the-difference | One pole is 1 + 4, and the other one is 2 + 3. Both are 5 high.
+turn-the-question-around | With 3 throws, you can only check 7 floors. With 4 throws and 3 eggs, it’s exactly 14.
+a-window-in-the-row-above | For example, in 4, 1, 2, 3, the 4 stands in front of three smaller numbers. There are 6 orders like that.
+only-the-rank-counts | They are 1032, 2031, 2130, 3021 and 3120. Each one goes down, up, and down again.
+which-ones-and-whos-last | “cat” is at the beginning, “atom” begins at the second letter, and “tomb” at the third one.
+a-column-is-one-state | A row of three cells can be colored in 12 ways. With three rows that fit together, it’s 246 ways.
+lc-62 | Each way has 2 steps down and 3 to the right. There are 10 ways to order these 5 steps.
+lc-1143 | You can get “ace” from both: leave out the b and the d in the first text.
+lc-309 | Buy at 1 and sell at 2. Rest for one day, buy at 0, and sell at 2. That’s 1 + 2 = 3.
+lc-518 | They are 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1.
+lc-494 | All the numbers together are 5, so exactly one of the 1s must get the minus. There are three of them.
+lc-97 | Take a from the first text, ax from the second one, ab from the first one, and y from the second one.
+lc-329 | The path is 1 → 2 → 6 → 9.
+lc-115 | “rabbbit” has three b’s and needs two. You can leave out any one of the three.
+lc-72 | Replace the h by an r, delete the other r, and delete the e: horse → rorse → rose → ros.
+lc-312 | Burst the 1 first: 3 · 1 · 5 = 15. Then the 3: 1 · 3 · 5 = 15. Then the 5: 1 · 5 · 1 = 5. Behind the ends, you count a 1.
+lc-10 | c* stands for no letter at all, a* stands for “aa”, and the b fits.
+
+## advanced-graphs
+it-only-gets-worse | The way 0, 1, 2, 3 has the probability 0.9 · 0.8 · 0.9 = 0.648. The way over 2 alone has 0.7 · 0.9 = 0.63.
+count-the-ways-too | The shortest time is 6. The ways are 0–1–2–3–4, 0–1–3–4 and 0–1–2–4.
+let-the-second-one-in | The fastest way is 1–4–5 with 6 minutes. The next one is 1–3–4–5. You’d leave node 4 at minute 6, but the light is red until minute 10. So you arrive at 13.
+step-back-and-forth | You could be at the last cell at time 4, but it opens at 5. Going one step back and forth takes 2 seconds, so you get in at time 6.
+cheap-or-fast | The way 0, 3, 2, 4 takes 15 minutes and costs 1 + 6 + 2 + 3 = 12. The way 0, 1, 2, 4 costs only 7, but it takes 30 minutes.
+how-far-from-each-side | You reach all 3 large nodes. On the long road, you reach 6 small ones from node 0 and 1 from node 1. On the short roads, you reach all 1 + 2 small ones.
+is-this-road-on-the-way | The shortest length is 6: 0–2–3–4 or 0–1–2–3–4. The roads 1–3 and 2–4 aren’t on these ways.
+they-meet-somewhere | Both go to node 2, for 2 and 3. From there, they share the road to 4, for 3. That’s 8. Alone, they’d need 4 + 6 = 10.
+the-alphabet-is-a-map | From a to c, it’s cheaper over b: 2 + 2 = 4 instead of 7. From b to d, it’s over c: 2 + 1 = 3. The last two letters are already right.
+what-does-a-new-road-change | 3 → 0 → 1 → 2 is 3 + 2 + 1 = 6. At first, there’s no way from 0 to 3. With the new road, it’s 0 → 1 → 3 with 2 + 4 = 6.
+the-well-is-a-house-too | Build wells at house 2 for 1 and at house 4 for 3. Lay pipes from 2 to 1 for 2, and from 2 to 3 for 3. Together, that’s 9.
+with-you-and-without-you | Road 0 is the cheapest one, and road 3 is the cheapest way to node 3. They’re always in the net. Roads 1 and 2 cost the same, and you need only one of them.
+shared-roads-first | Both share 1–2 and 2–3. For the last node, Alice needs 3–4, and Bob needs 2–4. That’s 4 roads, so 3 of the 7 can go.
+sort-the-questions-too | From 1 to 4, the roads are 4, 6 and 3, all shorter than 7. From 0 to 2, they’re 2 and 4. That’s not shorter than 4, but it’s shorter than 5.
+the-largest-comes-last | The 6 single nodes count. The two 2s are neighbors, so that’s one more path. The three 3s reach each other over smaller numbers, and that gives three more.
+primes-are-meeting-places | 6 and 10 share the 2, 10 and 35 share the 5, and 6 and 33 share the 3. So all four are connected.
+is-there-another-way-back | 0, 1, 2 form a circle, and so do 3, 4, 5. Only the connection 1–3 joins the two.
+two-are-always-enough | Take away the two neighbors of a corner cell. Then the corner is an island of its own. With only one cell, the island never breaks apart.
+stuck-means-the-end | Each pair begins with the last number of the pair before it: 1 → 2 → 5 → 2 → 3 → 1 → 4.
+the-overlap-is-the-node | The codes are, in this order, 000, 001, 011, 111, 110, 101, 010 and 100. Each one uses two digits of the one before.
+only-the-odd-ones-matter | The nodes 1, 2, 3 and 4 have an odd degree. Add the edges 1–4 and 2–3, which don’t exist yet, and all the degrees are even.
+begin-in-the-middle | 5 + 9 + 8 + 4 = 26. The row 0–1–2–3 would give only 24.
+lc-743 | Node 2 is reached at time 1, node 3 at time 3, and node 4 at time 6.
+lc-332 | KUL comes first in the alphabet, but from there, no ticket leads on. So you go to NRT and back first.
+lc-1584 | Connect (0, 0) and (2, 2) for 4, (2, 2) and (5, 2) for 3, (5, 2) and (7, 0) for 4, and (2, 2) and (3, 9) for 8. Together, that’s 19.
+lc-778 | The way is 0, 1, 4, 2, 3. Its highest cell is the 4.
+lc-269 | “wrt” before “wrf” says that t comes before f. In the same way, w comes before e, r before t, and e before r. Together, that’s w, e, r, t, f.
+lc-787 | 0 → 2 → 3 costs 5 + 1 = 6 with one stop. 0 → 1 → 2 → 3 costs only 3, but it has two stops.
+
+## bits
+split-them-by-one-bit | 1 and 2 are there twice. 3 and 5 are there only once.
+count-to-three | The 6 is there three times, and the 5 once.
+equal-means-zero | 2 ^ 3 ^ 1 = 0 and 1 ^ 6 ^ 7 = 0. You can split each of these pieces in two places, and both parts are always equal. That’s 2 + 2 = 4.
+take-it-out-of-the-brackets | 1 & 5 = 1, 1 & 3 = 1, 6 & 5 = 4 and 6 & 3 = 2. Then 1 ^ 1 ^ 4 ^ 2 = 6.
+keep-only-whats-new | 5 ^ 2 = 7. All the numbers have only three bits, so nothing larger is possible.
+one-column-at-a-time | The six pairs have the distances 2, 2, 3, 2, 3 and 1. For example, 4 is 0100 and 14 is 1110, so two places are different.
+only-the-common-front | In binary, the numbers go from 10010 to 10111. Only the first 1 is there in all of them, and 10000 is 16.
+when-was-it-last-here | From the first number, 1 | 0 | 2 = 3 is the largest possible value, and that takes 3 numbers. The last number is a 3 itself, so it needs only 1.
+they-only-ever-grow | The results are 1, 2, 3, 4, 5 and 7. For example, 1 | 2 = 3 and 4 | 1 | 2 = 7.
+dare-the-highest-bit-first | Replace 3, 5 by 1, and 2, 7 by 2. The numbers are now 1, 3, 2, and their OR is 3.
+pour-it-into-the-gaps | The array is 9, 11, 13, 15, 25, 27. In binary, each one has the two 1s of 1001.
+double-and-double-again | 3 · 14 = 42, and 3 · 15 = 45 would be too much.
+jump-over-the-ones | 55 + 1 = 56, then 56 + 8 = 64, then 64 − 64 = 0.
+guess-how-many-steps | Subtract 4 − 2 = 2, then again 2, and then 1 − 2 = −1. So it’s 3 − 2 − 2 + 1 = 0.
+change-from-the-smallest-coin | Replace the 32 by 16 and 16, and one 16 by 8 and 8. Then 8 + 2 + 1 + 1 = 12.
+the-columns-have-a-rhythm | With x = 1, each 1 counts. The numbers 1 to 6 cost 1 + 1 + 2 + 1 + 2 + 2 = 9. The 7 would cost 3 more.
+all-numbers-in-a-line | In binary: 110 → 010 → 011 → 001 → 000.
+every-subset-in-turn | abba, dabb and bbbb have a b, and only letters from “bad”. addd has no b, and cabb has a c.
+pass-it-on-bit-by-bit | The result is 0 exactly if both the 2 and the 1 are in the triple. Of the 27 triples, that’s true for 12.
+let-the-hats-choose | C must take hat 3. Then A and B share hats 1 and 2, and there are 2 ways to do that.
+turn-the-meaning-around | After the first flip, the bits are 10101. Then bit 0 becomes 0, and bit 4 is a 1 already. The second flip turns 00101 into 11010, with three 1s.
+what-and-and-or-share | The ones of a | b and a & b together are as many as in a and b together. So you need the 3 with any number: (3, 3), (3, 1), (1, 3), (3, 2) and (2, 3).
+lc-136 | 1 and 2 are there twice, and the 4 only once.
+lc-191 | 44 is 101100 in binary, so there are three ones.
+lc-338 | The numbers are 0, 1, 10, 11, 100, 101, 110, 111 and 1000 in binary. Count the ones in each of them.
+lc-190 | In binary, 11 ends with 1011. Turned around, the number begins with 1101, followed by 28 zeros. That’s 3489660928.
+lc-268 | There are 4 numbers, so 0 to 4 would be possible. The 2 isn’t there.
+lc-371 | 11 + 6 = 17.
+lc-7 | 1230 becomes 0321, and the 0 in front falls away. The minus stays.
+
+## math
+a-direction-without-fractions | (1, 4), (2, 3), (3, 2) and (4, 1) are on one line. For each step to the right, it goes one step down.
+walk-to-the-nearest-point | The corner (2, 4) is the point of the rectangle that’s nearest to the center. It’s only about 1.4 away, and the radius is 2.
+always-turn-left | (2, 2) is inside. The (3, 3) lies exactly on the line from (2, 4) to (4, 2), so it counts. The order of the answer doesn’t matter.
+the-diagonals-know | The corners are (1, 0), (4, 1), (3, 4) and (0, 3). Each side is √10 long, so the area is 10.
+turn-the-map | Remove (10, 2). Then the largest distance is the one from (5, 15) to (4, 4): 1 + 11 = 12.
+unfold-the-mirrors | The ray hits the right wall at 2, then the ceiling, then the left wall at 2, and arrives at the bottom right corner.
+cross-out-from-the-square | They are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29.
+ask-the-multiples | The numbers alone give 6, 4 and 3. The gcd of 6 and 4 is 2, and the gcd of 4 and 3 is 1.
+only-the-gcd-with-k | The products are 4 · 9 = 36, 4 · 12 = 48, 9 · 12 = 108, 9 · 2 = 18, 5 · 12 = 60 and 12 · 2 = 24. All of them are divisible by 6.
+what-the-gcd-can-build | 6 + 10 − 15 = 1.
+count-the-fives | 24! ends with 4 zeros, and 25! already ends with 6. So 5 zeros never happen.
+there-is-only-one-way-back | (2, 3) → (2, 5) → (7, 5) → (7, 12) → (7, 19) → (26, 19) → (45, 19).
+who-has-no-partner | The lamps 1, 4 and 9 are on. For example, the 4 is switched in the rounds 1, 2 and 4. That’s three times, an odd number.
+skip-whole-blocks | The numbers up to 99 have 9 + 180 = 189 digits. 65 more are needed. That’s 21 whole numbers from 100 to 120, and then the second digit of 121.
+peel-off-the-exponent | The digits 1, 3, 5 mean the exponent 135. If you divide 2¹³⁵ by 1337, the remainder is 960.
+divide-by-multiplying | “too” has 3 orders: too, oto and oot. “hot” has 6. Together, that’s 3 · 6 = 18.
+bars-between-the-balls | 1, 1, 12 has 3 orders, 1, 2, 6 has 6, 1, 3, 4 has 6, and 2, 2, 3 has 3. Together, that’s 18.
+only-five-candidates | 1331 is 48 away. The next closest one is 1221, and it’s 62 away.
+give-everybody-a-new-number | The friends leave in the order 2, 4, 1, 5. Number 3 stays.
+throw-it-away-and-roll-again | Two rolls choose one of 49 fields, but only 40 are used. 6 and 7 are field 42, so you roll again. 3 and 5 are field 19, and that means 9.
+  in: rand7() gives 6, 7, 3, 5
+how-many-stories-can-they-tell | There’s time for 2 rounds. A pig can die in the first one, in the second one, or not at all. With 2 pigs, that’s 3 · 3 = 9 different results, one for each bucket.
+too-far-then-turn | 1 + 2 + 3 + 4 − 5 = 5. With fewer jumps, you can’t stop exactly at 5.
+lc-48 | The first row, 1, 2, 3, is now the last column. The first column, 1, 4, 7, is now the first row, from right to left.
+lc-54 | Along the top, down the right side, back along the bottom, up the left side, and then the inner 6, 7.
+lc-73 | The 0 in the middle clears the second row and the second column. The 0 at the bottom right clears the third row and the fourth column. Only the 1 and the 3 are left.
+lc-202 | 19 → 1 + 81 = 82 → 64 + 4 = 68 → 36 + 64 = 100 → 1.
+lc-66 | 299 + 1 = 300.
+lc-50 | 3 · 3 · 3 · … with thirteen 3s is 1594323.
+lc-43 | 46 · 73 = 3358, and the answer is a text again.
+lc-2013 | (1, 2), (1, 5), (4, 5) and (4, 2) form a square. After you add (4, 2) again, there are two ways to choose that corner. (0, 0) can’t form any square.
+  in: DetectSquares(), add(1, 5), add(4, 5), add(4, 2), count(1, 2), add(4, 2), count(1, 2), count(0, 0)

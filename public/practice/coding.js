@@ -14,7 +14,7 @@ const callOf = (P, args) => { const a = esc(args.replace(/\bnull\b/g, 'None')), 
 // What went wrong, in one sentence.
 const HELP = { slow: 'it never comes to an end. Does something change in every round of the loop?', IndexError: 'it looks at a place that doesn’t exist', KeyError: 'it looks up something that isn’t in the dictionary', RecursionError: 'it calls itself forever', AttributeError: 'it asks for something that isn’t there, like the next node of None', TypeError: 'it mixes types that don’t fit together', NameError: 'it uses a name before it has a value', UnboundLocalError: 'it uses a name before it has a value', ValueError: 'it runs into a value that makes no sense there', StopIteration: 'it asks for more, but there’s nothing left' };
 const gives = got => got && got.error ? got.text ? `it breaks: ${esc(got.text)}` : `it breaks: ${HELP[got.error] || esc(got.error)}` : `you get <code>${esc(show(got))}</code>`;
-const problemBox = (P, q) => `<div class="prob2 panel">${{ Easy: '🟢', Medium: '🟡', Hard: '🔴' }[q.lc[3]]} ${md(q.ask)}${P.given ? `<p class="given">${md(P.given)}</p>` : ''}</div>`;
+const problemBox = (P, q) => `<div class="prob2 panel">${{ Easy: '🟢', Medium: '🟡', Hard: '🔴' }[q.lc[3]]} ${md(q.ask)}${example(P.eg)}${P.given ? `<p class="given">${md(P.given)}</p>` : ''}</div>`;
 
 // ---------- the list ----------
 function hub() {
@@ -181,7 +181,7 @@ function mock(site) {
 }
 const bubble = (who, html) => `<div class="say2 ${who}"><span class="face" aria-hidden="true">${who === 'you' ? '🧑‍💻' : '🎤'}</span><div><span class="sr">${who === 'you' ? 'You: ' : 'Interviewer: '}</span>${html}</div></div>`;
 function interview(m) {
-  const M = MOCK[m.k], q = Q[M.id], P = CODE[M.id], at = m.at, talk = [bubble('they', `<p class="prob2">${md(q.ask)}</p>${P.given ? `<p class="given">${md(P.given)}</p>` : ''}`)], right = bareLine(P.code[P.key]), lines = [right, ...P.wrong.map(w => w[0])];
+  const M = MOCK[m.k], q = Q[M.id], P = CODE[M.id], at = m.at, talk = [bubble('they', `<p class="prob2">${md(q.ask)}</p>${example(P.eg)}${P.given ? `<p class="given">${md(P.given)}</p>` : ''}`)], right = bareLine(P.code[P.key]), lines = [right, ...P.wrong.map(w => w[0])];
   const E = M.easy, howSlow = `How slow is that? The limits are: ${esc(E.lim)}.`, easyOf = i => i ? E.no[i - 1][0] : E.way;
   const ASK = ['Before you begin: what would you ask me?', 'What’s the simplest way that always works? It may be slow.', 'So what’s better? Which pattern would you use?', 'Good. What’s the time complexity of that solution?', m.full ? 'Then write it. I’ll run the tests for you.' : 'Here’s the code, but the most important line is missing. Which one is it?', M.more];
   const said = [a => [`“${esc(M.ask[a][0])}”`, `${esc(M.ask[a][1])}${a ? ` I would have asked this first: “${esc(M.ask[0][0])}” ${esc(M.ask[0][1])}` : ''}`], null, a => [name(a), a === q.pat ? `That fits. The words are “${esc(q.hit)}”.` : `Hmm. ${name(a)} fits when ${when(a)}. Look at “${esc(q.hit)}”. Let’s go on with ${name(q.pat)}.`],
