@@ -399,7 +399,7 @@ def maxSumBST(root):
     const view = (n, reg = 0) => tree(T, { cls: i => i === x ? 'bad' : i === n ? 'now' : reg ? L.includes(i) ? 'a' : R.includes(i) ? 'b' : reg > 1 && !in3.has(i) ? 'hit' : '' : i in S ? 'dim' : '', sub: i => i in S && !reg ? S[i] : '', cut: i => reg > 0 && (i === x || T[i].p === x) });
     const m = () => panel('✂️', 'The three regions', chips(parts ? [['left', parts[0], 'g0'], ['right', parts[1], 'g1'], ['above', parts[2] ?? '?', parts[2] ? 'g2' : '']] : []));
     add('init', 'The opponent takes the **3** (red). Let’s see what that leaves for us.', view(-1), m());
-    for (const i of postorder(T)) { const l = S[T[i].l] || 0, r = S[T[i].r] || 0; S[i] = l + r + 1; if (i && T[i].d < 3) add('count', `The subtree of the ${T[i].v} has ${l} + 1 + ${r} = **${s1(S[i], 'node')}**.`, view(i), m());
+    for (const i of postorder(T)) { const l = S[T[i].l] || 0, r = S[T[i].r] || 0; S[i] = l + r + 1; if (i && i !== x && T[i].d < 3) add('count', `The subtree of the ${T[i].v} has ${l} + 1 + ${r} = **${s1(S[i], 'node')}**.`, view(i), m());
       if (i === x) { parts = [l, r]; add('split', 'Now take the 3 out. Below it, there are two small regions with **1** node each.', view(-1, 1), m(), { g: 1 }); parts = [l, r, 10 - l - r]; add('split', 'And the rest? No counting: 11 − 1 − 1 − 1 = **8**. That’s the region above.', view(-1, 2), m(), { g: 1 }); } }
     const win = Math.max(...parts) > 5;
     add('done', `We take the **1**, right next to the 3, and block the way up. Then 8 nodes are ours, more than half of 11. **We win!** 🎉`, view(-1, 2) + facts({ 'Our nodes': 8 }), m(), { win: 1 });

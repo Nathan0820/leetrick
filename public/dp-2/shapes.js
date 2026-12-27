@@ -105,7 +105,7 @@ const SHAPES = (() => {
       if (i) [v, m].forEach((d, k) => { if (!d) return; const own = [...d.querySelectorAll('.shape')], holes = own.map(e => { const h = e.cloneNode(); e.replaceWith(h); return h; }); seen.push(...compare(plain[i - 1][k], d)); holes.forEach((h, j) => h.replaceWith(own[j])); });
       v.append(...late); s.view = html(v); if (m) s.mem = html(m);
       const mine = i ? list.map(B => inside(B, B.steps[i])).filter(Boolean) : [], said = [...mine, ...brief(X.said[i], 62 - mine.join('').replace(/<[^>]+>/g, '').length)], all = said.length ? said : seen.slice(0, 4);
-      s.delta = `<b>${i ? 'What changed' : 'The start'}</b>${all.join('') || `<span>${i === steps.length - 1 ? 'Nothing more. We’re done.' : i ? 'Nothing this time.' : 'Press Next, and watch what moves.'}</span>`}`;
+      s.delta = `<b>${i ? 'What changed' : 'The start'}</b>${all.join('') || `<span>${i === steps.length - 1 ? 'Nothing more. We’re done.' : i ? 'No value changed in this step.' : 'Press Next, and watch what moves.'}</span>`}`;
     });
   }
   // For “Fix the bug”: one structure, from its old and its new contents (texts). It finds out by itself what came and what left.

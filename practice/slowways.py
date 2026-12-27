@@ -156,12 +156,13 @@ def record(B, name, args):
                     if isinstance(v[-1], dict) and 'is' in v[-1]: c = v[-1]['is']; green = [*c.pop('hit', []), *c.pop('now', []), *c.pop('a', [])]; v[-1]['is'] = {'hit': green, **c}
             return {'tag': tag, 'keep': r['keep'], 'head': r['head'](E), 'note': r['note'](E).strip(), 'view': view}
         raise ValueError(f"{B['n']}: no text for {tag}")
+    met = {}; turn = any(re.search(r'\.(next|left|right|random|child|prev)\b[^=\n]*=(?!=)', a) for a, _ in B['code'])  # does it move arrows?
     def text(fr):
         def one(x):
             try: return T(x).strip('"')
             except TypeError: return '…'
         c = fr.f_code; return ', '.join(one(fr.f_locals[v]) for v in c.co_varnames[:c.co_argcount] if v != 'self' and isinstance(fr.f_locals[v], (int, float, str, bool, list, tuple)))
-    def note(s, fr): s['vars'] = S.known(fr); s['f'] = id(fr); s['fn'] = fr.f_code.co_name; s.setdefault('line', B['code'][fr.f_lineno - 1][0]); s['pic'] = len(pics) - 1; return s
+    def note(s, fr): s['vars'] = S.known(fr); s['arrows'] = S.links(fr, met) if turn else {}; s['f'] = id(fr); s['fn'] = fr.f_code.co_name; s.setdefault('line', B['code'][fr.f_lineno - 1][0]); s['pic'] = len(pics) - 1; return s
     def trace(fr, event, arg):
         if fr.f_code.co_filename != 'your code' or fr.f_code.co_name[0] == '<': return None  # not the small loops inside of a line
         if watch and event in ('line', 'return'): pics.append(S.inside(fr, watch, pics[-1] if pics else [None] * len(watch))); ran.append(B['code'][fr.f_lineno - 1][0])
@@ -194,13 +195,14 @@ def record(B, name, args):
         if j - i > 1: s = steps[j - 1]; out.append({**s, 'head': 'And so on …', 'note': f'**{j - i:,} steps later:** {s["note"]}', 'fold': j - i})
         else: out.append(steps[i])
         i = j
-    out.append({**last[0], 'tag': ''}); before = {}
+    out.append({**last[0], 'tag': ''}); before = {}; arrows = {}
     for s in out:  # what changed since the step before
         old = before.get(s['f']) or before.get(s['fn']); first = old is None; old = dict(old or {}); params = set(re.findall(r'\w+', next((a for a, _ in B['code'] if re.match(rf'\s*def {s["fn"]}\(', a)), ''))) if first else set(); L = []
         for name, v in s['vars'].items():
             if name[:5] == 'self.' and name in before: old[name] = before[name]
             if name in {w[1] for w in watch} | params: continue
             x = S.turns(name, old.get(name), v); x = x[:3] + [[name, '…', len(x) - 3]] if len(x) > 4 else x; L += [(0 if re.search(rf'\b{re.escape(name)}\b', s['line']) else 1, y) for y in x]
+        L += [(-1, y) for y in S.moved(arrows, s['arrows'])[:4]]; arrows = s['arrows']
         s['said'] = [y for _, y in sorted(L, key=lambda x: x[0])][:4]; before.update({s['f']: s['vars'], s['fn']: s['vars'], **{a: b for a, b in s['vars'].items() if a[:5] == 'self.'}})
         if isinstance(s.get('r'), str) and len(s['r']) < 26: s['said'] = s['said'][:3] + [[s['fn'], '↩', s['r']]]
     B['list'] = [{'kind': w[0], 'name': w[1], **({'note': w[3]} if w[3] else {}), **({'for': w[4]} if w[4] else {}), 'steps': S.shape(w[0], [p[i] for p in pics], [s['pic'] for s in out], ran)} for i, w in enumerate(watch)]

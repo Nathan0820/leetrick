@@ -215,10 +215,10 @@ const LESSONS = [
     'So in this problem, you need only the leaves. A word that isn’t a leaf is already hidden at the end of a longer word, and costs nothing.'],
   edge: 'The letters, from the last one to the first.', node: 'Nothing! We only ask if it has children.', why: 'A word is the ending of another word exactly if its node has something below it.', cost: 'O(total number of letters).',
   problem: 'Write all words into one string, each with a `#` at the end. A word may hide at the end of another one: `me` is already in `time#`. How short can the string be? Here: `time, me, lime, bell`.',
-  trap: 'If a word appears twice, its leaf is counted twice. So turn the list into a **set** first.',
+  trap: 'If a word appears twice, its leaf is counted twice. So drop the repeated words first, with `dict.fromkeys` or a **set**.',
   code: `def minimumLengthEncoding(words):
     root, ends = {}, []¤init
-    for word in set(words):
+    for word in dict.fromkeys(words):  # no word twice
         node = root
         for letter in reversed(word):
             node = node.setdefault(letter, {})¤add
