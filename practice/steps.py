@@ -147,7 +147,10 @@ def turns(name, a, b):
     if not isinstance(a, tuple) or a[0] != b[0]: L = '[' + ', '.join(b[1]) + ']' if b[0] == 'list' else ''; return [[name, '', L]] if 2 < len(L) < 22 else []
     k, a, b = b[0], a[1], b[1]
     if k == 'list' and len(a) == len(b): return [[f'{name}[{i}]', x, y] for i, (x, y) in enumerate(zip(a, b)) if x != y]
-    if k == 'grid': return [[f'{name}[{i}][{j}]', x, y] for i, (p, q) in enumerate(zip(a, b)) if len(p) == len(q) for j, (x, y) in enumerate(zip(p, q)) if x != y and isinstance(x, str) and isinstance(y, str)] if len(a) == len(b) else []
+    if k == 'grid':
+        if len(a) == len(b): return [[f'{name}[{i}][{j}]', x, y] for i, (p, q) in enumerate(zip(a, b)) if len(p) == len(q) for j, (x, y) in enumerate(zip(p, q)) if x != y and isinstance(x, str) and isinstance(y, str)]
+        A, B = (Counter('[' + ', '.join(map(str, r)) + ']' for r in L) for L in (a, b)); gone, new = list((A - B).elements()), list((B - A).elements())  # one more in the middle, or one less
+        return ([[name, gone, 0]] if gone else []) + ([[name, 0, new]] if new else []) if len(gone + new) < 4 and all(len(r) < 22 for r in gone + new) else []
     if k == 'dict': return [[f'{name}[{x}]', a.get(x, ''), b[x]] for x in b if a.get(x) != b[x]] + ([[name, gone, 0]] if (gone := [x for x in a if x not in b]) else [])
     if k == 'set': gone, new = [x for x in a if x not in b], [x for x in b if x not in a]
     else:
@@ -488,7 +491,9 @@ def shape(kind, pics, cuts, lines):
         res.append(s)
     return res
 
-def teller(ev, facts, code, hide):
+def made_(k, here): return re.search(r'(?<![\w.])' + re.escape(k) + r'\b[^=\n]*(?<![<>=!])=(?!=)', here)
+def other_(k, here): return re.search(r'(?m)^\s*(?:\w+, )*' + re.escape(k) + r'(?:, \w+)* = ', here)
+def teller(ev, facts, code, hide, final=False):
     """Gives a function for one stretch of the run: what changed in the variables (see turns), and [function, '↩', value] for what came back."""
     shared, todo = set(), [compile('\n'.join(l[0] for l in code), 'x', 'exec')]
     while todo: c = todo.pop(); shared |= set(c.co_freevars); todo += [x for x in c.co_consts if hasattr(x, 'co_freevars')]
@@ -510,16 +515,22 @@ def teller(ev, facts, code, hide):
         for k, v in now.items():
             if k in hide: continue
             T = turns(k, old.get(k), v)
+            if final and T and isinstance(v, tuple) and v[0] in ('list', 'set') and k in old and (other_(k, here) or v[0] == 'list' and sum(t[0] != k for t in T) > max(2, len(v[1]) / 2)):  # another list, or all of it moved
+                W = ('[%s]' if v[0] == 'list' else '{%s}') % ', '.join(v[1]); T = [[k, '', W]] if 2 < len(W) < 26 else T
+            elif final and T and isinstance(v, tuple) and v[0] == 'grid' and isinstance(was := old.get(k), tuple) and was[0] == 'grid' and all(len(r) < 5 for r in v[1]) and (other_(k, here) or sorted(map(str, was[1])) == sorted(map(str, v[1]))):  # the rows only have another order
+                R = [f"[{', '.join(map(str, r))}]" for r in v[1]]; n = len(R)
+                while n > 1 and sum(map(len, R[:n])) + 2 * n > 27: n -= 1
+                T = [[k, '', f"[{', '.join(R[:n])}{', …' * (n < len(R))}]"]]
             if k in given and not T and F in again and isinstance(v, str): L.append((1.5, [k, '', v])); continue  # which call is this?
             if len(T) > 4: T = T[:3] + [[k, '…', len(T) - 3]]
-            made = re.search(r'(?<![\w.])' + re.escape(k) + r'\b[^=\n]*(?<![<>=!])=(?!=)', here); L += [((.5 * isinstance(v, str) if made else 1 if not isinstance(v, str) else 2), t) for t in T]
+            made = made_(k, here); L += [((.5 * isinstance(v, str) if made else 1 if not isinstance(v, str) else 2), t) for t in T]
         if arrows[max(0, at - 1)] is not None and arrows[end - 1] is not None: L += [(-1, t) for t in moved(arrows[max(0, at - 1)], arrows[end - 1])[:4]]
         L = [t for _, t in sorted(L, key=lambda x: x[0])]
         r = next((gave[i] for i in range(end - 1, at - 1, -1) if gave[i]), None)
         if r and isinstance(r[1], (str, tuple)):
             v = r[1]; v = v if isinstance(v, str) else '[' + ', '.join(v[1]) + ']' if v[0] == 'list' else ''
             if v and len(v) < 26 and r[0] != '__init__': L = L[:3] + [[r[0], '↩', v]]
-        return L[:4]
+        return L if final else L[:4]
     return tell
 def mood(text):
     """Does the text say yes or no?"""
@@ -531,6 +542,44 @@ def meant(v, s):
     t = {w.strip('.').replace('−', '-') for w in WORD.findall(re.sub('[*`“”‘"]', ' ', ' '.join([s[1], *map(str, s[4]), *(str(c) for _, L in s[3] for x in L for c in x), *(str(x[2]) for x in s[2])])))}; w = [x for x in WORD.findall(v.replace('−', '-')) if x not in ('True', 'False')]
     if {x.lstrip('-') for x in w} <= {'0', '1'}: t = {x.strip('.').replace('−', '-') for x in WORD.findall(re.sub('[*`“”‘"]', ' ', s[1]))} if len(w) == 1 else set()  # these are everywhere
     return bool(w) and set(w) <= t and v != 'None'
+def fair(M, j, a, b):
+    """How many of the changes does the step talk about? Minus those that belong to the step before or after."""
+    x, near = 0, set().union(*(M.say[q] for q in (j - 1, j + 1) if 0 <= q < len(M.say)))
+    for name, old, new in M.tell(a, b, sorted(M.on[j])):
+        for y in new if isinstance(new, list) else [] if new == 0 else [new]:
+            parts = {w for w in re.split(r'[ ,()\[\]]+', str(y).replace('−', '-')) if w}
+            x += 0 if not parts or old in ('…', '↩') else 1 if parts <= M.say[j] else -1 if parts <= near and not parts <= {'0', '1', 'None'} else 0
+    return x
+def finished(cuts, ev, tag, sp, on, pinned, M):
+    """A step shouldn't end in the middle of a statement, like after the find() in root[find(a)] = b. Otherwise the change shows up one step late."""
+    out = list(cuts)
+    for j, b in enumerate(cuts[:-1]):
+        if j in pinned or not 0 < b < len(ev) or not on[j]: continue
+        i = b - 1
+        while i >= 0 and not (ev[i][2] == 'l' and tag[ev[i][0]] and ev[i][0] in on[j]): i -= 1  # the last line that lights up
+        if i < (cuts[j - 1] if j else 0): continue
+        n = next((k for k in range(i + 1, len(ev)) if ev[k][1] == ev[i][1] and ev[k][2] == 'l' and ev[k][0] not in sp.get(ev[i][0], ())), len(ev))
+        if b < n < cuts[j + 1] and not any(tag[e[0]] for e in ev[b:n] if e[1] != ev[i][1]): out[j] = n
+        # And it ends with its round of the loop, when the next step begins with a new round or with other lines.
+        b, t, top, end = out[j], tag[ev[i][0]], min(on[j]), None
+        for k in range(b, cuts[j + 1]):
+            l, f, kind = ev[k][:3]
+            if kind == 'l' and tag[l] and (tag[l] != t or l == top or f != ev[i][1]): break
+            if kind == 'l' and tag[l] == t: end = k
+        else: end = None  # the next step would have nothing left
+        if end is None: continue
+        n = next((k for k in range(end + 1, len(ev)) if ev[k][1] == ev[end][1] and ev[k][2] == 'l' and ev[k][0] not in sp.get(ev[end][0], ())), len(ev))
+        if n < cuts[j + 1] and set(on[j + 1]) & {q for e in ev[n:cuts[j + 1]] if e[2] == 'l' for q in sp.get(e[0], [e[0]])} >= set(on[j + 1]) & {q for e in ev[b:cuts[j + 1]] if e[2] == 'l' for q in sp.get(e[0], [e[0]])}: 
+            a, z = out[j - 1] if j else 0, cuts[j + 1]
+            if fair(M, j, a, n) + fair(M, j + 1, n, z) >= fair(M, j, a, b) + fair(M, j + 1, b, z): out[j] = n
+    # The next value of a loop belongs to the next step. (Unless this step talks about it.)
+    for j, b in enumerate(out[:-1]):
+        a = out[j - 1] if j else 0
+        if j in pinned or not on[j] or not 0 < b < len(ev) or b - 1 <= a: continue
+        l, f, kind = ev[b - 1][:3]
+        if kind != 'l' or tag[l] or not re.match(r'\s*for .*:', M.code[l][0]) or ev[b][1] != f or ev[b][0] <= l or not any(e[1] == f and e[0] > l for e in ev[a:b - 1]): continue
+        if fair(M, j, a, b - 1) + fair(M, j + 1, b - 1, out[j + 1]) >= fair(M, j, a, b) + fair(M, j + 1, b, out[j + 1]): out[j] = b - 1
+    return out
 class Moments:
     """Finds the best moment for the end of each step. The lines alone often can't tell two rounds of a recursion apart. So this looks at everything that the reader sees at once:
     the text, the new values in the picture, what came back from a call, the data structures, and the line with the changes."""
@@ -625,8 +674,27 @@ class Moments:
         if total is None: return cuts, 0
         for j in range(n - 1, 0, -1): b = way[j][b]; out.append(b)
         return out[::-1], total
+def local(src):
+    """{(function, name): the lines of the loop}, for the variables that only get a value inside of a loop."""
+    out, tree = {}, ast.parse(src)
+    def walk(n, fn, loops):
+        for x in ast.iter_child_nodes(n):
+            if isinstance(x, (ast.FunctionDef, ast.Lambda)): walk(x, getattr(x, 'name', fn), []); continue
+            inner = loops + [set(range(x.lineno - 1, x.end_lineno))] if isinstance(x, (ast.For, ast.While)) else loops
+            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store) and not isinstance(n, ast.comprehension): out.setdefault((fn, x.id), []).append(loops[-1] if loops else set())
+            walk(x, fn, inner)
+    walk(tree, '<module>', []); return {k: set().union(*v) for k, v in out.items() if all(v)}
 def news(ev, cuts, on, facts, code, hide):
-    tell = teller(ev, facts, code, hide); return [tell(cuts[j - 1] if j else 0, end, on[j]) for j, end in enumerate(cuts)]
+    tell = teller(ev, facts, code, hide, True); home, old, out = local('\n'.join(l[0] for l in code)), set(), []
+    for j, end in enumerate(cuts):
+        fn = ev[end - 1][4] if end else ''; L = []; now = facts[0][end - 1] if 0 < end <= len(facts[0]) else {}
+        for t in tell(cuts[j - 1] if j else 0, end, on[j]):
+            k = (fn, t[0].split('[')[0])
+            if t[1] != '↩' and k in home and not home[k] & set(on[j]): old.add(k); continue  # a leftover of a loop that is over
+            if k in old and isinstance(t[2], str) and t[1] != '↩' and '[' not in t[0]: t = [t[0], '', t[2]]; old.discard(k)
+            L.append(t)
+        out.append(L[:4])
+    return out
 def agree(kind, drawn, steps, label):
     """How many steps have the same contents as the old panel. A picture may show it before or after its step."""
     good, bad, was = 0, [], None
@@ -715,7 +783,7 @@ def solve(job):
                     if len(runs) < a[1]: bad.append(f'step {j}: line {a[0]} runs only {len(runs)} times'); continue
                     if runs[a[1] - 1] <= was: bad.append(f'step {j}: that is before the end of the last step')
                     last = runs[a[1] - 1]
-                    while last + 1 < len(ev) and ev[last + 1][1:3] == ev[last][1:3] and ev[last + 1][0] != ev[last][0] and ev[last + 1][0] in sp.get(ev[last][0], ()): last += 1  # one line of code, written on two
+                    while last + 1 < len(ev) and ev[last + 1][1:3] == ev[last][1:3] and ev[last + 1][0] in sp.get(ev[last][0], [ev[last][0]]): last += 1  # one line of code, written on two
                     L = {q for i in range(was + 1, last + 1) for q in sp.get(ev[i][0], [ev[i][0]]) if tag[q] == t}
                 elif kind != 'quiet':
                     L = set(a); reach = range(was + 1, next((at[y[0]].first for y in core[j + 1:] if y), len(ev))) if kind == 'at' else ()
@@ -772,6 +840,7 @@ def solve(job):
         for _ in range(3):
             last, (new, _) = new, M.best(new)
             if new == last: break
+        new = finished(new, ev, tag, sp, on, M.pinned, M)
         for j, b in enumerate(new):
             a = new[j - 1] if j else 0
             if (a, b) == (cuts[j - 1] if j else 0, cuts[j]) or j in M.pinned or not on[j]: continue
@@ -813,7 +882,7 @@ def odd(steps, told, watch, drawn, fine):
             if w[0] == 'stack' and w[1] not in fine and have not in L and any(set(have) < set(l) for l in L): out.append(f"step {j}: the text says {L[0]}, and {w[1]} has {have}")
         now = words(s[1]) | {v for _, v in seen[j]}; last = bold(steps[j - 1][1]) | {v for _, v in seen[j - 1] - (seen[j - 2] if j > 1 else set())} if j else set()
         for name, a, b in told[j]:
-            if name in fine or a == '…' or j == len(steps) - 1: continue
+            if name.split('[')[0] in fine or a == '…' or j == len(steps) - 1: continue
             if b in ('True', 'False'):
                 if a == '↩' and '[' not in name and mood(s[1]) not in (None, b == 'True') and name not in ('insert', 'book'): out.append(f'step {j}: {name} says {b}, and the text doesn’t')
                 continue

@@ -165,7 +165,7 @@ def topKFrequent(words, k):
     const true_ = x => -x[0] === R[x[1]];
     const view = (op, f, win) => `<div class="op">${op}</div>` + row(F.map(x => R[x]), { label: 'The truth', max: 84, names: F, cls: i => F[i] === f ? win ? 'hit' : 'now' : '' });
     const m = () => pile('The heap, with ghosts', h, x => [(true_(x) ? '' : '👻 ') + x[1], -x[0], true_(x) ? '' : 'miss']);
-    add('init', 'Three foods, three entries. Everything in the heap is true.', view('FoodRatings(…)'), m());
+    add('init', 'Three foods, three entries. Everything in the heap is true. The code stores the ratings with a minus, because Python’s heap always has the smallest on top.', view('FoodRatings(…)'), m());
     const change = (f, r) => { const old = R[f]; R[f] = r; push(h, [-r, f]); add('change', `The ${f} is now a **${r}**. Note the truth, and push a new entry. The old one with ${old} becomes a **ghost**.`, view(`changeRating("${f}", ${r})`, f), m(), { g: 1 }); };
     const best = () => { while (!true_(h[0])) { const [r, f] = h[0]; add('ghost', `The top says: ${f}, ${-r}. The truth says ${R[f]}. A **ghost**! Pop it.`, view('highestRated("Japanese")', f), m(), { g: 1 }); h.shift(); } const f = h[0][1]; out.push(f); add('top', `The top says: ${f}, ${-h[0][0]}. That’s true. The best is **${f}**.`, view('highestRated("Japanese")', f, 1), m()); };
     change('sushi', 4); best(); change('ramen', 3); best(); change('sushi', 7); best();
@@ -212,7 +212,7 @@ class SORTracker:
     const view = (op, hot, win) => { const l = [...L].sort(better), all = [...l, ...R]; const k = l.length, n = Math.max(5, all.length); return `<div class="op">${op}</div>` + row(range(0, n - 1).map(i => all[i] ? all[i][1] : ''), { label: 'The ranking, best first', max: 76, names: range(0, n - 1).map(i => all[i] ? all[i][0] : ''), cls: i => !all[i] ? 'ghost' : all[i][1] === hot ? win ? 'hit' : 'now' : i < k ? 'a' : 'b', room: 1, bars: [...(k ? [[0, k - 1, 'a', 'left']] : []), ...(all.length > k ? [[k, all.length - 1, 'b', 'right']] : [])] }); };
     const m = () => pile('Left: the worst on top', L, x => [x[1], x[0]], 'Nobody yet') + pile('Right: the best on top', R, x => [x[1], x[0]], 'Nobody yet');
     add('init', 'Nobody is here yet. The left side will hold the places we’ve **already returned**.', view('SORTracker()'), m());
-    const put = (name, s) => { push(L, [s, name], worse); const op = `add("${name}", ${s})`; if (L.length > 1) add('add', `${name} arrives with ${s}. First, it goes to the **left**.`, view(op, name), m(), { g: 1 }); const w = L.shift(); push(R, w, better); add('cross', L.length ? `Now the worst one on the left crosses the border: **${w[1]}**${w[1] === name ? ', the newcomer itself' : '. So the newcomer stays'}.` : `${name} arrives with ${s}. The left side must stay empty, so it goes straight through to the **right**.`, view(op, w[1]), m()); };
+    const put = (name, s) => { push(L, [s, name], worse); const op = `add("${name}", ${s})`; if (L.length > 1) add('add', `${name} arrives with ${s}. First, it goes to the **left**.`, view(op, name), m(), { g: 1 }); const w = L.shift(); push(R, w, better); add('cross', L.length ? `Now the worst one on the left crosses the border: **${w[1]}**${w[1] === name ? ', the newcomer itself' : '. So the newcomer stays'}.` : `${name} arrives with ${s}. The left side must stay empty, so it goes straight through to the **right**.${name === 'Bath' ? ' There, the score gets a minus, so the best place is on top.' : ''}`, view(op, w[1]), m()); };
     const get = i => { const x = R.shift(); push(L, x, worse); out.push(x[1]); add('get', `The ${i} best is right behind the border: **${x[1]}**. It moves to the left, so the border moves too.`, view('get()', x[1], 1), m(), { g: 1 }); };
     put('Bath', 2); put('Cairo', 3); get('first'); put('Delhi', 2); get('second'); put('Essen', 3); get('third'); get('fourth');
     add('get', `The answers were **${out.join(', ')}**. Bath came twice, because Essen pushed it down one place. 🎉`, view('Done', 'Delhi', 1), m(), { win: 1 });
@@ -245,7 +245,7 @@ class SORTracker:
     const P = [[0, 1], [1, 2], [1, 3], [3, 4], [9, 9]], h = [], done = []; let w = 0, i = 0;
     const view = (n, win) => row(P.map(p => p[1]), { label: 'The profit of each project', names: P.map(p => `needs ${p[0]}`), max: 76, cls: j => done.includes(j) ? 'hit' : j === n ? 'now' : j < i ? 'a' : 'dim' }) + facts({ [win ? 'Money at the end' : 'Money']: w });
     const m = () => pile('Ready', h, x => [-x[0]], 'Nothing');
-    add('init', 'Sort the projects by what they need. Gray ones are still locked.', view(-1), m());
+    add('init', 'Sort the projects by what they need. Gray ones are still locked. The heap will get the profits with a minus, because Python’s heap always has the smallest on top.', view(-1), m());
     for (let r = 1; r <= 3; r++) {
       const from = i; while (i < P.length && P[i][0] <= w) { push(h, [-P[i][1], i]); i++; }
       add('open', i > from ? `With ${s1(w, 'coin')}, we can unlock ${i - from === 1 ? 'one project' : `${i - from} projects`}: profit **${P.slice(from, i).map(p => p[1]).join(' and ')}**.` : `With ${w} coins, nothing new unlocks.`, view(-1), m(), { g: 1 });
@@ -328,9 +328,9 @@ class SORTracker:
       + row(range(0, 6).map(b => D[b] ?? ''), { label: o.final ? 'Left sum − right sum, for every border' : 'Best sum for every border', cls: b => b < 2 || b > 4 ? 'none' : D[b] === undefined ? 'ghost' : o.win === b ? 'hit' : o.now === b ? 'now' : '', names: range(0, 6).map(b => b >= 2 && b <= 4 ? `after ${b}` : ''), max: 72 }) + facts(o.win ? { Answer: D[o.win] } : { Left: Object.values(L).join(', ') || '–', Right: [2, 3, 4].filter(b => b in R).map(b => R[b]).join(', ') || '–' });
     const m = (keep, right) => pile(right ? 'Kept on the right, smallest on top' : 'Kept on the left, largest on top', keep.map(i => [right ? a[i] : -a[i]]).sort(cmp), x => [Math.abs(x[0])], 'Nothing');
     const sum = k => k.reduce((s, i) => s + a[i], 0);
-    let keep = [0, 1]; L[2] = 16; add('left', 'Sweep from the left. The first border is after 2 numbers, so we must keep both: 7 + 9 = **16**.', view({ keep }), m(keep), { g: 1 });
+    let keep = [0, 1]; L[2] = 16; add('left', 'Sweep from the left. The first border is after 2 numbers, so we must keep both: 7 + 9 = **16**. The heap gets them with a minus, so the largest is on top.', view({ keep }), m(keep), { g: 1 });
     for (const i of [2, 3]) { const all = [...keep, i], out = all.reduce((x, y) => a[y] > a[x] ? y : x); keep = all.filter(x => x !== out); L[i + 1] = sum(keep); add('left', `The ${a[i]} joins, and the largest one goes: the **${a[out]}**${out === i ? ' itself' : ''}. The best sum is **${L[i + 1]}**.`, view({ keep, out }), m(keep), { g: 1 }); }
-    keep = [4, 5]; R[4] = 4; add('right', 'Now from the right. Here we want **large** sums. With 2 numbers: 1 + 3 = **4**.', view({ keep, right: 1 }), m(keep, 1), { g: 1 });
+    keep = [4, 5]; R[4] = 4; add('right', 'Now from the right. Here we want **large** sums, so the code turns every sign around and uses the same function. With 2 numbers: 1 + 3 = **4**.', view({ keep, right: 1 }), m(keep, 1), { g: 1 });
     for (const i of [3, 2]) { const all = [...keep, i], out = all.reduce((x, y) => a[y] < a[x] ? y : x); keep = all.filter(x => x !== out); R[i] = sum(keep); add('right', `The ${a[i]} joins, and the smallest one goes: the **${a[out]}**. The best sum is **${R[i]}**.`, view({ keep, out, right: 1 }), m(keep, 1), { g: 1 }); }
     for (const b of [2, 3, 4]) { D[b] = L[b] - R[b]; add('both', `Border after ${b}: ${L[b]} − ${R[b]} = **${num(D[b])}**.`, view({ now: b, final: 1 }), m([])); }
     const best = Math.min(...Object.values(D)); add('both', `The best border is after 3: **${best}**. 🎉`, view({ win: 3, final: 1, keep: [0, 2] }), m([]), { win: 1 });
@@ -369,7 +369,7 @@ class SORTracker:
     const m = () => pile('Passed, but not used', h, x => [`${-x[0]} liters`], 'Nothing');
     add('init', 'With 30 liters, we can reach kilometer **30**.', view(), m());
     while (reach < 100) {
-      while (i < 4 && S[i][0] <= reach) { push(h, [-S[i][1], i]); i++; add('pass', `Drive past the station at ${S[i - 1][0]}, and **remember** its ${S[i - 1][1]} liters.`, view(i - 1), m()); }
+      while (i < 4 && S[i][0] <= reach) { push(h, [-S[i][1], i]); i++; add('pass', `Drive past the station at ${S[i - 1][0]}, and **remember** its ${S[i - 1][1]} liters.${i === 1 ? ' The heap gets them with a minus, so the largest comes out first.' : ''}`, view(i - 1), m()); }
       const at = reach, [f, j] = h.shift(); reach -= f; stops++; used.push(j); add('fill', `The tank is empty at ${at}. We should have stopped at ${S[j][0]}, for **${-f}** liters. So we did! Now we reach ${reach}.`, view(j), m(), { g: 1 });
     }
     add('done', `That’s past kilometer 100, with **${stops}** stops. 🎉`, view(-1, 1), m(), { win: 1 });
@@ -402,7 +402,7 @@ class SORTracker:
     const time = () => T.reduce((s, i) => s + C[i][0], 0);
     const view = (n, late, win) => { let t = 0; const bars = T.map(i => { const b = [t, t + C[i][0] - 1, win ? 'hit' : i === late ? 'bad' : i === n ? 'now' : 'a', C[i][0]]; t += C[i][0]; return b; }); return row(C.map(c => c[0]), { label: 'The courses, by deadline', max: 72, names: C.map(c => `by day ${c[1]}`), cls: i => out.includes(i) ? 'off' : T.includes(i) ? win ? 'hit' : i === n ? 'now' : 'a' : '' }) + `<p class="lab">Your calendar${n < 0 ? '' : ', and the deadline below'}</p>` + lanes(range(1, 15).map(d => d % 3 ? '' : d), [bars, n < 0 ? [] : [[0, C[n][1] - 1, 'soft2', `day ${C[n][1]}`]]], 34); };
     const m = () => pile('Taken, longest on top', T.map(i => [-C[i][0]]).sort(cmp), x => [-x[0]], 'Nothing');
-    add('init', 'Sort the courses by their last day. Below, you’ll see your calendar.', view(-1), m());
+    add('init', 'Sort the courses by their last day. Below, you’ll see your calendar. The heap will get the lengths with a minus, so the longest course is on top.', view(-1), m());
     C.forEach(([l, d], i) => {
       T.push(i); const t = time(), late = t > d, long = T.reduce((x, y) => C[y][0] > C[x][0] ? y : x); add('take', `Say **yes** to the course with ${l} days. We’d be done on day ${t}, ${late ? `but the deadline is day ${d}. Too late!` : `and the deadline is day ${d}. It fits.`}`, view(i, late ? long : -1), m(), { g: 1 });
       if (late) { T = T.filter(x => x !== long); out.push(long); add('drop', long === i ? `The longest one is the new one itself. **Drop it**, and nothing has changed.` : `Drop the **longest** one, with ${C[long][0]} days. Still ${s1(T.length, 'course')}, but now we’re done on day ${time()}.`, view(i), m()); }
@@ -761,7 +761,7 @@ class SORTracker:
     const h = [[-3, 'a'], [-2, 'b'], [-1, 'c']]; let out = '', bench = null;
     const view = (win) => row(range(0, 5).map(i => out[i] || ''), { label: 'The new string', cls: i => win ? 'hit' : i === out.length - 1 ? 'now' : i < out.length ? 'a' : 'ghost' }) + facts(win ? { Result: out } : { 'On the bench': bench ? `${bench[1]} (${-bench[0]} left)` : 'nobody' });
     const m = () => pile('Ready to be used', h, x => [x[1], -x[0]]);
-    add('init', 'Count the letters. The **a** is the most frequent, and the bench is empty.', view(), m());
+    add('init', 'Count the letters. The **a** is the most frequent, and the bench is empty. The code writes the counts with a minus, because Python’s heap always has the smallest on top. So −3 means “3 left”.', view(), m());
     while (h.length) {
       const [n, c] = h.shift(); out += c; add('take', `Take the most frequent letter: **${c}**.${bench && -bench[0] >= -n ? ` The ${bench[1]} would come first, but it’s resting.` : ''}`, view(), m(), { g: 1 });
       const back = bench; if (back) push(h, back); bench = n < -1 ? [n + 1, c] : null;
@@ -879,7 +879,7 @@ class SORTracker:
     const a = [17, 3, 5]; let total = 25;
     const view = (n, win) => row(a, { label: 'The array, going back in time', max: 76, cls: i => win ? 'hit' : i === n ? 'now' : '' }) + facts(win ? { Reachable: 'yes' } : { Total: total });
     const m = () => pile('Largest on top', a.map(x => [-x]).sort(cmp), x => [-x[0]]);
-    add('init', 'We start at the goal. The total is 25.', view(-1), m());
+    add('init', 'We start at the goal. The total is 25. The heap holds the numbers with a minus, so the largest is on top.', view(-1), m());
     while (Math.max(...a) > 1) {
       const i = a.indexOf(Math.max(...a)), b = a[i], rest = total - b, old = b % rest, k = Math.floor(b / rest);
       add('big', `The largest is the **${b}**, so it was written last. The others add up to **${rest}**.`, view(i), m(), { g: 1 });
@@ -921,7 +921,7 @@ class SORTracker:
     const B = [[1, 6, 3], [2, 4, 5], [5, 8, 4]], h = [], out = []; let i = 0; const C = ['a', 'b', 'hit'];
     const view = (x, win) => `<p class="lab">The city, seen from the front</p>` + `<div class="city" style="grid-template-columns:repeat(7,minmax(0,44px))">${range(1, 5).reverse().map(y => range(1, 7).map(c => { const k = B.map((b, j) => j).filter(j => c >= B[j][0] && c < B[j][1] && B[j][2] >= y && B[j][0] <= x), top = Math.max(0, ...B.filter((b, j) => c >= b[0] && c < b[1] && b[0] <= x).map(b => b[2])); return `<i class="${k.length ? C[k.at(-1)] : ''} ${top === y && c < x ? 'roof' : ''}"></i>`; }).join('')).join('')}${range(1, 7).map(c => `<small class="${c === x ? 'on' : ''}">${c}</small>`).join('')}</div>` + facts({ Points: out.map(p => `(${p.join(', ')})`).join(' ') || '–' });
     const m = x => pile('Tallest on top', h, b => [-b[0], `until ${b[1]}`, b[1] <= x ? 'miss' : ''], 'Nothing');
-    add('init', 'The outline can only change at 1, 2, 4, 5, 6 and 8.', view(0), m(0));
+    add('init', 'The outline can only change at 1, 2, 4, 5, 6 and 8. The heap will get the heights with a minus, so the tallest building is on top.', view(0), m(0));
     for (const x of [1, 2, 4, 5, 6, 8]) {
       while (i < 3 && B[i][0] <= x) { push(h, [-B[i][2], B[i][1]]); i++; add('start', `At ${x}, a building of height **${B[i - 1][2]}** starts. Push it. It ends at ${B[i - 1][1]}.`, view(x), m(x)); }
       while (h.length && h[0][1] <= x) { const [t, r] = h[0]; add('over', `The top has height ${-t}, but it ended at ${r}. It’s a **ghost**, so pop it.`, view(x), m(x)); h.shift(); }

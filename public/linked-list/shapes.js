@@ -40,15 +40,15 @@ const SHAPES = (() => {
   const ROWS = '.kr,.row,.grid', PTR = '.kp,.ptrs', label = e => { const l = e.previousElementSibling; return l?.matches('p') ? text(l) : ''; };
   function compare(old, now) {
     const said = [], twin = (e, sel) => { const A = [...old.querySelectorAll(sel)], B = [...now.querySelectorAll(sel)], l = label(e); return A.length === B.length ? A[B.indexOf(e)] : l && A.filter(a => label(a) === l).length === 1 && A.find(a => label(a) === l); };
-    const change = (c, a, b, many) => { if (!a) c.classList.add('xnew'); else if (many || a.length > 5) c.classList.add('xturn'); else c.dataset.was = a; said.push(say('', a ? turn(a, b) : plus(b))); };
+    const change = (c, a, b, many, name = '') => { if (!a) c.classList.add('xnew'); else if (many || a.length > 5) c.classList.add('xturn'); else c.dataset.was = a; said.push(say(name, a ? turn(a, b) : plus(b))); };
     for (const f of now.querySelectorAll('.facts span')) { const b = f.querySelector('b'), k = text(f).slice(0, -text(b).length), o = [...old.querySelectorAll('.facts span')].find(x => text(x).slice(0, -text(x.querySelector('b')).length) === k)?.querySelector('b'); if (o && text(o) !== text(b)) { b.dataset.was = text(o); said.push(say(clean(k), turn(text(o), text(b)))); } }
     for (const r of now.querySelectorAll(ROWS)) {
       const o = twin(r, ROWS); if (!o || r.matches('.still')) continue;
       const A = [...o.querySelectorAll(':scope>.cell')], B = [...r.querySelectorAll(':scope>.cell')], from = [...o.querySelectorAll(PTR)], to = [...r.querySelectorAll(PTR)], where = (L, n) => L.findIndex(p => [...p.children].some(i => text(i) === n));
-      const other = B.filter((c, i) => A[i] && text(A[i]) !== text(c)).length, grew = B.length > A.length && !other && !r.matches('.kg,.grid');
+      const other = B.filter((c, i) => A[i] && text(A[i]) !== text(c)).length, grew = B.length > A.length && !other && !r.matches('.kg,.grid'), l = clean(label(r).split(/[,:]/)[0]), name = (other === 1 || grew && B.length === A.length + 1) && l.length < 25 ? l : '';
       // If nearly everything is different, it's another picture, and marks would only confuse.
-      if (A.length === B.length && (other < 5 || other < B.length * .6)) B.forEach((c, i) => { const a = text(A[i]), b = text(c); if (a !== b && b) change(c, a, b, other > 6); });
-      else if (grew && A.length) B.slice(A.length).forEach(c => text(c) && change(c, '', text(c)));
+      if (A.length === B.length && (other < 5 || other < B.length * .6)) B.forEach((c, i) => { const a = text(A[i]), b = text(c); if (a !== b && b) change(c, a, b, other > 6, name); });
+      else if (grew && A.length) B.slice(A.length).forEach(c => text(c) && change(c, '', text(c), false, name));
       if (from.length === to.length) to.forEach((p, i) => [...p.children].forEach(e => { const n = text(e), j = where(from, n); if (j === i) return; said.push(say(clean(n), j < 0 ? `at <b>${i}</b>` : turn(j, i))); if (j >= 0 && to[j] && !to[j].children.length) to[j].dataset.old = n; }));
     }
     // The nodes of a tree: the same place, but another text.
@@ -104,8 +104,8 @@ const SHAPES = (() => {
       // The structures know their changes themselves, so they stay out of the comparison.
       if (i) [v, m].forEach((d, k) => { if (!d) return; const own = [...d.querySelectorAll('.shape')], holes = own.map(e => { const h = e.cloneNode(); e.replaceWith(h); return h; }); seen.push(...compare(plain[i - 1][k], d)); holes.forEach((h, j) => h.replaceWith(own[j])); });
       v.append(...late); s.view = html(v); if (m) s.mem = html(m);
-      const mine = i ? list.map(B => inside(B, B.steps[i])).filter(Boolean) : [], said = [...mine, ...brief(X.said[i], 62 - mine.join('').replace(/<[^>]+>/g, '').length)], all = said.length ? said : seen.slice(0, 4);
-      s.delta = `<b>${i ? 'What changed' : 'The start'}</b>${all.join('') || `<span>${i === steps.length - 1 ? 'Nothing more. We’re done.' : i ? 'No value changed in this step.' : 'Press Next, and watch what moves.'}</span>`}`;
+      const mine = i ? list.map(B => inside(B, B.steps[i])).filter(Boolean) : [], said = [...mine, ...brief(X.said[i], 62 - mine.join('').replace(/<[^>]+>/g, '').length)], named = x => x.match(/<i>(.*?)<\/i>/)?.[1], calm = seen.filter(x => /<i>(?!No |Extra )/.test(x) && !seen.some(y => named(y) && named(x).startsWith(named(y) + ' ')) && x.replace(/<[^>]+>/g, '').length < 32), all = said.length ? said : calm.length ? calm.slice(0, 3) : seen.length < 3 ? seen : [], look = d => (d?.textContent || '').replace(/\s+/g, ' '), other = i && bare[i].some((d, k) => look(d) !== look(bare[i - 1][k]));
+      s.delta = `<b>${i ? 'What changed' : 'The start'}</b>${all.join('') || `<span>${i === steps.length - 1 ? 'Nothing more. We’re done.' : other ? 'Look at the picture: it shows what’s new.' : i ? 'No value changed in this step.' : 'Press Next, and watch what moves.'}</span>`}`;
     });
   }
   // For “Fix the bug”: one structure, from its old and its new contents (texts). It finds out by itself what came and what left.

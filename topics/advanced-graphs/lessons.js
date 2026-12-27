@@ -76,7 +76,7 @@ const LESSONS = [
     const E = [[0, 1, .9], [0, 2, .7], [1, 2, .8], [1, 3, .5], [2, 3, .9]], r3 = x => Math.round(x * 1000) / 1000, best = {}, done = new Set(); let H = [[1, 0]];
     const view = (a, f = []) => net(FOUR, E.map(([x, y, p]) => [x, y, f.some(b => b === x && y === a || b === y && x === a) ? 'hot' : '', p]), { h: 194, cls: n => +n === a ? 'now' : done.has(+n) ? 'hit' : '', sub: n => best[n] ?? '' });
     const mem = () => panel('⛰️', 'The heap: node and value, the best one first', chips([...H].sort((x, y) => y[0] - x[0]).map(([p, n]) => [n, r3(p)]), 'Empty'));
-    best[0] = 1; add('init', 'We’re at **0**, and that’s certain: the value is 1.', view(), mem());
+    best[0] = 1; add('init', 'We’re at **0**, and that’s certain: the value is 1. The heap gets it with a minus, because `heappop` always takes the smallest.', view(), mem());
     for (;;) { H.sort((x, y) => y[0] - x[0]); const [p, a] = H.shift(); if (a === 3) { done.add(3); add('done', `The best one is node **3** with **${r3(p)}**. That’s the way 0, 1, 2, 3. 🎉`, view(3) + facts({ Probability: r3(p) }), mem(), { win: 1, g: 1 }); return r3(p); }
       if (done.has(a)) { add('old', `Node **${a}** comes again, with ${r3(p)}. It’s already finished, so throw it away.`, view(a), mem()); continue; }
       done.add(a); best[a] = r3(p); const f = [], say = []; for (const [x, y, q] of E) { const b = x === a ? y : y === a ? x : -1; if (b < 0 || done.has(b)) continue; H.push([p * q, b]); f.push(b); say.push(`${b} with ${r3(p)} · ${q} = **${r3(p * q)}**`); if (!(best[b] >= r3(p * q))) best[b] = r3(p * q); }
@@ -419,7 +419,7 @@ const LESSONS = [
     price = defaultdict(lambda: inf)¤init
     for old, new, fee in zip(original, changed, cost):
         price[old, new] = min(price[old, new], fee)¤init
-    letters = set(original) | set(changed)
+    letters = sorted(set(original + changed))
     for old in letters:¤init
         price[old, old] = 0¤init
     for middle, start, end in product(letters, repeat=3):¤via
@@ -720,10 +720,9 @@ def canTraverseAllPairs(nums):
         while root.setdefault(num, num) != num:
             root[num] = num = root[root[num]]
         return num
-    numbers = set(nums)¤init
-    if 1 in numbers:¤init
+    if 1 in nums:¤init
         return False¤init
-    for num in numbers:
+    for num in nums:
         rest = num¤join
         for prime in PRIMES:
             if prime * prime > rest:
@@ -734,12 +733,12 @@ def canTraverseAllPairs(nums):
                     rest //= prime
         if rest > 1:¤join
             root[find(-rest)] = find(num)¤join
-    return len({find(num) for num in numbers}) == 1¤done`, jump: 'Next number ⏭',
+    return len({find(num) for num in nums}) == 1¤done`, jump: 'Next number ⏭',
   run(add) {
     const A = [6, 35, 10, 33], R = [2, 3, 5, 7, 11], P = {}, E = [], U = union(9); A.forEach((x, i) => P[x] = [36 + 64 * i, 36]); R.forEach((p, i) => P['p' + p] = [28 + 52 * i, 150]);
     const view = (x, f = []) => net(P, E.map(([a, b]) => [a, b, a === x ? 'hot' : 'good']), { h: 186, cls: n => n[0] === 'p' ? `sq ${f.includes(+n.slice(1)) ? 'a' : ''}` : +n === x ? 'now' : '' }).replace(/>p(\d+)</g, '>$1<') + facts({ Groups: new Set(A.map((_, i) => U.find(i))).size });
     const none = () => view();
-    add('init', 'Above are the numbers, and below are the primes as **meeting places**. Nobody is connected yet.', none(), '');
+    add('init', 'Above are the numbers, and below are the primes as **meeting places**. In the code, they get a minus: the place of the 2 is −2. Nobody is connected yet.', none(), '');
     A.forEach((x, i) => { const f = R.filter(p => x % p === 0), old = f.filter(p => E.some(e => e[1] === 'p' + p)); f.forEach(p => { E.push([x, 'p' + p]); U.join(i, 4 + R.indexOf(p)); }); const who = old.map(p => `At the ${p}, it meets ${list(E.filter(e => e[1] === 'p' + p && e[0] !== x).map(e => e[0]))}`); add('join', `**${x}** = ${f.join(' · ')}. ${who.length ? who.join('. ') + '. So they’re connected.' : 'Nobody else is there yet.'}`, view(x, f), '', { g: 1 }); });
     add('done', 'All the numbers are in **one group**. So you can get from everywhere to everywhere. 🎉', view() + facts({ Answer: 'yes' }), '', { win: 1 });
     return true;

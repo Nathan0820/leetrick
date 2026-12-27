@@ -876,8 +876,8 @@ const LESSONS = [
         change(node, 1)¤enter
         for i, value in questions[node]:¤ask
             answer[i] = best(value)¤ask
-        stack.append(~node)
-        stack += children[node]
+        stack.append(~node)¤enter
+        stack += children[node]¤enter
     return answer¤done`, jump: 'Next answer ⏭',
   run(add) {
     const par = [-1, 0, 1, 1], Q = [[0, 2], [3, 2], [2, 5]], bin = x => x.toString(2).padStart(3, '0'), P = plant([0, 1, 2, 3].map(bin)), born = new Set([0]), n = P.T.map(() => 0), out = ['', '', ''], names = Object.fromEntries([0, 1, 2, 3].map(x => [P.id(bin(x)), x]));
@@ -888,7 +888,7 @@ const LESSONS = [
     add('init', 'Above is the family, below is one single trie, still empty. We start at the root, person 0.', view([0]), m());
     const stack = [0]; while (stack.length) {
       const w = stack.pop(); if (w < 0) { const x = ~w; P.path(bin(x)).forEach(i => n[i]--); inn.pop(); if (x > 1) add('leave', `We leave person **${x}**, so the ${x} goes **out**. The red nodes have the count 0.`, view(P.path(bin(x)).filter(i => !i || n[i])), m(), { g: 0 }); else if (!x) add('leave', 'On the way back, 1 and 0 leave, too. The trie is empty again.', view([0]), m()); continue; }
-      const p = P.path(bin(w)); p.forEach(i => { born.add(i); n[i]++; }); inn.push(w); add('enter', `Enter person **${w}**. The ${w} comes **in**, as ${bin(w)}.${w === 2 ? ' The 3 isn’t an ancestor, and it’s already gone.' : ''}`, view(p), m());
+      const p = P.path(bin(w)); p.forEach(i => { born.add(i); n[i]++; }); inn.push(w); add('enter', `Enter person **${w}**. The ${w} comes **in**, as ${bin(w)}.${w === 1 ? ' The stack also gets ~1, which is −2: the sign to **leave** person 1 later.' : ''}${w === 2 ? ' The 3 isn’t an ancestor, and it’s already gone.' : ''}`, view(p), m());
       Q.forEach(([a, x], i) => { if (a !== w) return; const [g, on] = best(x); out[i] = g; add('ask', `A question here: x = **${x}**, or ${bin(x)}. Go the other way wherever somebody is: that’s the ${names[on.at(-1)]}, and ${x} ^ ${names[on.at(-1)]} = **${g}**.`, view(on, 'hit'), m(), { g: 1 }); });
       stack.push(~w, ...par.flatMap((q, i) => q === w ? [i] : []));
     }

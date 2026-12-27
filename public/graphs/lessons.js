@@ -78,7 +78,7 @@ const LESSONS = [
             if grid[row][col] == 0:
                 names = {grid[near_row][near_col]¤ask
                          for near_row, near_col in neighbors(row, col)}¤ask
-                total = 1 + sum(size[name] for name in names)¤ask
+                total = 1 + sum(size[name] for name in names)  # water: 0¤ask
                 best = max(best, total)¤ask
     return best¤done`, jump: 'Next cell ⏭',
   run(add) {
@@ -140,7 +140,7 @@ const LESSONS = [
     const big = () => lab('Four big cells') + grid(S.map(r => [...r].map(c => c === '/' ? '╱' : '╲')), () => '', 48), small = (k = 9) => `${lab('Now 6 × 6 small ones')}${grid(W.map(r => r.map(v => v === '#' ? '' : v)), (r, c) => { const v = W[r][c]; return `slim ${v === '#' ? 'wall' : v ? C[v - 1] : r >= k ? 'ghost' : ''}`; }, 34)}` + facts({ Regions: n || '0' });
     add('zoom', 'Four cells, and each one has a slash. They form a diamond.', big() + small(0), '');
     S.forEach((row, r) => { [...row].forEach((s, c) => { for (let i = 0; i < 3; i++) W[3 * r + i][3 * c + (s === '/' ? 2 - i : i)] = '#'; }); add('zoom', r ? 'And the second row. Now the diamond is a real wall.' : 'Zoom in: each cell becomes 3 × 3, and a slash is a **diagonal wall**.', big() + small(3 * r + 3), ''); });
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (W[r][c] === '') { n++; const st = [[r, c]]; W[r][c] = n; let k = 0; while (st.length) { const [y, x] = st.pop(); k++; for (const [a, b] of near(y, x, 6, 6)) if (W[a][b] === '') { W[a][b] = n; st.push([a, b]); } } add('flood', `A free cell! Flood from here: **${k}** small cells. That’s region **${n}**${k > 3 ? ', the inside of the diamond' : ''}.`, big() + small(), '', { g: 1 }); }
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (W[r][c] === '') { n++; const st = [[r, c]]; W[r][c] = n; let k = 0; while (st.length) { const [y, x] = st.pop(); k++; for (const [a, b] of near(y, x, 6, 6)) if (W[a][b] === '') { W[a][b] = n; st.push([a, b]); } } add('flood', `A free cell! Flood from here: **${k}** small cells. That’s region **${n}**${k > 3 ? ', the inside of the diamond' : ''}.${n === 1 ? ' Each cell it reaches counts as a **wall** from now on, so nobody counts it twice.' : ''}`, big() + small(), '', { g: 1 }); }
     add('done', `**${n}** regions: four corners, and the middle. An ordinary flood was enough. 🎉`, big() + small(), '', { win: 1 });
     return n;
   }, expect: 5,
@@ -652,7 +652,7 @@ const LESSONS = [
     const P = { 1: [35, 60], 2: [135, 30], 4: [135, 95], 3: [230, 60] }, E = () => Object.entries(above).flatMap(([v, S]) => [...S].map(u => [u, v]));
     const view = f => grid(G.map(l => l.map(v => gone.has(v) ? '' : v)), (r, c) => { const v = G[r][c], [t, x, b, e] = F[f] || [9, 9, 0, 0]; return `${gone.has(v) ? 'ghost' : C[v]} ${r >= t && r <= b && c >= x && c <= e ? 'ring' : ''}`; }, 44) + (Object.keys(above).length ? lab('An arrow means: lies on top of') + net(Object.fromEntries(Object.entries(P).filter(([k]) => above[k] || gone.has(+k))), E().filter(([a, b]) => above[a] && above[b]).map(([a, b]) => [a, b, String(b) === String(f) ? 'hot' : '']), { h: 125, dir: 1, cls: n => gone.has(+n) ? 'off' : C[n] }) : '');
     add('frame', 'The picture. In which order were the four rectangles painted?', view(), '');
-    for (const v of [1, 2, 4, 3]) { const [t, x, b, e] = F[v], S = new Set(); for (let r = t; r <= b; r++) for (let c = x; c <= e; c++) if (G[r][c] !== v) S.add(G[r][c]); above[v] = S; add('above', `The frame of color **${v}**, in red. ${S.size ? `Inside, there${S.size > 1 ? ' are' : '’s'} also ${list([...S].sort().map(u => `**${u}**`))}. So ${S.size > 1 ? 'they lie' : 'it lies'} on top.` : 'There’s nothing else inside, so nothing lies on it.'}`, view(v), '', { g: v === 1 }); }
+    for (const v of [1, 2, 3, 4]) { const [t, x, b, e] = F[v], S = new Set(); for (let r = t; r <= b; r++) for (let c = x; c <= e; c++) if (G[r][c] !== v) S.add(G[r][c]); above[v] = S; add('above', `The frame of color **${v}**, in red. ${S.size ? `Inside, there${S.size > 1 ? ' are' : '’s'} also ${list([...S].sort().map(u => `**${u}**`))}. So ${S.size > 1 ? 'they lie' : 'it lies'} on top.` : 'There’s nothing else inside, so nothing lies on it.'}`, view(v), '', { g: v === 1 }); }
     while (gone.size < 4) { const f = Object.keys(above).filter(v => !gone.has(+v) && !above[v].size); f.forEach(v => gone.add(+v)); Object.values(above).forEach(S => f.forEach(v => S.delete(+v))); add('take', `Nothing lies on ${list(f.map(v => `**${v}**`))}. Take ${f.length > 1 ? 'them' : 'it'} away.`, view(), '', { g: 1 }); }
     add('done', 'We got down to the table, so the answer is **True**. It was painted the other way around: 1 first, and 3 last. 🎉', view() + facts({ 'Can be painted': 'yes' }), '', { win: 1 });
     return true;

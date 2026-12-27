@@ -385,12 +385,12 @@ const LESSONS = [
   problem: 'A `#` is a backspace. Do both strings look the same after typing? Here: `s = "xy#z"`, `t = "xzz#"`.',
   trap: 'One backspace can meet another: in `ab##`, both letters go. That’s why you need a counter, not a yes/no flag.',
   code: `def backspaceCompare(s, t):
-    def next_letter(text, i):
+    def next_letter(text, at):
         to_delete = 0
-        while i >= 0 and (text[i] == "#" or to_delete):
-            to_delete += 1 if text[i] == "#" else -1¤skip
-            i -= 1¤skip
-        return i¤land
+        while at >= 0 and (text[at] == "#" or to_delete):
+            to_delete += 1 if text[at] == "#" else -1¤skip
+            at -= 1¤skip
+        return at¤land
 
     i, j = len(s) - 1, len(t) - 1¤init
     while True:
@@ -844,7 +844,7 @@ const LESSONS = [
     add('init', 'Phase 1: find the middle. Both start at the head.', view(), m(0));
     while (P.fast < n) { P = { slow: P.slow + 1, fast: P.fast + 2 }; add('run', P.fast < n ? 'Slow takes one step, fast takes two.' : 'Fast has run off the end, so **slow stands at the middle**.', view(), m(0)); }
     let s = P.slow; P = { slow: s }; add('half', 'Phase 2: turn the arrows around, starting at slow.', view(), m(1), { g: 1 });
-    let b = -1; while (s < n) { ar[s] = b < 0 ? '∅' : '←'; b = s; s++; P = s < n ? { back: b, slow: s } : { back: b }; add('flip', ar[b] === '∅' ? `Node ${b} is the first of the second half, so it now points to nothing.` : `Node ${b} now points **back** to node ${b - 1}.`, view(), m(1)); }
+    let b = -1; while (s < n) { ar[s] = b < 0 ? '∅' : '←'; b = s; s++; P = s < n ? { back: b, slow: s } : { back: b }; add('flip', ar[b] === '∅' ? `This ${a[b]} is the first of the second half, so it now points to nothing.` : `The ${a[b]} now points **back** to the ${a[b - 1]}.`, view(), m(1)); }
     let h = 0; P = { head: h, back: b };
     for (let k = 0; k < 3; k++) { P = { head: h, back: b }; add('same', `${a[h]} and ${a[b]} are **equal**. Both take a step toward the middle.`, view('hit'), m(2), k ? {} : { g: 1 }); ok.add(h).add(b); h++; b--; }
     P = {}; add('done', 'The two halves match, so it’s a palindrome: **true**. 🎉', view(), m(3), { win: 1 });
