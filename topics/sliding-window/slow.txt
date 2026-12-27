@@ -23,6 +23,7 @@ def lengthOfLongestSubstring(s):
             best = max(best, j - i + 1)
     return best
 ---
+= set seen |  | letters in this piece | 
 @ row(s, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Length': j - i + (s[j] not in seen), 'Best': max(best, j - i + (s[j] not in seen)), 'Letters read': N.look})
 look ?s[j] in seen? That one is there twice | “{s[j]}” is already in this piece, so this piece ends here. Begin again **one letter further**. @@ row(s, bad=[s.index(s[j], i), j], a=range(i, j), ptr={'i': i, 'j': j}) && facts({'Length': j - i, 'Best': best, 'Letters read': N.look})
 !look ?j - i + 1 > best? A new best piece | “{s[j]}” is new, so the piece has **{P(j - i + 1, 'letter')}** now.
@@ -41,6 +42,7 @@ def characterReplacement(s, k):
             best = max(best, j - i + 1)
     return best
 ---
+= dict counts | k, f'{v}×' | letter → how often | In this piece
 @ row(s, now=j, a=range(i, j), ptr={'i': i, 'j': j}) && chips('In this piece', [[c, f'{x}×'] for c, x in counts.items()]) && facts({'To change': change, 'Allowed': k, 'Best': max(best, j - i + 1) if change <= k else best, 'Letters read': N.look})
 look ?change > k? Too many changes | You’d have to change {P(change, 'letter')}, but only {k} is allowed. Begin again **one letter further**. @@ row(s, bad=j, a=range(i, j), ptr={'i': i, 'j': j}) && chips('In this piece', [[c, f'{x}×'] for c, x in counts.items()]) && facts({'To change': change, 'Allowed': k, 'Best': best, 'Letters read': N.look})
 !look ?j - i + 1 > best? A new best piece | **{P(j - i + 1, 'letter')}**, and you’d have to change {change or 'none'} of them. That’s allowed.
@@ -57,6 +59,7 @@ def checkInclusion(s1, s2):
             return True
     return False
 ---
+= dict have | k, f'{v}×' | letter → how often | In this window
 @ row(s2, a=range(i, i + len(s1)), frame=[i, i + len(s1) - 1]) && chips('You need', [[c, f'{x}×'] for c, x in need.items()]) && chips('In this window', [[c, f'{x}×'] for c, x in have.items()]) && facts({'Letters counted': N.look * len(s1)})
 !look ?have == need? The same letters | This window has exactly the letters that you need!
 look Count this window | “{s2[i:i + len(s1)]}” doesn’t have the right letters. Move on by one, and count **all of them** again.

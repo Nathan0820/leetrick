@@ -10,6 +10,7 @@ def reverseList(head):
         end = end.next
     return dummy.next
 ---
+= stack stack |  | the values so far | The stack
 @ chips('The stack, with its top on the right', stack) && chain(dummy.next or [])
 push Put the value on the stack | The {head.val} goes on top. @@ chain(head, now=head, label='What’s left of the old list') && chips('The stack, with its top on the right', [*stack, head.val], now=len(stack))
 pop Take the top one | The {stack[-1]} is on top, so it comes next in the new list. @@ chips('The stack, with its top on the right', stack, now=len(stack) - 1) && chain(dummy.next or [ListNode('')], label='The new list')
@@ -164,6 +165,7 @@ class LRUCache:
             del self.items[oldest]¤out
         self.items[key] = [value, self.clock]¤put
 ---
+= dict self.items | k, v[0] | key → value | Key and value
 @ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()], now=[*self.items].index(k) if k in self.items else None) && chips('When was it used?', [[k, f'at {t}'] for k, (v, t) in self.items.items()], now=[*self.items].index(k) if k in self.items else None) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
 get ?key in self.items? It’s there | Key {key} has the value “{self.items[key][0]}”. Write down that it was used at time {self.clock}. @@ chips('Key and value', [[k, v] for k, (v, t) in self.items.items()], hit=[*self.items].index(key)) && chips('When was it used?', [[k, f'at {self.clock if k == key else t}'] for k, (v, t) in self.items.items()], hit=[*self.items].index(key)) && facts({'Call': op, 'Time': self.clock, 'Looks': N.look})
 get It’s not there | Key {key} isn’t in the cache, so the answer is −1.

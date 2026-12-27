@@ -6,6 +6,7 @@ so the picture always shows what the code does. Each slow way must also pass the
 ## number [wrong | some | endless]   wrong: it fails, and that's the point. some: it only works for some inputs. endless: it never stops.
 code, with ¤tag at the end of a line that makes a step (¤tag! for the line that does most of the work)
 ---
+= kind name | show | note | old            a data structure to draw, like in shapes.txt
 case: another input than the lesson's        fig: a text above the picture, instead of the call
 @ view && view                               the picture of every step, in Python
 [!]tag [?condition?] Headline | note [@@ view]   the first line that fits counts. ! is never skipped. A headline of - means no step.
@@ -14,7 +15,7 @@ import hashlib, json, math, os, random, re, signal, subprocess, sys
 from collections import Counter
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.setrecursionlimit(3000)
-import judge
+import judge, steps as S
 ROOT = os.path.dirname(HERE); FIRST, LAST, MOST = 12, 2, 22
 CASES = json.load(open(os.path.join(HERE, 'cases.json')))
 
@@ -120,6 +121,7 @@ def parse(text, slug):
         views = lambda t: [Talk(v, f'{num} view') for v in t.split(' && ')]
         for l in spec.split('\n'):
             if l.startswith(('case: ', 'fig: ')): k, v = l.split(': ', 1); B[k] = v; continue
+            if l.startswith('= '): what, show, note, old = [x.strip() for x in l[2:].split(' |')]; B.setdefault('watch', []).append((*what.split(), show, note, old)); continue
             if l.startswith('@ '): B['view'] = views(l[2:]); continue
             m = LINE.match(l)
             if not m: raise ValueError(f'{num}: what is this? {l}')
@@ -131,7 +133,7 @@ def parse(text, slug):
 
 def record(B, name, args):
     """Runs the code, and writes down every marked line."""
-    N = Counter(); frames = []; asked = {}; visits = {}; steps = []; valued = {}; at = {}; op = ['']; last = [None]; code = '\n'.join(a for a, _ in B['code'])
+    N = Counter(); frames = []; asked = {}; visits = {}; steps = []; valued = {}; at = {}; op = ['']; pics, ran, watch, wait = [], [], B.get('watch', ()), []; last = [None]; code = '\n'.join(a for a, _ in B['code'])
     def look(fr): return Look(lambda: dict(fr.f_locals) if fr else None)
     def by(fname): return look(next((f for f in reversed(frames) if f.f_code.co_name == fname), None))
     def asks(f, label=None, most=9):  # the questions so far. It leaves out f( and ), and the last one is always there.
@@ -159,8 +161,11 @@ def record(B, name, args):
             try: return T(x).strip('"')
             except TypeError: return '…'
         c = fr.f_code; return ', '.join(one(fr.f_locals[v]) for v in c.co_varnames[:c.co_argcount] if v != 'self' and isinstance(fr.f_locals[v], (int, float, str, bool, list, tuple)))
+    def note(s, fr): s['vars'] = S.known(fr); s['f'] = id(fr); s['fn'] = fr.f_code.co_name; s.setdefault('line', B['code'][fr.f_lineno - 1][0]); s['pic'] = len(pics) - 1; return s
     def trace(fr, event, arg):
         if fr.f_code.co_filename != 'your code' or fr.f_code.co_name[0] == '<': return None  # not the small loops inside of a line
+        if watch and event in ('line', 'return'): pics.append(S.inside(fr, watch, pics[-1] if pics else [None] * len(watch))); ran.append(B['code'][fr.f_lineno - 1][0])
+        if wait and (event != 'line' or fr is not wait[0][1] or fr.f_lineno in B['tags'] or fr.f_lineno <= wait[0][2]): note(*wait.pop()[:2])  # the variables of a step: after its line, and after the lines without a tag that follow
         if event == 'call':
             if not frames: op[0] = f'{fr.f_code.co_name}({text(fr)})'
             frames.append(fr); at.pop(id(fr), None); f = fr.f_code.co_name; a = asked.setdefault(f, {})
@@ -168,10 +173,10 @@ def record(B, name, args):
         elif event == 'line' and at.get(id(fr)) == fr.f_lineno: pass  # a small loop inside of a line, like [x for x in nums]
         elif event == 'line' and at.update({id(fr): fr.f_lineno}) is None and fr.f_lineno in B['tags']:
             t = B['tags'][fr.f_lineno]; N[t] += 1; node = fr.f_locals.get('node'); valued[id(node)] = getattr(node, 'val', None); v = visits.setdefault(t, {}); v[id(node)] = v.get(id(node), 0) + 1
-            if len(steps) < 30000 and (s := say(t, fr)): steps.append(s)
-            if 'endless' in B['flags'] and len(steps) == 13: last[0] = say('end', fr, r=None); raise Stop
+            if len(steps) < 30000 and (s := say(t, fr)): s['line'] = B['code'][fr.f_lineno - 1][0]; steps.append(s); wait.append((s, fr, fr.f_lineno))
+            if 'endless' in B['flags'] and len(steps) == 13: note(*wait.pop()[:2]); last[0] = note(say('end', fr, r=None), fr); raise Stop
         elif event == 'return':
-            if len(frames) == 1 and arg is not None or len(frames) == 1 and fr.f_code.co_name != '__init__': last[0] = say('end', fr, r=arg)
+            if len(frames) == 1 and arg is not None or len(frames) == 1 and fr.f_code.co_name != '__init__': last[0] = {**note(say('end', fr, r=arg), fr), 'r': S.still(arg)}
             frames.pop()
         return trace
     g = judge.prepare(code, B['n']); random.seed(1); sys.settrace(trace)
@@ -189,7 +194,16 @@ def record(B, name, args):
         if j - i > 1: s = steps[j - 1]; out.append({**s, 'head': 'And so on …', 'note': f'**{j - i:,} steps later:** {s["note"]}', 'fold': j - i})
         else: out.append(steps[i])
         i = j
-    out.append({**last[0], 'tag': ''})
+    out.append({**last[0], 'tag': ''}); before = {}
+    for s in out:  # what changed since the step before
+        old = before.get(s['f']) or before.get(s['fn']); first = old is None; old = dict(old or {}); params = set(re.findall(r'\w+', next((a for a, _ in B['code'] if re.match(rf'\s*def {s["fn"]}\(', a)), ''))) if first else set(); L = []
+        for name, v in s['vars'].items():
+            if name[:5] == 'self.' and name in before: old[name] = before[name]
+            if name in {w[1] for w in watch} | params: continue
+            x = S.turns(name, old.get(name), v); x = x[:3] + [[name, '…', len(x) - 3]] if len(x) > 4 else x; L += [(0 if re.search(rf'\b{re.escape(name)}\b', s['line']) else 1, y) for y in x]
+        s['said'] = [y for _, y in sorted(L, key=lambda x: x[0])][:4]; before.update({s['f']: s['vars'], s['fn']: s['vars'], **{a: b for a, b in s['vars'].items() if a[:5] == 'self.'}})
+        if isinstance(s.get('r'), str) and len(s['r']) < 26: s['said'] = s['said'][:3] + [[s['fn'], '↩', s['r']]]
+    B['list'] = [{'kind': w[0], 'name': w[1], **({'note': w[3]} if w[3] else {}), **({'for': w[4]} if w[4] else {}), 'steps': S.shape(w[0], [p[i] for p in pics], [s['pic'] for s in out], ran)} for i, w in enumerate(watch)]
     return got, out, total, dict(N)
 
 class TooSlow(Exception): pass
@@ -224,7 +238,7 @@ def make(job):
             if re.search(r'\bNone\b(?! of)|\binf\b|<\w+\.|  |\bnan\b', t): wrong.append(f'{n}: {t}')
         if len(s['head']) > 34: wrong.append(f'{n}: long headline: {s["head"]}')
     call = B.get('fig') or (f'`{case}`' if n in judge.OPS else f'`{name}({case})`')
-    return n, {'code': B['code'], 'key': B['key'], 'fig': call, 'steps': [[s['tag'], s['head'], s['note'], s['view']] for s in steps], 'answer': 'It never stops' if 'endless' in B['flags'] else got, 'total': total, **({'bad': 1} if broken else {})}, wrong, slow
+    return n, {'code': B['code'], 'key': B['key'], 'fig': call, 'steps': [[s['tag'], s['head'], s['note'], s['view']] for s in steps], 'said': [s['said'] for s in steps], **({'list': B['list']} if B['list'] else {}), 'answer': 'It never stops' if 'endless' in B['flags'] else got, 'total': total, **({'bad': 1} if broken else {})}, wrong, slow
 
 if __name__ == '__main__':
     verbose = '-v' in sys.argv; only = [a for a in sys.argv[1:] if a[0] != '-' and not a.isdigit()]; nums = {int(a) for a in sys.argv[1:] if a.isdigit()}

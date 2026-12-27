@@ -87,7 +87,7 @@ node build.js
 
 After a change to a NeetCode solution, `code.txt` or `cases.json`, run `python3 practice/exercises.py` first. It runs every solution and every wrong line, and saves the results in `exercises.json`.
 
-After a change to a trick, a NeetCode solution or the steps of an animation, run `python3 practice/steps.py` first. It really runs all 551 codes on the examples of their animations (`calls.txt` has the calls), writes down every line, and looks up which lines run in each step. The site lights up exactly these lines, and marks the lines that ran on the way there. The script stops if a code returns something else than its animation, if a step has no line that runs, or if a named value in a picture isn’t the value of the variable. `python3 practice/steps.py two-pointers/glue` shows one page. The result is `steps.json`, and `build.js` stops if it’s old.
+After a change to a trick, a NeetCode solution or the steps of an animation, run `python3 practice/steps.py` first. It really runs all 551 codes on the examples of their animations (`calls.txt` has the calls), writes down every line, and looks up which lines run in each step. The site lights up exactly these lines, and marks the lines that ran on the way there. The script stops if a code returns something else than its animation, if a step has no line that runs, or if a named value in a picture isn’t the value of the variable. `python3 practice/steps.py two-pointers/glue` shows one page, and `LATE=1` lists the steps whose picture shows a list as it was earlier or later. The results are `steps.json` and `shapes.json` (the changes and the data structures), and `build.js` stops if it’s old.
 
 After a change to `tools.txt`, run `python3 practice/tools.py`. It runs all the code of the Python toolbox and checks every result.
 
@@ -124,7 +124,9 @@ and go to http://localhost:8000.
 
 Each step of a lesson is only a picture, written as HTML. `motion.js` compares it with the picture before, and glides everything that moved to its new place. So a new lesson is animated without any extra work.
 
-Below the picture, a page can show its data structure: a heap as a tree, a stack as a tower, a queue or a deque as a line, a dictionary as a table, and a set as a group. `practice/shapes.txt` has the pages and the names of the variables. `steps.py` runs the code, and writes down what's really inside after every step (`shapes.json`). `book/shapes.js` draws it, and marks what changed: ＋ for something new, a crossed-out one for something that left, and the old value next to a new one. The line “What changed” in the step's text sums it up. So far, that's six sample pages.
+Every step shows what changed. The variables come from the running code: `steps.py` writes down what each step did to them, and the line “What changed” in the step's text sums it up, like `best 3 → 5`. In the picture, `book/shapes.js` marks the same changes: ＋ for something new, a crossed-out one for something that left, and the old value next to the new one. It compares each picture with the one before, so a new lesson gets these marks without any extra work.
+
+The data structures of a page are drawn the way they work: a heap as a tree with its list, a stack as a tower, a queue or a deque as a line, a dictionary as a table, and a set as a group. `practice/shapes.txt` has the pages and the names of the variables, and `steps.py` looks up what's really inside after every step (`shapes.json`). A slow way names its structures in `slow.txt`, in a line that begins with `=`, and `slowways.py` records them. In “Fix the bug”, `hunt.py` finds out from the code which variables are a heap, a stack, a queue or a deque.
 
 ## Put it online
 

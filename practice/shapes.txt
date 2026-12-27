@@ -3,9 +3,188 @@
 #
 # page | kind and variable | one entry x, in Python (empty: as it is) | a remark behind the name | the old drawing that this one replaces (how its label begins)
 # With "a, b" as the entry, b is the small text below a. The entries of a dictionary are k and v.
-heap/lc-1046 | heap heap | -x | stored with a minus | The stones
-stack/lc-20 | stack stack | | | Stack
-trees/lc-199 | queue queue | | |
-sliding-window/lc-239 | deque candidates | nums[x], f'at {x}' | the largest one in front | The line of candidates
-arrays-hashing/lc-49 | dict groups | | | Sorted letters
-sliding-window/lc-3 | set inside | | |
+# steps.py compares the contents with the old drawing. With ~ in front, that one said it in another way, and I've checked it by eye.
+
+## arrays-hashing
+basics | dict count | | letter → times seen | count
+prefix-map | dict sums_seen | | running total → times seen | ~🧠
+first-sighting | dict first_index | | running total → first index | 🧠
+switches | dict first_index | ' + '.join(c for b, c in zip((1, 2, 4, 8, 16), 'aeiou') if k & b) or 'all even', v | vowels that are odd → first index | 🧠
+same-key | dict count | ''.join(map(str, k)), v | key → rows that have it | 🧠
+rearrange | dict key_count | | x − rev(x) → times seen | ~🧠
+meet-in-middle | dict pair_sums | | a + b → ways to make it | ~🧠
+buckets | dict buckets | | bucket → the number in it | ~🧠
+rolling-hash | set seen | x, ''.join('ACGT'[int(d) - 1] for d in str(x)) | fingerprints, with their letters | 🧠
+loop | dict position | | remainder → position of its digit | 🧠
+stock | dict stock | | number → copies left | 🧠
+shares | dict positions | k, [i for i in v if i >= 0] | letter → positions | ~🧠
+swap-delete | dict self.position | | value → index in the array | ~🧠
+piles | dict self.count | | value → how often it’s in the stack | 🧠
+lc-217 | set seen | | | Seen
+lc-242 | dict count | | letter → how many more | Counts
+lc-1 | dict index_of | | number → position | Number → position
+lc-49 | dict groups | | sorted letters → words | Sorted letters
+
+## stack
+basics | stack stack | | | The stack
+store-positions | stack stack | | open brackets, by index | ~🥞
+wall-at-the-bottom | stack stack | 'wall' if x == stack[0] else '(', f'at {x}' | the wall first, then open brackets | 🥞
+save-your-place | stack stack | f'“{"".join(x[0])}”', f'× {x[1]}' | the text so far, and the repeats | 🥞
+wait-with-the-plus | stack stack | | numbers waiting to be added | 🥞
+who-is-running | stack stack | f'function {x}' | the top one is running | 🥞
+count-the-run | stack stack | x[0], x[1] | letters, and how many in a row | 🥞
+let-them-fight | stack stack | f'{x} →' if x > 0 else f'← {-x}' | rocks still flying | 🥞
+just-play-it | stack stack | | | 🥞
+throw-out-the-bigger | stack stack | | digits that we keep | 🥞
+only-if-it-returns | stack stack | x, f'last {last_index[x]}' | letters that we keep, and where they come last | 🥞
+go-around-twice | stack stack | nums[x], f'at {x}' | waiting for someone larger | 🥞
+swallow-the-smaller | stack self.stack | x[0], f'span {x[1]}' | prices, and their spans | 🥞
+last-one-thrown-out | stack stack | | possible middles | 🥞
+count-the-kingdom | stack stack | arr[x] if x < len(arr) else 'end', f'at {x}' | waiting for someone smaller | 🥞
+widest-pair | stack stack | nums[x], f'at {x}' | useful starts | 🥞
+row-by-row | stack stack | f'height {heights[x]}', f'col {x}' | columns, by height | ~🥞
+jump-to-the-smaller | stack stack | heights[x], f'at {x if heights is tops else len(tops) - 1 - x}' | towers that still matter | ~🥞
+stack-of-stacks | dict self.count | | number → how often it’s inside | ~🔢
+lc-20 | stack stack | | | Stack
+lc-155 | stack self.stack | | the value, and the smallest so far | Stack
+lc-150 | stack stack | | | Stack
+lc-739 | stack stack | x, f"{temps[x]}°" | days that wait for a warmer one | Waiting days
+lc-84 | stack stack | heights[x] if x >= 0 else 'wall', f'at {x}' | bars that wait for a lower one | ~Waiting bars
+
+## sliding-window
+one-in-one-out | dict count | | how often each number is inside | 🧾
+word-by-word | dict window | | words in the window (one of each allowed) | ~🧱
+two-baskets | dict count | '🍎🍌🍇'[k - 1], v | your baskets | 🧺
+look-outside | dict outside | | letters outside the window (at most 2 each) | ~🔭
+fix-the-kinds | dict count | | letters in the window (each needs 2) | ~🎨
+count-by-start | dict count | | letters in the window | 🚀
+exactly-k | dict count | | numbers in the window |
+two-queues | deque largest | nums[x], f'at {x}' | the largest first | ~👑
+two-queues | deque smallest | nums[x], f'at {x}' | the smallest first |
+negatives | deque starts | f'prefix {prefix[x]}', f'at {x}' | possible starts | 🌊
+feed-a-dp | deque candidates | f'score {score[x]}', f'at {x}' | places to jump from, the best first | 🦘
+lc-3 | set inside | | |
+lc-424 | dict count | | letters in the window | Counts in the window
+lc-567 | dict window | | letters in the window | ~In the window
+lc-76 | dict need | | letters that we still need | ~Still needed
+lc-239 | deque candidates | nums[x], f'at {x}' | the largest one in front | The line of candidates
+
+## linked-list
+build-from-the-back | stack digits1 | | | ~🥞
+build-from-the-back | stack digits2 | | |
+same-total | dict last_node | k, 'D' if v is dummy else f'the {v.val}' | running total → the last node with it | 🧮
+list-without-nodes | heap heap | x[0], f'at {x[1]}' | the sum of a pair, and its left index | ⛰️
+lc-146 | dict self.nodes | | key → node | The dictionary knows
+
+## trees
+undo-on-the-way-out | dict seen | | total → how often it’s on the path | ~🧭
+a-subtree-is-a-range | dict span | k, f'{v[0]} to {v[1]}' | node → its range (the end isn’t included) | 📏
+spot-the-dips | stack stack | | nodes on the way |
+press-pause | stack self.stack | | | 🥞
+name-every-subtree | dict ids | ', '.join(map(str, k)), f'#{v}' | value, left name, right name → name | 🏷️
+lc-102 | queue queue | | | Queue
+lc-199 | queue queue | | |
+lc-230 | stack stack | | | Stack
+
+## heap
+worst-on-top | heap heap | x.text, x.count | the best two, with the worst on top | ⛰️
+ignore-the-ghosts | heap heap | ('' if self.rating[x[1]] == -x[0] else '👻 ') + x[1], -x[0] | the best on top, with ghosts | ⛰️
+move-the-border | heap self.left | x.name, x.score | the worst on top | ⛰️ Left
+move-the-border | heap self.right | x[1], -x[0] | the best on top | ⛰️ Right
+locked-and-ready | heap ready | -x | the largest on top, stored with a minus | ⛰️
+free-and-busy | heap busy | f'room {x[1]}', f'until {x[0]}' | the first one to be done on top | ⛰️ Busy
+free-and-busy | heap free | f'room {x}' | the lowest number on top | ~⛰️ Free
+sweep-from-both-sides | heap heap | abs(x) | left: the largest on top, right: the smallest | ~⛰️ Kept
+pay-when-you-must | heap passed | -x, 'liters' | passed, but not used: the largest on top | ~⛰️
+swap-out-the-worst | heap taken | -x | taken, the longest on top | ⛰️
+best-tool-for-the-worst | heap climbs | f'{x} m' | climbs with a ladder, the smallest on top | ⛰️
+fix-the-weakest | heap heap | | the largest first values, the smallest on top | ⛰️
+biggest-gain-next | heap heap | f'+{-100 * x[0]:.1f}%', f'{x[1]} of {x[2]}' | what one more would add | ~⛰️
+most-urgent-first | heap ends | f'day {x}' | the last days, the earliest on top | ~⛰️
+invite-the-neighbors | heap heap | x[0], f'{nums1[x[1]]} + {nums2[x[2]]}' | one pair per row, the smallest on top | ⛰️
+one-from-each | heap heap | x[0], f'list {x[1] + 1}' | where the fingers are, the smallest on top | ~⛰️
+add-or-swap | heap heap | x[0], f'last at {x[1]}' | sums of losses, the cheapest on top | ~⛰️
+bench-the-last-one | heap heap | x[1], -x[0] | ready to be used, the most copies on top | ⛰️
+glue-the-smallest | heap sticks | | the pieces, the shortest on top | ⛰️
+one-way-only | heap heap | -x | the largest on top, stored with a minus | ~⛰️
+play-it-backward | heap heap | -x | the largest on top, stored with a minus | ⛰️
+draw-the-skyline | heap standing | -x[0], f'until {x[1]}' | the tallest on top | ⛰️
+lc-703 | heap self.best | | the smallest on top | The best
+lc-1046 | heap heap | -x | stored with a minus | The stones
+lc-973 | heap heap | f'({x[1]}, {x[2]})', -x[0] | the farthest on top: point and distance² | ~The best
+lc-621 | heap ready | -x | how often each task is left, the most on top | ~Ready
+lc-621 | queue resting | -x[0], f'back at {x[1]}' | how often is left, and when it’s back | ~Resting
+lc-355 | heap heap | x[1], -x[0] | the newest tweet on top | Heap
+lc-295 | heap self.small | -x | the largest on top, stored with a minus | Small half
+lc-295 | heap self.large | | the smallest on top | Large half
+
+## backtracking
+basics | stack path | | | path
+twins-stand-in-line | stack path | | |
+a-list-per-floor | set seen | | tried on this floor | ~🏢
+pick-a-kind | dict left | | tiles in the box | 🔠
+can-it-still-work | stack path | | our choice | ✋
+lc-78 | stack bag | | |
+lc-39 | stack path | | our choice | Our choice
+lc-40 | stack path | | |
+lc-46 | stack path | | |
+lc-90 | stack bag | | |
+lc-131 | stack pieces | | | Pieces so far
+lc-17 | stack path | | |
+
+## tries
+send-the-difference | dict self.value | | word → its value now | 📒
+newest-letter-first | deque self.seen | | the newest letter in front |
+a-set-is-a-flat-trie | set seen | | all beginnings | 🧺
+
+## graphs
+basics | queue queue | | | queue
+free-rides-first | deque queue | f'{("top", "bottom")[x[1]]} {("left", "middle", "right")[x[2]]}', x[0] | places, and what they cost | ~🎢
+use-the-shortcut-once | dict same | | number → its places | 🐇
+what-lies-on-top | dict above | k, sorted(v) | color → what lies on top of it |
+lc-286 | queue queue | f'({x[0]}, {x[1]})' | cells: row and column |
+
+## dp-1
+subtract-the-last-time | dict last_added | | letter → before it came the last time | 📝
+ask-the-dictionary | dict best | | last value → the longest one | 📒
+
+## intervals
+the-best-one-thats-over | heap running | x[0], f'value {x[1]}' | still running: the earliest end on top | ~⏳
+plus-one-minus-one | dict self.change | k, f'{v:+d}' | time → what changes | ~🚪
+only-the-ends-know | dict self.right_of | | left end → right end | 👉
+only-the-ends-know | dict self.left_of | | right end → left end | 👈
+lc-1851 | heap heap | x[0], f'until {x[1]}' | the shortest on top: length and end | ~Heap
+
+## greedy
+collect-them-all | set seen | | |
+extend-before-you-start | dict ends | | last number → runs that end with it |
+lc-1899 | set found | | places that are right already |
+
+## dp-2
+count-the-columns-first | dict count | | the letters in this column | 🧮
+
+## advanced-graphs
+basics | heap heap | x[1], x[0] | the cheapest on top: node and cost | heap
+it-only-gets-worse | heap heap | x[1], -x[0] | the best on top: node and value | ⛰️
+count-the-ways-too | heap heap | x[1], x[0] | the shortest on top: node and length | ⛰️
+let-the-second-one-in | queue queue | | node and steps | 🚶
+step-back-and-forth | heap heap | f'({x[1]}, {x[2]})', f'time {x[0]}' | the earliest on top |
+cheap-or-fast | heap heap | x[2], f'{x[0]} 💰 {x[1]} ⏱' | the cheapest on top: city, cost, and time | ⛰️
+stuck-means-the-end | stack stack | | the way so far | 🥞
+lc-743 | heap heap | x[1], x[0] | the earliest on top: node and time | Heap
+lc-743 | dict done | | node → its final time | Final
+lc-332 | stack stack | | our way | Our way
+lc-1584 | set outside | | points that aren’t connected yet |
+lc-778 | heap heap | f'({x[1]}, {x[2]})', f'time {x[0]}' | the lowest on top: cell and time | ~Heap
+
+## bits
+equal-means-zero | dict count | | XOR so far → how often |
+they-only-ever-grow | set ending_here | | results of the pieces that end here |
+they-only-ever-grow | set seen | | all the values so far | 🌱
+
+## math
+a-direction-without-fractions | dict directions | f'({k[0]}, {k[1]})', f'{v}×' | directions from the yellow point | ~🧭
+always-turn-left | stack fence | f'({x[0]}, {x[1]})' | the corners so far |
+only-the-gcd-with-k | dict count | k, f'{v}×' | shared part → how often | 🧩
+divide-by-multiplying | dict seen | | letter → how often |
+lc-2013 | dict self.count_of | f'({k[0]}, {k[1]})', v | point → how often |

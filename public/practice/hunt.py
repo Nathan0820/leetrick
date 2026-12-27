@@ -270,14 +270,43 @@ def say(x, deep=0):
     if isinstance(x, range): return repr(x)
     if hasattr(x, '__next__'): return '…'
     return type(x).__name__
+def parts(x):
+    """What's in a list, a dictionary or a set, one text for each entry, so the page can show which ones came and which ones left."""
+    if type(x) in (list, deque, set, frozenset) and len(x) < 21: L = [say(y, 1) for y in (sorted(x, key=repr) if isinstance(x, (set, frozenset)) else x)]
+    elif isinstance(x, dict) and len(x) < 21: L = [[say(a, 1), say(b, 1)] for a, b in x.items()]
+    else: return None
+    return L if len(str(L)) < 700 else None
+def kinds(code):
+    """Which variables are used as a heap, a stack, a queue or a deque? The code tells: heappush(x, …), x = deque(…), or x.append(…) with x.pop()."""
+    name = lambda n: n.id if isinstance(n, ast.Name) else f'self.{n.attr}' if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'self' else None
+    out, does = {}, {}
+    for x in ast.walk(ast.parse(code)):
+        if isinstance(x, ast.Call):
+            f = x.func
+            if isinstance(f, (ast.Name, ast.Attribute)) and (getattr(f, 'id', None) or f.attr) in ('heappush', 'heappop', 'heapify', 'heappushpop', 'heapreplace') and x.args and name(x.args[0]): out[name(x.args[0])] = 'heap'
+            if isinstance(f, ast.Attribute) and name(f.value): does.setdefault(name(f.value), set()).add(f.attr if f.attr != 'pop' or not x.args else 'pop at')
+        pairs = [(t, x.value) for t in x.targets] if isinstance(x, ast.Assign) else []
+        pairs += [(a, b) for t, v in pairs if isinstance(t, ast.Tuple) and isinstance(v, ast.Tuple) for a, b in zip(t.elts, v.elts)]
+        for t, v in pairs:
+            if isinstance(v, ast.Call) and getattr(v.func, 'id', getattr(v.func, 'attr', None)) == 'deque' and name(t): out.setdefault(name(t), 'deque')
+    for k, d in does.items():
+        if out.get(k) == 'deque' and not d & {'pop', 'appendleft'}: out[k] = 'queue'
+        elif k not in out and 'pop' in d and 'append' in d and 'pop at' not in d: out[k] = 'stack'
+    return out
 def look(frame):
-    v, raw = {}, {}
+    v, raw, t = {}, {}, {}
+    def add(k, x):
+        v[k] = say(x)[:220]
+        if (p := parts(x)) is not None: t[k] = p
     for k, x in frame.f_locals.items():
         if k[0] in '_.' or callable(x) or isinstance(x, type(sys)): continue
-        if k == 'self': v.update({f'self.{a}': say(b)[:220] for a, b in vars(x).items() if not callable(b)}); continue
-        v[k] = say(x)[:220]
+        if k == 'self':
+            for a, b in vars(x).items():
+                if not callable(b): add(f'self.{a}', b)
+            continue
+        add(k, x)
         if isinstance(x, (bool, int)): raw[k] = x
-    return {'v': v, 'raw': raw}
+    return {'v': v, 't': t, 'raw': raw}
 
 def ask(code, steps):
     """A few questions on the way: what will this variable be, and is this condition true?"""
@@ -316,5 +345,5 @@ def watch(d):
     for s in steps:
         del s['raw']
         if end.get(s['l'], 0) > s['l']: s['e'] = end[s['l']]  # it goes over more than one line
-    return {'got': got, 'frames': [f and [f[0], f[1], f[2]] for f in frames[:max((s['f'] for s in steps), default=-1) + 1]], 'steps': steps, 'more': more}
+    return {'got': got, 'frames': [f and [f[0], f[1], f[2]] for f in frames[:max((s['f'] for s in steps), default=-1) + 1]], 'steps': steps, 'more': more, 'kinds': kinds(d['bad'])}
 def hunt_json(job, d): return json.dumps({'attempt': attempt, 'watch': watch}[job](json.loads(d)))

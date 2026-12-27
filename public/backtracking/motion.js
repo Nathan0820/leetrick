@@ -59,7 +59,7 @@ const MOTION = (() => {
   function change(el, html, ms = 340) {
     const neu = drawn(html), still = !ms || calm.matches || !el.offsetParent || !el.firstChild;
     if (still) { el.replaceChildren(neu); return; }
-    const old = look(el), said = new Map([...el.querySelectorAll('.facts b')].map(b => [b.previousSibling?.textContent, b.textContent]));
+    const old = look(el);
     const gone = [...el.querySelectorAll('.chip')].map(c => [c, old.m.get(c).r, c.dataset.id]);
     for (const a of el.getAnimations({ subtree: true })) if (a.id === 'glide') a.cancel();
     born = []; sync(el, neu);
@@ -81,8 +81,6 @@ const MOTION = (() => {
     }
     // A chip that leaves fades away where it was.
     for (const [c, r, id] of gone) if (!c.isConnected && r.width && !now.ids.has(id)) { const box = document.createElement('div'); box.className = 'g-old'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = `left:${r.left}px;top:${r.top}px`; box.append(c); document.body.append(box); box.animate({ opacity: [1, 0], translate: ['0', '0 14px'] }, ms).finished.finally(() => box.remove()); }
-    // Pages with data structures mark the changes themselves (shapes.js).
-    if (!el.querySelector('.shape')) for (const b of el.querySelectorAll('.facts b')) { const t = said.get(b.previousSibling?.textContent); if (t !== b.textContent) { const s = b.parentElement; s.classList.add('fresh'); } }
   }
   return { change, calm };
 })();

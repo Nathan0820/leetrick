@@ -7,6 +7,8 @@
 #   4 never 6       step 4 is about a line that would run with another example
 #   split grow      each round of the loop with the tag “grow” is a step of its own
 #   fine Best       “Best” in the picture isn’t the variable best (nothing behind it: the same for all names)
+#   4 to 9 3        step 4 ends when line 9 runs for the 3rd time in all
+#   old             match this page by its lines only, not by the values in its pictures
 
 ## advanced-graphs
 it-only-gets-worse | maxProbability(4, [[0,1],[0,2],[1,2],[1,3],[2,3]], [.9,.7,.8,.5,.9], 0, 3)
@@ -21,7 +23,7 @@ the-alphabet-is-a-map | minimumCost('abad', 'cdad', ['a','b','a','c','a'], ['b',
 what-does-a-new-road-change | do(Graph(4, [[0,2,5],[0,1,2],[1,2,1],[3,0,3]]), ['shortestPath',3,2], ['shortestPath',0,3], ['addEdge',[1,3,4]], ['shortestPath',0,3])
 the-well-is-a-house-too | minCostToSupplyWater(4, [4,1,6,3], [[1,2,2],[2,3,3],[3,4,4],[1,4,6]])
 with-you-and-without-you | findCriticalAndPseudoCriticalEdges(4, [[0,1,1],[1,2,2],[0,2,2],[2,3,3],[1,3,5]])
-shared-roads-first | maxNumEdgesToRemove(4, [[1,1,2],[3,1,2],[3,2,3],[3,1,3],[1,3,4],[2,1,4],[2,2,4]]) | 4 if 15 16
+shared-roads-first | maxNumEdgesToRemove(4, [[1,1,2],[3,1,2],[3,2,3],[3,1,3],[1,3,4],[2,1,4],[2,2,4]]) | quiet 0; 1 to 11 1; 2 to 11 2; 3 to 9 4; 4 to 15 1; 4 if 15 16; 5 to 9 8; 6 to 11 3; 7 to 11 4; 8 to 9 21
 sort-the-questions-too | distanceLimitedPathsExist(5, [[0,1,2],[1,2,4],[0,2,8],[2,3,6],[3,4,3]], [[1,4,7],[0,2,4],[0,2,5]])
 the-largest-comes-last | numberOfGoodPaths([3,1,3,2,2,3], [[0,1],[1,2],[1,3],[3,4],[3,5]])
 primes-are-meeting-places | canTraverseAllPairs([6, 35, 10, 33])
@@ -69,7 +71,7 @@ one-empty-bucket | canPartitionKSubsets([6, 4, 4, 4, 2, 1], 3)
 big-ones-first | makesquare([1, 1, 2, 3, 3, 4, 5, 5])
 beat-the-best | distributeCookies([8, 7, 6, 5, 4], 2)
 tightest-spot-first | after(solveSudoku, [list(x) for x in '534678912 672195348 198342567 ..9.6142. ..6.53791 .13924856 961537284 ..7419635 345286179'.split()])
-fill-the-first-hole | tilingRectangle(5, 6)
+fill-the-first-hole | tilingRectangle(5, 6) | 4 to 16 14; 5 to 16 37; 6 to 16 40; 7 to 16 42; 9 to 16 64
 first-hit-wins | constructDistancedSequence(5)
 two-decide-everything | splitIntoFibonacci('1121315') | 3 at 12; 6 at 12; 8 at 12
 skip-whole-branches | getPermutation(4, 9)
@@ -221,7 +223,7 @@ remove-as-little-as-possible | largestMultipleOfThree([8, 6, 7, 1, 0])
 
 ## heap
 let-it-sink | sortArray([3, 9, 2, 7, 5, 8])
-worst-on-top | topKFrequent('fig pea fig yam pea oat yam fig'.split(), 2)
+worst-on-top | topKFrequent('fig pea fig yam pea oat yam fig'.split(), 2) | 4 to 13 1; 4 if 6 12 13
 ignore-the-ghosts | do(FoodRatings(['ramen','sushi','udon'], ['Japanese']*3, [8,9,5]), ['changeRating','sushi',4], ['highestRated','Japanese'], ['changeRating','ramen',3], ['highestRated','Japanese'], ['changeRating','sushi',7], ['highestRated','Japanese'])
 move-the-border | do(SORTracker(), ['add','Bath',2], ['add','Cairo',3], ['get'], ['add','Delhi',2], ['get'], ['add','Essen',3], ['get'], ['get']) | quiet 11; 10 if 18 19 20
 locked-and-ready | findMaximizedCapital(3, 0, [1,2,3,4,9], [0,1,1,3,9])
@@ -373,7 +375,7 @@ three-regions | btreeGameWinningMove(T([*range(1,12)]), 11, 3)
 move-the-root | sumOfDistancesInTree(6, [[0,1],[0,2],[2,3],[2,4],[2,5]])
 peel-the-leaves | findMinHeightTrees(8, [[0,1],[1,2],[2,6],[2,3],[3,7],[3,4],[4,5]])
 jump-in-powers | do(TreeAncestor(8, [-1,0,1,2,3,4,5,6]), ['getKthAncestor',7,5])[0]
-a-subtree-is-a-range | treeQueries(T([1,3,4,2,None,6,5,None,None,None,None,None,7]), [4,3])
+a-subtree-is-a-range | treeQueries(T([1,3,4,2,None,6,5,None,None,None,None,None,7]), [4,3]) | 3 to 9 1; 6 to 9 3; 8 to 9 4
 number-the-seats | widthOfBinaryTree(T([1,3,2,5,None,None,9,6,None,7]))
 use-the-finished-level | chained(connect(nexted(T([1,2,3,4,5,None,7,8,None,None,None,None,9])))) | fine tail
 compare-the-slopes | countNodes(T([*range(1,11)]))
@@ -440,11 +442,13 @@ lc-79 | | 3 if 8 9 10 11 12; 4 if 8 9 10 11 12; 5 if 8 9 10 11 12
 lc-131 | | 12 if 7; 13 if 7
 lc-90 | | 2 if 4 8 9; 3 if 4 8 9; 4 if 4 8 9; 6 if 4 8 9; 7 if 4 8 9
 lc-40 | | 10 if 12 13
+lc-39 | | old
 
 ## dp-1
 lc-647 | | split grow
 
 ## dp-2
+lc-1143 | longestCommonSubsequence("ace", "abcde")
 lc-329 | | quiet 0; 1 if 2 5 6 7 8 13; 4 if 5 6 7 8 9 13; 5 if 5 6 7 8 9 13
 
 ## graphs
@@ -456,6 +460,7 @@ lc-763 | | fine letter
 
 ## heap
 lc-215 | dice('choice', [2, 5, 4]) or findKthLargest([3, 2, 8, 5, 6, 4], 4)
+lc-703 | | 0 to 9 3; 1 to 9 4; 2 to 9 5; 3 to 9 6; 4 to 9 7; 5 if 9
 
 ## intervals
 lc-252 | | quiet 0
@@ -463,6 +468,7 @@ lc-56 | | quiet 0
 
 ## linked-list
 lc-141 | hasCycle(looped([1, 2, 3, 4, 5], 1))
+lc-146 | | old
 
 ## math
 basics | gcd(48, 18) | quiet 0

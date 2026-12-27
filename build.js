@@ -17,19 +17,23 @@ const basics = (slug, KIT) => new Function('KIT', `${fs.readFileSync(path.join(_
 // Every step of every animation, for practice/steps.py: it runs the codes and looks up which lines run in each step.
 const stepPages = () => { const pages = [], cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/cases.json'), 'utf8')), split = code => code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return b.replace('!', '') ? [a, b.replace('!', '')] : [a]; });
   // The named values in a picture: number cards, chips, and the pointers under a row of cells (with their place, and with what's in the cell).
+  // The panels with chips: [label, [[text, small text], …]]. steps.py compares them with the real data structures.
+  const panels = h => [...h.matchAll(/<p(?: [^>]*)?>((?:(?!<\/p>)[\s\S])*)<\/p><div class="chips">([\s\S]*?)<\/div>/g)].map(m => [strip(m[1]), [...m[2].matchAll(/<span class="chip[^"]*"><b>([\s\S]*?)<\/b>(?:<i>([\s\S]*?)<\/i>)?/g)].map(c => [strip(c[1]), strip(c[2] || '')])]);
+  // All the texts in the cells of a picture, in order: steps.py sees which ones changed.
+  const cells = h => [...h.matchAll(/<div class="(?:cell|hill)[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => strip(m[1]));
   const strip = h => h.replace(/<[^>]+>/g, '').trim(), seen = h => { const o = []; for (const m of h.matchAll(/<span>([^<]*) <b>([^<]*)<\/b><\/span>/g)) o.push(['card', m[1], m[2]]); for (const m of h.matchAll(/<b>([^<]*)<\/b><i>([^<]*)<\/i>/g)) o.push(['chip', m[1], m[2]]);
     for (const part of h.split(/<div class="(?:row|kr)[ "]/).slice(1)) { const cells = [...part.matchAll(/<div class="cell[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => strip(m[1])); [...part.matchAll(/<div class="(?:ptrs|kp)[^"]*">((?:<i[^>]*>[^<]*<\/i>)*)<\/div>/g)].forEach((p, k) => { for (const i of p[1].matchAll(/<i[^>]*>([^<]*)<\/i>/g)) o.push(['pointer', i[1], k, cells[k] ?? '']); }); } return o; };
   for (const { slug } of SITES) { const read = f => fs.readFileSync(path.join(__dirname, 'topics', slug, f), 'utf8'), { LESSONS, CLASSICS = [] } = require(path.join(__dirname, 'topics', slug, 'lessons.js')), [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
-    const B = basics(slug, KIT), look = []; pages.push({ id: `${slug}/basics`, n: 0, kind: 'basics', code: split(B.code), test: B.test, answer: B.run((tag, head, note, ...v) => { look.push([tag, note, seen(v.join(''))]); }), steps: look });
-    for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', ask: L.problem, code: split(L.code), steps, answer }); }
-    for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', ask: X.ask, name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view)]), answer: S.answer }); } } }
+    const B = basics(slug, KIT), look = []; pages.push({ id: `${slug}/basics`, n: 0, kind: 'basics', code: split(B.code), test: B.test, answer: B.run((tag, head, note, ...v) => { look.push([tag, note, seen(v.join('')), panels(v.join('')), cells(v.join(''))]); }), steps: look });
+    for (const L of LESSONS) { const steps = [], answer = L.run((tag, note, view = '', mem = '') => { steps.push([tag, note, seen(view + mem), panels(view + mem), cells(view + mem)]); }); pages.push({ id: `${slug}/${L.id}`, n: L.lc[0], kind: 'trick', ask: L.problem, code: split(L.code), steps, answer }); }
+    for (const [p] of CLASSICS) { const X = PAGES[p[0]]; if (X.under) { const S = KIT.steps(X); pages.push({ id: `${slug}/lc-${p[0]}`, n: p[0], kind: 'nc', ask: X.ask, name: cases[p[0]]?.name, code: split(X.code), test: X.test, steps: S.map(s => [s.tag, s.note, seen(s.view), panels(s.view), cells(s.view)]), answer: S.answer }); } } }
   return pages; };
 if (process.argv.includes('--steps')) { process.stdout.write(JSON.stringify(stepPages())); return; }
 if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(codes)); return; }
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true }); for (const f of ['path', 'plan']) fs.cpSync(path.join(__dirname, f), path.join(out, f), { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'shapes.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'shapes.js', 'rounds.js'];
+const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'shapes.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'rounds.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {
@@ -51,8 +55,8 @@ if (!process.env.WIP) { const pages = stepPages(), old = pages.filter(d => RAN[d
   if (old.length || pages.length !== Object.keys(RAN).length) throw Error(`steps.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/steps.py`); }
 // shapes.json: what's inside of the heaps, stacks, queues, dictionaries and sets after each step. steps.py writes it, too.
 const BOXES = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/shapes.json'), 'utf8')), boxes = {};
-for (const id in BOXES) { const [slug, page] = id.split('/'); if (!process.env.WIP && BOXES[id].sum !== RAN[id]?.sum) throw Error(`shapes.json is old for ${id}. Run: python3 practice/steps.py`); (boxes[slug] ||= {})[page] = BOXES[id].list; }
-{ const want = [...new Set(fs.readFileSync(path.join(__dirname, 'practice/shapes.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')[0].trim()))].sort().join(); if (want !== Object.keys(BOXES).sort().join()) throw Error('shapes.txt has changed. Run: python3 practice/steps.py'); }
+for (const id in BOXES) { const [slug, page] = id.split('/'); if (!process.env.WIP && BOXES[id].sum !== RAN[id]?.sum) throw Error(`shapes.json is old for ${id}. Run: python3 practice/steps.py`); const { sum, ...rest } = BOXES[id]; (boxes[slug] ||= {})[page] = rest; }
+{ let at; const want = new Set(); for (const l of fs.readFileSync(path.join(__dirname, 'practice/shapes.txt'), 'utf8').split('\n')) if (l.startsWith('## ')) at = l.slice(3).trim(); else if (l && l[0] !== '#') want.add(`${at}/${l.split(' |')[0].trim()}`); if ([...want].sort().join() !== Object.keys(BOXES).filter(id => BOXES[id].list).sort().join()) throw Error('shapes.txt has changed. Run: python3 practice/steps.py'); }
 // examples.json: input, output and explanation of each question. examples.py ran the code for it.
 const EG = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/examples.json'), 'utf8')), egs = {};
 if (!process.env.WIP) { const calls = {}; let slug = ''; for (const l of fs.readFileSync(path.join(__dirname, 'practice/calls.txt'), 'utf8').split('\n')) { if (l.startsWith('## ')) slug = l.slice(3); else if (l && l[0] !== '#') { const [page, call] = l.split('|').map(w => w.trim()); calls[`${slug}/${page}`] = call; } }

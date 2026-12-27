@@ -6,7 +6,7 @@ python3 practice/steps.py two-pointers/glue graphs/lc-200 (only shows these page
 The pictures and texts of the 385 tricks, the 148 NeetCode pages and the 18 pages with the basics are written by hand. So this script really runs each
 code on the example of its animation (calls.txt), writes down every line, and matches it with the steps, in order.
 It stops if the answer is different, if a step has no line that ran, or if a value in a picture isn't the real one."""
-import ast, copy, difflib, hashlib, itertools, json, math, operator, os, random, re, signal, subprocess, sys, types
+import ast, collections, copy, difflib, hashlib, itertools, json, math, operator, os, random, re, signal, subprocess, sys, types
 from collections import Counter
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE); sys.setrecursionlimit(5000)
@@ -87,22 +87,86 @@ def inside(f, watch, last):
         g = f; first, _, rest = name.partition('.')
         while g is not None and g.f_code.co_filename == 'your code' and first not in g.f_locals: g = g.f_back
         if g is None or g.f_code.co_filename != 'your code' or rest and not hasattr(g.f_locals[first], rest): out.append(old); continue
-        box = getattr(g.f_locals[first], rest) if rest else g.f_locals[first]; know = {**g.f_globals, **g.f_locals}
-        if kind == 'dict': out.append([[say(k), [say(y) for y in v] if isinstance(v, (list, set, tuple)) else say(v)] for k, v in ((eval(show, {**know, 'k': k, 'v': v}) if show else (k, v)) for k, v in list(box.items()))]); continue
+        box = getattr(g.f_locals[first], rest) if rest else g.f_locals[first]; know, up = dict(g.f_locals), g.f_back
+        while up is not None and up.f_code.co_filename == 'your code': know = {**up.f_locals, **know}; up = up.f_back
+        know = {**g.f_globals, **know}; minus = lambda t: re.sub(r'(?<![\w)–-])-(?=[\d.])', '−', t) if show else t
+        if kind == 'dict': out.append([[minus(say(k)), [say(y) for y in v] if isinstance(v, (list, set, tuple)) else minus(say(v))] for k, v in ((eval(show, {**know, 'k': k, 'v': v}) if show else (k, v)) for k, v in list(box.items()))]); continue
         rows = []
         for x in sorted(box, key=lambda x: (str(type(x)), x)) if kind == 'set' else list(box):
             v = eval(show, {**know, 'x': x}) if show else x; v = v if isinstance(v, tuple) else (v,)
-            rows.append([' '.join([say(v[0])]), say(v[1]) if len(v) > 1 else '', say(x)])
+            rows.append([minus(say(v[0])), minus(say(v[1])) if len(v) > 1 else '', say(v if ' object at 0x' in say(x) else x)])
         out.append(rows)
     return out
+MANY = 40
+def still(v):
+    """A value as it is now: a text, or a list, a set or a dictionary of texts. None if it can't be shown."""
+    if v is None or isinstance(v, bool): return str(v)
+    if isinstance(v, (int, float)): return say(v)
+    if isinstance(v, str): return v if len(v) < 22 else None
+    if hasattr(v, 'val') and not hasattr(v, '__len__'): return say(v.val) if isinstance(v.val, (int, str, float)) else None
+    if isinstance(v, (list, collections.deque)) and len(v) <= MANY:
+        if v and all(isinstance(r, list) for r in v): return ('grid', [[still(x) for x in r] for r in v]) if sum(map(len, v)) < 200 else None
+        L = [still(x) for x in v]; return None if any(not isinstance(x, str) for x in L) else ('list', L)
+    if isinstance(v, tuple) and 0 < len(v) < 5: L = [still(x) for x in v]; return None if any(not isinstance(x, str) for x in L) else '(' + ', '.join(L) + ')'
+    if isinstance(v, (set, frozenset)) and len(v) <= MANY: L = [still(x) for x in v]; return None if any(not isinstance(x, str) for x in L) else ('set', sorted(L))
+    if isinstance(v, dict) and len(v) <= MANY:
+        d = {still(k): still(x) for k, x in v.items()}; d = {k: '[' + ', '.join(x[1]) + ']' if isinstance(x, tuple) and x[0] == 'list' else x for k, x in d.items()}
+        return None if any(not isinstance(k, str) or not isinstance(x, str) or len(x) > 21 for k, x in d.items()) else ('dict', d)
+def known(f):
+    v = {k: still(x) for k, x in list(f.f_locals.items()) if k[0] != '_' and k != 'self'}; o = f.f_locals.get('self')
+    if hasattr(o, '__dict__'): v.update({'self.' + k: still(x) for k, x in vars(o).items()})
+    return {k: x for k, x in v.items() if x is not None}
+def turns(name, a, b):
+    """What happened to a variable: [name, old, new], [name, 0, [new ones]], [name, [those that left], 0] or [name, '', its first value]."""
+    if a == b: return []
+    if isinstance(b, str): return [[name, a if isinstance(a, str) else '', b]]
+    if not isinstance(a, tuple) or a[0] != b[0]: L = '[' + ', '.join(b[1]) + ']' if b[0] == 'list' else ''; return [[name, '', L]] if 2 < len(L) < 22 else []
+    k, a, b = b[0], a[1], b[1]
+    if k == 'list' and len(a) == len(b): return [[f'{name}[{i}]', x, y] for i, (x, y) in enumerate(zip(a, b)) if x != y]
+    if k == 'grid': return [[f'{name}[{i}][{j}]', x, y] for i, (p, q) in enumerate(zip(a, b)) if len(p) == len(q) for j, (x, y) in enumerate(zip(p, q)) if x != y and isinstance(x, str) and isinstance(y, str)] if len(a) == len(b) else []
+    if k == 'dict': return [[f'{name}[{x}]', a.get(x, ''), b[x]] for x in b if a.get(x) != b[x]] + ([[name, gone, 0]] if (gone := [x for x in a if x not in b]) else [])
+    if k == 'set': gone, new = [x for x in a if x not in b], [x for x in b if x not in a]
+    else:
+        gone, new = list((Counter(a) - Counter(b)).elements()), list((Counter(b) - Counter(a)).elements())
+    return ([[name, gone, 0]] if gone else []) + ([[name, 0, new]] if new else [])
 def say(x):
     if isinstance(x, tuple): return ', '.join(map(say, x))
     if hasattr(x, 'val'): return say(x.val)
     return ('%g' % round(x, 4) if isinstance(x, float) else str(x)).replace('-', '−', isinstance(x, (int, float)))
-def events(thunk, watch=(), pics=None):
+def reader(src):
+    """For each line: the values that it reads by position or by name, like nums[i] or node.val."""
+    at = {}
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, (ast.Subscript, ast.Attribute)) and not any(isinstance(x, (ast.Call, ast.Slice, ast.Lambda, ast.IfExp, ast.ListComp, ast.GeneratorExp)) for x in ast.walk(n)): at.setdefault(n.lineno, []).append(n)
+    def get(n, v):
+        if isinstance(n, ast.Constant): return n.value
+        if isinstance(n, ast.Name): return v[n.id]
+        if isinstance(n, ast.Attribute): return getattr(get(n.value, v), n.attr)
+        if isinstance(n, ast.Subscript):
+            a, i = get(n.value, v), get(n.slice, v); return a.get(i) if isinstance(a, dict) else a[i]
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub): return -get(n.operand, v)
+        if isinstance(n, ast.BinOp): return {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}[type(n.op)](get(n.left, v), get(n.right, v))
+        if isinstance(n, ast.Tuple): return tuple(get(x, v) for x in n.elts)
+        raise KeyError
+    def look(line, f):
+        out = set()
+        for n in at.get(line, ()):
+            try: x = still(get(n, f.f_locals))
+            except Exception: continue
+            if isinstance(x, str): out.add(x.replace('−', '-'))
+        return out
+    return look
+def events(thunk, watch=(), pics=None, facts=None, look_up=None):
     """Every line that runs: [line, frame, kind, variables, name of the function]. Kinds: l = the line begins, r = back in it after a call, c = the head of a function.
-    pics gets the contents of the watched data structures before each of them, and at the end."""
+    pics gets the contents of the watched data structures before each of them, and at the end.
+    facts gets the variables after each line, and [line number in the list, function, value] for what the functions return."""
     ev, ids, keep, ends = [], {}, [], {}; box = [None] * len(watch)
+    prev = None
+    def after(f):
+        nonlocal prev
+        if facts is not None and ev:
+            if len(facts[0]) < len(ev): facts[0].append(known(prev))
+        prev = f
     def look(f):
         nonlocal box
         if watch: box = inside(f, watch, box)
@@ -119,8 +183,9 @@ def events(thunk, watch=(), pics=None):
         return {k: x for k, x in v.items() if x}
     def add(f, kind, line, back=None):
         if id(f) not in ids: ids[id(f)] = len(ids); keep.append(f)
-        look(f); ev.append((line - 1, ids[id(f)], kind, values(f, back), f.f_code.co_name))
+        look(f); after(f); ev.append((line - 1, ids[id(f)], kind, values(f, back), f.f_code.co_name))
         if watch: pics.append(box)
+        if look_up: facts[2].append(look_up(line, f))
     def tr(f, e, a):
         if not code(f): return None
         if inner(f):  # a generator or a lambda: its lines count for the function around it
@@ -129,7 +194,7 @@ def events(thunk, watch=(), pics=None):
         elif e == 'call': add(f, 'c', f.f_code.co_firstlineno)
         elif e == 'line': add(f, 'l', f.f_lineno)
         elif e == 'return':
-            look(f); p = up(f); ends[ids.get(id(f))] = values(f)
+            look(f); after(f); p = up(f); ends[ids.get(id(f))] = values(f); facts is None or a is None or facts[1].append((len(ev) - 1, f.f_code.co_name, still(a)))
             if p is not None: add(p, 'r', p.f_lineno, a)
         return tr
     signal.signal(signal.SIGALRM, ring); signal.setitimer(signal.ITIMER_REAL, 8); sys.settrace(tr)
@@ -137,13 +202,13 @@ def events(thunk, watch=(), pics=None):
     finally: sys.settrace(None); signal.setitimer(signal.ITIMER_REAL, 0)
     if watch: pics.append(box)
     return ev, r, ends
-def run(d, call, watch=(), pics=None):
-    global G
+def run(d, call, watch=(), pics=None, facts=None):
+    global G; look_up = reader('\n'.join(l[0] for l in d['code'])) if facts else None
     random.seed(1); G = g = judge.prepare('\n'.join(l[0] for l in d['code']), d['n'] if d['kind'] == 'nc' else 0)
     for k, v in HELP.items(): g.setdefault(k, v)
     if d['kind'] == 'basics': call = call or d['test']
-    if call: return events(lambda: eval(call, g), watch, pics)
-    m = re.match(r'\w+\((.*)\)$', d['test'], re.S); args = judge.read(m.group(1)); ev, r, ends = events(lambda: judge.call(d['n'], d['name'], g, args), watch, pics); return ev, judge.plain(r), ends
+    if call: return events(lambda: eval(call, g), watch, pics, facts, look_up)
+    m = re.match(r'\w+\((.*)\)$', d['test'], re.S); args = judge.read(m.group(1)); ev, r, ends = events(lambda: judge.call(d['n'], d['name'], g, args), watch, pics, facts, look_up); return ev, judge.plain(r), ends
 def norm(x):
     if isinstance(x, judge.ListNode): return norm(judge.from_list(x))
     if isinstance(x, judge.TreeNode): return norm(judge.from_tree(x))
@@ -201,6 +266,36 @@ def named(steps, ev):
             if n: L.append((n, x[2:], w))
         out.append(L)
     return out
+def words_of(xs): return {w for x in xs for w in re.split(r'[\s,→:()\[\]]+', x.replace('−', '-').replace('×', '')) if w}
+def drawn_now(steps):
+    """The values that are new in each picture: [in cells and chips], [on number cards], and {(place of the cell, value)}."""
+    out, was = [], None
+    for s in steps:
+        now = (s[4], {(l, tuple(c)) for l, L in s[3] for c in L}, {(x[1], x[2]) for x in s[2] if x[0] == 'card' and x[1] != 'Answer'}); a, b, c = [], [], set()
+        if was:
+            if len(now[0]) == len(was[0]): c = {(i, y.replace('−', '-')) for i, (x, y) in enumerate(zip(was[0], now[0])) if x != y and y}; a += [y for _, y in c]
+            a += [y for _, c in now[1] - was[1] for y in c]; b = [x for _, x in now[2] - was[2]]
+        out.append((words_of(a), words_of(b), c)); was = now
+    return out
+def written(ev, facts, at):
+    """What the lines of each visit wrote: {place: values}. A place in a list or a dictionary has a bracket."""
+    after, out = facts[0] + [{}] * (len(ev) - len(facts[0])), []; before, last = {}, {}
+    for i, e in enumerate(ev): before[i] = last.get(e[1], {}); last[e[1]] = after[i]
+    for a in at:
+        new = {}
+        for k, v in after[a.last].items():
+            for where, x, y in turns(k, before[a.first].get(k), v):
+                if isinstance(y, str): new[where] = words_of([y])
+                elif isinstance(y, list):
+                    for q in y: new[f'{where}[+{q}]'] = words_of([q])
+                if isinstance(y, str) and '[' in where:  # the place in the list, or in the grid row by row
+                    i = [int(x) for x in re.findall(r'\[(\d+)\]', where)]
+                    if len(i) == 1 and isinstance(v, tuple) and v[0] == 'list': new[where, 'at'] = (k, i[0], y.replace('−', '-'))
+                    if len(i) == 2 and isinstance(v, tuple) and v[0] == 'grid': new[where, 'at'] = (k, sum(map(len, v[1][:i[0]])) + i[1], y.replace('−', '-'))
+                if isinstance(y, list) and isinstance(v, tuple) and v[0] == 'list' and v[1][-len(y):] == y:
+                    for q, z in enumerate(y): p = len(v[1]) - len(y) + q; new[f'{k}[{p}]', 'at'] = (k, p, z.replace('−', '-'))
+        out.append(new)
+    return out
 def match(at, steps, code, see, back, full):
     """The best way to give each step the lines that ran for it, in order. A step may stand for several rounds of a loop, and two steps may talk about the same lines.
     "full" is what it's worth to end with a full round, and not with the last test of a loop.
@@ -244,6 +339,52 @@ def match(at, steps, code, see, back, full):
         elif w == 'more': i -= 1
         else: j -= 1
     return [r[::-1] for r in res]
+def bold_words(steps): return [{w.strip('.').replace('−', '-') for b in re.findall(r'\*\*([^*]+)\*\*', s[1]) for w in WORD.findall(b)} - {''} for s in steps]
+class Proof:
+    """How well a stretch of the run explains a step: the new values of its picture, its bold words, and nothing that the picture doesn't show."""
+    def __init__(self, steps, wrote, reads):
+        self.new, self.bold, self.wrote, self.reads = drawn_now(steps), bold_words(steps), wrote, reads
+        every, seen = [x for w in wrote for p, v in w.items() if isinstance(p, str) and '[' in p for x in v], set().union(*(x[0] for x in self.new)); self.drawn = bool(every) and sum(x in seen for x in every) > .6 * len(every)
+        # Where does a list begin in the picture? The start that explains the most.
+        self.start, cells, puts = {}, {c for x in self.new for c in x[2]}, {v for w in wrote for p, v in w.items() if isinstance(p, tuple)}
+        for name in {k for k, _, _ in puts}:
+            mine = {(i, x) for k, i, x in puts if k == name}; votes = Counter(p - i for i, x in mine for p, y in cells if x == y and p >= i)
+            if votes and (top := votes.most_common(1)[0])[1] >= 3 and top[1] >= .5 * len(mine): self.start[name] = top[0]
+    def rate(self, j, W, R):  # W: the last value of each place
+        a, c, spots = self.new[j]; b = self.bold[j]; I = set().union(*(v for p, v in W.items() if isinstance(p, str) and '[' in p)); V = set().union(*(v for p, v in W.items() if isinstance(p, str) and '[' not in p))
+        x = sum(1 if w in I else .4 if w in V else 0 for w in a) + len(c & (I | V)); n = len(a) + len(c); at = {(self.start[v[0]] + v[1], v[2]) for p, v in W.items() if isinstance(p, tuple) and v[0] in self.start}
+        return (6 * x / n if n else 0) + (3 * len(b & (I | V | R)) / len(b) if b else 0) - (2.5 * min(3, len(I - a - c - b) + .5 * len(I & b - a - c)) if self.drawn and not self.start else 0) + 3 * min(3, len(at & spots)) - 4 * min(3, len(at - spots))
+LINES = 1.5  # what one explained line is worth
+HEAD, COVER = 4, 5  # a round that doesn't begin at its top costs 4, and a step with all lines of its tag gets 5
+def align(at, steps, show, code, see, back, proof):
+    """Like match, but every step gets a stretch of visits, and all of its rounds together must explain it."""
+    st = [steps[j][0] for j in show]; n, m = len(at), len(st); NEG = -10**9; want = set(st)
+    used = [set(re.findall(r'self\.\w+|\w+', ' '.join(code[l][0].split('#')[0] for l in a.lines))) | {'↩'} for a in at]; every, least = {}, {}
+    for a in at: every.setdefault(a.tag, set()).update(a.lines); least[a.tag] = min(least.get(a.tag, 999), min(a.lines))
+    words = [{w.strip('.').replace('−', '-') for w in WORD.findall(re.sub('[*`]', ' ', steps[j][1]))} for j in show]
+    def end(i, j):  # what's true after the last round
+        a = at[i]; v = {x for k, x in a.then.items() if k in used[i]}; q = [fits(o, a.then.get(k)) or fits(o, a.before.get(k)) for k, o, _ in see[j] if k in a.then]
+        return (2 * len(v & words[j]) / len(v) if v else 0) + (7 * sum(q) / len(q) if q else 0)
+    f = [[NEG] * (n + 1) for _ in range(m + 1)]; way = {}; f[0][0] = 0
+    for j in range(m):
+        J = show[j]
+        for i in range(n + 1):
+            base = f[j][i]
+            if base <= NEG // 2: continue
+            gap = base - (4 if j and st[j - 1] == st[j] and i else 9)
+            if gap > f[j + 1][i]: f[j + 1][i] = gap; way[j + 1, i] = i
+            W, R, S, cost, last = {}, set(), set(), 0, None
+            for k in range(i, min(n, i + 90)):
+                a = at[k]; W.update(proof.wrote[k])
+                if a.tag != st[j]: cost += .3 if a.kind == 'r' else .6 if a.tag in want else .3; continue
+                R |= proof.reads[k]; S |= set(a.lines)
+                if last is None: cost += back - .5 if a.kind == 'r' else HEAD if min(a.lines) > least[a.tag] else 0  # a round begins at the top
+                else: b = at[last]; cost += 0 if last == k - 1 and b.frame == a.frame or a.kind == 'r' and any(at[q].frame == a.frame and at[q].tag == a.tag for q in range(i, k)) else 1 if b.frame == a.frame else 3
+                last = k; x = base + 10 + proof.rate(J, W, R) + end(k, j) + COVER * len(S) / len(every[a.tag]) - min(cost, 9)
+                if x > f[j + 1][k + 1]: f[j + 1][k + 1] = x; way[j + 1, k + 1] = i
+    i = max(range(n + 1), key=lambda i: f[m][i] - .3 * (n - i)); res = [[] for _ in show]
+    for j in range(m, 0, -1): p = way[j, i]; res[j - 1] = [k for k in range(p, i) if at[k].tag == st[j - 1]]; i = p
+    return res
 def widen(at, res):
     """A call can interrupt a block. The rest of the block still belongs to the step, and so do the lines with its tag in the function that it calls."""
     taken = {i for x in res for i in x}; out = [list(x) for x in res]
@@ -321,9 +462,83 @@ def shape(kind, pics, cuts, lines):
         res.append(s)
     return res
 
+def news(ev, cuts, on, facts, code, hide):
+    """For each step: what changed in the variables (see turns), and [function, '↩', value] for what came back."""
+    shared, todo = set(), [compile('\n'.join(l[0] for l in code), 'x', 'exec')]
+    while todo: c = todo.pop(); shared |= set(c.co_freevars); todo += [x for x in c.co_consts if hasattr(x, 'co_freevars')]
+    after, back, _ = facts; after = after + [after[-1] if after else {}] * (len(ev) - len(after)); out, at = [], 0; tops = ev[0][1] if ev else 0
+    for j, end in enumerate(cuts):
+        if end <= at: out.append([]); continue
+        F, fn = ev[end - 1][1], ev[end - 1][4]; now = after[end - 1]
+        old = next((after[i] for i in range(at - 1, -1, -1) if ev[i][1] == F), None)
+        if old is None: old = next((after[i] for i in range(at - 1, -1, -1) if ev[i][4] == fn), None)
+        first = old is None; old = dict(old or {}); given = set(re.findall(r'\w+', next((l[0] for l in code if re.match(rf'\s*def {re.escape(fn)}\(', l[0])), ''))) if first else set()
+        for k in now:  # an object keeps its values between two calls, and so do the variables that inner functions share
+            if (k[:5] == 'self.' or k in shared) and (x := next((after[i][k] for i in range(at - 1, -1, -1) if k in after[i]), None)) is not None: old[k] = x
+        here = ' '.join(code[l][0].split('#')[0] for l in on[j]); L = []
+        for k, v in now.items():
+            if k in hide or k in given: continue
+            T = turns(k, old.get(k), v)
+            if len(T) > 4: T = T[:3] + [[k, '…', len(T) - 3]]
+            made = re.search(r'(?<![\w.])' + re.escape(k) + r'\b[^=\n]*(?<![<>=!])=(?!=)', here); L += [((0 if made else 1 if not isinstance(v, str) else 2), t) for t in T]
+        L = [t for _, t in sorted(L, key=lambda x: x[0])]
+        rs = [(i, n, v) for i, n, v in back if at <= i < end]
+        if rs and isinstance(rs[-1][2], (str, tuple)):
+            v = rs[-1][2]; v = v if isinstance(v, str) else '[' + ', '.join(v[1]) + ']' if v[0] == 'list' else ''
+            if v and len(v) < 26 and rs[-1][1] != '__init__': L = L[:3] + [[rs[-1][1], '↩', v]]
+        out.append(L[:4]); at = end
+    return out
+def agree(kind, drawn, steps, label):
+    """How many steps have the same contents as the old panel. A picture may show it before or after its step."""
+    good, bad, was = 0, [], None
+    for j, (s, d) in enumerate(zip(steps, drawn['steps'])):
+        p = next((c for l, c in s[3] if l.startswith(label)), None); now = [(r[1], r[2]) for r in d['now']]
+        if kind == 'dict': now = [(k, ' '.join(v) if isinstance(v, list) else v) for k, v in now]
+        if p is not None:
+            only = not any(c[1] for c in p); f = lambda L: sorted(re.sub(r'[\s,]+', ' ', x[0] if only else f'{x[0]}|{x[1]}') for x in L)
+            if f(p) == f(now) or was is not None and f(p) == f(was): good += 1
+            else: bad.append(j)
+        was = now
+    return good, bad
+
+def lists(steps, cuts, after):
+    """Which steps show a list (like the heights of the columns) as it was earlier or later? Only for lists that nearly always look the same as in the picture."""
+    out = {}; now = [after[c - 1] if 0 < c <= len(after) else {} for c in cuts]; clean = lambda x: str(x).replace('−', '-').strip(); flat = [[clean(c) for c in s[4]] for s in steps]
+    rows = {'cells': flat, **{l: [next(([clean(c[0]) for c in p] for m, p in s[3] if m == l), None) for s in steps] for l in {m for s in steps for m, _ in s[3]}}}
+    for name in {k for n in now for k in n}:
+        real = [[clean(x) for x in n[name][1]] if isinstance(n.get(name), tuple) and n[name][0] == 'list' and all(isinstance(x, str) for x in n[name][1]) else None for n in now]
+        if len({str(r) for r in real if r}) < 3 or max(len(r or ()) for r in real) < 3: continue
+        best = (0,)
+        for where, shown in rows.items():
+            for at in range(0, max(len(f or ()) for f in shown) - 2) if where == 'cells' else (0,):
+                hit = [j for j, (f, r) in enumerate(zip(shown, real)) if f and r and len(r) > 1 and (f[at:at + len(r)] == r if where == 'cells' else f == r)]
+                if len(hit) > best[0]: best = (len(hit), where, at, hit)
+        n = sum(bool(r) and len(r) > 1 for r in real)
+        if best[0] < 3 or best[0] < .4 * n or len({str(real[j]) for j in best[3]}) < 3: continue
+        _, where, at, hit = best
+        for j, r in enumerate(real):
+            if not r or j in hit or len(r) < 2 or not rows[where][j]: continue
+            f = rows[where][j][at:at + len(r)]; lo, hi = (cuts[j - 1] if j else 0), (cuts[j + 1] if j + 1 < len(cuts) else len(after))
+            then = [i for i in range(lo, min(hi, len(after))) if isinstance(v := after[i].get(name), tuple) and [clean(x) if isinstance(x, str) else 0 for x in v[1]] == f]
+            if then: out.setdefault(j, []).append(f'{name} is {" ".join(r)}, and the picture shows {" ".join(f)}, like {name} {cuts[j] - 1 - min(then, key=lambda i: abs(cuts[j] - 1 - i))} lines before')
+    return out
+def learn(steps, see, cuts, after):
+    """Pointers and cards often have a name of their own, like L for left. Which variable has the same value in nearly every step?"""
+    seen, out = {}, {}
+    for j, s in enumerate(steps):
+        for x in s[2]:
+            if x[0] != 'chip' and x[1] != 'Answer' and not any(w == x[1].strip() for _, _, w in see[j]): seen.setdefault(x[1].strip(), []).append((j, x[2:]))
+    for w, L in seen.items():
+        if len(L) < 4 or len({str(o[0]) for _, o in L}) < 3: continue
+        votes = Counter(); times = Counter()
+        for j, o in L:
+            for k, v in (after[cuts[j] - 1] if 0 < cuts[j] <= len(after) else {}).items():
+                if isinstance(v, str): times[k] += 1; votes[k] += str(o[0]).replace('−', '-').strip() == v.replace('−', '-')
+        if votes and (top := max(votes, key=lambda k: votes[k]))and votes[top] >= 3 and votes[top] >= .65 * times[top] and times[top] >= .6 * len(L): out[w] = top
+    return out
 def solve(job):
-    d, call, notes, watch = job; pics = []
-    try: ev, r, ends = run(d, call, watch, pics)
+    d, call, notes, watch = job; pics, facts = [], ([], [], [])
+    try: ev, r, ends = run(d, call, watch, pics, facts)
     except BaseException as e: return d['id'], None, [f'the code stops: {e!r}'], None, None
     wrong = [] if same(norm(r), d['answer']) else [f"the code returns {norm(r)}, and the animation says {d['answer']}"]
     code, steps = d['code'], d['steps']; src = '\n'.join(l[0] for l in code); tag = [l[1] if len(l) > 1 else '' for l in code]; sp = spans(src); see = named(steps, ev)
@@ -331,41 +546,97 @@ def solve(job):
     only = {t for t in tag if t and all(comment(l) for l in range(len(code)) if tag[l] == t)}
     at = visits(ev, ends, tag, sp); want, have = Counter(s[0] for s in steps), Counter(a.tag for a in at if a.kind != 'r'); fine = {t for t in want if want[t] > have[t]} | {t for k, a in notes.get(-1, []) if k == 'split' for t in a}
     if fine: at = visits(ev, ends, tag, sp, fine, loops(src))
-    show = [j for j in range(len(steps)) if ('quiet', []) not in notes.get(j, [])]; ways = []
-    for full, back in ((4, 4), (4, .5)) if watch else ((0, 4), (0, .5)):  # full rounds: only for the pages of shapes.txt so far
-        c = [[] for _ in steps]
-        for j, x in zip(show, match(at, [steps[j] for j in show], code, [see[j] for j in show], back, full)): c[j] = x
-        ways.append((c, widen(at, c)))
-    cuts = []; core, res = max(ways, key=lambda w: sum(len({l for i in x for l in at[i].lines}) for x in w[1])); more = follow(ev, at, res, tag, see); on, via, was = [], [], -1
-    for j, x in enumerate(res):
-        L = {l for i in x for l in at[i].lines} | set(more[j]); t = steps[j][0]
-        if t in only: L = {l for l in range(len(code)) if tag[l] == t}
-        first, last = (min(at[i].first for i in x), max(at[i].last for i in x)) if x else (was + 1, was)
-        for kind, a in notes.get(j, []):
-            if kind != 'quiet':
-                L = set(a); reach = range(was + 1, next((at[y[0]].first for y in core[j + 1:] if y), len(ev))) if kind == 'at' else ()
-                if kind == 'at' and (there := [i for i in reach if ev[i][0] in L]): last = next((i for i in there if L <= {q for k in there if k <= i for q in sp.get(ev[k][0], [ev[k][0]])}), there[-1])
-                if kind == 'at' and not L <= {q for i in reach for q in sp.get(ev[i][0], [ev[i][0]])}: wrong.append(f'step {j}: the lines {a} don’t run here')
-        if not L and j not in notes and t not in only: wrong.append(f'step {j} ({t}): no line runs for it: {steps[j][1][:80]}')
-        if not L <= {q for e in ev for q in sp.get(e[0], [e[0]])} and t not in only and not any(k == 'never' for k, _ in notes.get(j, [])): wrong.append(f'step {j}: one of the lines {sorted(L)} never runs')
-        L |= {l for l in range(len(code)) if comment(l) and l + 1 in L and tag[l]}  # a note between two lines
-        way = {q for i in range(was + 1, last + 1) if ev[i][2] == 'l' for q in sp.get(ev[i][0], [ev[i][0]])} - L if L else set(); was = max(was, last)
-        on.append(sorted(L)); via.append(sorted(way)); cuts.append(max([was, *(at[x[-1]].last + len(more[j]) for _ in x[:1])]) + 1)
-        if x and not notes.get(j):
-            a, b, last_ = at[x[0]], at[x[-1]], [v for v in more[j]]
-            for n, o, w in see[j]:
-                if n in b.then and not last_ and not fits(o, b.then[n]) and not fits(o, a.before.get(n)) and o[0] not in ('', '–', '?') and not any(k == 'fine' and (not v or w in v) for k, v in notes.get(-1, [])): wrong.append(f'step {j} ({t}): the picture says {w} = {" or ".join(map(str, o))}, and the code has {a.before.get(n)} → {b.then[n]}')
-    if watch: cuts[-1] = len(ev)
-    drawn = [{'kind': w[0], 'name': w[1], **({'note': w[3]} if w[3] else {}), **({'for': w[4]} if w[4] else {}), 'steps': shape(w[0], [p[i] for p in pics], cuts, [code[e[0]][0] for e in ev])} for i, w in enumerate(watch)]
-    for w, x in zip(watch, drawn):
+    show = [j for j in range(len(steps)) if ('quiet', []) not in notes.get(j, [])]
+    reads = [set().union(*facts[2][a.first:a.last + 1]) for a in at]; proof = Proof(steps, written(ev, facts, at), reads)
+    def all_ways(see, show=show):
+        ways = []
+        for full, back in ((0, 4), (0, .5), (2, 4), (4, 4), (4, .5)):
+            c = [[] for _ in steps]
+            for j, x in zip(show, match(at, [steps[j] for j in show], code, [see[j] for j in show], back, full)): c[j] = x
+            ways.append((c, widen(at, c)))
+        for back in (4, .5) if ('old', []) not in notes.get(-1, []) else ():
+            c = [[] for _ in steps]
+            for j, x in zip(show, align(at, steps, show, code, [see[j] for j in show], back, proof)): c[j] = x
+            ways.append((c, widen(at, c)))
+        return ways
+    ways = all_ways(see)
+    one = [Visit('', [e[0]], e[1], i, e[2], e[0], e[4]) for i, e in enumerate(ev)]; each = Proof(steps, written(ev, facts, one), facts[2])
+    hush = False
+    def finish(core, res):
+        more = follow(ev, at, res, tag, see); on, via, was, cuts, bad = [], [], -1, [], []
+        for j, x in enumerate(res):
+            L = {l for i in x for l in at[i].lines} | set(more[j]); t = steps[j][0]
+            if t in only: L = {l for l in range(len(code)) if tag[l] == t}
+            first, last = (min(at[i].first for i in x), max(at[i].last for i in x)) if x else (was + 1, was)
+            for kind, a in notes.get(j, []):
+                if kind == 'to':
+                    runs = [i for i, e in enumerate(ev) if e[2] == 'l' and a[0] in sp.get(e[0], [e[0]]) and (i == 0 or ev[i - 1][0] not in sp.get(e[0], [e[0]]) or ev[i - 1][1] != e[1])]
+                    if len(runs) < a[1]: bad.append(f'step {j}: line {a[0]} runs only {len(runs)} times'); continue
+                    if runs[a[1] - 1] <= was: bad.append(f'step {j}: that is before the end of the last step')
+                    last = runs[a[1] - 1]; L = {q for i in range(was + 1, last + 1) for q in sp.get(ev[i][0], [ev[i][0]]) if tag[q] == t}
+                elif kind != 'quiet':
+                    L = set(a); reach = range(was + 1, next((at[y[0]].first for y in core[j + 1:] if y), len(ev))) if kind == 'at' else ()
+                    if kind == 'at' and (there := [i for i in reach if ev[i][0] in L]): last = next((i for i in there if L <= {q for k in there if k <= i for q in sp.get(ev[k][0], [ev[k][0]])}), there[-1])
+                    if kind == 'at' and not L <= {q for i in reach for q in sp.get(ev[i][0], [ev[i][0]])}: bad.append(f'step {j}: the lines {a} don’t run here')
+            if not L and j not in notes and t not in only and not (j == 0 and hush): bad.append(f'step {j} ({t}): no line runs for it: {steps[j][1][:80]}')
+            if not L <= {q for e in ev for q in sp.get(e[0], [e[0]])} and t not in only and not any(k == 'never' for k, _ in notes.get(j, [])): bad.append(f'step {j}: one of the lines {sorted(L)} never runs')
+            L |= {l for l in range(len(code)) if comment(l) and l + 1 in L and tag[l]}  # a note between two lines
+            if L and not any(k == 'to' for k, _ in notes.get(j, [])):  # the lines without a tag at the end of the round belong to it, too
+                k = max(last, was); f, l = ev[k][1], ev[k][0]
+                while k + 1 < len(ev) and ev[k + 1][1] == f and ev[k + 1][2] == 'l' and ev[k + 1][0] > l and not tag[ev[k + 1][0]]: k += 1; l = ev[k][0]
+                if k > max(last, was) and (k + 1 == len(ev) or ev[k + 1][1] != f or ev[k + 1][2] != 'l' or ev[k + 1][0] <= l): last = k
+            way = {q for i in range(was + 1, last + 1) if ev[i][2] == 'l' for q in sp.get(ev[i][0], [ev[i][0]])} - L if L else set(); pin = any(k == 'to' for k, _ in notes.get(j, [])); was = max(was, last)
+            on.append(sorted(L)); via.append(sorted(way)); cuts.append(was + 1 if pin else max([was, *(at[x[-1]].last + len(more[j]) for _ in x[:1])]) + 1)
+            if x and not notes.get(j):
+                a, b, last_ = at[x[0]], at[x[-1]], [v for v in more[j]]
+                for n, o, w in see[j]:
+                    if n in b.then and not last_ and not fits(o, b.then[n]) and not fits(o, a.before.get(n)) and o[0] not in ('', '–', '?') and not any(k == 'fine' and (not v or w in v) for k, v in notes.get(-1, [])): bad.append(f'step {j} ({t}): the picture says {w} = {" or ".join(map(str, o))}, and the code has {a.before.get(n)} → {b.then[n]}')
+        cuts[-1] = len(ev)
+        drawn = [{'kind': w[0], 'name': w[1], **({'note': w[3]} if w[3] else {}), **({'for': w[4].lstrip('~')} if w[4] else {}), 'steps': shape(w[0], [p[i] for p in pics], cuts, [code[e[0]][0] for e in ev])} for i, w in enumerate(watch)]
+        fit = [agree(w[0], x, steps, w[4]) if w[4] and w[4][0] != '~' else (0, []) for w, x in zip(watch, drawn)]
+        told = news(ev, cuts, on, facts, code, {w[1] for w in watch}); sure, hit, all_, gap = 0, 0, 0, {}
+        for j, (a, c, _) in enumerate(proof.new):  # does this stretch of the run explain the picture?
+            i, k = (cuts[j - 1] if j else 0), cuts[j]; W = {}; [W.update(x) for x in each.wrote[i:k]]; sure += proof.rate(j, W, set().union(*each.reads[i:k])); n, w = a | c, set().union(*(v for p, v in W.items() if isinstance(p, str)))
+            if n: all_ += 1; hit += len(n & w) / len(n)
+            at_ = {(each.start[v[0]] + v[1], v[2], v[0]) for p, v in W.items() if isinstance(p, tuple) and v[0] in each.start}
+            for p, x, name in at_:  # the picture shows the same value at the same place, but in another step
+                other = [q for q in range(len(steps)) if (p, x) in proof.new[q][2]]
+                if other and j not in other: gap[j] = gap.get(j, []) + [f'{name}: {x} at place {p}, and the picture shows it in step {other}']
+        return on, via, cuts, bad, drawn, fit, told, hit, all_, gap, sure
+    # Of all ways: the fewest contradictions, then the best fit with the pictures, and then the most lines.
+    names, after = {}, facts[0]
+    def tells(cuts):  # the pointers and cards with their own names: the steps with another value than their variable
+        off, was = {}, {}
+        for j, s_ in enumerate(steps):
+            now = after[cuts[j] - 1] if 0 < cuts[j] <= len(after) else {}
+            for x in s_[2]:
+                v = names.get(x[1].strip()) if x[0] != 'chip' else None
+                if v in now and isinstance(now[v], str) and str(x[2]).replace('−', '-').strip() != now[v].replace('−', '-'): off.setdefault(j, []).append(f'{x[1]} = {x[2]}, and {v} is {was.get(v)} → {now[v]}')
+            was = now
+        return off
+    good = lambda r: (-len(r[3]), -30 * sum(len(f[1]) for f in r[5]) + r[10] + LINES * sum(map(len, r[0])) - 3 * len(tells(r[2])))
+    done = [finish(*w) for w in ways]; best = max(done, key=good); names = learn(steps, see, best[2], after)
+    if names: done += [finish(*w) for w in all_ways([L + [(names[x[1].strip()], x[2:], x[1].strip()) for x in s_[2] if x[0] != 'chip' and x[1].strip() in names] for L, s_ in zip(see, steps)])]; best = max(done, key=good)
+    if len(steps) > 2 and 0 in show and not any(proof.new[0][:2]) and not notes.get(0) and steps[1][0] == steps[0][0]:  # the first step may only explain the example
+        hush = True; see_ = [L + [(names[x[1].strip()], x[2:], x[1].strip()) for x in s_[2] if x[0] != 'chip' and x[1].strip() in names] for L, s_ in zip(see, steps)]
+        quiet = max((finish(*w) for w in all_ways(see_, show[1:])), key=good)
+        if len(quiet[3]) <= len(best[3]) and good(quiet)[1] > good(best)[1] + 4: best = quiet
+    on, via, cuts, bad, drawn, fit, told, hit, all_, gap, sure = best; wrong += bad; off = tells(cuts)
+    for j, x in off.items(): gap[j] = gap.get(j, []) + x
+    late = lists(steps, cuts, after)
+    for w, x, (_, off) in zip(watch, drawn, fit):
+        if w[4] and not any(l.startswith(w[4].lstrip('~')) for s in steps for l, _ in s[3]): wrong.append(f'shapes.txt: there is no old drawing “{w[4]}”')
         if not any(s['now'] for s in x['steps']): wrong.append(f'shapes.txt: {w[1]} is always empty')
-    return d['id'], (on, via), wrong, len(ev), drawn
+        for j in off:
+            wrong.append(f"step {j}: the panel “{w[4]}” says {next((c for l, c in steps[j][3] if l.startswith(w[4])), None)}, and {w[1]} has {[r[1:3] for r in x['steps'][j]['now']]}")
+    return d['id'], (on, via), wrong, len(ev), (drawn, told, hit, all_, gap, sure, late)
 
 def shapes():
-    out = {}
+    out, slug = {}, ''
     for line in open(os.path.join(HERE, 'shapes.txt'), encoding='utf8').read().split('\n'):
+        if line.startswith('## '): slug = line[3:]; continue
         if not line or line[0] == '#': continue
-        page, what, show, note, old = [w.strip() for w in line.split('|')]; kind, name = what.split()
+        page, what, show, note, old = [w.strip() for w in line.split(' |')]; page = f'{slug}/{page}'; kind, name = what.split()
         if kind not in ('heap', 'stack', 'queue', 'deque', 'dict', 'set'): raise SystemExit(f'shapes.txt: {line}')
         out.setdefault(page, []).append((kind, name, show, note, old))
     return out
@@ -378,7 +649,7 @@ def calls():
         page, call, *rest = [w.strip() for w in line.split('|')]; notes = {}
         for w in rest[0].split('; ') if rest else []:
             kind, *a = w.split(' ')
-            if kind in ('fine', 'split'): notes.setdefault(-1, []).append((kind, a))
+            if kind in ('fine', 'split', 'old'): notes.setdefault(-1, []).append((kind, a))
             elif kind == 'quiet': [notes.setdefault(int(j), []).append(('quiet', [])) for j in a]
             else: notes.setdefault(int(kind), []).append((a[0], [int(x) for x in a[1:]]))
         out[f'{slug}/{page}'] = (call, notes)
@@ -395,17 +666,20 @@ if __name__ == '__main__':
     for d, (id_, lines, wrong, n, drawn) in zip(pages, found):
         for w in wrong: bad += 1; print(f'{id_}: {w}')
         if lines: out[id_] = {'sum': total(d), 'on': lines[0], 'via': lines[1]}
-        if drawn: full[id_] = {'sum': out[id_]['sum'], 'list': drawn}
+        if drawn: full[id_] = {'sum': out[id_]['sum'], **({'list': drawn[0]} if drawn[0] else {}), 'said': drawn[1]}
+        if drawn and os.environ.get('LATE'): [print(f'{id_} {j}: {x}') for j, L in sorted(drawn[6].items()) for x in L]
         if only and lines:
+            print(f"\nPICTURE {drawn[2]:.1f} of {drawn[3]} {drawn[4]}")
             print(f"\n{id_}   {how.get(id_, ('',))[0] or d.get('test')}   ({n} lines ran)")
             for k, l in enumerate(d['code']): print(f"{k:3} {l[0]:70}{l[1] if len(l) > 1 else ''}")
-            for j, s in enumerate(d['steps']): print(f"{j:3} {s[0]:7}{lines[0][j]}{'  on the way ' + str(lines[1][j]) if lines[1][j] else ''}   {s[1][:110]}")
+            for j, s in enumerate(d['steps']): print(f"{j:3} {drawn[1][j]}\n    {s[0]:7}{lines[0][j]}{'  on the way ' + str(lines[1][j]) if lines[1][j] else ''}   {s[1][:110]}")
     print(f'{len(out)} pages, {sum(len(x["on"]) for x in out.values())} steps, {bad} to fix')
+    if os.environ.get('FIT'): json.dump({d['id']: list(x[4][2:]) for d, x in zip(pages, found) if x[4]}, open(os.environ['FIT'], 'w'))
     if os.environ.get("OUT"): json.dump(out, open(os.environ["OUT"], "w"))
     if bad and not only: sys.exit(1)
     if only:
         for id_, x in full.items():
-            for b in x['list']: print(f"\n{id_}: {b['kind']} {b['name']}"); [print(f'{j:3} {s}') for j, s in enumerate(b['steps'])]
+            for b in x.get('list', []): print(f"\n{id_}: {b['kind']} {b['name']}"); [print(f'{j:3} {s}') for j, s in enumerate(b['steps'])]
     else:
         json.dump(out, open(os.path.join(HERE, 'steps.json'), 'w'), separators=(',', ':'))
         json.dump(full, open(os.path.join(HERE, 'shapes.json'), 'w'), separators=(',', ':'), ensure_ascii=False)

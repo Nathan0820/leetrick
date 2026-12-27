@@ -215,7 +215,7 @@ function simple(n, idea, id) {
 const asking = (q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`;
 function lesson(L, k) {
   const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1), onward = planned() ? toPlan() : way && walking() ? [way[0], `Next on the path: ${way[1]}`] : nextOf(L.id);
-  const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps);
+  const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps); SHAPES.dress(steps, INSIDE[L.id], !!site.mem);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = `<div class="idea">${L.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   page({ id: L.id, steps, title: L.name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, trick ${k + 1} of ${LESSONS.length}`, pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
@@ -237,7 +237,7 @@ let slowSteps;
 // The basics: what it is, what it can do, when to use it, and one small example. basics.js has the texts.
 function basics() {
   const B = BASICS, steps = [], code = B.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = B.code.split('\n').findIndex(l => l.endsWith('!'));
-  const answer = B.run((tag, head, note, ...v) => steps.push({ tag, head, note, view: v.join('') })); Object.assign(steps.at(-1), { win: 1 }).view += KIT.facts({ Answer: KIT.show(answer) });
+  const answer = B.run((tag, head, note, ...v) => steps.push({ tag, head, note, view: v.join('') })); Object.assign(steps.at(-1), { win: 1 }).view += KIT.facts({ Answer: KIT.show(answer) }); SHAPES.dress(steps, INSIDE.basics);
   page({ id: 'basics', steps, title: B.title, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the basics`, pills: '<span>🌱 For beginners</span>', prob: md(B.ask), fig: md(B.fig), code: codeRows(code, keyLine), tip: md(B.tip), jump: 'To the end ⏭',
     learn: ['🌱 The basics', `<div class="idea">${B.what.map(p => `<p>${md(p)}</p>`).join('')}</div><h2>What can you do with it?</h2><ul class="ops">${B.ops.map(([say, code, cost]) => `<li><span>${md(say)}</span><b>${cost}</b><code>${paintCode(code)}</code></li>`).join('')}</ul><h2>When do you use it?</h2><ul class="cues">${B.use.map(u => `<li>${md(u)}</li>`).join('')}</ul><p class="trap"><b>⚠️ Watch out</b>${md(B.trap)}</p>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${B.quiz.map(asking).join('')}<h2>Try these first 🏋️</h2>${B.first.map(n => { const c = NC.find(c => c.p[0] === n); return jumpto(`#${c.href}`, FACE[c.p[3]], c.p[1], `LC ${n}, ${c.p[3].toLowerCase()}`); }).join('')}`] });
@@ -248,7 +248,7 @@ function slowly(c) {
   const id = `${c.href}/slow`, n = c.p[0], L = c.own && LESSONS.find(L => L.id === c.href), ask = L ? L.problem : c.X.ask, name = c.p[1];
   put(`<main class="wide"><section><h1>${name}</h1><p class="lead" role="status">Loading the slow way …</p></section></main>`, c.href);
   slowData().then(all => { if (location.hash.slice(1) !== id) return;
-    const X = all[n], [way, waste, cost] = SIMPLE[n], steps = X.steps.map(([tag, head, note, view]) => ({ tag, head, note, view: view.map(KIT.draw).join('') })), end = steps.at(-1); end.win = 1; end.view += KIT.facts({ [X.bad ? 'Result ❌' : 'Answer']: KIT.show(X.answer) });
+    const X = all[n], [way, waste, cost] = SIMPLE[n], steps = X.steps.map(([tag, head, note, view]) => ({ tag, head, note, view: view.map(KIT.draw).join('') })), end = steps.at(-1); end.win = 1; end.view += KIT.facts({ [X.bad ? 'Result ❌' : 'Answer']: KIT.show(X.answer) }); SHAPES.dress(steps, X);
     const better = jumpto(`#${c.href}`, '🐇', 'Now the better way', L ? `The trick: ${L.emoji} ${L.name}` : 'The same problem, but faster or simpler');
     page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the slow way`, pills: problem(c.p) + (cost ? `<span title="Time">⏱ ${safe(cost[0])}</span>` : ''), prob: `<b>The problem:</b> ${L ? asks(ask) : md(ask)}`, eg: EXAMPLES[c.href], egNote: X.other && 'The animation of the slow way uses another example.', fig: md(X.fig), code: codeRows(X.code, X.key), tip: md(waste), jump: 'To the end ⏭', ways: ways(n, c.href, '/slow'), remember: '🐢 <b>What it wastes:</b>', keynote: X.key === null ? '' : 'The <u>underlined</u> line does most of the work.',
       learn: ['🐢 The idea', `<h2>What would you try first?</h2><p>${md(way)}</p>${pace(cost)}<p>Watch it step by step. The code runs next to the picture.</p>`],
@@ -340,12 +340,14 @@ function play(L, steps, lines, glow) {
     if (t !== 'steps') stop(); tab = root.dataset.tab = t;
     app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
-    if (!sized && view.offsetParent) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
+    if (view.offsetParent && (!sized || t === 'steps' && sized < 2)) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
     if (innerWidth < 900 && quiet !== 2) scrollTo({ top: t === 'learn' ? 0 : $('.tabs').offsetTop - $('#bar').offsetHeight - 6, behavior: 'instant' });
+    // On a large screen, the picture moves up if it sticks out at the bottom.
+    if (innerWidth >= 900 && t === 'steps' && quiet !== 2) { const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); }
   }
   // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
   function size() {
-    if (!view.offsetParent) { sized = 0; return; } sized = 1;
+    if (!view.offsetParent) { sized = 0; return; } sized = note.offsetParent ? 2 : 1; // the text next to the picture can only be measured while it's open
     const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), near = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); return p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1)); },
       // Pointers that touch become plain words. If even the words touch, each pointer gets a line of its own.
       touch = el => { for (const c of ['slimptr', 'stair']) if (!el.classList.contains(c) && near(el)) el.classList.add(c); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
