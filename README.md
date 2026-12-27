@@ -60,7 +60,7 @@ Knowing a trick is one thing, and seeing that you need it is another. The practi
 - **Speed round:** ten short clues, and the clock is running.
 - **How slow may it be?** The drill for the speed questions. You see a limit like n ≤ 100,000, and decide which idea is fast enough. 33 problems with three ideas each, 20 pieces of code with hidden loops, and a table that shows how many steps each speed takes.
 - **Code:** all of the NeetCode 150 in three levels. First you fill in the most important line, then you put the lines in order, and then you write the solution yourself. Real Python runs your code in the browser and tells you what went wrong.
-- **Mock interview:** 45 problems in six steps: ask a question, give the simple way and say how slow it is, name the better pattern, say how fast that is, write the code, and answer a follow-up. At the end, you see which step you should train.
+- **Mock interview:** 45 problems in seven steps: ask a question, give the simple way and say how slow it is, name the better pattern, say how fast that is, write the code, find the input that shows a bug, and answer a follow-up. At the end, you get a scorecard for communication, problem solving, code and testing, and the one thing to train first.
 
 **Am I ready? 📊** For each topic, there are four small goals: know its must-know tricks, recognize five problems, write up to three solutions from memory, and do well in one mock interview. The page shows how far you are, and what to do next. The goals are in `practice/ready.js`.
 
@@ -83,6 +83,8 @@ node build.js
 After a change to a NeetCode solution, `code.txt` or `cases.json`, run `python3 practice/exercises.py` first. It runs every solution and every wrong line, and saves the results in `exercises.json`.
 
 After a change to a trick, a NeetCode solution or the steps of an animation, run `python3 practice/steps.py` first. It really runs all 551 codes on the examples of their animations (`calls.txt` has the calls), writes down every line, and looks up which lines run in each step. The site lights up exactly these lines, and marks the lines that ran on the way there. The script stops if a code returns something else than its animation, if a step has no line that runs, or if a named value in a picture isn’t the value of the variable. `python3 practice/steps.py two-pointers/glue` shows one page. The result is `steps.json`, and `build.js` stops if it’s old.
+
+After a change to a solution or to `tests.txt`, also run `python3 practice/tests.py`. It makes `tests.json` for the step “Test it” of the mock interview: one wrong line for each problem, one input that shows the bug, and two that don’t. All of it is checked by running the code.
 
 Then run `python3 practice/examples.py`. It makes the box under each question: input, output and explanation. The input and the output come from really running the code. The explanations are written by hand in `examples.txt`, one line for each question (`in:` and `out:` below it replace a value that would be hard to read). `python3 practice/examples.py graphs/lc-200` shows one. The result is `examples.json`, and `build.js` stops if it’s old.
 

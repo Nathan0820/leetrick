@@ -1,0 +1,48 @@
+# The step “Test it” of the mock interview: the solution with one wrong line, one input that shows it, and two that don’t.
+# number | the right line => the wrong line | the input that shows the bug | an input that doesn’t | another one | why
+# tests.py runs all of it and makes tests.json: python3 practice/tests.py
+1 | if needed in index_of: => if needed in index_of and needed != num: | [3, 3], 6 | [3, 2, 4], 6 | [-1, 5, 2], 4 | The pair can be two equal numbers. So a list with a repeat is always a good test.
+238 | result[i] *= right_product => result[i] *= right_product or 1 | [1, 2, 0] | [0, 2, 3] | [-1, 2, -3] | A zero counts for all the numbers before it. If it’s at the front, everything looks fine.
+128 | best = 0 => best = 1 | [] | [7] | [5, 5, 5] | Without any numbers, there’s no sequence at all. The empty list is a real test.
+15 | if i and first == nums[i - 1]: => if first == nums[i - 1]: | [0, 0, 0] | [-1, 0, 1] | [-2, 0, 0, 2, 2] | For i = 0, `nums[i - 1]` is the last number in Python. That only hurts if the first and the last one are equal.
+11 | while left < right: => while left + 1 < right: | [1, 8, 9, 1] | [3, 1, 2, 3] | [5, 1, 1, 5] | The best two lines can be neighbors. This loop stops before it gets to them.
+20 | return not stack => return True | "((" | "(]" | "()[]{}" | Nothing is wrong on the way, but two brackets are still open at the end.
+739 | while stack and temps[stack[-1]] < temp: => while stack and temps[stack[-1]] <= temp: | [30, 30, 30] | [30, 40, 50] | [50, 40, 30] | Equal isn’t warmer. With `<` or `<=`, always test equal numbers.
+84 | heights = heights + [0] => heights = heights[:] | [1, 2, 3] | [6, 5, 0] | [0, 3, 3, 0] | The bars only grow, so none of them ever leaves the stack. The 0 at the end is there to clear it.
+3 | while letter in inside: => if letter in inside: | "abbc" | "abcd" | "aabc" | The first b isn’t at the left edge, so one step to the right isn’t enough.
+76 | need, missing = Counter(t), len(t) => need, missing = Counter(t), len(set(t)) | "aab", "aa" | "xaby", "ab" | "a", "b" | Here, the same letter is needed twice. A set forgets that.
+239 | while candidates and nums[candidates[-1]] <= num: => if candidates and nums[candidates[-1]] <= num: | [2, 1, 3], 3 | [1, 2, 3], 2 | [3, 2, 1], 2 | The 3 beats two numbers at once, so one pop isn’t enough.
+875 | low, high = 1, max(piles) => low, high = min(piles), max(piles) | [10, 10], 10 | [3, 6, 7, 11], 8 | [5], 1 | There’s so much time that the answer is smaller than every pile.
+33 | if nums[low] <= nums[mid]:  # left is sorted => if nums[low] < nums[mid]: | [3, 1], 1 | [1, 3], 3 | [4, 5, 6, 7, 0, 1, 2], 0 | With two numbers left, `low` and `mid` are the same place. That’s why it must be `<=`.
+141 | while fast and fast.next: => while fast.next: | [1, 2], None | [1, 2, 3], None | [1, 2], 0 | Without a loop and with an even number of nodes, `fast` itself lands on None.
+146 | self._remove(self.nodes[key]) => pass | 2, "put 1 A", "put 2 B", "put 1 C", "put 3 D", "get 1" | 2, "put 1 A", "put 2 B", "put 3 C", "get 1" | 2, "put 1 A", "put 1 B", "get 1" | An old key gets a new value, and then the cache is full. Its old node is still in the list, and takes the key with it.
+23 | lists.append(None) => lists.pop() | [[1, 4], [2], [3]] | [[1, 4], [2, 3]] | [[], [5]] | With an odd number of lists, one of them has no partner. It mustn’t get lost.
+543 | best = max(best, left + right)  # score both => best = left + right | [1, 2, None, 3, 4, 5, None, None, 6] | [1, 2, 3, 4, 5] | [1, 2] | The longest path doesn’t go through the root here.
+98 | if not low < node.val < high: => if node.left and node.left.val >= node.val or node.right and node.right.val <= node.val: | [5, 1, 7, None, None, 4, 8] | [2, 2, 3] | [5, 1, 4] | The 4 is fine for its parent, the 7. But it’s on the right side of the 5, so it’s too small.
+102 | floors, queue = [], deque([root] if root else []) => floors, queue = [], deque([root]) | [] | [1] | [1, None, 2] | An empty tree has no root, so there’s nothing to look at.
+235 | if p.val < node.val and q.val < node.val: => if p.val <= node.val and q.val <= node.val: | [6, 2, 8, 0, 4], 2, 0 | [6, 2, 8, 0, 4], 2, 4 | [6, 2, 8, 0, 4], 0, 4 | One of the two nodes can be the answer itself. With the 0 below it, this code walks past the 2.
+215 | equal = nums.count(pivot) => equal = 1 | [4, 4, 4], 2 | [1, 2, 3], 3 | [7, 7, 2], 1 | Each of the equal numbers takes a place of its own.
+621 | resting.append((left, time + n + 1)) => resting.append((left, time + n)) | ["A", "A"], 2 | ["A", "A"], 0 | ["A", "B", "C"], 3 | Only the same task needs a break, and only if n isn’t 0.
+295 | return (self.large[0] - self.small[0]) / 2 => return (self.large[0] - self.small[0]) // 2 | "add 1", "add 2", "median" | "add 1", "add 3", "median" | "add 5", "median" | The median can be a half. Between 1 and 3, you don’t notice the mistake.
+39 | build(i, remaining - num)  # i again, not i + 1 => build(i + 1, remaining - num) | [2, 3], 4 | [2, 3], 5 | [5], 3 | Only here, the same number is needed twice.
+79 | board[row][col] = '#'      # we are here => pass | [["A", "B"]], "ABA" | [["A", "B"], ["C", "D"]], "ABDC" | [["A", "B"]], "AC" | The word would have to use the same A twice, and that isn’t allowed.
+208 | return node is not None and 'end' in node => return node is not None | "insert car", "search ca" | "insert car", "search car" | "insert car", "search dog" | “ca” is only the beginning of a word. The path is there, but no word ends on it.
+200 | sink(row - 1, col) => sink(row + 1, col) | [["1", "0", "1"], ["1", "1", "1"]] | [["1", "1"], ["1", "1"]] | [["1", "0"], ["0", "1"]] | Copied, and not changed: this code never goes up. You need an island that comes back up again.
+994 | return -1 if fresh else minutes => return minutes | [[2, 0, 1]] | [[2, 1, 1]] | [[0, 2]] | Nothing can reach the last orange, so it stays fresh forever.
+207 | return len(free) == numCourses => return len(free) > 0 | 3, [[1, 2], [2, 1]] | 2, [[1, 0], [0, 1]] | 2, [[1, 0]] | Course 0 is free, but the other two wait for each other. With only two courses, you don’t see it.
+684 | boss[boss_b] = boss_a => boss[b] = a | [[1, 3], [2, 3], [1, 2]] | [[1, 2], [2, 3], [1, 3]] | [[1, 2], [1, 3], [2, 3]] | The 3 already belongs to the 1. If only the 3 moves over to the 2, the 1 is left behind.
+127 | for word in words: => for word in words + [end]: | "hit", "hot", ["dot"] | "hit", "hot", ["hot"] | "hit", "dog", ["hot"] | The last word must be in the list, too, and here it isn’t.
+198 | before, best = best, max(best, take) => before, best = best, take | [2, 1, 1, 2] | [1, 2, 3] | [4] | The best way skips two houses in a row. So you need a list where that’s worth it.
+322 | return fewest[amount] if fewest[amount] < inf else -1 => return fewest[amount] | [2], 3 | [2], 0 | [1, 5], 6 | There’s no way to pay 3 with twos. Always test the case without an answer.
+300 | return max(best) => return best[-1] | [1, 2, 0] | [0, 1, 2] | [2, 1, 3] | The longest one doesn’t have to end at the last number.
+56 | result[-1][1] = max(result[-1][1], end) => result[-1][1] = end | [[1, 10], [2, 3]] | [[1, 3], [2, 6]] | [[1, 2], [3, 4]] | A long interval can swallow a short one completely.
+253 | moments += [(start, 1), (end, -1)] => moments += [(start, 1), (end + 1, -1)] | [[1, 4], [4, 6]] | [[1, 3], [5, 6]] | [[1, 5], [2, 3]] | One meeting ends exactly when the next one starts. Then the same room is enough.
+53 | best, total = -inf, 0 => best = total = 0 | [-3, -1] | [-2, 4] | [-1, 0] | All the numbers are negative, and you must take at least one.
+55 | reach = max(reach, i + jump) => reach = i + jump | [3, 0, 0, 1] | [2, 3, 1, 1] | [1, 0, 1] | The first jump goes far, but the 0 after it makes this code forget that.
+62 | for col in range(1, n): => for col in range(1, m): | 2, 3 | 3, 3 | 1, 5 | Rows and columns are mixed up. In a square, nobody notices.
+1143 | best[i][j] = best[i - 1][j - 1] + 1 => best[i][j] = best[i][j - 1] + 1 | "a", "aa" | "abc", "abc" | "abc", "xyz" | This code uses the same a twice. Only repeated letters show that.
+743 | if len(done) < n: => if not done: | [[1, 2, 1]], 3, 1 | [[1, 2, 1], [2, 3, 4]], 3, 1 | [], 1, 1 | The signal never gets to node 3. Always test a graph with a part that you can’t reach.
+1584 | cost[other] = min(cost[other], distance) => cost[other] = distance | [[0, 0], [2, 0], [-3, 0]] | [[0, 0], [1, 0], [2, 0]] | [[0, 0], [3, 4]] | The third point is closer to the first one than to the second. This code forgets the better price.
+787 | updated = best[:]  # a copy of the last round => updated = best | 3, [[0, 1, 1], [1, 2, 1], [0, 2, 5]], 0, 2, 0 | 3, [[0, 1, 1], [1, 2, 1], [0, 2, 5]], 0, 2, 1 | 3, [[0, 1, 1]], 0, 2, 1 | No stop is allowed. But without the copy, two flights fit into one round.
+136 | result ^= num => result = abs(result - num) | [1, 2, 1] | [1, 1, 2] | [7] | Minus only works if the two equal numbers are next to each other. XOR doesn’t care about the order.
+50 | x, n = 1 / x, -n => n = -n | 2.0, -2 | 2.0, 0 | -2.0, 3 | A negative exponent turns the number around: 2⁻² is 1 / 4.
