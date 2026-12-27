@@ -14,8 +14,9 @@ const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on L
 
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
+// hints: [how many are open, since which day] per problem. helped: the fewest hints you needed to write it.
 // star: 0 to 3 per pattern, for how little help you need. now: today's practice. run: a drill. best: the speed round. slow: how slow may it be? old: the tricks that come back.
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null, rounds: {} });
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null, rounds: {}, hints: {}, helped: {} });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : k.startsWith('slow:') ? slow.has(k.slice(5)) : Q[k]));

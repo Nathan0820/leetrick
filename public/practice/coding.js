@@ -22,7 +22,7 @@ function hub() {
   // First what you've begun, then problems whose pattern you know, easy ones first.
   const E = { Easy: 0, Medium: 1, Hard: 2 }, next = [...ids].filter(id => lvl(id) < 3).sort((a, b) => (lvl(b) > 0) - (lvl(a) > 0) || E[Q[a].lc[3]] - E[Q[b].lc[3]] || score(a) - score(b))[0];
   view.innerHTML = `<section>${head('Code', 'Write it yourself', n ? `${n} of ${ids.length} started, and ${full} written from memory` : 'Reading code feels easy. Writing it is what counts.')}</section>
-  <section><ol class="rows steps5">${[['🧩', 'Fill the gap', 'The most important line is missing.'], ['🔢', 'Put in order', 'All the lines are there, but not in the right order.'], ['⌨️', 'Write it', 'An empty page, real Python, and tests.']].map(([e, t, d]) => `<li><div class="line"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${d}</small></span></div></li>`).join('')}</ol>
+  <section><ol class="rows steps5">${[['🧩', 'Fill the gap', 'The most important line is missing.'], ['🔢', 'Put in order', 'All the lines are there, but not in the right order.'], ['⌨️', 'Write it', 'An empty page, real Python, and tests. If you’re stuck, there are hints.']].map(([e, t, d]) => `<li><div class="line"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${d}</small></span></div></li>`).join('')}</ol>
   <div class="next">${next ? `<a class="go" href="#code/${next}">${n ? 'Go on' : 'Start'} with ${esc(Q[next].lc[1])} →</a>` : '<p>You’ve written all of them. Wow! 🎉</p>'}<button id="dice">Surprise me 🎲</button><a class="btn" href="../neetcode/">Choose from the list ✅</a></div></section>
   ${begun.length ? `<section><h2>Not finished yet</h2><ul class="rows">${begun.slice(0, 5).map(id => `<li><a class="line" href="#code/${id}"><span class="e">${{ Easy: '🟢', Medium: '🟡', Hard: '🔴' }[Q[id].lc[3]]}</span><span>${Q[id].lc[0]}. ${esc(Q[id].lc[1])}</span>${dots(lvl(id))}</a></li>`).join('')}</ul></section>` : ''}`;
   $('#dice').onclick = () => { const L = ids.filter(id => lvl(id) < 3); location.hash = `code/${mix(L.length ? L : ids)[0]}`; };
@@ -31,7 +31,7 @@ function hub() {
 // ---------- one problem ----------
 function problem(id, at) {
   const P = CODE[id], q = Q[id], level = at >= 1 && at <= 3 ? at - 1 : Math.min(2, lvl(id));
-  view.innerHTML = `<section>${head(`LC ${q.lc[0]}, ${name(q.pat)}`, esc(q.lc[1]), ['Which line is missing?', 'Tap the lines in the right order.', 'Now without any help.'][level])}</section>
+  view.innerHTML = `<section>${head(`LC ${q.lc[0]}, ${name(q.pat)}`, esc(q.lc[1]), ['Which line is missing?', 'Tap the lines in the right order.', 'Write it yourself. If you’re stuck, take one hint at a time.'][level])}</section>
   <nav class="tabs lv" aria-label="Level">${LEVELS.map(([e, t], i) => `<a href="#code/${id}/${i + 1}"${i === level ? ' aria-current="page"' : ''}><span aria-hidden="true">${lvl(id) > i ? '✅' : e}</span>&nbsp;${t}</a>`).join('')}</nav><div id="lv"></div>
   <section><div class="crumbs"><a href="../neetcode/">← All 150 problems</a><a href="../${id.replace('/', '/#')}">🎬 Watch the animation</a><a href="#patterns/${q.pat}">${name(q.pat)}</a></div></section>`;
   [gap, order, write][level](id, P, q, $('#lv'));
@@ -145,17 +145,50 @@ function editor(box, id, P, passed, ran) {
   };
   return t;
 }
+// The hints come one by one, from a small push to the solution.
+const HINTS = [['💭', 'A question first'], ['💡', 'The idea'], ['🦴', 'The skeleton'], ['🗺️', 'The plan in words'], ['🔑', 'The most important line'], ['📖', 'The solution']], SOLVE = HINTS.length - 1;
+// The most important line, with the lines that it stands under.
+function keyRows(P) {
+  const [a, b] = P.parts.find(p => p[0] <= P.key && P.key <= p[1]), deep = i => P.code[i].match(/^ */)[0].length, show = []; let d = deep(a);
+  for (let i = a - 1; i >= 0 && d; i--) if (P.code[i].trim() && deep(i) < d) { d = deep(i); const p = P.parts.find(p => p[0] <= i && i <= p[1]); for (let k = p[1]; k >= p[0]; k--) show.unshift(k); i = p[0]; d = deep(i); }
+  const rows = []; let was = -1; const gap = i => { if (i > was + 1) rows.push({ c: 'hidden-lines', html: ' '.repeat(deep(i)) + '…' }); was = i; };
+  for (const i of show) { gap(i); rows.push(P.code[i]); }
+  for (let i = a; i <= b; i++) { gap(i); rows.push({ c: 'fine', html: py(P.code[i]) }); }
+  if (b < P.code.length - 1) rows.push({ c: 'hidden-lines', html: '…' });
+  return rows;
+}
+const hintText = [
+  (P) => `<p>${md(P.hint[0])}</p>`,
+  (P, q) => `<p>${md(P.hint[2] || q.why)}</p>`,
+  (P, q) => `<p>This is what ${name(q.pat)} often looks like. Some parts can be different here.</p>${skeleton(q.pat)}`,
+  (P) => `<ol>${P.hint[1].map(s => `<li>${md(s)}</li>`).join('')}</ol>`,
+  (P) => `<p>Can you build the rest around it?</p><div class="panel codebox open keyline">${pre(keyRows(P))}</div>`,
+  (P) => `<div class="panel codebox open">${pre(P.code)}</div>`];
 function write(id, P, q, box) {
-  let peek = false;
-  box.innerHTML = `<section class="two codetwo wr"><div>${problemBox(P, q)}<div class="recipe panel howto"><dl><dt>How your code is called</dt><dd>${callOf(P, P.cases[0][0])}<br>gives <code>${esc(show(P.cases[0][1]))}</code></dd></dl></div><div class="next"><button id="hint">Show the skeleton 🦴</button><button id="solution">Show the solution</button></div><div id="help"></div></div><div id="edit"></div></section><section id="go"></section>`;
+  const H = S().hints; if (H[id] && !drafts()[id] && H[id][1] !== today()) { delete H[id]; save(); } // a new day, an empty page, and no hints
+  let n = H[id]?.[0] || 0, won = false;
+  const forget = () => { delete H[id]; save(); };
+  box.innerHTML = `<section class="two codetwo wr"><div>${problemBox(P, q)}<div class="recipe panel howto"><dl><dt>How your code is called</dt><dd>${callOf(P, P.cases[0][0])}<br>gives <code>${esc(show(P.cases[0][1]))}</code></dd></dl></div><div id="help"></div><div class="next" id="more"></div></div><div id="edit"></div></section><section id="go"></section>`;
+  const card = (i, open) => { $('#help').insertAdjacentHTML('beforeend', `<details class="panel nudge"${open ? ' open' : ''}><summary><span aria-hidden="true">${HINTS[i][0]}</span>${HINTS[i][1]}</summary><div>${hintText[i](P, q)}</div></details>`); return $('#help').lastElementChild; };
+  const button = () => { const i = won ? SOLVE : n; $('#more').innerHTML = n > SOLVE ? '' : `<button id="hint">${won ? 'Compare it with our solution' : !n ? 'Give me a hint' : n < SOLVE ? `Next hint: ${HINTS[n][1].toLowerCase()}` : 'Show the solution'} ${HINTS[i][0]}</button><span class="say">${won ? '' : n ? `${n} of ${SOLVE} hints` : `${SOLVE} small hints, and then the solution`}</span>`;
+    if ($('#hint')) $('#hint').onclick = () => { $('#help').querySelectorAll('details').forEach(d => d.open = false); const d = card(i, true); if (won) $('#more').innerHTML = ''; else { H[id] = [++n, today()]; save(); button(); } d.firstElementChild.focus({ preventScroll: true });
+      // The older hints fold, so the page moves. Bring the new one back, with its button if both fit.
+      const top = parseFloat(getComputedStyle(d).scrollMarginTop) || 0, r = d.getBoundingClientRect(), end = $('#more').getBoundingClientRect().bottom + (innerWidth <= 860 ? 90 : 20), by = r.top < top ? r.top - top : Math.min(r.top - top, Math.max(0, end - innerHeight));
+      if (by) window.scrollBy({ top: by, behavior: 'instant' }); }; };
+  for (let i = 0; i < n; i++) card(i, i === n - 1); button();
+  const afresh = () => { keepDraft(id, null); forget(); write(id, P, q, box); };
   editor($('#edit'), id, P, () => {
-    if (!peek) up(id, 3);
+    const peek = n > SOLVE, best = S().helped[id]; if (!peek) { up(id, 3); if (!(best <= n)) { S().helped[id] = n; save(); } }
+    const say = peek ? 'You looked at the solution, so this level doesn’t count yet.' : !n ? 'And you did it without a single hint! 💪' : `You needed ${n} of ${SOLVE} hints.${best > n ? ` Last time, it was ${best}. 📈` : best < n ? ` Your best is ${best || 'none at all'}.` : ''}`;
+    if (!won && !peek) { won = true; button(); }
     const next = Object.keys(CODE).filter(x => lvl(x) < 3 && x !== id).sort((a, b) => lvl(b) - lvl(a) || (x => x(b) - x(a))(x => x.split('/')[0] === id.split('/')[0]))[0];
-    $('#go').innerHTML = `<div class="next">${peek ? '<button id="again">Now from memory</button>' : ''}<a class="btn" href="${`https://leetcode.com/problems/${q.lc[2]}/`}">Send it to LeetCode ✍️</a>${next ? `<a class="${peek ? 'btn' : 'go'}" href="#code/${next}">Next: ${esc(Q[next].lc[1])} →</a>` : ''}</div>${peek ? '<p class="say">You looked at the solution, so this level doesn’t count yet.</p>' : ''}`;
-    if ($('#again')) $('#again').onclick = () => { keepDraft(id, null); write(id, P, q, box); };
+    $('#go').innerHTML = `<div class="next">${n ? `<button id="again">${peek ? 'Now from memory' : 'Now with fewer hints'}</button>` : ''}<a class="btn" href="${`https://leetcode.com/problems/${q.lc[2]}/`}">Send it to LeetCode ✍️</a>${next ? `<a class="${peek ? 'btn' : 'go'}" href="#code/${next}">Next: ${esc(Q[next].lc[1])} →</a>` : ''}</div><p class="say">${say}</p>`;
+    if ($('#again')) $('#again').onclick = () => { afresh(); near(box); };
   });
-  $('#hint').onclick = e => { $('#help').innerHTML = skeleton(q.pat); e.currentTarget.disabled = true; $('#solution').disabled = false; };
-  $('#solution').onclick = e => { peek = true; $('#help').innerHTML = `<div class="panel codebox open">${pre(P.code)}</div>`; e.currentTarget.disabled = true; $('#hint').disabled = false; };
+  // On a wide screen, your code stays next to the hints. If it's too long for the screen, its lower end stays.
+  const E = $('#edit'), stay = () => { E.style.top = `${Math.min(parseFloat(getComputedStyle(E).scrollMarginTop) || 0, innerHeight - E.offsetHeight - 14)}px`; }, eye = new ResizeObserver(() => E.isConnected ? stay() : eye.disconnect()); eye.observe(E); stay();
+  // An empty page is a new try, so the hints are gone, too.
+  $('#reset').addEventListener('click', () => { if ($('#mycode').value === P.start) { afresh(); $('#reset').focus({ preventScroll: true }); } });
 }
 
 // ---------- the mock interview ----------

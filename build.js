@@ -151,6 +151,9 @@ for (const { id, n, code, cost, nc } of codes) { if (!nc) continue;
   const start = (cls >= 0 ? [lines[cls], ...lines.slice(cls).filter(l => /^    def /.test(l)).map(l => l.replace(/:.*$/, ':') + '\n        pass\n')] : want.map(w => { const l = lines.find(l => l.startsWith(`def ${w}(`)); if (!l) throw Error(`${id}: no def ${w}`); return l.replace(/\):.*$/, '):') + '\n    ' + (want.length > 1 ? 'pass\n' : ''); })).join('\n');
   CODE[id] = { n, name: X.name, code: lines, key: X.key, wrong: X.wrong, parts: X.parts, cases: X.cases, cost, start, ...cls >= 0 && { ops: 1 }, ...GIVEN[n] && { given: GIVEN[n] }, eg: egOf(id, n) };
 }
+// hints.txt: the hints of the code practice. A question, the plan in steps, and the idea if the one from the lesson doesn't fit.
+for (const line of rows('hints.txt')) { const [n, ask, plan = '', idea, ...more] = line.split(' | '), c = Object.values(CODE).find(c => c.n === +n), steps = plan.split(' ‖ '); if (!c || c.hint || more.length || !ask.includes('?') || steps.length < 3 || steps.length > 6) throw Error('hints.txt: ' + line); c.hint = [ask, steps, ...idea ? [idea] : []]; }
+for (const id in CODE) if (!CODE[id].hint) throw Error('hints.txt: nothing for ' + id);
 // mock.txt: what the interviewer asks about each of the problems.
 const TESTS = JSON.parse(fs.readFileSync(path.join(from, 'tests.json'), 'utf8'));
 const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d+\n)/).slice(1).map(part => {
