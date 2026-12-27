@@ -191,7 +191,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
   <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
-    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div><p class="keyidea">${remember} ${tip}</p><div id="quiz" aria-live="polite"></div></div>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p><div id="quiz" aria-live="polite"></div></div>
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]);
@@ -225,7 +225,7 @@ function lesson(L, k) {
 }
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
-  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps);
+  const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps); SHAPES.dress(steps, INSIDE[c.href]);
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
     learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
@@ -293,7 +293,7 @@ function race(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
-  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
@@ -319,7 +319,7 @@ function play(L, steps, lines, glow) {
     at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
-    head.textContent = s.head; note.innerHTML = md(s.note); $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
+    head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
     rows.forEach((r, j) => { r.classList.toggle('on', ran ? ran[at][0].has(j) : !!s.tag && lines[j][1] === s.tag); r.classList.toggle('by', !!ran && ran[at][1].has(j)); });
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
@@ -350,7 +350,7 @@ function play(L, steps, lines, glow) {
       // Pointers that touch become plain words. If even the words touch, each pointer gets a line of its own.
       touch = el => { for (const c of ['slimptr', 'stair']) if (!el.classList.contains(c) && near(el)) el.classList.add(c); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
     view.classList.remove('slimptr', 'stair'); mem.classList.remove('slimptr', 'stair'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
-    mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : ''; const hh = hold(head, i => safe(steps[i].head)); head.style.minHeight = hh ? Math.ceil(hh) + 'px' : '';
+    mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; if (delta) delta.style.minHeight = Math.ceil(hold(delta, i => steps[i].delta)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : ''; const hh = hold(head, i => safe(steps[i].head)); head.style.minHeight = hh ? Math.ceil(hh) + 'px' : '';
     view.style.flex = 'none';
     let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
     measure(); if (view.classList.contains('stair')) measure(); let z = 1;

@@ -29,7 +29,7 @@ if (process.argv.includes('--codes')) { process.stdout.write(JSON.stringify(code
 const out = path.join(__dirname, 'public');
 fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(__dirname, 'home'), out, { recursive: true }); fs.cpSync(path.join(__dirname, 'neetcode'), path.join(out, 'neetcode'), { recursive: true }); for (const f of ['path', 'plan']) fs.cpSync(path.join(__dirname, f), path.join(out, f), { recursive: true });
 // The shared look goes next to the home page and into every topic, so each topic also works by itself.
-const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'rounds.js'];
+const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'shapes.js', 'rounds.js'], CHAPTER_ONLY = ['kit.js', 'shapes.js', 'rounds.js'];
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {
@@ -43,12 +43,16 @@ function heads(slug, LESSONS, KIT, PAGES) {
   for (const n in PAGES) if (PAGES[n].under) check('lc-' + n, KIT.steps(PAGES[n]).map(s => [s.tag, s.note]));
   for (const id in H) for (const x of H[id]) if (!used.has(x)) wrong.push(`never used: ${id}, ${x}`);
   if (wrong.length) throw Error(`topics/${slug}/heads.txt\n${wrong.join('\n')}`);
-  return `// Made by build.js from heads.txt, steps.json and examples.json.\nconst HEADS = ${JSON.stringify(H)};\nconst RAN = ${JSON.stringify(ran[slug])};\nconst EXAMPLES = ${JSON.stringify(egs[slug])};\n`;
+  return `// Made by build.js from heads.txt, steps.json, shapes.json and examples.json.\nconst HEADS = ${JSON.stringify(H)};\nconst RAN = ${JSON.stringify(ran[slug])};\nconst INSIDE = ${JSON.stringify(boxes[slug] || {})};\nconst EXAMPLES = ${JSON.stringify(egs[slug])};\n`;
 }
 // steps.json: which lines really run in each step. steps.py recorded it, so it must belong to the codes and steps as they are now.
 const RAN = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/steps.json'), 'utf8')), sha = s => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10), ran = {};
 if (!process.env.WIP) { const pages = stepPages(), old = pages.filter(d => RAN[d.id]?.sum !== sha(JSON.stringify([d.code, d.steps.map(s => s.slice(0, 2))]))).map(d => d.id);
   if (old.length || pages.length !== Object.keys(RAN).length) throw Error(`steps.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/steps.py`); }
+// shapes.json: what's inside of the heaps, stacks, queues, dictionaries and sets after each step. steps.py writes it, too.
+const BOXES = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/shapes.json'), 'utf8')), boxes = {};
+for (const id in BOXES) { const [slug, page] = id.split('/'); if (!process.env.WIP && BOXES[id].sum !== RAN[id]?.sum) throw Error(`shapes.json is old for ${id}. Run: python3 practice/steps.py`); (boxes[slug] ||= {})[page] = BOXES[id].list; }
+{ const want = [...new Set(fs.readFileSync(path.join(__dirname, 'practice/shapes.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')[0].trim()))].sort().join(); if (want !== Object.keys(BOXES).sort().join()) throw Error('shapes.txt has changed. Run: python3 practice/steps.py'); }
 // examples.json: input, output and explanation of each question. examples.py ran the code for it.
 const EG = JSON.parse(fs.readFileSync(path.join(__dirname, 'practice/examples.json'), 'utf8')), egs = {};
 if (!process.env.WIP) { const calls = {}; let slug = ''; for (const l of fs.readFileSync(path.join(__dirname, 'practice/calls.txt'), 'utf8').split('\n')) { if (l.startsWith('## ')) slug = l.slice(3); else if (l && l[0] !== '#') { const [page, call] = l.split('|').map(w => w.trim()); calls[`${slug}/${page}`] = call; } }

@@ -1,0 +1,11 @@
+# The data structures below the pictures: a heap, a stack, a queue, a deque, a dictionary or a set.
+# steps.py runs the code, and writes down what's really inside after every step (shapes.json).
+#
+# page | kind and variable | one entry x, in Python (empty: as it is) | a remark behind the name | the old drawing that this one replaces (how its label begins)
+# With "a, b" as the entry, b is the small text below a. The entries of a dictionary are k and v.
+heap/lc-1046 | heap heap | -x | stored with a minus | The stones
+stack/lc-20 | stack stack | | | Stack
+trees/lc-199 | queue queue | | |
+sliding-window/lc-239 | deque candidates | nums[x], f'at {x}' | the largest one in front | The line of candidates
+arrays-hashing/lc-49 | dict groups | | | Sorted letters
+sliding-window/lc-3 | set inside | | |

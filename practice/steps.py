@@ -6,7 +6,7 @@ python3 practice/steps.py two-pointers/glue graphs/lc-200 (only shows these page
 The pictures and texts of the 385 tricks, the 148 NeetCode pages and the 18 pages with the basics are written by hand. So this script really runs each
 code on the example of its animation (calls.txt), writes down every line, and matches it with the steps, in order.
 It stops if the answer is different, if a step has no line that ran, or if a value in a picture isn't the real one."""
-import ast, copy, hashlib, itertools, json, math, operator, os, random, re, signal, subprocess, sys, types
+import ast, copy, difflib, hashlib, itertools, json, math, operator, os, random, re, signal, subprocess, sys, types
 from collections import Counter
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE); sys.setrecursionlimit(5000)
@@ -80,9 +80,32 @@ def simple(v):
     if isinstance(v, (int, str)): return str(v)
     if isinstance(v, float): return '%g' % round(v, 4)
     return simple(v.val) if hasattr(v, 'val') else ''
-def events(thunk):
-    """Every line that runs: [line, frame, kind, variables, name of the function]. Kinds: l = the line begins, r = back in it after a call, c = the head of a function."""
-    ev, ids, keep, ends = [], {}, [], {}
+def inside(f, watch, last):
+    """What's in the data structures of shapes.txt right now. A name that this function doesn't know belongs to one of its callers."""
+    out = []
+    for (kind, name, show, *_), old in zip(watch, last):
+        g = f; first, _, rest = name.partition('.')
+        while g is not None and g.f_code.co_filename == 'your code' and first not in g.f_locals: g = g.f_back
+        if g is None or g.f_code.co_filename != 'your code' or rest and not hasattr(g.f_locals[first], rest): out.append(old); continue
+        box = getattr(g.f_locals[first], rest) if rest else g.f_locals[first]; know = {**g.f_globals, **g.f_locals}
+        if kind == 'dict': out.append([[say(k), [say(y) for y in v] if isinstance(v, (list, set, tuple)) else say(v)] for k, v in ((eval(show, {**know, 'k': k, 'v': v}) if show else (k, v)) for k, v in list(box.items()))]); continue
+        rows = []
+        for x in sorted(box, key=lambda x: (str(type(x)), x)) if kind == 'set' else list(box):
+            v = eval(show, {**know, 'x': x}) if show else x; v = v if isinstance(v, tuple) else (v,)
+            rows.append([' '.join([say(v[0])]), say(v[1]) if len(v) > 1 else '', say(x)])
+        out.append(rows)
+    return out
+def say(x):
+    if isinstance(x, tuple): return ', '.join(map(say, x))
+    if hasattr(x, 'val'): return say(x.val)
+    return ('%g' % round(x, 4) if isinstance(x, float) else str(x)).replace('-', '−', isinstance(x, (int, float)))
+def events(thunk, watch=(), pics=None):
+    """Every line that runs: [line, frame, kind, variables, name of the function]. Kinds: l = the line begins, r = back in it after a call, c = the head of a function.
+    pics gets the contents of the watched data structures before each of them, and at the end."""
+    ev, ids, keep, ends = [], {}, [], {}; box = [None] * len(watch)
+    def look(f):
+        nonlocal box
+        if watch: box = inside(f, watch, box)
     code = lambda f: f is not None and f.f_code.co_filename == 'your code'
     inner = lambda f: f.f_code.co_name.startswith('<') and f.f_code.co_name != '<module>'
     def up(f):
@@ -96,7 +119,8 @@ def events(thunk):
         return {k: x for k, x in v.items() if x}
     def add(f, kind, line, back=None):
         if id(f) not in ids: ids[id(f)] = len(ids); keep.append(f)
-        ev.append((line - 1, ids[id(f)], kind, values(f, back), f.f_code.co_name))
+        look(f); ev.append((line - 1, ids[id(f)], kind, values(f, back), f.f_code.co_name))
+        if watch: pics.append(box)
     def tr(f, e, a):
         if not code(f): return None
         if inner(f):  # a generator or a lambda: its lines count for the function around it
@@ -105,20 +129,21 @@ def events(thunk):
         elif e == 'call': add(f, 'c', f.f_code.co_firstlineno)
         elif e == 'line': add(f, 'l', f.f_lineno)
         elif e == 'return':
-            p = up(f); ends[ids.get(id(f))] = values(f)
+            look(f); p = up(f); ends[ids.get(id(f))] = values(f)
             if p is not None: add(p, 'r', p.f_lineno, a)
         return tr
     signal.signal(signal.SIGALRM, ring); signal.setitimer(signal.ITIMER_REAL, 8); sys.settrace(tr)
     try: r = thunk()
     finally: sys.settrace(None); signal.setitimer(signal.ITIMER_REAL, 0)
+    if watch: pics.append(box)
     return ev, r, ends
-def run(d, call):
+def run(d, call, watch=(), pics=None):
     global G
     random.seed(1); G = g = judge.prepare('\n'.join(l[0] for l in d['code']), d['n'] if d['kind'] == 'nc' else 0)
     for k, v in HELP.items(): g.setdefault(k, v)
     if d['kind'] == 'basics': call = call or d['test']
-    if call: return events(lambda: eval(call, g))
-    m = re.match(r'\w+\((.*)\)$', d['test'], re.S); args = judge.read(m.group(1)); ev, r, ends = events(lambda: judge.call(d['n'], d['name'], g, args)); return ev, judge.plain(r), ends
+    if call: return events(lambda: eval(call, g), watch, pics)
+    m = re.match(r'\w+\((.*)\)$', d['test'], re.S); args = judge.read(m.group(1)); ev, r, ends = events(lambda: judge.call(d['n'], d['name'], g, args), watch, pics); return ev, judge.plain(r), ends
 def norm(x):
     if isinstance(x, judge.ListNode): return norm(judge.from_list(x))
     if isinstance(x, judge.TreeNode): return norm(judge.from_tree(x))
@@ -176,18 +201,21 @@ def named(steps, ev):
             if n: L.append((n, x[2:], w))
         out.append(L)
     return out
-def match(at, steps, code, see, back):
+def match(at, steps, code, see, back, full):
     """The best way to give each step the lines that ran for it, in order. A step may stand for several rounds of a loop, and two steps may talk about the same lines.
+    "full" is what it's worth to end with a full round, and not with the last test of a loop.
     "back" is what it costs to begin in the middle of a block, after a call: a tree that answers from the bottom up needs that."""
     st = [s[0] for s in steps]; n, m = len(at), len(st); NEG = -10**9
     W = [{w.strip('.').replace('−', '-') for w in WORD.findall(re.sub('[*`]', ' ', s[1]))} for s in steps]
     used = [set(re.findall(r'self\.\w+|\w+', ' '.join(code[l][0].split('#')[0] for l in a.lines))) | {'↩'} for a in at]
     home, box = {}, any('class ' in l[0] for l in code)
     for a in at: home.setdefault(a.tag, a.name)  # where the tag runs first. Its lines in a helper count less, but not in a class
+    most = {}
+    for a in at: most[a.tag] = max(most.get(a.tag, 0), len(set(a.lines)))
     def score(i, j, late=False):
         a = at[i]; v = {x for k, x in a.then.items() if k in used[i]}; x = 3 * len(v & W[j]) / len(v) if v else 0
         q = [fits(o, a.then.get(k)) or not late and fits(o, a.before.get(k)) for k, o, _ in see[j] if k in a.then]
-        return x + (7 * sum(q) / len(q) if q else 0) - ((.5 if late else back) if a.kind == 'r' else 0) - (4 if not box and a.name != home[a.tag] else 0)
+        return x + (7 * sum(q) / len(q) if q else 0) - ((.5 if late else back) if a.kind == 'r' else 0) - (4 if not box and a.name != home[a.tag] else 0) + full * len(set(a.lines)) / most[a.tag]
     new = {(i, j): score(i, j) for i in range(n) for j in range(m) if st[j] == at[i].tag}; late = {k: score(*k, True) for k in new}
     f = [[NEG] * (m + 1) for _ in range(n + 1)]; o = [[NEG] * (m + 1) for _ in range(n + 1)]; fw, ow = {}, {}; f[0][0] = 0
     for j in range(1, m + 1): f[0][j] = f[0][j - 1] - 9; fw[0, j] = 'lost'
@@ -245,10 +273,58 @@ def follow(ev, at, res, tag, see):
             got.append(l)
     return more
 
+class Track:
+    """Follows the entries of one data structure from line to line, so each one keeps its number (u) wherever it goes."""
+    def __init__(self, kind): self.kind, self.u, self.now = kind, 0, []
+    def fresh(self, row): self.u += 1; return [self.u, *row]
+    def go(self, rows, line):
+        """The new contents. Returns [the entries that left, with their side], [those that came], {those with a new value: the old one}."""
+        old, new, out, came, turned = self.now, [], [], [], {}; key = (lambda r: r[0]) if self.kind == 'dict' else tuple
+        if self.kind in ('stack', 'queue', 'deque'):
+            a, b = [tuple(r[1:]) for r in old], [tuple(r) for r in rows]; keep = {}
+            if self.kind == 'stack': n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))); keep = {i: i for i in range(n)}
+            else:
+                for m in difflib.SequenceMatcher(None, a, b, False).get_matching_blocks(): keep.update({m.b + i: m.a + i for i in range(m.size)})
+            if self.kind == 'deque' and len(b) < len(a) and set(b) <= set(a):  # equal ones: only the code knows the side
+                if 'popleft' in line and a[len(a) - len(b):] == b: keep = {i: i + len(a) - len(b) for i in range(len(b))}
+                elif 'popleft' not in line and a[:len(b)] == b: keep = {i: i for i in range(len(b))}
+            for i, r in enumerate(rows): new.append(old[keep[i]] if i in keep else self.fresh(r)); came += [] if i in keep else [new[-1]]
+            kept = set(keep.values())
+            for i, r in enumerate(old):
+                if i not in kept: out.append((r, 'back' if self.kind == 'stack' or self.kind == 'deque' and ('popleft' not in line or any(k < i for k in kept)) else 'front'))
+            if self.kind != 'queue': out.reverse()
+        else:
+            left = {}
+            for r in old: left.setdefault(key(r[1:]), []).append(r)
+            for r in rows:
+                x = left.get(key(r)); x = x.pop() if x else None  # of equal ones, the top leaves
+                if x is None: x = self.fresh(r); came.append(x)
+                elif x[1:] != r: turned[x[0]] = x[2]; x = [x[0], *r]
+                new.append(x)
+            out = [(r, '') for r in old if any(r is x for y in left.values() for x in y)]
+        self.now = new; return out, came, turned
+def shape(kind, pics, cuts, lines):
+    """For each step: now = the entries, new = the numbers of those that came, out = those that left, was = old values."""
+    t, res, at = Track(kind), [], 0
+    for j, end in enumerate(cuts):
+        out, new, was = [], [], {}
+        for i in range(at, end + 1):
+            if pics[i] is None: continue
+            o, c, w = t.go(pics[i], lines[i - 1] if i else '')
+            for r, side in o: out.append([r[0], r[1], r[2], side]) if j else None
+            new += [r[0] for r in c]
+            for u, v in w.items(): was.setdefault(u, v)
+        at = end + 1; here = {r[0] for r in t.now}; s = {'now': [list(r) for r in t.now]}
+        if j and (n := [u for u in new if u in here]): s['new'] = n
+        if out: s['out'] = out
+        if j and (w := {u: v for u, v in was.items() if u in here and u not in new and next(r[2] for r in t.now if r[0] == u) != v}): s['was'] = w
+        res.append(s)
+    return res
+
 def solve(job):
-    d, call, notes = job
-    try: ev, r, ends = run(d, call)
-    except BaseException as e: return d['id'], None, [f'the code stops: {e!r}'], None
+    d, call, notes, watch = job; pics = []
+    try: ev, r, ends = run(d, call, watch, pics)
+    except BaseException as e: return d['id'], None, [f'the code stops: {e!r}'], None, None
     wrong = [] if same(norm(r), d['answer']) else [f"the code returns {norm(r)}, and the animation says {d['answer']}"]
     code, steps = d['code'], d['steps']; src = '\n'.join(l[0] for l in code); tag = [l[1] if len(l) > 1 else '' for l in code]; sp = spans(src); see = named(steps, ev)
     comment = lambda l: code[l][0].strip()[:1] == '#'
@@ -256,11 +332,11 @@ def solve(job):
     at = visits(ev, ends, tag, sp); want, have = Counter(s[0] for s in steps), Counter(a.tag for a in at if a.kind != 'r'); fine = {t for t in want if want[t] > have[t]} | {t for k, a in notes.get(-1, []) if k == 'split' for t in a}
     if fine: at = visits(ev, ends, tag, sp, fine, loops(src))
     show = [j for j in range(len(steps)) if ('quiet', []) not in notes.get(j, [])]; ways = []
-    for back in (4, .5):
+    for full, back in ((4, 4), (4, .5)) if watch else ((0, 4), (0, .5)):  # full rounds: only for the pages of shapes.txt so far
         c = [[] for _ in steps]
-        for j, x in zip(show, match(at, [steps[j] for j in show], code, [see[j] for j in show], back)): c[j] = x
+        for j, x in zip(show, match(at, [steps[j] for j in show], code, [see[j] for j in show], back, full)): c[j] = x
         ways.append((c, widen(at, c)))
-    core, res = max(ways, key=lambda w: sum(len({l for i in x for l in at[i].lines}) for x in w[1])); more = follow(ev, at, res, tag, see); on, via, was = [], [], -1
+    cuts = []; core, res = max(ways, key=lambda w: sum(len({l for i in x for l in at[i].lines}) for x in w[1])); more = follow(ev, at, res, tag, see); on, via, was = [], [], -1
     for j, x in enumerate(res):
         L = {l for i in x for l in at[i].lines} | set(more[j]); t = steps[j][0]
         if t in only: L = {l for l in range(len(code)) if tag[l] == t}
@@ -274,12 +350,25 @@ def solve(job):
         if not L <= {q for e in ev for q in sp.get(e[0], [e[0]])} and t not in only and not any(k == 'never' for k, _ in notes.get(j, [])): wrong.append(f'step {j}: one of the lines {sorted(L)} never runs')
         L |= {l for l in range(len(code)) if comment(l) and l + 1 in L and tag[l]}  # a note between two lines
         way = {q for i in range(was + 1, last + 1) if ev[i][2] == 'l' for q in sp.get(ev[i][0], [ev[i][0]])} - L if L else set(); was = max(was, last)
-        on.append(sorted(L)); via.append(sorted(way))
+        on.append(sorted(L)); via.append(sorted(way)); cuts.append(max([was, *(at[x[-1]].last + len(more[j]) for _ in x[:1])]) + 1)
         if x and not notes.get(j):
             a, b, last_ = at[x[0]], at[x[-1]], [v for v in more[j]]
             for n, o, w in see[j]:
                 if n in b.then and not last_ and not fits(o, b.then[n]) and not fits(o, a.before.get(n)) and o[0] not in ('', '–', '?') and not any(k == 'fine' and (not v or w in v) for k, v in notes.get(-1, [])): wrong.append(f'step {j} ({t}): the picture says {w} = {" or ".join(map(str, o))}, and the code has {a.before.get(n)} → {b.then[n]}')
-    return d['id'], (on, via), wrong, len(ev)
+    if watch: cuts[-1] = len(ev)
+    drawn = [{'kind': w[0], 'name': w[1], **({'note': w[3]} if w[3] else {}), **({'for': w[4]} if w[4] else {}), 'steps': shape(w[0], [p[i] for p in pics], cuts, [code[e[0]][0] for e in ev])} for i, w in enumerate(watch)]
+    for w, x in zip(watch, drawn):
+        if not any(s['now'] for s in x['steps']): wrong.append(f'shapes.txt: {w[1]} is always empty')
+    return d['id'], (on, via), wrong, len(ev), drawn
+
+def shapes():
+    out = {}
+    for line in open(os.path.join(HERE, 'shapes.txt'), encoding='utf8').read().split('\n'):
+        if not line or line[0] == '#': continue
+        page, what, show, note, old = [w.strip() for w in line.split('|')]; kind, name = what.split()
+        if kind not in ('heap', 'stack', 'queue', 'deque', 'dict', 'set'): raise SystemExit(f'shapes.txt: {line}')
+        out.setdefault(page, []).append((kind, name, show, note, old))
+    return out
 
 def calls():
     out, slug = {}, ''
@@ -297,13 +386,16 @@ def calls():
 def total(d): return hashlib.sha1(json.dumps([d['code'], [s[:2] for s in d['steps']]], ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()[:10]
 if __name__ == '__main__':
     if os.environ.get('PYTHONHASHSEED') != '0': os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, 'PYTHONHASHSEED': '0'})
-    pages = json.loads(subprocess.run(['node', 'build.js', '--steps'], cwd=ROOT, capture_output=True, check=True).stdout); how = calls(); only = [a for a in sys.argv[1:] if '/' in a]; bad = 0; out = {}
+    pages = json.loads(subprocess.run(['node', 'build.js', '--steps'], cwd=ROOT, capture_output=True, check=True).stdout); how = calls(); draw = shapes(); only = [a for a in sys.argv[1:] if '/' in a]; bad = 0; out = {}
     if set(how) - {d['id'] for d in pages}: raise SystemExit(f"calls.txt: no such page: {set(how) - {d['id'] for d in pages}}")
+    if set(draw) - {d['id'] for d in pages}: raise SystemExit(f"shapes.txt: no such page: {set(draw) - {d['id'] for d in pages}}")
     pages = [d for d in pages if not only or d['id'] in only]
-    with Pool() as pool: found = pool.map(solve, [(d, *how.get(d['id'], ('', {}))) for d in pages], 4)
-    for d, (id_, lines, wrong, n) in zip(pages, found):
+    with Pool() as pool: found = pool.map(solve, [(d, *how.get(d['id'], ('', {})), draw.get(d['id'], ())) for d in pages], 4)
+    full = {}
+    for d, (id_, lines, wrong, n, drawn) in zip(pages, found):
         for w in wrong: bad += 1; print(f'{id_}: {w}')
         if lines: out[id_] = {'sum': total(d), 'on': lines[0], 'via': lines[1]}
+        if drawn: full[id_] = {'sum': out[id_]['sum'], 'list': drawn}
         if only and lines:
             print(f"\n{id_}   {how.get(id_, ('',))[0] or d.get('test')}   ({n} lines ran)")
             for k, l in enumerate(d['code']): print(f"{k:3} {l[0]:70}{l[1] if len(l) > 1 else ''}")
@@ -311,4 +403,9 @@ if __name__ == '__main__':
     print(f'{len(out)} pages, {sum(len(x["on"]) for x in out.values())} steps, {bad} to fix')
     if os.environ.get("OUT"): json.dump(out, open(os.environ["OUT"], "w"))
     if bad and not only: sys.exit(1)
-    if not only: json.dump(out, open(os.path.join(HERE, 'steps.json'), 'w'), separators=(',', ':'))
+    if only:
+        for id_, x in full.items():
+            for b in x['list']: print(f"\n{id_}: {b['kind']} {b['name']}"); [print(f'{j:3} {s}') for j, s in enumerate(b['steps'])]
+    else:
+        json.dump(out, open(os.path.join(HERE, 'steps.json'), 'w'), separators=(',', ':'))
+        json.dump(full, open(os.path.join(HERE, 'shapes.json'), 'w'), separators=(',', ':'), ensure_ascii=False)

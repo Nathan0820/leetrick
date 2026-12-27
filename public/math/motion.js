@@ -7,7 +7,7 @@ const MOTION = (() => {
     // The number cards of a picture belong together.
     const f = [...t.content.children].filter(e => e.matches('.facts')); f.slice(1).forEach(e => { f[0].append(...e.childNodes); e.remove(); });
     return t.content; };
-  const chipKey = e => e.firstElementChild?.textContent ?? e.textContent;
+  const chipKey = e => e.dataset.id || (e.firstElementChild?.textContent ?? e.textContent);
   // Trees, networks, linked lists and lines: parts are known by their place, or by their text if the whole drawing shifted.
   const MAP = '.tree,.kt,.net,.beads,svg', kind = e => e.nodeName + (e.nodeName === 'DIV' ? e.classList[0] : '');
   const spot = e => ['style', 'd', 'x', 'y', 'cx', 'cy'].map(n => e.getAttribute(n) || '').join() + (e.nodeName === 'g' && e.firstElementChild ? spot(e.firstElementChild) : '');
@@ -46,7 +46,7 @@ const MOTION = (() => {
     const rows = [...el.querySelectorAll(ROW)], m = new Map(), ptr = new Map();
     for (const e of el.querySelectorAll(PART)) { const row = e.closest(ROW), p = { e, r: e.getBoundingClientRect(), t: e.textContent, row, h: e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1 }; m.set(e, p);
       if (e.matches(PTR)) { p.name = `${rows.indexOf(row)}|${p.t}`; ptr.set(p.name, p); } }
-    return { m, ptr };
+    return { m, ptr, ids: new Map([...m.values()].filter(p => p.e.dataset.id).map(p => [p.e.dataset.id, p])) };
   }
   const run = (e, frames, ms, composite = 'add') => { const a = e.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,.9,.35,1)', composite }); a.id = 'glide'; return a; };
   function glide(p, from, ms, lift) {
@@ -60,16 +60,17 @@ const MOTION = (() => {
     const neu = drawn(html), still = !ms || calm.matches || !el.offsetParent || !el.firstChild;
     if (still) { el.replaceChildren(neu); return; }
     const old = look(el), said = new Map([...el.querySelectorAll('.facts b')].map(b => [b.previousSibling?.textContent, b.textContent]));
-    const gone = [...el.querySelectorAll('.chip')].map(c => [c, old.m.get(c).r]);
+    const gone = [...el.querySelectorAll('.chip')].map(c => [c, old.m.get(c).r, c.dataset.id]);
     for (const a of el.getAnimations({ subtree: true })) if (a.id === 'glide') a.cancel();
     born = []; sync(el, neu);
     for (const e of born) if (!e.matches(PART)) run(e, { opacity: [0, 1] }, ms, 'replace');
     const now = look(el), rows = new Map();
     for (const p of now.m.values()) {
-      const o = old.m.get(p.e);
+      // Parts of a data structure have a number. So they glide even into another box, like from a stack to the ones that left.
+      const id = p.e.dataset.id, o = id ? old.ids.get(id) : old.m.get(p.e);
       if (p.name) { const from = old.ptr.get(p.name); from ? glide(p, from, ms) : run(p.e, { opacity: [0, 1] }, ms, 'replace'); continue; }
       if (!o) { if (p.e.matches('.cell.none')) continue; run(p.e, { opacity: [0, 1], scale: ['.7', '1'] }, ms, 'replace'); continue; }
-      if (o.t !== p.t && p.e.matches(CELL)) { if (!rows.has(p.row)) rows.set(p.row, []); rows.get(p.row).push([p, o]); }
+      if (!id && o.t !== p.t && p.e.matches(CELL)) { if (!rows.has(p.row)) rows.set(p.row, []); rows.get(p.row).push([p, o]); }
       else glide(p, o, ms);
     }
     // If the same values only changed places, they swap in the air. Otherwise the new value pops up.
@@ -79,8 +80,9 @@ const MOTION = (() => {
         else { glide(p, o, ms); if (p.t.trim()) run(p.e, { scale: ['.78', '1.08', '1'] }, ms, 'replace'); }
     }
     // A chip that leaves fades away where it was.
-    for (const [c, r] of gone) if (!c.isConnected && r.width) { const box = document.createElement('div'); box.className = 'g-old'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = `left:${r.left}px;top:${r.top}px`; box.append(c); document.body.append(box); box.animate({ opacity: [1, 0], translate: ['0', '0 14px'] }, ms).finished.finally(() => box.remove()); }
-    for (const b of el.querySelectorAll('.facts b')) { const t = said.get(b.previousSibling?.textContent); if (t !== b.textContent) { const s = b.parentElement; s.classList.add('fresh'); } }
+    for (const [c, r, id] of gone) if (!c.isConnected && r.width && !now.ids.has(id)) { const box = document.createElement('div'); box.className = 'g-old'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = `left:${r.left}px;top:${r.top}px`; box.append(c); document.body.append(box); box.animate({ opacity: [1, 0], translate: ['0', '0 14px'] }, ms).finished.finally(() => box.remove()); }
+    // Pages with data structures mark the changes themselves (shapes.js).
+    if (!el.querySelector('.shape')) for (const b of el.querySelectorAll('.facts b')) { const t = said.get(b.previousSibling?.textContent); if (t !== b.textContent) { const s = b.parentElement; s.classList.add('fresh'); } }
   }
   return { change, calm };
 })();
