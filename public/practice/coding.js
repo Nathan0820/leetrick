@@ -1,5 +1,5 @@
 // Code practice and the mock interview. app.js calls CODING with its helpers.
-function CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state, save, learn, rate, Q, linkTo, go }) {
+function CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state, save, learn, rate, Q, linkTo, go, log, solved }) {
 const S = () => state(), py = paintCode, FILE = 'code.js', DRAFTS = 'leetrick-code';
 let waiting; // code.js has the solutions and tests, so it's only loaded when it's needed
 const data = () => window.CODE_READY ? Promise.resolve() : waiting ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = FILE; s.onload = () => { window.CODE_READY = 1; ok(); }; s.onerror = () => { waiting = null; s.remove(); no(); }; document.head.append(s); });
@@ -33,7 +33,7 @@ function problem(id, at) {
   const P = CODE[id], q = Q[id], level = at >= 1 && at <= 3 ? at - 1 : Math.min(2, lvl(id));
   view.innerHTML = `<section>${head(`LC ${q.lc[0]}, ${name(q.pat)}`, esc(q.lc[1]), ['Which line is missing?', 'Tap the lines in the right order.', 'Write it yourself. If you’re stuck, take one hint at a time.'][level])}</section>
   <nav class="tabs lv" aria-label="Level">${LEVELS.map(([e, t], i) => `<a href="#code/${id}/${i + 1}"${i === level ? ' aria-current="page"' : ''}><span aria-hidden="true">${lvl(id) > i ? '✅' : e}</span>&nbsp;${t}</a>`).join('')}</nav><div id="lv"></div>
-  <section><div class="crumbs"><a href="../neetcode/">← All 150 problems</a><a href="../${id.replace('/', '/#')}">🎬 Watch the animation</a><a href="#patterns/${q.pat}">${name(q.pat)}</a></div></section>`;
+  <section><div class="crumbs"><a href="../neetcode/">← All 150 problems</a><a href="../${id.replace('/', '/#')}">🎬 Watch the animation</a><a href="#patterns/${q.pat}">${name(q.pat)}</a>${level === 2 ? '<a href="#python">🐍 Python toolbox</a>' : ''}</div></section>`;
   [gap, order, write][level](id, P, q, $('#lv'));
 }
 const after = (id, n, good) => `<div class="next">${good ? '' : '<button id="again">Try it again</button>'}<a class="${good ? 'go' : 'btn'}" id="next" href="#code/${id}${n < 3 ? `/${n + 1}` : ''}">${n < 3 ? `${LEVELS[n][0]} ${LEVELS[n][1]} →` : ''}</a></div>`;
@@ -47,8 +47,8 @@ function gap(id, P, q, box) {
   box.innerHTML = `<section class="two codetwo"><div>${problemBox(P, q)}<div class="panel codebox open" id="code">${pre(gapRows(P))}</div></div><div><h2>Which line belongs there?</h2><div class="q lines" role="group" aria-label="Lines">${opts.map((o, i) => `<button data-i="${i}"><span><code>${py(o)}</code></span></button>`).join('')}</div><div id="why" aria-live="polite"></div><div id="go"></div></div></section>`;
   box.querySelectorAll('.q button').forEach(b => b.onclick = () => {
     const o = opts[b.dataset.i], w = P.wrong.find(w => w[0] === o); b.disabled = true;
-    if (w) { miss++; b.classList.add('w'); $('#code').innerHTML = pre(gapRows(P, o, 'bad')); $('#why').innerHTML = `<div class="recipe"><p class="verdict no">Not this one.</p><p class="flat">${proof(P, w)}</p></div>`; return near($('#why')); }
-    box.querySelectorAll('.q button').forEach(x => x.disabled = true); b.classList.add('r'); $('#code').innerHTML = pre(gapRows(P, right, 'fine')); if (!miss) up(id, 1);
+    if (w) { miss++; log(`gap:${id}`, { w: w[0], r: right }); save(); b.classList.add('w'); $('#code').innerHTML = pre(gapRows(P, o, 'bad')); $('#why').innerHTML = `<div class="recipe"><p class="verdict no">Not this one.</p><p class="flat">${proof(P, w)}</p></div>`; return near($('#why')); }
+    box.querySelectorAll('.q button').forEach(x => x.disabled = true); b.classList.add('r'); $('#code').innerHTML = pre(gapRows(P, right, 'fine')); if (!miss) { up(id, 1); solved(`gap:${id}`); save(); }
     $('#why').innerHTML = `<div class="recipe"><p class="verdict">${miss ? '✓ That’s the one.' : '✓ Yes, right away!'}</p><dl><dt>The idea</dt><dd>${md(q.why)}</dd>${miss < 3 ? `<dt>And if you write it differently?</dt><dd>${proof(P, P.wrong.find(w => !box.querySelector(`[data-i="${opts.indexOf(w[0])}"]`).classList.contains('w')))}</dd>` : ''}</dl></div>`;
     $('#go').innerHTML = after(id, 1, !miss); if ($('#again')) $('#again').onclick = () => gap(id, P, q, box); $('#next').focus({ preventScroll: true }); near($('#go'));
   });
@@ -88,6 +88,15 @@ function order(id, P, q, box) {
 
 // ---------- the skeleton of a pattern ----------
 const skeleton = k => { const [tip, code] = SKELETONS[k]; return `<div class="panel codebox open skel">${pre(code.split('\n').map(l => ({ html: l.split(/(‹[^›]*›)/).map(x => x[0] === '‹' ? `<i class="fill">${esc(x.slice(1, -1))}</i>` : py(x)).join('') || ' ' })), 'Code skeleton')}<p class="keynote">${esc(tip)}</p></div>`; };
+
+// What the tests say: [is everything right?, the first test that failed, the text].
+function outcome(P, res, text, fine) {
+  const ok = res.filter(r => r?.ok).length, i = res.findIndex(r => !r?.ok), r = res[i], n = P.cases.length, syntax = r && /^(Syntax|Indentation|Tab)Error$/.test(r.error);
+  const lineNo = r?.line ? ` in line ${r.line}` : '', src = r?.line ? text.split('\n')[r.line - 1] : '';
+  return [i < 0, syntax ? null : r && { r, args: P.cases[i][0], want: P.cases[i][1] }, i < 0 ? `<div class="recipe"><p class="verdict">✓ All ${n} tests pass!</p><p class="flat">${fine}</p></div>`
+    : `<div class="recipe"><p class="verdict no">${syntax ? 'Python can’t read this yet.' : `${ok} of ${n} tests pass.`}</p><dl>${syntax ? '' : `<dt>${P.ops ? 'These calls' : 'This call'}</dt><dd>${callOf(P, P.cases[i][0])}</dd><dt>should give</dt><dd><code>${esc(show(P.cases[i][1]))}</code></dd>`}<dt>${r.error ? `What happened${lineNo}` : 'but you get'}</dt><dd>${r.error === 'slow' ? 'It never comes to an end. Does something change in every round of your loop?' : r.error ? `${esc(r.error)}: ${esc(r.text)}${src?.trim() ? `<br><code>${esc(src.trim())}</code>` : ''}${HELP[r.error] && (r.error !== 'ValueError' || r.line) ? `<br>That means: ${HELP[r.error]}.` : ''}` : `<code>${esc(show(r.got))}</code>${r.got === null ? ' Did you forget to return something?' : ''}`}</dd>${r.printed?.length ? `<dt>Your print lines</dt><dd class="prints">${r.printed.slice(0, 12).map(esc).join('<br>')}</dd>` : ''}</dl></div>`];
+}
+const OFFLINE = '<div class="recipe"><p class="verdict no">Python didn’t load.</p><p class="flat">Are you offline? Your code is still here, so just try it again.</p></div>';
 
 // ---------- level 3: write it, and run it ----------
 let worker = null, busy = null, alive = 0;
@@ -136,12 +145,11 @@ function editor(box, id, P, passed, ran) {
   $('#run').onclick = async () => {
     const b = $('#run'), R = $('#result'); if (b.disabled) return; b.disabled = true; const tell = s => { if (R.isConnected) R.innerHTML = `<p class="say">⏳ ${s}</p>`; };
     const res = await run(P, t.value, tell); if (!R.isConnected) return; b.disabled = false;
-    if (res.broken) { R.innerHTML = '<div class="recipe"><p class="verdict no">Python didn’t load.</p><p class="flat">Are you offline? Your code is still here, so just try it again.</p></div>'; return; }
-    ran?.(); const ok = res.filter(r => r?.ok).length, i = res.findIndex(r => !r?.ok), r = res[i], n = P.cases.length, syntax = r && /^(Syntax|Indentation|Tab)Error$/.test(r.error);
-    const lineNo = r?.line ? ` in line ${r.line}` : '', src = r?.line ? t.value.split('\n')[r.line - 1] : '';
-    R.innerHTML = i < 0 ? `<div class="recipe"><p class="verdict">✓ All ${n} tests pass!</p><p class="flat">${P.cost ? `The lesson’s solution takes ${md(P.cost.replace(/\.$/, ''))}. Is yours as fast? These tests are small, so they can’t tell.` : ''}</p></div>`
-      : `<div class="recipe"><p class="verdict no">${syntax ? 'Python can’t read this yet.' : `${ok} of ${n} tests pass.`}</p><dl>${syntax ? '' : `<dt>${P.ops ? 'These calls' : 'This call'}</dt><dd>${callOf(P, P.cases[i][0])}</dd><dt>should give</dt><dd><code>${esc(show(P.cases[i][1]))}</code></dd>`}<dt>${r.error ? `What happened${lineNo}` : 'but you get'}</dt><dd>${r.error === 'slow' ? 'It never comes to an end. Does something change in every round of your loop?' : r.error ? `${esc(r.error)}: ${esc(r.text)}${src?.trim() ? `<br><code>${esc(src.trim())}</code>` : ''}${HELP[r.error] && (r.error !== 'ValueError' || r.line) ? `<br>That means: ${HELP[r.error]}.` : ''}` : `<code>${esc(show(r.got))}</code>${r.got === null ? ' Did you forget to return something?' : ''}`}</dd>${r.printed?.length ? `<dt>Your print lines</dt><dd class="prints">${r.printed.slice(0, 12).map(esc).join('<br>')}</dd>` : ''}</dl></div>`;
-    near(R); if (i < 0) passed();
+    if (res.broken) { R.innerHTML = OFFLINE; return; }
+    ran?.(); const [ok, bad, html] = outcome(P, res, t.value, P.cost ? `The lesson’s solution takes ${md(P.cost.replace(/\.$/, ''))}. Is yours as fast? These tests are small, so they can’t tell.` : ''), key = `write:${id.replace('mock:', '')}`;
+    if (ok) solved(key); else if (bad) log(key, { e: bad.r.error || '', at: bad.args, want: show(bad.want), got: bad.r.error ? '' : show(bad.r.got) }); save();
+    R.innerHTML = html;
+    near(R); if (ok) passed();
   };
   return t;
 }
@@ -233,6 +241,7 @@ function interview(m) {
   const done = (a, ok) => { clearInterval(tick); m.a[at] = a; m.ok[at] = ok ? 1 : 0; m.t[at] = m.used + Math.min(Date.now() - last, 2000); m.at++; m.used = 0; delete m.half;
     if (at === 2) { learn(M.id, ok, q.pat, a); rate(q.pat, ok, 2); } if (at === 4 && ok) { if (lvl(M.id) < (m.full ? 3 : 1)) S().code[M.id] = m.full ? 3 : 1; }
     if (m.at === LAST) S().mocks = [...S().mocks, { n: M.n, d: today(), full: m.full, ok: m.ok, t: m.t, test: m.a[5]?.map(x => x ? 0 : 1), tries: m.tries, six: 1, seven: 1 }].slice(-MOCK.length);
+    if (m.at === LAST) { const say = [M.ask[0][0], `${E.way} ${E.cost}.`, , M.time[0], right, T.why, `${M.more} ${M.more3[0]}.`], miss = say.map((s, i) => s && !m.ok[i] && !(i === 4 && m.full) ? [i, s] : 0).filter(Boolean); if (miss.length) log(`mock:${M.n}`, { miss }); else solved(`mock:${M.n}`); }
     moved(); };
   const moved = () => { save(); mock(); if (m.at < LAST) { const x = [...view.querySelectorAll('.say2')].at(-1); x?.scrollIntoView({ block: 'center' }); const a = $('#answer'), room = innerHeight - (innerWidth < 900 ? 90 : 24); if (x && a.getBoundingClientRect().bottom > room) scrollBy(0, Math.min(a.getBoundingClientRect().bottom - room, x.getBoundingClientRect().top - 90)); $('h1').focus({ preventScroll: true }); } else window.scrollTo(0, 0); };
   const A = $('#answer'), list = (idx, label, f) => { A.innerHTML = `<div class="q lines" role="group" aria-label="Your answer">${idx.map(i => `<button data-i="${i}"><span>${label(i)}</span></button>`).join('')}</div>`; A.querySelectorAll('button').forEach(b => b.onclick = () => f(+b.dataset.i)); };
@@ -303,7 +312,7 @@ function report(m) {
 }
 const leave = () => { clearInterval(tick); if (S()?.mock) save(); };
 addEventListener('pagehide', () => { if (S()?.mock) save(); });
-return { pre, asked,
+return { pre, asked, withData, problemBox, run, outcome, OFFLINE, show, callOf, gives, HELP, bareLine, STEPS,
   code: path => withData(() => { const id = path.slice(0, 2).join('/'); CODE[id] ? problem(id, +path[2]) : hub(); }),
   mock: site => withData(() => mock(site)), leave, skeleton,
 };

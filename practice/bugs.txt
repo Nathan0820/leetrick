@@ -1,0 +1,43 @@
+# Fix the bug: which kind of bug is it? And better bugs for the problems whose wrong line in tests.txt is too easy to see.
+# All the other bugs come from tests.txt. bugs.py runs everything and makes bugs.json: python3 practice/bugs.py
+
+# The kinds, in the order of the checklist: key | emoji | name | the question that finds it
+= border | 📏 | One step off | Does it still work exactly at the border? Look at `<` or `<=`, at `+ 1`, and at the last item.
+= edge | 🫙 | Nothing there | What if the input is empty, if a node is missing, or if there’s no answer?
+= twins | 👯 | Equal values | What if the same value is there twice?
+= number | 🔢 | Special numbers | What about 0, negative numbers, fractions, and very large ones?
+= half | 🌗 | Only half of it | What about the other side, the other case, or the second time?
+= memory | 🧠 | Not kept | What must stay from before? Look for a missing `max`, a missing copy, and for things that must be undone.
+= end | 🏁 | Something is left | The loop is over. Is the work done, too?
+= order | 🔃 | The wrong order | What must come first? Does it have to be sorted, or go backward?
+= mixup | 🔀 | The wrong variable | Is it really this one? Rows or columns, `i` or `start`, the first one or the last one?
+= rule | 📜 | The rule isn’t quite right | Say the rule of the problem in your own words. Does the code say the same?
+
+# Which problem has which kind
+border: 15 11 739 33 621 253 347 167 853 424 567 4 704 981 287 105 235 355 417 5 1851 45 329 371 48 252 134 54
+edge: 128 102 994 322 743 141 143 1046 213 72
+twins: 1 76 215 49 212 846
+number: 238 295 53 271 150 206 124 297 152 190 268 7 43 2013 91
+half: 3 239 200 50 226 104 110 572 199 230 703 695 133 286 261 647 139 97 10 73
+memory: 543 98 198 56 55 1584 787 217 42 121 138 1448 78 46 57 763 494 778 79 416
+end: 20 84 23 207 300 21 2 210 746 66
+order: 435 518 115 332
+mixup: 146 684 62 1143 155 74 153 19 25 40 90 51 130 323 678 312 17
+rule: 875 39 208 127 136 242 36 125 22 100 973 131 211 70 1899 309 191 338 202 269
+
+# Better bugs: number | the right line => the wrong line | the input that shows it | why
+146 | oldest = self.oldest.next => oldest = self.newest.prev | 2, "put 1 A", "put 2 B", "put 3 C", "get 1" | This code throws out the newest one, and not the oldest. So the 1 is still there, and the 3 is gone.
+79 | board[row][col] = word[i]  # leave no trace => board[row][col] = '#'  # leave no trace | [["B", "A", "A"]], "AAB" | The search tries the wrong A first. That fails, but its marks stay on the board, and now they block the right way.
+226 | if root: => if root and root.left: | [1, null, 2] | A node that has only a right child must be mirrored, too. This code skips it.
+199 | if node.right: => elif node.right: | [1, 2, 3] | With `elif`, a node only sends its right child if it has no left one. Both children must go into the queue.
+46 | result.append(path[:]) => result.append(path) | [1, 2] | Without the copy, the result holds the same list again and again. And at the end, that list is empty.
+90 | build(i + 1) => build(start + 1) | [1, 2] | You go on behind the number that you just took, and that’s `i`. With `start`, the 2 is taken twice.
+130 | save(row, cols - 1) => save(row, rows - 1) | [["X", "X", "X", "X"], ["X", "X", "X", "O"], ["X", "X", "X", "X"]] | Rows and columns are mixed up, so the right border is never checked. In a square, nobody notices.
+252 | if intervals[i][0] < intervals[i - 1][1]: => if intervals[i][0] <= intervals[i - 1][1]: | [[1, 2], [2, 3]] | One meeting may begin exactly when the other one ends. That’s not an overlap.
+678 | return min_open == 0 => return max_open == 0 | "(*)" | `max_open` counts each star as an opening bracket. The star is nothing here, and only `min_open` knows that.
+17 | for letter in keys[digits[i]]: => for letter in keys[digits[0]]: | "23" | Each step needs its own digit. This code takes the letters of the first digit every time.
+91 | if i and 10 <= int(s[i - 1:i + 1]) <= 26: => if i and int(s[i - 1:i + 1]) <= 26: | "06" | 06 isn’t a letter, but for `int`, it’s just a 6. A 0 at the front is always worth a test.
+416 | sums |= {total + num for total in sums} => sums = {total + num for total in sums} | [1, 1] | You may also leave a number out. This code forgets the sums without the new number.
+134 | start = i + 1 => start = i | [1, 5], [4, 1] | The tank ran dry on the way from `i`. So the new start is the station behind it.
+269 | break => continue | ["ab", "ba"] | Only the first letters that differ say something about the order. This code compares the rest, too, and finds a ring that isn’t there.
+54 | for col in range(right, left - 1, -1): => for col in range(right, left, -1): | [[1, 2], [3, 4]] | `range` stops before its second number, so the last cell on the way back is missing.

@@ -1,0 +1,583 @@
+{
+"sum": "fd782255a4",
+"groups": [
+[
+"Keep things",
+[
+{
+"id": "list",
+"emoji": "📚",
+"name": "list",
+"what": "Keep things in a row. It’s the first choice for almost everything.",
+"code": [
+"nums = [4, 1, 7]",
+"nums.append(9)",
+"nums[-1]                  # → 9",
+"nums.pop()                # → 9",
+"nums[1:]                  # → [1, 7]",
+"nums[::-1]                # → [7, 1, 4]",
+"[0] * 4                   # → [0, 0, 0, 0]",
+"[x * x for x in nums]     # → [16, 1, 49]"
+],
+"costs": [
+[
+"`nums[i]`, `append(x)`, `pop()`",
+"O(1)"
+],
+[
+"`x in nums`, `min(nums)`, `nums[::-1]`",
+"O(n)"
+],
+[
+"`pop(0)`, `insert(0, x)`",
+"O(n)"
+]
+],
+"ask": "What does the grid look like now?",
+"trap": [
+"grid = [[0] * 2] * 3",
+"grid[0][0] = 5",
+"grid                      # → [[5, 0], [5, 0], [5, 0]]"
+],
+"why": "`* 3` doesn’t make three rows. It’s the same row three times, so one change shows up everywhere. Make a new row in each round:",
+"better": [
+"grid = [[0] * 2 for _ in range(3)]",
+"grid[0][0] = 5",
+"grid                      # → [[5, 0], [0, 0], [0, 0]]"
+],
+"find": "\\.append\\("
+},
+{
+"id": "dict",
+"emoji": "🗂️",
+"name": "dict and defaultdict",
+"what": "Look something up by its key: where was it, how many, who belongs to it?",
+"code": [
+"seen = {'a': 1}",
+"seen['b'] = 2",
+"'a' in seen               # → True",
+"seen.get('z', 0)          # → 0",
+"for key, value in seen.items():",
+"    print(key, value)     # → a 1, b 2",
+"from collections import defaultdict",
+"groups = defaultdict(list)",
+"groups['eat'].append('tea')",
+"dict(groups)              # → {'eat': ['tea']}"
+],
+"costs": [
+[
+"`d[key]`, `d[key] = x`, `key in d`",
+"O(1)"
+],
+[
+"go over all of them",
+"O(n)"
+]
+],
+"ask": "You only look. How many keys are there now?",
+"trap": [
+"from collections import defaultdict",
+"count = defaultdict(int)",
+"if count['a'] == 0:",
+"    pass",
+"len(count)                # → 1"
+],
+"why": "A `defaultdict` makes the key as soon as you look at it. If you only want to ask, use `in`:",
+"better": [
+"count = defaultdict(int)",
+"'a' in count              # → False",
+"len(count)                # → 0"
+],
+"find": "defaultdict|= \\{\\}|\\.get\\("
+},
+{
+"id": "set",
+"emoji": "🎯",
+"name": "set",
+"what": "Was it here before? A set answers at once, and it keeps each thing only once.",
+"code": [
+"seen = {4, 1}",
+"seen.add(7)",
+"7 in seen                 # → True",
+"len(set([1, 1, 2]))       # → 2",
+"{1, 2, 3} & {2, 3, 4}     # → {2, 3}",
+"{1, 2} | {2, 3}           # → {1, 2, 3}",
+"{1, 2, 3} - {2}           # → {1, 3}"
+],
+"costs": [
+[
+"`add(x)`, `remove(x)`, `x in seen`",
+"O(1)"
+],
+[
+"`set(nums)`",
+"O(n)"
+]
+],
+"ask": "You want to remember a cell of the grid. What happens?",
+"trap": [
+"seen = set()",
+"seen.add([0, 1])          # → TypeError"
+],
+"why": "A list can change, so it can’t be in a set, and it can’t be a key of a dict. Take a tuple:",
+"better": [
+"seen = set()",
+"seen.add((0, 1))",
+"(0, 1) in seen            # → True"
+],
+"find": "\\bset\\("
+},
+{
+"id": "counter",
+"emoji": "🔢",
+"name": "Counter",
+"what": "Count things in one line.",
+"code": [
+"from collections import Counter",
+"count = Counter('banana')",
+"count['a']                # → 3",
+"count['z']                # → 0",
+"count.most_common(1)      # → [('a', 3)]",
+"Counter('tea') == Counter('eat')  # → True",
+"count['a'] -= 1",
+"count['a']                # → 2"
+],
+"costs": [
+[
+"`Counter(nums)`",
+"O(n)"
+],
+[
+"`count[x]`, `count[x] += 1`",
+"O(1)"
+],
+[
+"`most_common()`",
+"O(n log n)"
+]
+],
+"ask": "One a, and you take it away. How many keys are left?",
+"trap": [
+"from collections import Counter",
+"window = Counter('ab')",
+"window['a'] -= 1",
+"len(window)               # → 2"
+],
+"why": "A count of 0 stays in there as a key. If you need the number of different letters, delete it:",
+"better": [
+"if window['a'] == 0:",
+"    del window['a']",
+"len(window)               # → 1"
+],
+"find": "Counter"
+},
+{
+"id": "deque",
+"emoji": "🚂",
+"name": "deque",
+"what": "Take from both ends. That’s what a BFS and a sliding window need.",
+"code": [
+"from collections import deque",
+"line = deque([1, 2, 3])",
+"line.popleft()            # → 1",
+"line.append(4)",
+"line.appendleft(0)",
+"line                      # → deque([0, 2, 3, 4])",
+"line[0]                   # → 0"
+],
+"costs": [
+[
+"`append`, `pop`, `appendleft`, `popleft`",
+"O(1)"
+],
+[
+"`line[i]` in the middle",
+"O(n)"
+]
+],
+"ask": "It works, and it looks harmless. What does it cost for n items?",
+"trap": [
+"line = [1, 2, 3]",
+"while line:",
+"    line.pop(0)           # → O(n²)"
+],
+"why": "After `pop(0)`, a list moves all the others one place forward. That’s O(n), and you do it n times. With a `deque`, the whole loop is O(n):",
+"better": [
+"from collections import deque",
+"line = deque([1, 2, 3])",
+"while line:",
+"    line.popleft()"
+],
+"find": "deque"
+},
+{
+"id": "heap",
+"emoji": "⛰️",
+"name": "heapq",
+"what": "Get the smallest one, again and again, while new ones come in.",
+"code": [
+"import heapq",
+"heap = [5, 2, 8]",
+"heapq.heapify(heap)",
+"heap[0]                   # → 2",
+"heapq.heappush(heap, 1)",
+"heapq.heappop(heap)       # → 1",
+"heapq.nlargest(2, heap)   # → [8, 5]"
+],
+"costs": [
+[
+"`heap[0]`",
+"O(1)"
+],
+[
+"`heappush`, `heappop`",
+"O(log n)"
+],
+[
+"`heapify(nums)`",
+"O(n)"
+]
+],
+"ask": "You want the largest one. Which number comes out?",
+"trap": [
+"import heapq",
+"heap = []",
+"for num in (5, 2, 8):",
+"    heapq.heappush(heap, num)",
+"heapq.heappop(heap)       # → 2"
+],
+"why": "`heapq` always gives you the smallest one. For the largest one, put the numbers in with a minus, and turn them around again when they come out:",
+"better": [
+"heap = []",
+"for num in (5, 2, 8):",
+"    heapq.heappush(heap, -num)",
+"-heapq.heappop(heap)      # → 8"
+],
+"find": "heapq|heappush|heappop|heapify"
+}
+]
+],
+[
+"Sort and search",
+[
+{
+"id": "sort",
+"emoji": "📶",
+"name": "sorted and key",
+"what": "Bring things into order, by any rule that you like.",
+"code": [
+"nums = [3, 1, 2]",
+"sorted(nums)              # → [1, 2, 3]",
+"sorted(nums, reverse=True)  # → [3, 2, 1]",
+"words = ['bb', 'a', 'cc']",
+"sorted(words, key=len)    # → ['a', 'bb', 'cc']",
+"pairs = [(1, 5), (2, 5), (3, 1)]",
+"sorted(pairs, key=lambda p: (-p[1], p[0]))  # → [(1, 5), (2, 5), (3, 1)]",
+"max(words, key=len)       # → 'bb'"
+],
+"costs": [
+[
+"`sorted(nums)`, `nums.sort()`",
+"O(n log n)"
+],
+[
+"`max(nums, key=…)`",
+"O(n)"
+]
+],
+"ask": "What’s in `nums` after this line?",
+"trap": [
+"nums = [3, 1, 2]",
+"nums = nums.sort()",
+"nums                      # → None"
+],
+"why": "`nums.sort()` changes the list itself and returns nothing. So write only `nums.sort()`, or take `sorted`, which makes a new list:",
+"better": [
+"nums = [3, 1, 2]",
+"nums = sorted(nums)",
+"nums                      # → [1, 2, 3]"
+],
+"find": "sorted\\(|\\.sort\\("
+},
+{
+"id": "bisect",
+"emoji": "🔍",
+"name": "bisect",
+"what": "A binary search that’s already written. The list must be sorted.",
+"code": [
+"from bisect import bisect_left, bisect_right, insort",
+"nums = [1, 3, 3, 7]",
+"bisect_left(nums, 3)      # → 1",
+"bisect_right(nums, 3)     # → 3",
+"bisect_right(nums, 3) - bisect_left(nums, 3)  # → 2",
+"insort(nums, 5)",
+"nums                      # → [1, 3, 3, 5, 7]"
+],
+"costs": [
+[
+"`bisect_left`, `bisect_right`",
+"O(log n)"
+],
+[
+"`insort`",
+"O(n)"
+]
+],
+"ask": "The 9 isn’t in the list. What do you get?",
+"trap": [
+"from bisect import bisect_left",
+"nums = [1, 3, 7]",
+"bisect_left(nums, 9)      # → 3"
+],
+"why": "It tells you where the 9 would belong, and not if it’s there. Place 3 doesn’t even exist, so look before you use it:",
+"better": [
+"i = bisect_left(nums, 9)",
+"i < len(nums) and nums[i] == 9  # → False"
+],
+"find": "-"
+}
+]
+],
+[
+"Loops and numbers",
+[
+{
+"id": "loops",
+"emoji": "🔁",
+"name": "enumerate, zip and range",
+"what": "Walk with the index, through two lists at once, or backward.",
+"code": [
+"for i, letter in enumerate('ab'):",
+"    print(i, letter)      # → 0 a, 1 b",
+"list(zip([1, 2], 'ab'))   # → [(1, 'a'), (2, 'b')]",
+"nums = [4, 6, 9]",
+"[b - a for a, b in zip(nums, nums[1:])]  # → [2, 3]",
+"list(range(3, 0, -1))     # → [3, 2, 1]",
+"list(range(0, 7, 3))      # → [0, 3, 6]"
+],
+"costs": [
+[
+"`enumerate`, `zip`, `range`",
+"O(1)"
+],
+[
+"the walk itself",
+"O(n)"
+]
+],
+"ask": "The lists aren’t equally long. What comes out?",
+"trap": [
+"list(zip([1, 2, 3], 'ab'))  # → [(1, 'a'), (2, 'b')]"
+],
+"why": "`zip` stops at the shorter one, and the 3 is lost without an error. To keep it, fill up the shorter one:",
+"better": [
+"from itertools import zip_longest",
+"list(zip_longest([1, 2, 3], 'ab'))  # → [(1, 'a'), (2, 'b'), (3, None)]"
+],
+"find": "enumerate|zip\\("
+},
+{
+"id": "best",
+"emoji": "🏆",
+"name": "sum, max, any and all",
+"what": "Ask a question about the whole list, in one line.",
+"code": [
+"nums = [4, -1, 7]",
+"sum(nums), max(nums)      # → (10, 7)",
+"any(num < 0 for num in nums)  # → True",
+"all(num < 9 for num in nums)  # → True",
+"sum(num > 0 for num in nums)  # → 2",
+"max([], default=0)        # → 0"
+],
+"costs": [
+[
+"`sum`, `min`, `max`",
+"O(n)"
+],
+[
+"`any`, `all`",
+"O(n), but they stop early"
+]
+],
+"ask": "The list is empty. What does `all` say?",
+"trap": [
+"all(num > 0 for num in [])  # → True"
+],
+"why": "Nothing breaks the rule, so `all` says yes, and `any` says no. If an empty list should be a no, ask for it, too:",
+"better": [
+"nums = []",
+"bool(nums) and all(num > 0 for num in nums)  # → False"
+],
+"find": "\\bany\\(|\\ball\\(|sum\\("
+},
+{
+"id": "numbers",
+"emoji": "➗",
+"name": "Numbers",
+"what": "Divide, take the rest, and begin with something endless.",
+"code": [
+"7 // 2                    # → 3",
+"7 % 2                     # → 1",
+"divmod(17, 5)             # → (3, 2)",
+"float('inf') > 10 ** 9    # → True",
+"min(float('inf'), 3)      # → 3",
+"2 ** 100 % 7              # → 2",
+"bin(5)                    # → '0b101'"
+],
+"costs": [
+[
+"`+`, `*`, `//`, `%` with normal numbers",
+"O(1)"
+],
+[
+"`pow(x, n, m)`",
+"O(log n)"
+]
+],
+"ask": "In most languages, this is −3. And in Python?",
+"trap": [
+"-7 // 2                   # → -4"
+],
+"why": "`//` always rounds down, so −3.5 becomes −4. If you need to cut off the end instead, use `int`:",
+"better": [
+"int(-7 / 2)               # → -3"
+],
+"find": "//|%|divmod|\\binf\\b"
+}
+]
+],
+[
+"Text, copies and recursion",
+[
+{
+"id": "text",
+"emoji": "🔤",
+"name": "Strings",
+"what": "Split, join, and look at single letters.",
+"code": [
+"'a b c'.split()           # → ['a', 'b', 'c']",
+"'-'.join(['x', 'y'])      # → 'x-y'",
+"'Leet'[::-1]              # → 'teeL'",
+"ord('c') - ord('a')       # → 2",
+"chr(ord('a') + 2)         # → 'c'",
+"'A1'.isalnum(), 'A1'.lower()  # → (True, 'a1')",
+"''.join(sorted('tea'))    # → 'aet'"
+],
+"costs": [
+[
+"`s[i]`, `len(s)`",
+"O(1)"
+],
+[
+"`s[a:b]`, `join`, `split`, `s + t`",
+"O(n)"
+]
+],
+"ask": "You want to change a letter. What happens?",
+"trap": [
+"word = 'cat'",
+"word[0] = 'h'             # → TypeError"
+],
+"why": "A string never changes. Make a list, change that, and join it at the end. That’s also faster than `+=` in a long loop, which may copy the whole text each time:",
+"better": [
+"letters = list('cat')",
+"letters[0] = 'h'",
+"''.join(letters)          # → 'hat'"
+],
+"find": "join\\(|ord\\(|split\\(|isalnum"
+},
+{
+"id": "copy",
+"emoji": "📋",
+"name": "Copies",
+"what": "Two names can belong to the same list. Then you need a copy.",
+"code": [
+"a = [1, 2]",
+"b = a",
+"b.append(3)",
+"a                         # → [1, 2, 3]",
+"c = a[:]",
+"c.append(4)",
+"a                         # → [1, 2, 3]"
+],
+"costs": [
+[
+"`b = a`",
+"O(1)"
+],
+[
+"`a[:]`, `list(a)`, `a.copy()`",
+"O(n)"
+]
+],
+"ask": "You collect the ways while you walk. What’s in the result?",
+"trap": [
+"result, path = [], []",
+"path.append(1)",
+"result.append(path)",
+"path.pop()",
+"result                    # → [[]]"
+],
+"why": "The result holds the list itself, and you go on changing it. In backtracking, always save a copy:",
+"better": [
+"result, path = [], []",
+"path.append(1)",
+"result.append(path[:])",
+"path.pop()",
+"result                    # → [[1]]"
+],
+"find": "\\[:\\]"
+},
+{
+"id": "recursion",
+"emoji": "🪆",
+"name": "Recursion and cache",
+"what": "Let a function call itself, and don’t solve the same part twice.",
+"code": [
+"from functools import cache",
+"@cache",
+"def ways(n):",
+"    return 1 if n < 2 else ways(n - 1) + ways(n - 2)",
+"ways(50)                  # → 20365011074",
+"def count_down(n):",
+"    if n:",
+"        count_down(n - 1)",
+"count_down(500)"
+],
+"costs": [
+[
+"with `@cache`",
+"each different call only once"
+],
+[
+"the memory",
+"O(depth)"
+]
+],
+"ask": "`best` stands outside of the function. What happens?",
+"trap": [
+"def longest():",
+"    best = 0",
+"    def visit(n):",
+"        best = max(best, n)",
+"    visit(5)",
+"    return best",
+"longest()                 # → UnboundLocalError"
+],
+"why": "As soon as you write `best = …` inside, Python makes a new `best` for `visit`. Say that you mean the one outside:",
+"better": [
+"def longest():",
+"    best = 0",
+"    def visit(n):",
+"        nonlocal best",
+"        best = max(best, n)",
+"    visit(5)",
+"    return best",
+"longest()                 # → 5"
+],
+"find": "nonlocal|@cache"
+}
+]
+]
+]
+}

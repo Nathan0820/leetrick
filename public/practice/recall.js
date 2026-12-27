@@ -1,6 +1,6 @@
 // Old tricks come back: "What was the clue?" and "Which line does the trick?". app.js calls RECALL with its helpers.
 // dueTricks() in book.js knows which ones are due. state().old has { b: how often you knew it, d: the day it comes back } for each of them.
-function RECALL({ $, view, head, esc, md, mix, near, today, state, save, linkTo, page, pre, again }) {
+function RECALL({ $, view, head, esc, md, mix, near, today, state, save, linkTo, page, pre, again, log, solved }) {
 const LATER = [7, 21, 60], MOST = 2; // after 3 days the first time, then after 7, 21 and 60 more. At most two a day.
 let waiting; // old.js has the clues and the code of all the tricks, so it's only loaded when it's needed
 const load = () => window.OLD_READY ? Promise.resolve() : waiting ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'old.js'; s.onload = () => { window.OLD_READY = 1; ok(); }; s.onerror = () => { waiting = null; s.remove(); no(); }; document.head.append(s); });
@@ -30,7 +30,7 @@ function show(it, kick, res, next, go, keep) {
     if (line) { const rows = view.querySelectorAll('pre div'); const [from, to] = T.all || [right, right]; for (let r = from; r <= to; r++) rows[r].classList.add('fine'); if (!ok) rows[mine].classList.add('bad'); }
     $('#why').innerHTML = `<p class="verdict ${ok ? '' : 'no'}">${ok ? '✓ Yes, you still know it!' : 'Not this time.'}</p><dl>${ok || line ? '' : `<dt>Your answer belongs to</dt><dd><a href="../${mine.replace('/', '/#')}">${trick(mine)}</a></dd>`}<dt>The clue</dt><dd>${md(T.clue)}</dd><dt>Remember</dt><dd>${md(T.tip)}</dd><dt>${ok ? 'See the animation' : 'Watch it once more'}</dt><dd>${linkTo(page(it.r))}<br>${back(it.r)}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go; };
-  if (res) reveal(res.i); else B.forEach((b, i) => b.onclick = () => { const ok = it.o[i] === right; note(it.r, ok); keep({ ok: ok ? 1 : 0, i }); reveal(i); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
+  if (res) reveal(res.i); else B.forEach((b, i) => b.onclick = () => { const ok = it.o[i] === right; note(it.r, ok); if (ok) solved(`old:${it.r}`); else log(`old:${it.r}`, { k: it.k, a: line ? code(it.o[i]) : OLD[it.o[i]].clue, r: line ? code(right) : T.clue, tip: T.tip }); keep({ ok: ok ? 1 : 0, i }); reveal(i); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
 }
 return { pick, show, load };
 }

@@ -15,19 +15,20 @@ const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on L
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
 // hints: [how many are open, since which day] per problem. helped: the fewest hints you needed to write it.
+// bugs: 1 if you fixed it with help, 2 without. log: the mistake notebook.
 // star: 0 to 3 per pattern, for how little help you need. now: today's practice. run: a drill. best: the speed round. slow: how slow may it be? old: the tricks that come back.
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null, rounds: {}, hints: {}, helped: {} });
-const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null, rounds: {}, hints: {}, helped: {}, bugs: {}, log: null });
+const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } book.start(); };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : k.startsWith('slow:') ? slow.has(k.slice(5)) : Q[k]));
 // A missed one comes back tomorrow. Each time you know it, it waits longer.
 function again(id, ok) {
-  S.seen[id] = 1; const d = S.due[id];
+  S.seen[id] = 1; const d = S.due[id]; if (ok) book.solved(id);
   if (!ok) { S.due[id] = { b: 0, d: today() + 1 }; delete S.known[id]; }
   else { S.known[id] = 1; if (d && d.d <= today()) { if (d.b === 3) delete S.due[id]; else S.due[id] = { b: d.b + 1, d: today() + WAIT[d.b + 1] }; } }
 }
 function learn(id, ok, right, wrong) {
-  again(id, ok); if (!ok) { const m = `${right}>${wrong}`; S.mix[m] = (S.mix[m] || 0) + 1; }
+  again(id, ok); if (!ok) { book.log(id, { a: wrong }); const m = `${right}>${wrong}`; S.mix[m] = (S.mix[m] || 0) + 1; }
   const s = S.stat[right] ||= [0, 0]; s[1]++; if (ok) s[0]++;
 }
 // The help fades: four choices, then find the clue first, then no choices.
@@ -78,12 +79,12 @@ function paint(box, words) {
   for (const [n, a, b] of nodes) { const r = document.createRange(), m = document.createElement('mark'); r.setStart(n, a); r.setEnd(n, b); r.surroundContents(m); }
 }
 // Each part of the page has its own picture, and a pattern has its own emoji.
-const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', sheets: '📄', limits: '📏', ready: '📊' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', sheets: 'Cheat sheets', limits: 'Input size', ready: 'Am I ready?' };
-const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', spot: '🚦', topic: CHAPTERS.find(c => c[0] === S.run?.k)?.[2] }[S.run?.kind] || FACES[tab] || '🎯'; };
+const FACES = { drills: '🏋️', what: '🔀', pairs: '👯', speed: '⚡', slow: '🐢', code: '⌨️', mock: '🎤', patterns: '🧩', weak: '🧩', guide: '🧭', sheets: '📄', limits: '📏', python: '🐍', ready: '📊', bug: '🐛', mistakes: '📓' }, NAMES = { today: 'Today’s practice', drills: 'Drills', what: 'What if?', pairs: 'Look-alikes', speed: 'Speed round', slow: 'How slow may it be?', code: 'Write the code', mock: 'Mock interview', patterns: 'Patterns', guide: 'Clue guide', sheets: 'Cheat sheets', limits: 'Input size', python: 'Python toolbox', ready: 'Am I ready?', bug: 'Fix the bug', mistakes: 'Mistake notebook' };
+const here = () => (location.hash.slice(1) || 'today').split('/'), face = () => { const [tab, k] = here(); return tab === 'patterns' && PATTERNS[k]?.[0] || tab === 'run' && { duel: '👀', again: '📓', spot: '🚦', topic: CHAPTERS.find(c => c[0] === S.run?.k)?.[2] }[S.run?.kind] || FACES[tab] || '🎯'; };
 const head = (kick, title, pen, more = '') => `<div class="head"><div class="mini" aria-hidden="true">${face()}</div><div><p class="kick">${kick}</p><h1 tabindex="-1">${title}</h1><p class="pen">${pen}</p>${more}</div></div>`;
 // A small bar: which questions are done, and which one is open.
 const bar = (n, at, ok) => `<ol class="prog" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<li class="${i < at || ok(i) !== undefined ? ok(i) ? 'ok' : 'no' : i === at ? 'now' : ''}"></li>`).join('')}</ol>`;
-const TITLE = { day: 'Today’s practice', more: 'More practice', duel: 'Your mix-ups', spot: 'Yes or no?', topic: 'One topic' }, isDone = r => r && 'ok' in r;
+const TITLE = { day: 'Today’s practice', more: 'More practice', duel: 'Your mix-ups', spot: 'Yes or no?', topic: 'One topic', again: 'Your mistakes' }, isDone = r => r && 'ok' in r;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', near = e => e.scrollIntoView({ block: 'nearest', behavior: calm() });
 function session(s) {
   if (s.at >= s.items.length) return finish(s);
@@ -118,7 +119,8 @@ function question(it, kick, r, next, go, keep) {
   const answer = k => {
     if (k !== q.pat && lv === 2 && !r.h) { r.h = k; const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; keep(r); return draw(1); } // one more try, with the clue and four choices
     r.k = k; r.ok = k === q.pat ? 1 : 0;
-    if (r.ok && r.h) { S.seen[q.id] = 1; S.due[q.id] = { b: 0, d: today() + 1 }; } else { learn(q.id, r.ok, q.pat, k); r.up = rate(q.pat, r.ok, lv); }
+    const lost = C && r.c !== C.right && { c: r.c < 0 ? '' : C.parts[r.c].replace(/\*\*|`/g, '') }; // the words that you tapped instead
+    if (r.ok && r.h) { book.log(q.id, { a: r.h, ...lost }); S.seen[q.id] = 1; S.due[q.id] = { b: 0, d: today() + 1 }; } else { learn(q.id, r.ok, q.pat, k); if (!r.ok && lost) Object.assign(S.log[q.id], lost); r.up = rate(q.pat, r.ok, lv); }
     keep(r); draw(1);
   };
   const choices = o => `<div class="q" role="group" aria-label="Pattern">${o.map(k => `<button data-k="${k}"${k === r.h ? ' disabled class="w"' : ''}><span>${name(k)}</span></button>`).join('')}</div>`;
@@ -157,7 +159,7 @@ function yesNo(k, it, kick, res, next, go, keep) {
     $('#why').innerHTML = `<p class="verdict ${r.ok ? '' : 'no'}">${r.ok ? '✓ Right!' : is ? 'It does fit.' : 'It doesn’t fit.'}</p><dl><dt>${is ? 'Yes' : 'No, it’s'} ${name(q.pat)}</dt><dd>${is ? '' : `It fits when ${when(q.pat)}. `}The words are “${esc(q.hit)}”.</dd><dt>The idea here</dt><dd>${md(q.why)}</dd>${sizeSays(q)}<dt>See the animation</dt><dd>${linkTo(q)}</dd></dl>`;
     $('#go').innerHTML = next; $('#next').onclick = go;
   };
-  if (res) show(res); else view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const ok = !!+b.dataset.y === is ? 1 : 0, r = { ok }; if (!ok && !is) { const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; } keep(r); show(r); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
+  if (res) show(res); else view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const ok = !!+b.dataset.y === is ? 1 : 0, r = { ok }; if (!ok) book.log(q.id, is ? { no: k } : { a: k }); if (!ok && !is) { const m = `${q.pat}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; } keep(r); show(r); $('#next').focus({ preventScroll: true }); if (innerWidth < 860) near($('#why')); });
 }
 // The same problem with one small change.
 const CHANGE = /\[(.+?) → (.+?)\]/g, before = t => md(t.text.replace(CHANGE, (_, a) => a === 'nothing' ? '' : `⟦${a}⟧`)).replace(/⟦(.*?)⟧/g, '<u class="old">$1</u>'), after = t => md(t.text.replace(CHANGE, (_, a, b) => `⟦${b}⟧`)).replace(/⟦(.*?)⟧/g, '<mark>$1</mark>');
@@ -190,7 +192,7 @@ function pair(i, kick, res, next, go, keep) {
 // How slow may it be? The same cards as in the drill.
 function speedy(it, kick, res, next, go, keep) {
   const c = slow.card(it.s, it.seed), id = `slow:${it.s}`;
-  slow.draw(c, kick, '', res?.i, () => `<p style="margin:10px 0 0">${back(id)}</p>`, next, go, (ok, i) => { again(id, ok); slow.mark(it.s, ok); keep({ ok: ok ? 1 : 0, i }); });
+  slow.draw(c, kick, '', res?.i, () => `<p style="margin:10px 0 0">${back(id)}</p>`, next, go, (ok, i) => { again(id, ok); if (!ok) book.log(id, { seed: it.seed, i }); slow.mark(it.s, ok); keep({ ok: ok ? 1 : 0, i }); });
 }
 // The settings stay closed, but they say what they are.
 let openSet = false; view.addEventListener('toggle', e => { if (e.target.matches('.set')) openSet = e.target.open; }, true);
@@ -209,8 +211,8 @@ function finish(s) {
   view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} ${s.kind === 'duel' ? 'recognized' : 'right'}`, say)}</section>
   <section class="two"><div><h2>What you saw</h2><ul class="rows">${s.items.map((it, i) => { const r = s.res[i], t = TWISTS[it.t], c = 's' in it && slow.card(it.s, it.seed), html = it.r ? `🔁 ${linkTo(page(it.r))}<small>${it.k === 'line' ? 'The line that does the trick' : 'The clue of the trick'}</small>` : c ? `🐢 ${c.html ? c.short : esc(c.short)}<small>${esc(c.right)}</small>` : t ? `${t.see.length ? linkTo(Q[t.see.at(-1)]) : `LC ${t.n}`}<small>${t.was === t.now ? `Still ${name(t.now)}` : `${name(t.was)} → ${name(t.now)}`}</small>` : ('p' in it ? PAIRS[it.p].slice(0, 2).map(side) : [Q[it.q]]).map(q => `${linkTo(q)}<small>${name(q.pat)}</small>`).join('');
     return line(...(r.ok ? r.h ? ['🙂', 'with a hint'] : ['💪', 'recognized'] : ['🔁', 'missed']), html); }).join('')}</ul></div>
-  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => sort(x) !== 's' && !s.res[i].ok) ? 'Watch the animation of each one that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next"><button class="main" id="more">${s.kind === 'spot' || s.kind === 'topic' ? 'Another round' : 'Practice more'} →</button>${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : s.kind === 'topic' ? `<a class="btn" href="#ready/${s.k}">Am I ready? 📊</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
-  $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } if (s.kind === 'topic') { topic(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
+  <div><h2>What’s next?</h2><p style="margin-top:14px">${s.items.some((x, i) => sort(x) !== 's' && !s.res[i].ok) ? 'Watch the animation of each one that you missed. ' : ''}${s.items.some((x, i) => 's' in x && !s.res[i].ok) ? 'Too slow or fast enough? <a href="#slow">Put n into the formula 📏</a>. ' : ''}${s.kind === 'day' ? 'Tomorrow, there are new ones.' : ''}</p>${C.length ? `<p>You found the clue in <b>${C.filter(Boolean).length} of ${C.length}</b> texts.</p>` : ''}${ok < n && s.kind !== 'again' ? '<p>What you missed is in your <a href="#mistakes">mistake notebook 📓</a>.</p>' : ''}${daily && S.days ? `<p class="pen">${S.days} ${S.days === 1 ? 'day' : 'days'} of practice 🔥</p>` : ''}<div class="next">${s.kind === 'again' ? '<a class="go" id="more" href="#mistakes">Back to your notebook →</a>' : `<button class="main" id="more">${s.kind === 'spot' || s.kind === 'topic' ? 'Another round' : 'Practice more'} →</button>`}${s.kind === 'spot' ? `<a class="btn" href="#patterns/${s.k}">Back to the pattern</a>` : s.kind === 'topic' ? `<a class="btn" href="#ready/${s.k}">Am I ready? 📊</a>` : ''}<a class="btn" href="#drills">Drills 🏋️</a><a class="btn" href="#patterns">My patterns 🧩</a></div></div></section>${daily ? from() : ''}`;
+  if (s.kind !== 'again') $('#more').onclick = () => { if (s.kind === 'spot') { spot(s.k); return route(); } if (s.kind === 'topic') { topic(s.k); return route(); } deal('more'); location.hash === '#run' ? location.hash = 'today' : route(); };
 }
 
 // ---------- drills ----------
@@ -218,7 +220,7 @@ function drills() {
   const told = PAIRS.filter((_, i) => S.known[`pair:${i}`]).length, kept = TWISTS.filter((_, i) => S.known[`what:${i}`]).length, k = Object.keys(PATTERNS).filter(canSpot).sort((a, b) => missed(b) - missed(a) || stars(a) - stars(b))[0];
   const best = b => b?.ok !== undefined ? `Best: ${b.ok} of 10 in ${secs(b.ms)}` : 'Not tried yet';
   view.innerHTML = `<section>${head('Drills', 'Train one thing at a time', 'Each drill takes about three minutes.')}</section>
-  <section><ul class="rows drills">${[['#what', '🔀', 'What if?', 'One word of the problem changes. Does your pattern survive?', `${kept} of ${TWISTS.length} seen through`], ['#pairs', '👯', 'Look-alikes', 'Two problems that sound the same. Which pattern belongs to which?', `${told} of ${PAIRS.length} told apart`], ['#speed', '⚡', 'Speed round', 'Ten short clues. Name the pattern before you start to think.', best(S.best)], ['#slow', '🐢', 'How slow may it be?', 'n ≤ 100,000. Is your idea fast enough? Often that rules out half of the patterns.', best(S.slow)], [`#spot/${k}`, '🚦', 'Yes or no?', 'Eight problems, and one pattern. Does it fit, or does it only look like it?', `Next: ${name(k)}`]]
+  <section><ul class="rows drills">${[['#what', '🔀', 'What if?', 'One word of the problem changes. Does your pattern survive?', `${kept} of ${TWISTS.length} seen through`], ['#pairs', '👯', 'Look-alikes', 'Two problems that sound the same. Which pattern belongs to which?', `${told} of ${PAIRS.length} told apart`], ['#speed', '⚡', 'Speed round', 'Ten short clues. Name the pattern before you start to think.', best(S.best)], ['#slow', '🐢', 'How slow may it be?', 'n ≤ 100,000. Is your idea fast enough? Often that rules out half of the patterns.', best(S.slow)], [`#spot/${k}`, '🚦', 'Yes or no?', 'Eight problems, and one pattern. Does it fit, or does it only look like it?', `Next: ${name(k)}`], ['#bug', '🐛', 'Fix the bug', 'A solution with one wrong line. Find it, and then repair it with real Python.', fixit.state()]]
     .map(([to, e, t, text, state]) => `<li><a class="line" href="${to}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${text}</small></span><em>${state}</em><span class="to" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`;
 }
 const missed = k => Object.entries(S.mix).reduce((n, [m, c]) => n + (m.split('>').includes(k) ? c : 0), 0), secs = ms => { const n = Math.max(1, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; };
@@ -244,7 +246,7 @@ function speed() {
     quick = null; $('#next').onclick = () => { speed(); $('#next').click(); }; return; }
   view.innerHTML = `<section>${head(`Speed round, clue ${s.at + 1} of 10`, esc(c[0]), 'Which pattern is it?')}</section><section class="narrow"><div class="q" role="group" aria-label="Pattern">${mix(c.slice(1)).map(k => `<button data-k="${k}"><span>${name(k)}</span></button>`).join('')}</div><div id="why" aria-live="polite"></div><div class="next" id="go"></div></section>`;
   const t0 = performance.now(), go = () => { if (quick !== s || !location.hash.startsWith('#speed')) return; s.at++; speed(); $('h1').focus({ preventScroll: true }); };
-  view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = k === c[1]; s.ms += performance.now() - t0; s.res[s.at] = ok ? 1 : k;
+  view.querySelectorAll('.q button').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = k === c[1]; if (ok) book.solved(`clue:${c[0]}`); else book.log(`clue:${c[0]}`, { a: k, p: c[1] }); save(); s.ms += performance.now() - t0; s.res[s.at] = ok ? 1 : k;
     view.querySelectorAll('.q button').forEach(x => { x.disabled = true; x.classList.toggle('r', x.dataset.k === c[1]); x.classList.toggle('w', x === b && !ok); });
     if (ok) return void setTimeout(go, 550);
     const m = `${c[1]}>${k}`; S.mix[m] = (S.mix[m] || 0) + 1; save(); $('#why').innerHTML = `<div class="recipe" style="margin-top:16px"><dl><dt>${name(c[1])}</dt><dd>It fits when ${when(c[1])}.</dd><dt>Why not “${PATTERNS[k][1]}”?</dt><dd>That one fits when ${when(k)}.</dd></dl></div>`; $('#go').innerHTML = '<button class="main" id="next">Go on →</button>'; $('#next').onclick = go; $('#next').focus({ preventScroll: true }); near($('#go')); });
@@ -289,19 +291,20 @@ function patterns(k) {
   view.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const [x, y] = M[b.dataset.duel]; duel(x, y); location.hash = 'run'; });
 }
 
-const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route() }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs }),
-  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true) }), { ready } = READY({ $, view, head, esc, state: () => S, QUESTIONS, asked: coding.asked }), { cheat, title } = CHEAT({ $, view, head, esc, md, name, when, Q, skeleton: coding.skeleton, FACE });
+const book = MISTAKES({ $, view, head, esc, md, name, when, today, state: () => S, save, Q, page, side, linkTo, back, again: keys => { drill('again', keys.map(k => k.startsWith('pair:') ? { p: +k.slice(5) } : k.startsWith('what:') ? { t: +k.slice(5) } : k.startsWith('slow:') ? slow.again(k.slice(5)) : k.startsWith('old:') ? { r: k.slice(4), k: S.log[k].k } : item(Q[k]))); location.hash = 'run'; }, duel: (a, b) => { duel(a, b); location.hash = 'run'; }, tools: () => ({ slow, coding }) }), { log, solved } = book;
+const coding = CODING({ $, view, head, bar, esc, md, mix, near, today, name, when, state: () => S, save, learn, rate, Q, linkTo, go: () => route(), log, solved }), slow = SLOW({ $, view, head, bar, esc, md, mix, near, name, pre: coding.pre, state: () => S, save, secs, log, solved }), fixit = FIXIT({ $, view, head, esc, md, mix, near, state: () => S, save, Q, linkTo, coding, log, solved }), tools = TOOLBOX({ $, view, head, esc, md, Q, pre: coding.pre }),
+  recall = RECALL({ $, view, head, esc, md, mix, near, today, state: () => S, save, linkTo, page, pre: coding.pre, again: () => route(true), log, solved }), { ready } = READY({ $, view, head, esc, state: () => S, QUESTIONS, asked: coding.asked }), { cheat, title } = CHEAT({ $, view, head, esc, md, name, when, Q, skeleton: coding.skeleton, FACE });
 // Two places of the site live on this page. Each one has its own tabs.
-const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview'], ['ready', 'Ready?']], patterns: [['patterns', 'All patterns'], ['guide', 'Clue guide'], ['sheets', 'Cheat sheets'], ['limits', 'Input size']] };
+const TABS = { practice: [['today', 'Today'], ['drills', 'Drills'], ['code', 'Code'], ['mock', 'Interview', 'Mock'], ['mistakes', 'Mistakes'], ['ready', 'Ready?']], patterns: [['patterns', 'All patterns', 'All'], ['guide', 'Clue guide', 'Clues'], ['sheets', 'Cheat sheets', 'Sheets'], ['limits', 'Input size', 'Sizes'], ['python', 'Python tools', 'Python']] }; // the last word is for phones
 function route(stay) {
   coding.leave(); load(); const [tab, ...path] = (location.hash.slice(1) || 'today').split('/');
   document.title = `${tab === 'patterns' && PATTERNS[path[0]]?.[1] || tab === 'sheets' && title(path[0]) || NAMES[tab] || 'Practice'} | Leetrick`;
-  const area = ['patterns', 'weak', 'guide', 'sheets', 'limits'].includes(tab) ? 'patterns' : 'practice', tabs = $('.wide>.tabs');
-  if (tabs.dataset.area !== area) { tabs.dataset.area = area; tabs.ariaLabel = NAMES[area] || 'Practice'; tabs.innerHTML = TABS[area].map(([to, t]) => `<a href="#${to}">${t}</a>`).join(''); }
+  const area = ['patterns', 'weak', 'guide', 'sheets', 'limits', 'python'].includes(tab) ? 'patterns' : 'practice', tabs = $('.wide>.tabs');
+  if (tabs.dataset.area !== area) { tabs.dataset.area = area; tabs.ariaLabel = NAMES[area] || 'Practice'; tabs.innerHTML = TABS[area].map(([to, t, s]) => `<a href="#${to}">${s ? `<span class="longer">${t}</span><span class="shorter">${s}</span>` : t}</a>`).join(''); }
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === area ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', topic: 'drills', run: S.run?.kind === 'topic' ? 'ready' : 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
+  const TAB = { pairs: 'drills', what: 'drills', speed: 'drills', slow: 'drills', spot: 'drills', bug: 'drills', topic: 'drills', run: { topic: 'ready', again: 'mistakes' }[S.run?.kind] || 'drills', weak: 'patterns' }[tab] || tab; if (tab !== 'speed') quick = null; if (tab !== 'slow') slow.leave();
   tabs.querySelectorAll('a').forEach(a => a.getAttribute('href') === `#${TAB}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'sheets') cheat(path[0]); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
+  if (tab === 'code') coding.code(path); else if (tab === 'mock') coding.mock(path[0]); else if (tab === 'ready') ready(CHAPTERS.some(c => c[0] === path[0]) && path[0]); else if (tab === 'pairs') pairs(path.length ? +path[0] : -1); else if (tab === 'limits') sizes(); else if (tab === 'sheets') cheat(path[0]); else if (tab === 'python') tools.open(path[0]); else if (tab === 'bug') fixit.open(path); else if (tab === 'mistakes') book.open(); else if (tab === 'guide') guide(path.filter(p => GUIDE[p] || PATTERNS[p])); else if (tab === 'patterns' || tab === 'weak') patterns(path[0]);
   else if (tab === 'drills') drills(); else if (tab === 'what') whats(path.length ? +path[0] : -1); else if (tab === 'speed') speed(); else if (tab === 'slow') slow.open();
   else if (tab === 'spot' && PATTERNS[path[0]] && canSpot(path[0])) { spot(path[0]); return void location.replace('#run'); }
   else if (tab === 'topic' && CHAPTERS.some(c => c[0] === path[0])) { topic(path[0]); return void location.replace('#run'); }

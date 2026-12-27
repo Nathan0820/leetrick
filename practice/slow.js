@@ -23,14 +23,14 @@ const STEPS = (() => {
   return { LIM, read, says, count, limits, fits, late, say, time, plain, CLASSES, SIZE };
 })();
 
-function SLOW({ $, view, head, bar, esc, md, mix, near, name, pre, state, save, secs }) {
+function SLOW({ $, view, head, bar, esc, md, mix, near, name, pre, state, save, secs, log, solved }) {
 const { count, fits, late, say, time, plain, CLASSES, SIZE } = STEPS, N = 10, O = c => `O(${c})`, WORDS = { 'log n': 'halve it', '√n': 'up to the square root', n: 'one walk', 'n log n': 'a sort, or a heap', 'n²': 'two loops', 'n³': 'three loops', '2ⁿ': 'all the subsets', 'n!': 'all the orders' };
 const DOES = { 'log n': 'halves n in each round', '√n': 'stops at the square root of n', n: 'walks through everything once', 'n log n': 'is about one sort', 'n²': 'has one loop inside of another', 'n³': 'has three loops inside of each other', '2ⁿ': 'tries all the subsets', 'n!': 'tries all the orders' };
 let run = null, size = 100000, dice = Math.random;
 // The same seed gives the same choices in the same order, so a reload doesn't change the question.
 const roll = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const card = (id, seed) => { const [k, x] = [id[0], id.slice(2)]; dice = roll(seed); return { id, ...KINDS[k].card(k === 'R' ? x : +x) }; }, seed = () => Math.floor(Math.random() * 2 ** 31);
+const card = (id, seed) => { const [k, x] = [id[0], id.slice(2)]; dice = roll(seed); return { id, seed, ...KINDS[k].card(k === 'R' ? x : +x) }; }, seed = () => Math.floor(Math.random() * 2 ** 31);
 const all = kinds => [...kinds].flatMap(k => KINDS[k].ids.map(i => `${k}:${i}`)), has = id => all('LRIC').includes(id);
 const mark = (id, ok) => { const M = mine(); (M.seen ||= {})[id] = 1; M.back ||= {}; if (ok) delete M.back[id]; else M.back[id] = 1; };
 const mine = () => state().slow ||= {}, order = (list, key) => list.sort((a, b) => key(a) - key(b));
@@ -93,7 +93,7 @@ function draw(c, kick, prog, i, note, next, go, given) {
 function show() {
   const s = run, c = s.cards[s.at], t0 = performance.now(); if (!c) { result(s); return top(); }
   draw(c, `${c.kind}, question ${s.at + 1} of ${N}`, bar(N, s.at, i => s.res[i]), undefined, () => '', `<button class="main" id="next">${s.at + 1 < N ? 'Go on →' : 'See the result →'}</button>`, () => { if (run !== s) return; s.at++; show(); if (run) top(); },
-    ok => { s.ms += performance.now() - t0; s.res[s.at] = ok; mark(c.id, ok); save(); $('.prog').remove(); $('.head>div:last-child').insertAdjacentHTML('beforeend', bar(N, s.at, i => s.res[i])); });
+    (ok, i) => { if (ok) solved(`slow:${c.id}`); else log(`slow:${c.id}`, { seed: c.seed, i }); s.ms += performance.now() - t0; s.res[s.at] = ok; mark(c.id, ok); save(); $('.prog').remove(); $('.head>div:last-child').insertAdjacentHTML('beforeend', bar(N, s.at, i => s.res[i])); });
 }
 // Two for each day: one about a limit, and one about ideas or code. First the ones that are due, then missed ones from the drill, then new ones.
 function pick(due) {
@@ -102,5 +102,5 @@ function pick(due) {
   return out.map(s => ({ s, seed: seed() }));
 }
 const top = () => { scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); };
-return { open: () => run ? show() : intro(), leave: () => { run = null; }, pick, has, card, mark, draw };
+return { open: () => run ? show() : intro(), leave: () => { run = null; }, pick, has, card, mark, draw, again: id => ({ s: id, seed: seed() }) };
 }

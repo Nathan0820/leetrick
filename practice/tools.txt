@@ -1,0 +1,311 @@
+# The Python toolbox. tools.py runs all the code and checks every “# → …”: python3 practice/tools.py
+# == a group
+# ## id | emoji | name | what you use it for
+# The code, then: $ what you write | what it costs
+# ! the trap, as a question. Its code follows, and the last “# →” is hidden at first. Then “= why” and the better code.
+# ? which solutions use it (a regular expression)
+
+== Keep things
+
+## list | 📚 | list | Keep things in a row. It’s the first choice for almost everything.
+nums = [4, 1, 7]
+nums.append(9)
+nums[-1]                  # → 9
+nums.pop()                # → 9
+nums[1:]                  # → [1, 7]
+nums[::-1]                # → [7, 1, 4]
+[0] * 4                   # → [0, 0, 0, 0]
+[x * x for x in nums]     # → [16, 1, 49]
+$ `nums[i]`, `append(x)`, `pop()` | O(1)
+$ `x in nums`, `min(nums)`, `nums[::-1]` | O(n)
+$ `pop(0)`, `insert(0, x)` | O(n)
+! What does the grid look like now?
+grid = [[0] * 2] * 3
+grid[0][0] = 5
+grid                      # → [[5, 0], [5, 0], [5, 0]]
+= `* 3` doesn’t make three rows. It’s the same row three times, so one change shows up everywhere. Make a new row in each round:
+grid = [[0] * 2 for _ in range(3)]
+grid[0][0] = 5
+grid                      # → [[5, 0], [0, 0], [0, 0]]
+? \.append\(
+
+## dict | 🗂️ | dict and defaultdict | Look something up by its key: where was it, how many, who belongs to it?
+seen = {'a': 1}
+seen['b'] = 2
+'a' in seen               # → True
+seen.get('z', 0)          # → 0
+for key, value in seen.items():
+    print(key, value)     # → a 1, b 2
+from collections import defaultdict
+groups = defaultdict(list)
+groups['eat'].append('tea')
+dict(groups)              # → {'eat': ['tea']}
+$ `d[key]`, `d[key] = x`, `key in d` | O(1)
+$ go over all of them | O(n)
+! You only look. How many keys are there now?
+from collections import defaultdict
+count = defaultdict(int)
+if count['a'] == 0:
+    pass
+len(count)                # → 1
+= A `defaultdict` makes the key as soon as you look at it. If you only want to ask, use `in`:
+count = defaultdict(int)
+'a' in count              # → False
+len(count)                # → 0
+? defaultdict|= \{\}|\.get\(
+
+## set | 🎯 | set | Was it here before? A set answers at once, and it keeps each thing only once.
+seen = {4, 1}
+seen.add(7)
+7 in seen                 # → True
+len(set([1, 1, 2]))       # → 2
+{1, 2, 3} & {2, 3, 4}     # → {2, 3}
+{1, 2} | {2, 3}           # → {1, 2, 3}
+{1, 2, 3} - {2}           # → {1, 3}
+$ `add(x)`, `remove(x)`, `x in seen` | O(1)
+$ `set(nums)` | O(n)
+! You want to remember a cell of the grid. What happens?
+seen = set()
+seen.add([0, 1])          # → TypeError
+= A list can change, so it can’t be in a set, and it can’t be a key of a dict. Take a tuple:
+seen = set()
+seen.add((0, 1))
+(0, 1) in seen            # → True
+? \bset\(
+
+## counter | 🔢 | Counter | Count things in one line.
+from collections import Counter
+count = Counter('banana')
+count['a']                # → 3
+count['z']                # → 0
+count.most_common(1)      # → [('a', 3)]
+Counter('tea') == Counter('eat')  # → True
+count['a'] -= 1
+count['a']                # → 2
+$ `Counter(nums)` | O(n)
+$ `count[x]`, `count[x] += 1` | O(1)
+$ `most_common()` | O(n log n)
+! One a, and you take it away. How many keys are left?
+from collections import Counter
+window = Counter('ab')
+window['a'] -= 1
+len(window)               # → 2
+= A count of 0 stays in there as a key. If you need the number of different letters, delete it:
+if window['a'] == 0:
+    del window['a']
+len(window)               # → 1
+? Counter
+
+## deque | 🚂 | deque | Take from both ends. That’s what a BFS and a sliding window need.
+from collections import deque
+line = deque([1, 2, 3])
+line.popleft()            # → 1
+line.append(4)
+line.appendleft(0)
+line                      # → deque([0, 2, 3, 4])
+line[0]                   # → 0
+$ `append`, `pop`, `appendleft`, `popleft` | O(1)
+$ `line[i]` in the middle | O(n)
+! It works, and it looks harmless. What does it cost for n items?
+line = [1, 2, 3]
+while line:
+    line.pop(0)           # → O(n²)
+= After `pop(0)`, a list moves all the others one place forward. That’s O(n), and you do it n times. With a `deque`, the whole loop is O(n):
+from collections import deque
+line = deque([1, 2, 3])
+while line:
+    line.popleft()
+? deque
+
+## heap | ⛰️ | heapq | Get the smallest one, again and again, while new ones come in.
+import heapq
+heap = [5, 2, 8]
+heapq.heapify(heap)
+heap[0]                   # → 2
+heapq.heappush(heap, 1)
+heapq.heappop(heap)       # → 1
+heapq.nlargest(2, heap)   # → [8, 5]
+$ `heap[0]` | O(1)
+$ `heappush`, `heappop` | O(log n)
+$ `heapify(nums)` | O(n)
+! You want the largest one. Which number comes out?
+import heapq
+heap = []
+for num in (5, 2, 8):
+    heapq.heappush(heap, num)
+heapq.heappop(heap)       # → 2
+= `heapq` always gives you the smallest one. For the largest one, put the numbers in with a minus, and turn them around again when they come out:
+heap = []
+for num in (5, 2, 8):
+    heapq.heappush(heap, -num)
+-heapq.heappop(heap)      # → 8
+? heapq|heappush|heappop|heapify
+
+== Sort and search
+
+## sort | 📶 | sorted and key | Bring things into order, by any rule that you like.
+nums = [3, 1, 2]
+sorted(nums)              # → [1, 2, 3]
+sorted(nums, reverse=True)  # → [3, 2, 1]
+words = ['bb', 'a', 'cc']
+sorted(words, key=len)    # → ['a', 'bb', 'cc']
+pairs = [(1, 5), (2, 5), (3, 1)]
+sorted(pairs, key=lambda p: (-p[1], p[0]))  # → [(1, 5), (2, 5), (3, 1)]
+max(words, key=len)       # → 'bb'
+$ `sorted(nums)`, `nums.sort()` | O(n log n)
+$ `max(nums, key=…)` | O(n)
+! What’s in `nums` after this line?
+nums = [3, 1, 2]
+nums = nums.sort()
+nums                      # → None
+= `nums.sort()` changes the list itself and returns nothing. So write only `nums.sort()`, or take `sorted`, which makes a new list:
+nums = [3, 1, 2]
+nums = sorted(nums)
+nums                      # → [1, 2, 3]
+? sorted\(|\.sort\(
+
+## bisect | 🔍 | bisect | A binary search that’s already written. The list must be sorted.
+from bisect import bisect_left, bisect_right, insort
+nums = [1, 3, 3, 7]
+bisect_left(nums, 3)      # → 1
+bisect_right(nums, 3)     # → 3
+bisect_right(nums, 3) - bisect_left(nums, 3)  # → 2
+insort(nums, 5)
+nums                      # → [1, 3, 3, 5, 7]
+$ `bisect_left`, `bisect_right` | O(log n)
+$ `insort` | O(n)
+! The 9 isn’t in the list. What do you get?
+from bisect import bisect_left
+nums = [1, 3, 7]
+bisect_left(nums, 9)      # → 3
+= It tells you where the 9 would belong, and not if it’s there. Place 3 doesn’t even exist, so look before you use it:
+i = bisect_left(nums, 9)
+i < len(nums) and nums[i] == 9  # → False
+? -
+
+== Loops and numbers
+
+## loops | 🔁 | enumerate, zip and range | Walk with the index, through two lists at once, or backward.
+for i, letter in enumerate('ab'):
+    print(i, letter)      # → 0 a, 1 b
+list(zip([1, 2], 'ab'))   # → [(1, 'a'), (2, 'b')]
+nums = [4, 6, 9]
+[b - a for a, b in zip(nums, nums[1:])]  # → [2, 3]
+list(range(3, 0, -1))     # → [3, 2, 1]
+list(range(0, 7, 3))      # → [0, 3, 6]
+$ `enumerate`, `zip`, `range` | O(1)
+$ the walk itself | O(n)
+! The lists aren’t equally long. What comes out?
+list(zip([1, 2, 3], 'ab'))  # → [(1, 'a'), (2, 'b')]
+= `zip` stops at the shorter one, and the 3 is lost without an error. To keep it, fill up the shorter one:
+from itertools import zip_longest
+list(zip_longest([1, 2, 3], 'ab'))  # → [(1, 'a'), (2, 'b'), (3, None)]
+? enumerate|zip\(
+
+## best | 🏆 | sum, max, any and all | Ask a question about the whole list, in one line.
+nums = [4, -1, 7]
+sum(nums), max(nums)      # → (10, 7)
+any(num < 0 for num in nums)  # → True
+all(num < 9 for num in nums)  # → True
+sum(num > 0 for num in nums)  # → 2
+max([], default=0)        # → 0
+$ `sum`, `min`, `max` | O(n)
+$ `any`, `all` | O(n), but they stop early
+! The list is empty. What does `all` say?
+all(num > 0 for num in [])  # → True
+= Nothing breaks the rule, so `all` says yes, and `any` says no. If an empty list should be a no, ask for it, too:
+nums = []
+bool(nums) and all(num > 0 for num in nums)  # → False
+? \bany\(|\ball\(|sum\(
+
+## numbers | ➗ | Numbers | Divide, take the rest, and begin with something endless.
+7 // 2                    # → 3
+7 % 2                     # → 1
+divmod(17, 5)             # → (3, 2)
+float('inf') > 10 ** 9    # → True
+min(float('inf'), 3)      # → 3
+2 ** 100 % 7              # → 2
+bin(5)                    # → '0b101'
+$ `+`, `*`, `//`, `%` with normal numbers | O(1)
+$ `pow(x, n, m)` | O(log n)
+! In most languages, this is −3. And in Python?
+-7 // 2                   # → -4
+= `//` always rounds down, so −3.5 becomes −4. If you need to cut off the end instead, use `int`:
+int(-7 / 2)               # → -3
+? //|%|divmod|\binf\b
+
+== Text, copies and recursion
+
+## text | 🔤 | Strings | Split, join, and look at single letters.
+'a b c'.split()           # → ['a', 'b', 'c']
+'-'.join(['x', 'y'])      # → 'x-y'
+'Leet'[::-1]              # → 'teeL'
+ord('c') - ord('a')       # → 2
+chr(ord('a') + 2)         # → 'c'
+'A1'.isalnum(), 'A1'.lower()  # → (True, 'a1')
+''.join(sorted('tea'))    # → 'aet'
+$ `s[i]`, `len(s)` | O(1)
+$ `s[a:b]`, `join`, `split`, `s + t` | O(n)
+! You want to change a letter. What happens?
+word = 'cat'
+word[0] = 'h'             # → TypeError
+= A string never changes. Make a list, change that, and join it at the end. That’s also faster than `+=` in a long loop, which may copy the whole text each time:
+letters = list('cat')
+letters[0] = 'h'
+''.join(letters)          # → 'hat'
+? join\(|ord\(|split\(|isalnum
+
+## copy | 📋 | Copies | Two names can belong to the same list. Then you need a copy.
+a = [1, 2]
+b = a
+b.append(3)
+a                         # → [1, 2, 3]
+c = a[:]
+c.append(4)
+a                         # → [1, 2, 3]
+$ `b = a` | O(1)
+$ `a[:]`, `list(a)`, `a.copy()` | O(n)
+! You collect the ways while you walk. What’s in the result?
+result, path = [], []
+path.append(1)
+result.append(path)
+path.pop()
+result                    # → [[]]
+= The result holds the list itself, and you go on changing it. In backtracking, always save a copy:
+result, path = [], []
+path.append(1)
+result.append(path[:])
+path.pop()
+result                    # → [[1]]
+? \[:\]
+
+## recursion | 🪆 | Recursion and cache | Let a function call itself, and don’t solve the same part twice.
+from functools import cache
+@cache
+def ways(n):
+    return 1 if n < 2 else ways(n - 1) + ways(n - 2)
+ways(50)                  # → 20365011074
+def count_down(n):
+    if n:
+        count_down(n - 1)
+count_down(500)
+$ with `@cache` | each different call only once
+$ the memory | O(depth)
+! `best` stands outside of the function. What happens?
+def longest():
+    best = 0
+    def visit(n):
+        best = max(best, n)
+    visit(5)
+    return best
+longest()                 # → UnboundLocalError
+= As soon as you write `best = …` inside, Python makes a new `best` for `visit`. Say that you mean the one outside:
+def longest():
+    best = 0
+    def visit(n):
+        nonlocal best
+        best = max(best, n)
+    visit(5)
+    return best
+longest()                 # → 5
+? nonlocal|@cache
