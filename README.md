@@ -33,7 +33,7 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 | --- | --- |
 | 📖 Learn | The interview plan, the must-know path, the map of the chapters, and where you left off |
 | 🎯 Practice | Today's practice, drills, code, mock interviews and “Am I ready?” |
-| ✅ NeetCode 150 | The one list of all 150 problems |
+| ✅ NeetCode 150 | The one list of all 150 problems. A button shows only the Blind 75, the well-known short list |
 | 🧩 Patterns | Look it up: all patterns, the clue guide, and what the input size tells you |
 
 ## The basics 🌱

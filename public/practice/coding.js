@@ -33,7 +33,7 @@ function problem(id, at) {
   const P = CODE[id], q = Q[id], level = at >= 1 && at <= 3 ? at - 1 : Math.min(2, lvl(id));
   view.innerHTML = `<section>${head(`LC ${q.lc[0]}, ${name(q.pat)}`, esc(q.lc[1]), ['Which line is missing?', 'Tap the lines in the right order.', 'Write it yourself. If you’re stuck, take one hint at a time.'][level])}</section>
   <nav class="tabs lv" aria-label="Level">${LEVELS.map(([e, t], i) => `<a href="#code/${id}/${i + 1}"${i === level ? ' aria-current="page"' : ''}><span aria-hidden="true">${lvl(id) > i ? '✅' : e}</span>&nbsp;${t}</a>`).join('')}</nav><div id="lv"></div>
-  <section><div class="crumbs"><a href="../neetcode/">← All 150 problems</a><a href="../${id.replace('/', '/#')}">🎬 Watch the animation</a><a href="#patterns/${q.pat}">${name(q.pat)}</a>${level === 2 ? '<a href="#python">🐍 Python toolbox</a>' : ''}</div></section>`;
+  <section><div class="crumbs"><a href="../neetcode/">← List of problems</a><a href="../${id.replace('/', '/#')}">🎬 Watch the animation</a><a href="#patterns/${q.pat}">${name(q.pat)}</a>${level === 2 ? '<a href="#python">🐍 Python toolbox</a>' : ''}</div></section>`;
   [gap, order, write][level](id, P, q, $('#lv'));
 }
 const after = (id, n, good) => `<div class="next">${good ? '' : '<button id="again">Try it again</button>'}<a class="${good ? 'go' : 'btn'}" id="next" href="#code/${id}${n < 3 ? `/${n + 1}` : ''}">${n < 3 ? `${LEVELS[n][0]} ${LEVELS[n][1]} →` : ''}</a></div>`;
