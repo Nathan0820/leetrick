@@ -16,7 +16,7 @@ function map() {
   const k = stops.filter(G.done).length, legs = PATH.map(p => p.stops.map(s => stops[STOPS.indexOf(s)])), leg = legs.findIndex(l => l.includes(stop));
   $('pathsay').textContent = !stop ? 'You’ve learned all 60. 🎉 Now pick from the others whatever you like.' : k ? `${k} of 60 learned. You’re in stage ${leg + 1} of 8: ${PATH[leg].name} ${PATH[leg].emoji}` : 'These 60 tricks help the most in interviews. Learn them first, in 8 stages.';
   $('pathbar').innerHTML = legs.map((l, i) => { const d = l.filter(G.done).length; return `<li class="${d === l.length ? 'ok' : i === leg ? 'now' : ''}"><span class="sr">Stage ${i + 1}: ${d} of ${l.length}</span></li>`; }).join('');
-  $('intro').textContent = `${TRICKS.length} tricks and all of the NeetCode 150. Each one is explained in simple words, and then you see it work, step by step.${done ? ` You’ve finished ${done} tricks so far. 🎉` : ''}`;
+  $('intro').textContent = `${TRICKS.length} tricks and all of the NeetCode 150. Each one is explained in simple words, and then you see it work, step by step.${done ? ` You’ve finished ${done} ${done === 1 ? 'trick' : 'tricks'} so far. 🎉` : ''}`;
   $('go').href = stop ? `${stop.site}/?path#${stop.id}` : next ? link(next) : 'arrays-hashing/'; $('go').textContent = !next ? 'Visit them again →' : done ? `Next: ${next.emoji} ${next.name} →` : 'Start the first trick →';
 }
 // The practice page's own notes: today's practice, and what's due again.
@@ -28,7 +28,15 @@ function practice() {
   const code = Object.values(s.code || {}), full = code.filter(n => n === 3).length, stars = Object.values(s.star || {}).filter(Boolean).length;
   // Your progress, as soon as there is some.
   const learned = TRICKS.filter(G.done).length, watched = PROBLEMS.filter(G.seen).length, L = [['#map', learned, TRICKS.length, 'tricks learned'], ['neetcode/', watched, 150, 'problems watched'], ['neetcode/', full, 150, 'solutions written'], ['practice/#patterns', stars, 47, 'patterns recognized']];
-  $('stats').hidden = $('sure').hidden = !L.some(x => x[1]); $('stats').innerHTML = L.map(([to, n, all, say]) => `<a class="panel card" href="${to}"><b>${n}</b> <span class="of">of ${all}</span><br>${say}<span class="meter" aria-hidden="true"><i style="width:${Math.round(n / all * 100)}%"></i></span></a>`).join('');
+  $('stats').hidden = $('ready').hidden = !L.some(x => x[1]); $('stats').innerHTML = L.map(([to, n, all, say]) => `<a class="panel card" href="${to}"><b>${n}</b> <span class="of">of ${all}</span><br>${say}<span class="meter" aria-hidden="true"><i style="width:${Math.round(n / all * 100)}%"></i></span></a>`).join('');
+}
+// Your interview plan. Today's practice is a part of it, so then it doesn't need its own box.
+function plan() {
+  const p = PLAN.load(), left = p ? p.date - dayNo() : -1, on = left >= 0; $('myplan').hidden = !on; $('daily').hidden = $('toplan').hidden = on; if (!on) return;
+  const now = PLAN.count(p), n = now.filter(Boolean).length, done = n === now.length; $('planhead').textContent = left ? left === 1 ? 'Your interview is tomorrow 📅' : `${left} days to your interview 📅` : 'Your interview is today 🍀';
+  $('plansay').textContent = !left ? 'You’ve prepared for this. Good luck!' : done ? 'You’ve done everything for today. 🎉' : `${n} of ${now.length} things done today.`; $('planned').textContent = !left ? 'Five last tips →' : done ? 'See the plan →' : n ? 'Go on with today →' : 'Start today’s plan →';
+  if (left && !done) { $('go').href = 'plan/'; $('go').textContent = `${n ? 'Go on with' : 'Start'} today’s plan →`; }
+  $('planbar').innerHTML = now.map((x, i) => `<li class="${x ? 'ok' : i === now.indexOf(false) ? 'now' : ''}"><span class="sr">${i + 1}: ${x ? 'done' : 'open'}</span></li>`).join('');
 }
 // The small animation at the top: the longest part of “abcbade” without a repeated letter.
 function demo() {
@@ -40,7 +48,7 @@ function demo() {
   if (MOTION.calm.matches) { i = steps.length - 1; return draw(); }
   draw(); setInterval(() => { if (document.hidden || $('demo').getBoundingClientRect().bottom < 0) return; i = (i + 1) % steps.length; draw(); }, 1900);
 }
-const all = () => { G = progress(); map(); practice(); };
+const all = () => { G = progress(); map(); practice(); plan(); };
 if (location.hash === '#nc') location.replace('neetcode/'); // the checklist used to be here
 all(); demo();
 addEventListener('pageshow', e => { if (e.persisted) all(); }); // coming back with the browser's Back button

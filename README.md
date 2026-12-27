@@ -31,7 +31,7 @@ Every trick has a short explanation, a LeetCode problem you can step through nex
 
 | Place | What it's for |
 | --- | --- |
-| 📖 Learn | The must-know path, the map of the chapters, and where you left off |
+| 📖 Learn | The interview plan, the must-know path, the map of the chapters, and where you left off |
 | 🎯 Practice | Today's practice, drills, code, mock interviews and “Am I ready?” |
 | ✅ NeetCode 150 | The one list of all 150 problems |
 | 🧩 Patterns | Look it up: all patterns, the clue guide, and what the input size tells you |
@@ -43,6 +43,10 @@ Each chapter begins with a page for beginners: what is it, what can you do with 
 ## The must-know path ⭐
 
 Not all of the tricks matter equally. [The path](https://leetrick.vercel.app/path/) has the 60 that help the most in interviews, in 8 stages, and says why each one is there. If you follow it, “Next” leads from stop to stop, across the chapters. All the other tricks are marked as good to know 👍 or rare 🦄. This is a judgment and not a statistic. The list is in `book/path.js`, and you can move anything there.
+
+## The interview plan 📅
+
+Enter the date of your interview and how much time you have per day. [The plan](https://leetrick.vercel.app/plan/) then says what to do on each day: must-know tricks, code, recognizing patterns, and explaining. The most common topics come first, the last days have whole mock interviews, and the day before is a light one. It ticks itself, and it’s made again every day from what’s still open, so you can miss a day. The minutes and the order of the topics are a judgment. You can change both at the top of `plan/plan.js`.
 
 ## Practice 🎯
 
@@ -101,6 +105,7 @@ and go to http://localhost:8000.
 | `practice/` | The pages of Practice and Patterns: `bank.txt` (questions, with the wrong answers), `patterns.js`, `pairs.js` (look-alikes), `twists.txt` (what if?), `clues.txt` (speed round), `slow.txt` (how slow may it be?), `limits.txt` (how large the input can be), `simple.txt` (the simple way of each NeetCode problem), `recall.js` (old tricks come back), `guide.js` (clue guide), `skeletons.txt` (the code of each pattern), `mock.txt` (interviews), `code.txt` (wrong lines), `cases.json` (test inputs), `calls.txt` (the examples of the animations), `steps.py` (which lines run in each step, in `steps.json`), `slowways.py` (records the slow ways) and `races.py` (counts the steps for the races, in `races.json`) |
 | `home/` | The home page with the map |
 | `path/` | The page of the must-know path |
+| `plan/` | The interview plan: `plan.js` works it out, and `plan-page.js` shows it |
 | `neetcode/` | The list of the NeetCode 150, with what you've watched, recognized and written |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 

@@ -1,6 +1,7 @@
 // The practice page: five mixed problems, two questions about speed and up to two old tricks a day, drills, and the pages of Patterns: the pattern book, the clue guide and the input sizes.
 {
 document.getElementById('app').innerHTML = frame('../', 'practice', document.getElementById('app').innerHTML); wire('../');
+if (location.search === '?plan') document.querySelector('.wide').insertAdjacentHTML('afterbegin', '<a class="btn toplan" href="../plan/">← Back to your plan 📅</a>');
 const $ = s => document.querySelector(s), view = $('#view'), KEY = 'leetrick-practice', WAIT = [1, 3, 7, 21];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
@@ -14,7 +15,7 @@ const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on L
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.
 // star: 0 to 3 per pattern, for how little help you need. now: today's practice. run: a drill. best: the speed round. slow: how slow may it be? old: the tricks that come back.
-let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null });
+let S; const fresh = () => ({ known: {}, seen: {}, due: {}, mix: {}, stat: {}, star: {}, days: 0, last: 0, only: 0, easy: 0, now: null, run: null, best: null, old: {}, code: {}, mocks: [], mock: null, rounds: {} });
 const load = () => { try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { S = fresh(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const dueNow = () => Object.keys(S.due).filter(k => S.due[k].d <= today() && (k.startsWith('pair:') ? PAIRS[k.slice(5)] : k.startsWith('what:') ? TWISTS[k.slice(5)] : k.startsWith('slow:') ? slow.has(k.slice(5)) : Q[k]));
@@ -52,7 +53,7 @@ function deal(kind) {
   recall.pick().forEach((x, i) => list.splice(i * 4 + 2, 0, x));
   S.now = { kind, d: today(), items: list, at: 0, res: [] }; save();
 }
-const drill = (kind, items, k) => { S.run = { kind, k, items, at: 0, res: [] }; save(); };
+const drill = (kind, items, k) => { S.run = { kind, k, items, at: 0, res: [], d: today() }; save(); };
 function duel(a, b) {
   const has = q => (q.pat === a && q.no.includes(b)) || (q.pat === b && q.no.includes(a)), near = QUESTIONS.filter(has), more = QUESTIONS.filter(q => (q.pat === a || q.pat === b) && !has(q));
   drill('duel', mix([...mix(near), ...mix(more)].slice(0, 5)).map(q => ({ ...item(q), lv: 0, duel: 1 })));
@@ -201,6 +202,7 @@ view.addEventListener('click', e => { const b = e.target.closest('[data-only]');
 function finish(s) {
   const ok = s.res.filter(r => r.ok && !r.h).length, n = s.items.length, daily = s.kind === 'day' || s.kind === 'more';
   if (s.kind === 'day' && S.last !== s.d) { S.last = s.d; S.days++; save(); }
+  if (s.kind === 'topic' && s.d && S.rounds[s.k] !== s.d) { S.rounds[s.k] = s.d; save(); } // for the interview plan
   const say = ok === n ? 'All of them! That’s a perfect round. 🔔' : s.kind === 'spot' ? 'Look at the missed ones again. What made them look alike?' : ok >= n - 2 ? 'Good eyes. The missed ones come back tomorrow.' : 'A hard round. That’s where you learn the most.';
   const C = s.items.map((x, i) => x.lv && s.res[i].c !== undefined ? s.res[i].c === cut(Q[x.q])?.right : null).filter(x => x !== null), line = (icon, sr, html) => `<li><div class="line"><span class="e">${icon}<span class="sr">${sr}</span></span><span>${html}</span></div></li>`;
   view.innerHTML = `<section>${head(TITLE[s.kind], `${ok} of ${n} ${s.kind === 'duel' ? 'recognized' : 'right'}`, say)}</section>
