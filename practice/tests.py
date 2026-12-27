@@ -21,7 +21,7 @@ def make(line):
     # What should come out? The right answer first, then what the wrong code says, then other results.
     say = lambda x: json.dumps(x); answers = [out[0][1]]
     for x in [out[0][2], out[1][1], out[2][1]]:
-        if not isinstance(x, dict) and say(x) not in map(say, answers) and len(answers) < 3: answers.append(x)
+        if not isinstance(x, dict) and say(x) not in map(say, answers) and len(answers) < 3 and not E.judge.right(n, E.judge.read(out[0][0]), x, answers[0]): answers.append(x)
     if len(answers) < 2: raise ValueError(f'tests.txt, {n}: only one answer to choose from')
     return str(n), {'sum': E.hashlib.sha1(c['code'].encode()).hexdigest()[:10], 'at': at, 'line': new, 'in': [a for a, *_ in out], 'got': out[0][2], 'out': answers, 'why': why}
 

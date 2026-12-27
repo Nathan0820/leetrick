@@ -151,14 +151,14 @@ for (const { id, n, code, cost, nc } of codes) { if (!nc) continue;
   const start = (cls >= 0 ? [lines[cls], ...lines.slice(cls).filter(l => /^    def /.test(l)).map(l => l.replace(/:.*$/, ':') + '\n        pass\n')] : want.map(w => { const l = lines.find(l => l.startsWith(`def ${w}(`)); if (!l) throw Error(`${id}: no def ${w}`); return l.replace(/\):.*$/, '):') + '\n    ' + (want.length > 1 ? 'pass\n' : ''); })).join('\n');
   CODE[id] = { n, name: X.name, code: lines, key: X.key, wrong: X.wrong, parts: X.parts, cases: X.cases, cost, start, ...cls >= 0 && { ops: 1 }, ...GIVEN[n] && { given: GIVEN[n] }, eg: egOf(id, n) };
 }
-// mock.txt: what the interviewer asks about 45 of the problems.
+// mock.txt: what the interviewer asks about each of the problems.
 const TESTS = JSON.parse(fs.readFileSync(path.join(from, 'tests.json'), 'utf8'));
 const MOCK = fs.readFileSync(path.join(from, 'mock.txt'), 'utf8').split(/\n(?=\d+\n)/).slice(1).map(part => {
-  const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--sxxt>+--=') throw Error('mock.txt: ' + n);
+  const [n, ...L] = part.trim().split('\n'), id = Object.keys(CODE).find(id => CODE[id].n === +n), own = L.findIndex(l => /^e!? /.test(l)), mine = own >= 0 ? L.splice(own, 1)[0] : '', get = c => L.filter(l => l[0] === c).map(l => l.slice(2)); if (!id || L.map(l => l[0]).join('') !== '?--sxxt>+--=') throw Error('mock.txt: ' + n);
   // The simple way: how it works, what it wastes, two ideas that don't work, and what it costs next to two wrong costs.
-  const lim = LIMIT[n], [way, waste] = SIMPLE[n], v = STEPS.read(lim.t), said = get('s')[0], costs = said.startsWith('= ') ? said.slice(2).split(' | ') : said.split(' | ').map(c => { const y = STEPS.count(c, v); return `O(${c}): ${y >= 1e300 ? '' : 'up to '}${STEPS.say(y < 1000 ? y : +y.toPrecision(2))} steps, so ${STEPS.fits(y) ? 'fast enough' : y < 2e8 ? 'risky' : 'too slow'}`; });
+  const lim = LIMIT[n], [way, waste] = mine ? mine.replace(/^e!? /, '').split(' | ') : SIMPLE[n], v = STEPS.read(lim.t), said = get('s')[0], costs = said.startsWith('= ') ? said.slice(2).split(' | ') : said.split(' | ').map(c => { const y = STEPS.count(c, v); return `O(${c}): ${y >= 1e300 ? '' : 'up to '}${STEPS.say(y < 1000 ? y : +y.toPrecision(2))} steps, so ${STEPS.fits(y) ? 'fast enough' : y < 2e8 ? 'risky' : 'too slow'}`; });
   if (!waste || costs.length !== 3 || get('x').some(l => l.split(' ~ ').length !== 2) || lim.w && said.split(' | ')[0] !== lim.w[1]) throw Error('mock.txt, the simple way: ' + n);
-  const easy = { way, waste, no: get('x').map(l => l.split(' ~ ')).map(([a, b]) => [a + '.', b]), costs: costs.map(c => c.split(': ')[0]), cost: costs[0], lim: lim.t, ...costs[0].endsWith('fast enough') && { fine: 1 } };
+  const easy = { way, waste, no: get('x').map(l => l.split(' ~ ')).map(([a, b]) => [a + '.', b]), costs: costs.map(c => c.split(': ')[0]), cost: costs[0], lim: lim.t, ...costs[0].endsWith('fast enough') && { fine: 1 }, ...mine.startsWith('e!') && { best: 1 } };
   // tests.json: a wrong line, and the inputs that do and don't show it. tests.py checked it by running the code.
   const T = TESTS[n]; if (!T || T.sum !== EX[id].sum) throw Error(`tests.json is old for ${n}. Run: python3 practice/tests.py`); const { sum: _, ...test } = T;
   return { n: +n, id, test, easy, ask: L.slice(0, 3).map(l => l.slice(2).split(' ~ ')), time: get('t')[0].split(' | '), more: get('>')[0], more3: L.slice(8, 11).map(l => l.slice(2)), why: get('=')[0] };
@@ -199,4 +199,5 @@ for (const s of SITES) {
   for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
+if (new Set(MOCK.map(m => m.n)).size !== Object.keys(CODE).length || MOCK.length !== Object.keys(CODE).length) throw Error('mock.txt: every problem needs exactly one interview');
 console.log('public/ ready:', tricks.length, 'tricks');

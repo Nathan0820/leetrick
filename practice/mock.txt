@@ -1,6 +1,7 @@
 # The mock interview. Each block: LeetCode number, then
 # ?  the question that changes your solution ~ the answer      -  other questions ~ the answers
 # s  the cost of the simple way, and two wrong ones             x  an idea that doesn’t work ~ why. simple.txt has the simple way itself
+# e  another simple way than the one in simple.txt | what it wastes. e! if nothing is faster
 # t  the time complexity: the right one first                  >  the follow-up, + the right answer, - wrong ones, = why
 1
 ? Is the list sorted? ~ No, the numbers can come in any order.
@@ -321,7 +322,7 @@ t Exponential | O(n²) | O(n log n) | O(n · target)
 s = O(m · n · 3ʷ): about 500 million steps, so too slow | O(m · n) | O(m · n · w)
 x Check whether all the letters are somewhere in the grid ~ They also have to be next to each other.
 x Read only the rows and the columns ~ The word may go around corners.
-t O(m · n · 3ᴸ), for a word with L letters | O(m · n) | O(L²) | O(m · n · log L)
+t O(m · n · 3^L), for a word with L letters | O(m · n) | O(L²) | O(m · n · log L)
 > What if you get 10,000 words instead of one?
 + Put all the words into a trie, and walk through the grid with it
 - Search for them one after the other
@@ -399,7 +400,7 @@ t Practically O(n) | O(n²) | O(n log n) | O(2ⁿ)
 s n² · w | n · w | w²
 x Change the letters from left to right, one after the other ~ All the words in between must be in the list, too.
 x Count the letters that are different ~ You need at least that many steps, but often, there’s only a longer way.
-t O(n · L²), for n words with L letters | O(n · 2ᴸ) | O(L) | O(n log n)
+t O(n · L²), for n words with L letters | O(n · 2^L) | O(L) | O(n log n)
 > How could you make the search much smaller?
 + Search from both ends, until the two waves meet
 - Start with the longest word
@@ -587,3 +588,1384 @@ t O(log n) | O(n) | O(n²) | O(1)
 - About 1,000
 - About 500 million
 = Each round halves n, and 2³⁰ is about one billion.
+217
+? May I use extra memory? ~ Yes, that’s fine here.
+- Should I return the number that’s there twice? ~ No, just yes or no.
+- Can a number be there three times? ~ Yes, and then the answer is still yes.
+s n² | n | n log n
+x Compare only the neighbors ~ The list isn’t sorted, so two equal numbers can be far apart.
+x Add up all the numbers ~ Very different lists can have the same sum.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if you may not use any extra memory?
++ Sort the list, and compare the neighbors
+- Nothing changes, because a set needs no memory
+- Use binary search on the list as it is
+= After sorting, equal numbers stand side by side. It’s a little slower, with O(n log n), but you don’t need a set.
+242
+? Which letters can there be? ~ Only a to z. So a table with 26 places is enough.
+- Do the words mean anything? ~ No, they’re just letters.
+- Can both words be the same? ~ Yes, and then the answer is yes.
+s n² | n | n log n
+x Compare only the lengths ~ “cat” and “dog” are equally long, too.
+x Check whether each letter of the first word is in the second one ~ In “aab” and “abb”, every letter is there, but not equally often.
+t O(n) | O(n²) | O(n log n) | O(26ⁿ)
+> What if the words can have letters from all the languages of the world?
++ A dictionary still works, because it only stores letters that are there
+- Then you have to compare every pair of letters
+- Then it can’t be done in O(n) anymore
+= A list with 26 places would be too short. But a dictionary doesn’t care which letters there are.
+49
+? Are there only small letters? ~ Yes, a to z.
+- In which order do you want the groups? ~ Any order is fine.
+- Can a word be empty? ~ Yes. All the empty words are one group.
+s n² · k | n · k | n log n
+x Put words with the same length into one group ~ “cat” and “dog” are equally long, but they aren’t anagrams.
+x Put words with the same first letter into one group ~ “eat” and “tea” belong together, but they begin with different letters.
+t O(n · k log k), for words with k letters | O(n² · k) | O(k) | O(n + k)
+> The words can be very long. How do you find the name of a group without sorting?
++ Count the letters, and use the 26 counts as the name
+- Use the first and the last letter as the name
+- Use the length of the word as the name
+= Counting takes only k steps for a word with k letters, and anagrams have exactly the same counts.
+347
+? What if two numbers are there equally often? ~ You can count on it: the answer is always clear.
+- Must the result be sorted? ~ No, any order is fine.
+- Can the numbers be negative? ~ Yes, but only their counts matter.
+s n² | n | n log n
+x Take the k largest numbers ~ The question is how often a number is there, and not how large it is.
+x Take the first k different numbers ~ The most common ones can come much later.
+t O(n) | O(n²) | O(n log n) | O(k)
+> Numbers keep arriving forever, and you only want the top k. What then?
++ Keep the counts in a map, and a heap with the k best ones
+- Sort all the numbers again after each new one
+- Keep only the last k numbers
+= The buckets would have to grow all the time. A heap with k places only changes a little with each new number.
+271
+? Which characters can the words contain? ~ Any of them, also commas, digits and #.
+- Do the words mean anything? ~ That doesn’t matter.
+- How long is the list? ~ Up to 200 words.
+e Replace each letter by its number, with a comma after each letter, and a semicolon after each word. | The text gets several times as long. It’s enough to write down how long each word is.
+s n · k | n | n²
+x Put a comma between the words ~ A word may contain a comma itself.
+x Put a very rare character between the words ~ The words may contain any character, also the rare ones.
+t O(n · k), for n words with k letters | O(n · k²) | O(n²) | O(1)
+> What if a word contains something like “3#”? Does your code still work?
++ Yes, because the length says how far to read, and nobody looks inside
+- No, then you have to take a different character
+- Only if the word doesn’t begin with a digit
+= The code reads the length, and then jumps over exactly that many letters. So it never sees the # inside of a word.
+36
+? How do I recognize an empty cell? ~ It’s a dot, and you can skip it.
+- Who made this Sudoku? ~ That doesn’t matter.
+- Should I fill in the empty cells? ~ No, just check the digits that are there.
+s = O(1): the board always has 81 cells, so fast enough | O(9!) | O(2⁸¹)
+x Add up each row, and check for 45 ~ Some cells are still empty, and 5 + 5 is as much as 4 + 6.
+x Check only the rows and the columns ~ A digit can be twice in the same box, without sharing a row or a column.
+t O(1), because the board never grows | O(2⁸¹) | O(9!) | It depends on the digits
+> What if the board has n × n cells?
++ The same walk, with O(n²) steps, because you visit each cell once
+- Then you need backtracking
+- It stays O(1)
+= You only look at each cell once, and ask three questions. So the time grows with the number of cells.
+125
+? Do digits count, too? ~ Yes, letters and digits. Everything else is ignored.
+- Is the text a real sentence? ~ Not always.
+- Should I return the mirrored text? ~ No, just yes or no.
+s n | n² | n log n
+x Compare only the first and the last letter ~ “abca” begins and ends with an a, but it isn’t a palindrome.
+x Count whether every letter is there an even number of times ~ That tells you nothing about the order: “aabb” isn’t a palindrome.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> What if you may delete one letter?
++ At the first difference, skip the left one or the right one, and check the rest
+- Try to delete every letter, because nothing else works
+- Sort the letters first
+= Up to the first difference, everything fits. So the letter that has to go must be one of these two, and that’s still O(n).
+167
+? Is there always an answer? ~ Yes, exactly one.
+- Are the numbers always positive? ~ No, but that doesn’t change anything.
+- Should I return the sum, too? ~ No, only the two positions.
+s n² | n | n log n
+x Add up only the neighbors ~ The two numbers can be far apart.
+x Begin in the middle, and go in both directions ~ If the sum is too small, you don’t know which side to move.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> The sum is too small. Why can you throw away the left number for good?
++ Even with the largest number that’s left, it isn’t enough
+- Because the left number is always negative
+- Because each number may be used only once
+= The right pointer is on the largest number that’s still there. If that’s too little, no other partner can help.
+42
+? Can water run off at the two ends? ~ Yes, there’s no wall outside.
+- Can a bar have the height 0? ~ Yes, that’s just the ground.
+- How wide is a bar? ~ Always 1.
+s n² | n | n log n
+x Fill everything up to the highest bar ~ The water would run off on the side where the other bars are lower.
+x Compare each bar only with its two neighbors ~ The walls that hold the water can be far away.
+t O(n) | O(n²) | O(n log n) | O(n · h)
+> Why may you count the water on the side with the lower wall right away?
++ On the other side, there’s surely a wall that’s at least as high
+- Because the bars between them are always lower
+- Because water only flows to the left
+= The water rises to the lower one of the two walls. And the lower one is already known.
+155
+? Does the smallest value need O(1), too? ~ Yes, all the operations.
+- Can I choose the name of the class? ~ It’s called MinStack.
+- Can the same value be pushed twice? ~ Yes.
+s q² | q | q log q
+x Remember only the smallest value ~ If it leaves the stack, you don’t know the next smallest one.
+x Keep the stack sorted ~ Then you don’t know anymore which value came last.
+t O(1) for each operation | O(n) for each operation | O(log n) for each operation | O(n log n)
+> How could you save memory if the smallest value rarely changes?
++ A second stack that only stores a value when it’s a new minimum
+- Store only every second value
+- Throw away the values that are larger than the minimum
+= Most of the values don’t change the minimum. Then the second stack stays short.
+150
+? How should I round when I divide? ~ Toward 0. So −7 / 2 is −3.
+- Can the numbers be negative? ~ Yes, but that’s no problem.
+- Is the notation always valid? ~ Yes, you can count on that.
+s n² | n | n log n
+x First do all the × and ÷, and then + and − ~ In this notation, there’s no such rule. The order says everything.
+x Collect all the numbers first, and then all the operators ~ Then you don’t know anymore which operator belongs to which numbers.
+t O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> Why does this notation need no brackets?
++ An operator always takes the last two results, so there’s only one way to read it
+- Because it only has + and −
+- Because the numbers are sorted
+= Whatever is calculated first already stands on the stack as one number. That’s what brackets do otherwise.
+22
+? In which order do you want the results? ~ Any order is fine.
+- Can there be other brackets, too? ~ No, only round ones.
+- Should I also count them? ~ No, just write them down.
+s = O(n · 4ⁿ): up to 1 million steps, so fast enough | O(n²) | O(n · 2ⁿ)
+x Write n open brackets, and then n closed ones ~ That’s only one of the ways.
+x Put a new pair around each shorter result ~ From (), you only get (()), and ()() is missing.
+t About O(4ⁿ), because there are so many results | O(n²) | O(n log n) | O(n!)
+> When may you write a closing bracket?
++ Only if there are more open brackets than closed ones so far
+- Always, as long as there are fewer than n of them
+- Only when all the open ones are written
+= Otherwise, the text begins with something like ()), and nothing can repair that.
+853
+? If a car catches up right at the goal, is that one group? ~ Yes, that still counts as one group.
+- Are the cars in order? ~ No, but you can sort them.
+- Can two cars start at the same place? ~ No.
+s n² | n log n | n
+x Count the different speeds ~ Two cars with different speeds can end up in the same group.
+x Let the fastest car win ~ Nobody can overtake. A fast car can be stuck behind a slow one.
+t O(n log n), for sorting | O(n) | O(n²) | O(target)
+> Why do you begin with the car that’s closest to the goal?
++ Nobody is in front of it, so its time is certain
+- Because it’s always the fastest one
+- Because the goal is the largest number
+= A car can only be slowed down by somebody in front of it. So from front to back, you always know everything you need.
+121
+? What if the price only falls? ~ Then don’t buy at all, and the answer is 0.
+- Which currency is it? ~ That doesn’t matter.
+- Can the price be the same on two days? ~ Yes.
+s n² | n | n log n
+x Take the lowest and the highest price ~ The highest one may come before the lowest one, and you can’t sell before you buy.
+x Compare only two days in a row ~ The best profit can need many days.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if you may buy and sell as often as you like?
++ Add up every step upward from one day to the next
+- Take the best profit, and double it
+- Try all the ways to choose the days
+= A long way up is the sum of its small steps. So you take every step up, and skip every step down.
+424
+? Are there only capital letters? ~ Yes, A to Z. So the table stays small.
+- Must I use all k changes? ~ No, at most k.
+- Should I return the new text? ~ No, only the length.
+s n² | n | n log n
+x Change the first k letters that disturb ~ Which ones disturb depends on the piece you choose.
+x Take the most common letter of the whole text, and add k ~ Its letters can be spread out, so k changes don’t connect them.
+t O(n) | O(n²) | O(n · k) | O(26ⁿ)
+> The highest count is never lowered when the window moves. Why is the result still right?
++ Only a higher count can make the window longer than the best one so far
+- Because the count never falls anyway
+- It isn’t right, but it’s close
+= An old count that’s too high just keeps the window at its best length. It never makes the answer larger than it should be.
+567
+? Must the letters stand side by side? ~ Yes, the piece can’t have gaps.
+- Can the short text be longer than the other one? ~ Yes, and then the answer is no.
+- Are there capital letters? ~ No, only a to z.
+s n² | n | n log n
+x Compare only the first and the last letter of each window ~ The letters in between must fit, too.
+x Check whether the long text has all the letters ~ They can be spread out over the whole text.
+t O(n) | O(n²) | O(n!) | O(n log n)
+> What if you want to know every place where such a piece begins?
++ The same window, but write down each hit instead of stopping
+- Search again from the start after each hit
+- Sort both texts first
+= The window visits every place anyway. So you just go on after a hit, and it stays O(n).
+4
+? Can one of the lists be empty? ~ Yes, but never both.
+- Are the lists equally long? ~ Not always.
+- Can there be the same number in both lists? ~ Yes, that’s fine.
+s m + n | log m | m · n
+x Take the middle of each list, and then the average ~ With [1, 2, 3] and [10], that would be 6, but the median is 2.5.
+x Take the middle of the longer list ~ The other list can move the middle a lot.
+t O(log(min(m, n))) | O(m + n) | O(m · n) | O(log m · log n)
+> Why do you search in the shorter list?
++ It has fewer places to cut, and the other cut always fits then
+- Because its numbers are smaller
+- Because the median is always in there
+= As soon as you’ve cut one list, the cut in the other one is clear. With the shorter list, that second cut never falls outside.
+704
+? Can the target be there twice? ~ No, all the numbers are different.
+- Can the target be negative? ~ Yes, but that changes nothing.
+- How long is the list? ~ Up to 10,000 numbers.
+s n | log n | n²
+x Jump to every tenth number, and stop when you see the target ~ The target can stand between two of them.
+x Look at the first, the middle and the last number ~ That’s only three numbers. You have to go on in the right half.
+t O(log n) | O(n) | O(√n) | O(n log n)
+> What if you want the place where a missing number would belong?
++ When the search ends, low stands exactly there
+- Walk through the list once more
+- Add the number, and sort again
+= Everything before low is smaller, and everything from there on is larger. So you just return low instead of −1.
+74
+? Is each row really behind the one before? ~ Yes, the first number of a row is larger than the last one of the row above.
+- Is the table always a square? ~ No.
+- Should I return the position? ~ No, just yes or no.
+s m · n | log m + log n | m + n
+x Search only the first row ~ The target can be in any row.
+x Search only the diagonal ~ Most of the cells aren’t on it.
+t O(log(m · n)) | O(m · n) | O(m + n) | O(m · log n)
+> What if a row may begin with a smaller number than the last row ended?
++ Then start at the top right, and go left or down
+- Nothing changes, one binary search is still enough
+- Then you have to look at every cell
+= If the columns are sorted, too, each step from that corner removes a whole row or a whole column. That’s O(m + n).
+153
+? Could it be that the list wasn’t turned at all? ~ Yes! Then the first number is the smallest one.
+- Are the numbers positive? ~ Not always.
+- Should I turn the list back? ~ No, only find the smallest number.
+s n | log n | n log n
+x Take the first number ~ It’s only the smallest one if nothing was turned.
+x Take the smaller one of the first and the last number ~ In 4, 5, 1, 2, 3, neither of them is the smallest one.
+t O(log n) | O(n) | O(n log n) | O(1)
+> How do you find out how many places the list was turned?
++ It’s the position of the smallest number
+- It’s the value of the smallest number
+- You need a second search with O(n)
+= Without turning, the smallest number is at place 0. Each turn moves it one place further.
+981
+? Do the times of a key always arrive in order? ~ Yes, each time is later than the last one.
+- Can a value be an empty text? ~ No.
+- Can two keys have the same value? ~ Yes, that’s fine.
+s q² | q log q | q
+x Store only the latest value of each key ~ Somebody may ask for an earlier time.
+x Look only for exactly this time ~ Most questions are about a time in between.
+t O(log n) for get, and O(1) for set | O(n) for get | O(1) for both | O(n log n) for get
+> What if the times could arrive in any order?
++ Find the right place with binary search, and insert it there
+- Nothing changes
+- Binary search can’t be used at all then
+= The list must stay sorted, or the search goes to the wrong side. Inserting then costs up to O(n), because everything behind it moves.
+206
+? Can the list be empty? ~ Yes, and then the result is empty, too.
+- Are the values sorted? ~ No, and it doesn’t matter.
+- Should I change the values or the arrows? ~ Turn the arrows, please.
+s n | n² | log n
+x Swap only the first and the last value ~ All the nodes in between must move, too.
+x Let every arrow point to the first node ~ Then you lose all the others.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> What’s the difference if you write it with recursion?
++ It needs O(n) memory for the calls
+- It’s faster, with O(log n)
+- There’s no difference at all
+= Each call waits for the next one, so a list with 5,000 nodes has 5,000 open calls. The loop only needs a few variables.
+21
+? Should I make new nodes, or use the old ones? ~ Use the old ones, and just change the arrows.
+- Can the lists have the same values? ~ Yes, then take either of them first.
+- Are the values positive? ~ Not always.
+s = O((m + n) log (m + n)): about 700 steps, so fast enough | O(m + n) | O(log m)
+x Hang the second list behind the first one ~ Then 1, 4 and 2, 3 give 1, 4, 2, 3, and that isn’t sorted.
+x Take turns, one node from each list ~ With 1, 2, 3 and 7, 8, 9, that’s wrong from the second node on.
+t O(m + n) | O(m · n) | O((m + n) log (m + n)) | O(log m)
+> What if you have k sorted lists?
++ Merge them in pairs, round after round
+- Hang them all together, and stop
+- Merge the first one with each of the others at the same time
+= Each round halves the number of lists, so every node is only touched log k times.
+143
+? May I change the values? ~ No, move the nodes themselves.
+- Are the values different? ~ Not always.
+- Should I return something? ~ No, just change the list.
+s n² | n | n log n
+x Turn the whole list around ~ Then it’s last, second to last and so on, but the first ones are missing in between.
+x Swap every two neighbors ~ That gives 2, 1, 4, 3, but you need 1, 4, 2, 3.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> Which three small tricks are hidden in this solution?
++ Find the middle, turn a list around, and zip two lists together
+- Sorting, binary search and a heap
+- A hash map, a set and a stack
+= Many list problems are made of these three pieces. If you know them by heart, this one is easy.
+19
+? Can the first node be the one that has to go? ~ Yes! So be careful at the front.
+- Can n be larger than the list? ~ No, it always fits.
+- What’s the value of the node? ~ Any number.
+s s | s² | log s
+x Remove the n-th node from the front ~ The question counts from the end.
+x Remove the first node with the value n ~ n is a position, and not a value.
+t O(s), for s nodes | O(s²) | O(log s) | O(1)
+> Why is there an extra node in front of the list?
++ So the first node also has somebody in front of it who can jump over it
+- So the list has an even number of nodes
+- So the walk takes one step less
+= To remove a node, you need the one before it. With the extra node, even the first one has one.
+138
+? Can two nodes have the same value? ~ Yes, so don’t search by the values.
+- Is the list a circle? ~ No, it has an end.
+- Can the second arrow point to its own node? ~ Yes.
+s n² | n | n log n
+x Copy the values and the arrows as they are ~ Then the arrows still point to the old nodes.
+x Copy each node together with its two arrows right away ~ An arrow may point to a node that isn’t copied yet.
+t O(n) | O(n²) | O(n log n) | O(1)
+> Can you do it without the map?
++ Put each copy right behind its old node, and take them apart at the end
+- No, that’s impossible
+- Yes, if you sort the nodes first
+= Then you find the copy of a node with one step: it’s the next one. That needs no extra memory.
+2
+? Can there be zeros at the end of a list? ~ No, only the number 0 itself is a single 0.
+- Are the numbers negative? ~ No, never.
+- Are both lists equally long? ~ Not always.
+s m + n | m · n | log m
+x Add the digits in pairs, and write down each sum ~ 7 + 8 is 15, and that doesn’t fit into one node.
+x Stop when the shorter list ends ~ The longer one still has digits, and they must be in the result.
+t O(max(m, n)) | O(m · n) | O(log n) | O(m²)
+> What if the first digit comes first, as we normally write numbers?
++ Turn both lists around first, or use two stacks
+- Nothing changes
+- Begin at the front, and ignore what’s carried over
+= You have to begin with the last digits, because that’s where the carrying starts. Stacks give them back in the right order.
+287
+? Can the number be there more than twice? ~ Yes! So a simple sum doesn’t help.
+- Is there always one? ~ Yes, there are more places than numbers.
+- Should I return its position? ~ No, the number itself.
+s n² | n | log n
+x Add up everything, and subtract 1 + 2 + … + n ~ The number may be there three times, and then the sum is wrong.
+x Sort the list, and compare neighbors ~ You may not change the list, and a sorted copy needs memory.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> Why is there a circle at all in a normal list of numbers?
++ Each number points to a place, and two of them point to the same one
+- Because the list is sorted
+- Because the last number always points to the first one
+= Read each number as an arrow. The one that’s there twice is the place where two arrows meet: the entrance of the circle.
+25
+? May I just swap the values? ~ No, change the nodes themselves.
+- Is k larger than the list? ~ No, it’s at most as long as the list.
+- Are the values different? ~ Not always.
+s n | n² | log n
+x Turn the whole list around, and cut it into groups ~ Then the last group comes first.
+x Turn every k-th arrow around ~ In each group, all the arrows must turn.
+t O(n) | O(n · k) | O(n²) | O(n log k)
+> For each group, there’s a loop with k steps, and even two of them. Why is it still O(n)?
++ There are only n / k groups, so together each node is touched about twice
+- Because k is always small
+- Because the first loop doesn’t count
+= n / k groups with 2k steps each are 2n steps. Loops inside of loops only get expensive if they visit the same things again.
+226
+? What about a node with only one child? ~ Then this child moves to the other side.
+- Is it a search tree? ~ No, any binary tree.
+- Can two nodes have the same value? ~ Yes.
+e! Visit every node, and swap its two sides. | You have to visit each node anyway, so nothing can be faster.
+s n | n² | log n
+x Swap only the two children of the root ~ Further down, everything would stay as it was.
+x Read all the values, and write them back in reverse ~ If there are gaps in the tree, the values land in the wrong places.
+t O(n) | O(n²) | O(log n) | O(2ⁿ)
+> How would you do it without recursion?
++ With a stack or a queue of nodes that still have to be swapped
+- That’s impossible with a tree
+- With a sorted list of the values
+= Recursion only remembers which nodes are still waiting. You can do that yourself, too.
+104
+? What’s the answer for an empty tree? ~ 0.
+- Is the tree balanced? ~ Not always.
+- Are the values sorted? ~ No, and they don’t matter.
+e! Visit every node, and count how deep it is. | Every node could be the deepest one, so nothing can be faster.
+s n | log n | n²
+x Always go to the left, and count the floors ~ The longest way may go to the right.
+x Calculate log₂ of the number of nodes ~ That’s only right if every floor is full.
+t O(n) | O(log n) | O(n²) | O(n log n)
+> How much memory does the recursion need?
++ O(h), and h can be n if the tree is just a long chain
+- Always O(1)
+- Always O(log n)
+= The open calls are exactly the way from the root to the current node. Only in a balanced tree, that’s about log n.
+110
+? Is an empty tree balanced? ~ Yes, it is.
+- Should I balance the tree? ~ No, only check it.
+- Are the values important? ~ No, only the shape.
+s n² | n | log n
+x Compare only the heights of the two sides of the root ~ Further down, there can still be a node that isn’t balanced.
+x Compare the number of nodes on both sides ~ It’s about the heights. Two sides can have a different number of nodes and the same height.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> Your function returns −1 sometimes. Why?
++ It’s a warning: below here, something isn’t balanced, so stop calculating
+- It’s the height of an empty tree
+- The right side is one floor deeper
+= A height is never negative, so −1 is free. Like this, one number carries two messages.
+100
+? Are two empty trees the same? ~ Yes, they are.
+- Are they search trees? ~ No, any binary trees.
+- Can the values be negative? ~ Yes.
+e! Walk through both trees at the same time, and compare node by node. | You have to see every node once, so nothing can be faster.
+s n | n² | log n
+x Compare the sums of all the values ~ Different trees can have the same sum.
+x Write down both trees in sorted order, and compare the lists ~ Then you see the values, but not the shape.
+t O(n) | O(n²) | O(log n) | O(2ⁿ)
+> How do you check whether two trees are mirrors of each other?
++ Compare the left side of one with the right side of the other
+- Compare them as before, and turn the answer around
+- Compare only the roots
+= It’s the same walk, but one of the trees is read with left and right swapped.
+572
+? Does everything below the node have to fit? ~ Yes, right down to the last leaf.
+- Can the second tree be larger? ~ Yes, and then the answer is no.
+- Are the values different? ~ No, many can be the same.
+e! At each node, compare everything below it with the second tree. | That’s at most 2 million comparisons, so you don’t need anything better.
+s m · n | m + n | log m
+x Look for a node with the same value as the second root ~ That’s only the beginning. Everything below must fit, too.
+x Check whether all the values of the second tree are in the first one ~ They can be there in a completely different shape.
+t O(m · n) | O(m + n) | O(m log n) | O(log m)
+> And what if the trees were a hundred times larger?
++ Turn both trees into texts, and search for one text in the other
+- Compare only the leaves
+- Sort all the values first
+= If you also write down the empty places, the text describes the shape. Searching for a text can be done in O(m + n).
+199
+? What if the left side is deeper than the right one? ~ Then you see the deeper nodes on the left, because nothing is in front of them.
+- Are the values different? ~ That doesn’t matter.
+- How large is the tree? ~ Up to 100 nodes.
+e! Look at every node, floor by floor, and keep the last one of each floor. | The last one can be anywhere, so you have to look at every node.
+s n | log n | n²
+x Always go to the right until it ends ~ If the left side is deeper, you miss the nodes down there.
+x Take the largest value of each floor ~ It’s about the place, and not about the value.
+t O(n) | O(log n) | O(n²) | O(n log n)
+> What if you want to see the tree from the left?
++ Take the first node of each floor instead of the last one
+- Mirror the values
+- Always go to the left until it ends
+= The queue holds one whole floor, from left to right. So both ends are right there.
+1448
+? Does the root count as good? ~ Yes, always. Nobody is above it.
+- Can the values be negative? ~ Yes.
+- Should I return the nodes? ~ No, only how many there are.
+s n² | n | n log n
+x Compare each node only with its parent ~ A larger value can stand further up.
+x Compare each node with the root ~ Between them, there can be a larger value, too.
+t O(n) | O(n²) | O(log n) | O(n log n)
+> What do you have to pass down to the children?
++ Only the largest value on the way so far
+- The whole way, with all its values
+- The number of good nodes so far
+= If a node is at least as large as the largest one above it, it’s also as large as all the others. So one number is enough.
+230
+? Does k begin with 1? ~ Yes, k = 1 is the smallest value.
+- Is k ever larger than the tree? ~ No.
+- Are the values different? ~ Yes.
+s n log n | n | n²
+x Go to the left k times ~ The next larger value isn’t always the parent. It can be on the right.
+x Take the k-th node from top to bottom ~ The floors aren’t sorted.
+t O(h + k), for a tree with the height h | O(n²) | O(n log n) | O(k²)
+> The tree changes often, and you’re asked again and again. What helps?
++ Store in each node how many nodes are on its left side
+- Sort all the values after each change
+- Remember the last answer
+= Then you know at each node whether to go left or right, and the answer only takes O(h) steps.
+105
+? Can a value be there twice? ~ No, they’re all different.
+- Is it a search tree? ~ No, any binary tree.
+- Should the tree be balanced? ~ No, build exactly the tree that belongs to the lists.
+s n² | n | n log n
+x Take the middle of inorder as the root ~ That’s only right by chance. The root is the first one in preorder.
+x Use only preorder ~ Then you don’t know what belongs to the left and what to the right.
+t O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> Why must all the values be different?
++ Otherwise you don’t know where to cut inorder
+- Because a tree can’t have equal values
+- Because the dictionary would get too large
+= The root divides inorder into left and right. If its value is there twice, there are two possible cuts.
+124
+? Must the path have at least one node? ~ Yes. So if all the values are negative, take the largest one.
+- Should I return the path? ~ No, only the sum.
+- Is it a search tree? ~ No.
+s n² | n | log n
+x Take the best way from the root down to a leaf ~ The path doesn’t have to go through the root.
+x Add up all the positive values ~ They may not be connected.
+t O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> Why does your function return only one side, although the best path uses both?
++ A path that goes on to the parent can’t also go down on both sides
+- To save memory
+- Because the left side is always larger
+= A path can’t split. So you write down the sum with both sides, but you tell the parent only about the better one.
+297
+? Can the values be negative, or have several digits? ~ Yes, so you need something between them.
+- Do I have to use a certain format? ~ No, choose your own.
+- Is it a search tree? ~ No, any binary tree.
+e Give each node a number, and write down its value, and the numbers of its left and its right child. | You write down three numbers for each node. If you walk in a fixed order, the place in the text already says who belongs to whom.
+s n | n² | log n
+x Write down only the values, floor by floor ~ Different trees can give the same text.
+x Write down the values from small to large ~ Then nobody knows who was above whom.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> What if you know that it’s a search tree?
++ Then you don’t have to write down the empty places
+- Then you only need the root
+- Nothing changes
+= In a search tree, the values themselves say what belongs to the left and what to the right. So preorder alone is enough.
+703
+? If a number is there twice, does it count twice? ~ Yes. It’s about the place in the sorted list.
+- Can there be fewer than k numbers at first? ~ Yes, but when you’re asked, there are at least k.
+- Do numbers ever leave? ~ No, never.
+s q · n log n | q log n | q · n
+x Remember only the k-th largest number ~ If a larger one arrives, you don’t know who the next one is.
+x Keep the k last numbers ~ The newest ones aren’t always the largest ones.
+t O(log k) for each new number | O(n) for each new number | O(1) for each new number | O(n log n) for each new number
+> Why is it a heap with the smallest number on top, although you want large ones?
++ The smallest of the k best is exactly the answer, and the first one to leave
+- Python doesn’t have any other heap
+- It would also work with the largest one on top
+= The top of the heap is the border: whoever is smaller doesn’t belong to the best k.
+1046
+? What if no stone is left at the end? ~ Then the answer is 0.
+- What are the stones made of? ~ That doesn’t matter.
+- Can two stones weigh the same? ~ Yes, and then both are gone.
+s n² log n | n log n | n
+x Sort once, and smash them from the back to the front ~ The rest of a stone can belong somewhere in the middle again.
+x Add up all the weights with + and − in turn ~ The order changes after each round, so that’s only right by chance.
+t O(n log n) | O(n) | O(n²) | O(log n)
+> Python’s heap only gives you the smallest number. How do you get the largest one?
++ Put in all the numbers with a minus
+- Take the last item of the list
+- Sort the heap backward after each step
+= −8 is smaller than −3. So the heaviest stone comes first, and you only have to turn the sign around again.
+973
+? Do I need the square root? ~ No. If one distance is larger, its square is, too.
+- Can there be negative numbers? ~ Yes, but their squares are positive.
+- Is the answer always clear? ~ Yes.
+s n log n | n | n²
+x Add x and y, and take the smallest sums ~ (3, 3) and (0, 5): the sum says the second one, but the first one is closer.
+x Take the first k points that are closer than the average ~ Later, there can be even closer ones.
+t O(n log k) | O(n · k) | O(n²) | O(log n)
+> Why does the farthest point have to be on top of the heap?
++ If a closer one comes, the farthest one has to leave
+- Because it’s the first one in the answer
+- It doesn’t matter who’s on top
+= The heap holds the k best points so far. The weakest of them must be easy to find, and that’s the farthest one.
+355
+? Do I see my own tweets in my feed, too? ~ Yes, your own ones and those of everybody you follow.
+- Can a tweet have pictures? ~ No, only a number or a text.
+- Can somebody follow a person twice? ~ Yes, but that changes nothing.
+s q² log q | q · f | q
+x Show the last 10 tweets of all the people ~ Many of them are from people that you don’t follow.
+x Take the newest tweet of each person ~ One person can have written all of the ten newest ones.
+t O(f + 10 log f) for a feed, with f people | O(1) for a feed | O(q²) for a feed | O(f²) for a feed
+> Millions of people read their feed all day, but only a few of them write. What would you change?
++ Prepare the feeds, and put each new tweet into them right away
+- Store the tweets sorted by the alphabet
+- Search all the tweets again each time
+= Then reading is very cheap, and writing costs more. Real systems choose between the two, depending on what happens more often.
+78
+? Does the empty subset count, too? ~ Yes, it does.
+- In which order do you want them? ~ Any order is fine.
+- Can the numbers be negative? ~ Yes, but that changes nothing.
+e! For each number, try both: with it and without it. | You need all 2ⁿ subsets, so nothing can be much faster.
+s n · 2ⁿ | n² | n log n
+x Take all the pieces of the list ~ In 1, 2, 3, the subset [1, 3] has a gap, so it isn’t a piece.
+x Take all the pairs of numbers ~ A subset can have any size.
+t O(n · 2ⁿ) | O(n²) | O(n!) | O(n log n)
+> Can you do it without recursion?
++ Begin with the empty subset. For each number, copy all the subsets, and add it to the copies
+- No, that’s impossible
+- Sort the numbers, and take all the pieces
+= Each number doubles the number of subsets: the old ones, and the old ones with the new number. After n numbers, there are 2ⁿ.
+40
+? Can the same number be in the list several times? ~ Yes, and that’s the difficult part.
+- Are there negative numbers? ~ No, all of them are positive.
+- Must each combination be sorted? ~ No, the order doesn’t matter.
+e Try all the subsets, keep the ones with the right sum, and take out the doubles. | With 100 numbers, that’s hopeless. Most of the subsets get too large after a few numbers, so you should stop right there.
+s n · 2ⁿ | n · t | n²
+x Take out all the doubles from the list first ~ Then you lose combinations like 2 + 2.
+x Always take the largest number that still fits ~ That finds one combination at most, and you need all of them.
+t O(2ⁿ) in the worst case | O(n²) | O(n · t) | O(n log n)
+> Why does the list have to be sorted first?
++ Twins stand side by side, and you can stop as soon as a number is too large
+- Because the answer must be sorted
+- So that you can use binary search
+= Sorting helps twice here: you recognize doubles by looking at the neighbor, and you can break off the loop early.
+46
+? Are all the numbers different? ~ Yes, so there are no doubles.
+- In which order do you want the results? ~ Any order is fine.
+- Can the numbers be negative? ~ Yes, but that changes nothing.
+e! Choose the first number, then the second one from the rest, and so on, in every possible way. | You need all n! orders, so nothing can be much faster.
+s n · n! | n² | n · 2ⁿ
+x Turn the list like a wheel, place by place ~ With three numbers, that gives you only three of the six orders.
+x Swap every two neighbors once ~ You reach only a few of the orders like that.
+t O(n · n!) | O(n · 2ⁿ) | O(n²) | O(n³)
+> What if the list may have twins?
++ Sort it, and skip a number if its twin before it isn’t used yet
+- Nothing changes
+- Take out the twins first
+= Then twins are always used in the same order, so no result is made twice.
+90
+? Is the list sorted? ~ No, but you may sort it.
+- Is the empty subset part of the answer? ~ Yes.
+- Can the numbers be negative? ~ Yes.
+s n · 2ⁿ | n² | n log n
+x Take out the twins first, and make all the subsets ~ Then [2, 2] is missing.
+x Skip every number that’s equal to the one before it ~ Then [2, 2] is missing, too. You may only skip it at the same place.
+t O(n · 2ⁿ) | O(n²) | O(n!) | O(n log n)
+> In the condition, it says “i > start”. What would happen with “i > 0”?
++ [2, 2] would be missing, because twins couldn’t stand in one subset
+- There would be doubles again
+- Nothing, both are the same
+= i = start is the first choice at this place, and that’s always allowed. Only the second twin at the same place makes a double.
+131
+? Does a single letter count as a palindrome? ~ Yes. So there’s always at least one way.
+- Are there capital letters? ~ No, only a to z.
+- Should I only count the ways? ~ No, write them all down.
+s n · 2ⁿ | n² | n log n
+x Always cut off the longest palindrome ~ That finds one way, but you need all of them.
+x Cut the text in the middle ~ The pieces can have any length.
+t O(n · 2ⁿ) in the worst case | O(n²) | O(n log n) | O(n³)
+> What if you only want the smallest number of pieces?
++ Then DP is enough: remember the best result for each place
+- Then you still have to write down all the ways
+- Then you always take the longest piece first
+= For the rest of the text, it doesn’t matter how you got there. So one number for each place is enough.
+17
+? What should I return if there are no digits? ~ An empty list.
+- Can there be a 0 or a 1? ~ No, only 2 to 9.
+- Must the texts be real words? ~ No, write down all of them.
+e! Go through the digits one by one, and try each of its letters. | You need all the texts, so nothing can be much faster.
+s = O(n · 4ⁿ): up to 1,024 steps, so fast enough | O(4 · n) | O(n⁴)
+x Take the first letter of each digit ~ That’s only one of the texts.
+x Write one loop for each digit, one inside of the other ~ You don’t know how many digits there will be, so you don’t know how many loops to write.
+t O(n · 4ⁿ), for n digits | O(n²) | O(n · 26) | O(n!)
+> There’s a list of real words, and you only want those. What helps?
++ A trie: stop as soon as no word begins like that
+- Write down all the texts, and sort them
+- Take only digits with three letters
+= Most of the beginnings, like “xq”, can’t become a word anymore. A trie tells you that right away.
+51
+? Do you want to see all the solutions? ~ Yes, each one as a board.
+- What colors do the queens have? ~ That doesn’t matter, all of them attack each other.
+- Is there always a solution? ~ No. With 2 or 3 queens, there’s none.
+s = Exponential: about 260 billion boards, so too slow | O(n²) | O(n³)
+x Put each queen on the first free cell ~ That can end in a dead end, and then you have to go back.
+x Put all the queens on the diagonal ~ There, all of them attack each other.
+t Roughly O(n!) | O(n²) | O(2ⁿ) | O(n³)
+> How do you know that two cells are on the same diagonal?
++ row − col is the same, or row + col is the same
+- row · col is the same
+- You have to walk along the diagonal each time
+= One step down and one to the right changes both by 1, so the difference stays the same. In the other direction, the sum stays the same.
+212
+? Can a word be in the answer twice? ~ No, only once, even if it’s in the grid several times.
+- Are all the words different? ~ Yes.
+- Can I go diagonally? ~ No, only up, down, left or right.
+s = O(w · m · n · 3^L), for words with L letters: up to trillions of steps, so too slow | O(m · n) | O(w · m · n)
+x Check whether the grid has all the letters of a word ~ The letters must also be neighbors, in the right order.
+x Search only in the rows and columns ~ A word may turn around corners.
+t O(m · n · 3^L), for words with L letters | O(m · n) | O(w log w) | O(w · L)
+> Why do you cut a word off the tree after you’ve found it?
++ You never find it twice, and you don’t walk into finished branches again
+- Because the tree must be empty at the end
+- Because a word may only be used in one direction
+= If all the words of a branch are found, nobody has to go there anymore. That saves the most time in large grids.
+211
+? Can there be several dots in one word? ~ Yes, at most two.
+- Can a word be added twice? ~ Yes, but that changes nothing.
+- Can words be deleted? ~ No.
+s q² · w | q · w | q log q
+x Put all the words into a set, and look up the pattern ~ With a dot, the pattern itself isn’t in the set.
+x Treat a dot as the letter a ~ It can stand for any letter, so you have to try all of them.
+t O(L) without dots, for L letters | O(L) with any number of dots | O(q) for each call | O(1)
+> What happens if somebody searches for a word that’s only dots?
++ In the worst case, you visit the whole tree
+- Nothing special, each dot costs one step
+- The search always finds a word
+= Each dot opens all the branches. That’s the reason why the number of dots is limited here.
+695
+? Are cells connected diagonally? ~ No, only up, down, left and right.
+- What’s the answer if there’s no land? ~ 0.
+- May I change the grid? ~ Yes, that’s fine.
+e! Start at every piece of land, and count everything that’s connected to it, each cell only once. | You have to look at every cell, so nothing can be faster.
+s m · n | m² · n² | m + n
+x Count all the cells with a 1 ~ They can belong to different islands.
+x Take the longest row of ones ~ An island can also grow up and down.
+t O(m · n) | O(m² · n²) | O(m + n) | O(4ⁿ)
+> You may not change the grid. What then?
++ Keep a set with all the cells that you’ve visited
+- Then you count some cells twice, but it doesn’t matter
+- Then it takes O(m² · n²)
+= You only have to know which cells are finished. It’s the same whether that’s in the grid or in a set.
+133
+? Are there rings in the graph? ~ Yes, there can be. So remember where you’ve been.
+- Can two nodes have the same value? ~ No, they’re all different.
+- Is every node connected to the first one? ~ Yes.
+e Write down all the nodes and all the lines first. Then make new nodes, and draw the same lines. | That works, but you need extra lists, and two walks. With a map from old to new, one walk is enough.
+s n² | n | n!
+x Copy each node when you arrive there, without remembering it ~ In a ring, that never ends.
+x Copy the list of neighbors as it is ~ Then the new nodes still point to the old ones.
+t O(n + E) | O(n!) | O(2ⁿ) | O(log n)
+> Why do you write a node into the map before you copy its neighbors?
++ A neighbor may lead back to it, and then the copy must already be there
+- Because the map must be sorted
+- It doesn’t matter when you do it
+= In a ring, you come back to the node before it’s finished. Without the entry, you’d copy it again, and never stop.
+286
+? What if a room can’t reach any gate? ~ Then leave it as it is.
+- Can I go diagonally? ~ No, only up, down, left and right.
+- Can there be several gates? ~ Yes, many.
+s m² · n² | m · n | m + n
+x Take the distance in a straight line ~ There can be walls in between.
+x Start at one gate, and stop when all the rooms have a number ~ Another gate can be closer.
+t O(m · n) | O(m² · n²) | O(m · n · log n) | O(m + n)
+> Why may you start at all the gates at the same time?
++ The wave that arrives first comes from the nearest gate
+- Because all the gates are equally far away
+- It’s only shorter to write, but not faster
+= All the waves grow by one step in each round. So the first number in a room is the smallest one, and you never have to change it.
+417
+? Does water flow between two cells of the same height? ~ Yes, it does.
+- Can the height be 0? ~ Yes.
+- Does it matter how much it rains? ~ No.
+s m² · n² | m · n | m + n
+x Take only the highest cells ~ Lower cells can also have a way to both oceans.
+x Check only the straight lines to the borders ~ Water can also flow around corners.
+t O(m · n) | O(m² · n²) | O(m + n) | O(m · n · log n)
+> Why do you begin at the oceans, and not at the cells?
++ There are only two oceans, so two walks are enough
+- Because water flows upward there
+- Because the border is always the lowest part
+= Uphill from the ocean means: from here, water flows down to it. So one walk answers the question for all the cells at the same time.
+130
+? Does a corner count as a border, too? ~ Yes, everything on the edge.
+- Are cells connected diagonally? ~ No.
+- Can the board be a rectangle? ~ Yes.
+s m² · n² | m · n | m + n
+x Turn every O into an X that isn’t on the border ~ An O inside can be connected to one on the border.
+x Turn an O into an X if its four neighbors are X’s ~ A group can have several O’s, and it’s captured as a whole.
+t O(m · n) | O(m² · n²) | O(m + n) | O(2ⁿ)
+> Why do you begin at the border?
++ Only groups at the border stay, and that’s easy to find from there
+- Because there are never any O’s inside
+- Because the border is the largest group
+= The question “who’s surrounded?” is hard. The question “who’s connected to the border?” is easy, and it’s the same question turned around.
+210
+? If there are several orders, does it matter which one? ~ No, any of them is fine.
+- How long does a course take? ~ That doesn’t matter.
+- Can a course have several conditions? ~ Yes, many.
+s n! | n + E | n²
+x Take the courses in the order of their numbers ~ Course 0 can need course 5.
+x Take the courses with the fewest conditions first ~ Even a single condition must be done before.
+t O(n + E) | O(n²) | O(n!) | O(E log n)
+> You may take as many courses as you like in one semester. How many semesters do you need?
++ Go round by round: each round takes all the courses that are free
+- As many as there are courses
+- As many as the largest number of conditions
+= Everything that’s free at the same time belongs into the same semester. The number of rounds is the longest chain of conditions.
+261
+? Can the same line be there twice? ~ No, and no line goes from a node to itself.
+- Does the tree have a root? ~ No, it’s about any tree.
+- Is one node without lines a tree? ~ Yes, it is.
+s n · E | n + E | n²
+x Check only whether there are n − 1 lines ~ There can be a ring on one side, and a lonely node on the other.
+x Check whether every node has a line ~ Two separate parts can still be there.
+t O(n), practically | O(n²) | O(n log n) | O(2ⁿ)
+> Why is it enough to look at the number of lines and at rings?
++ n − 1 lines without a ring always connect all n nodes
+- Because each node has exactly one line
+- It isn’t enough, you also have to check whether all are connected
+= Each line without a ring makes two groups into one. After n − 1 of them, only one group is left.
+323
+? Does a node without any lines count as a group? ~ Yes, it’s a group of its own.
+- Do the lines have a direction? ~ No.
+- Do the lines have a length? ~ No, only the connection counts.
+s n · E | n + E | n²
+x Subtract the number of lines from the number of nodes ~ With a ring, some lines don’t connect anything new.
+x Count the nodes without a line ~ Those are only the lonely ones.
+t O(n + E), practically | O(n · E) | O(n²) | O(E²)
+> New lines keep arriving, and you want to know the number after each one. DFS or union-find?
++ Union-find, because each new line only takes a few steps
+- DFS, because it’s shorter
+- It makes no difference
+= DFS would have to walk through the whole graph again after each line. Union-find only asks: same group, or not?
+70
+? Is 1 + 2 a different way than 2 + 1? ~ Yes, the order counts.
+- How high is a stair? ~ That doesn’t matter.
+- Can I go back down? ~ No, only up.
+s = Exponential: about 1.8 billion ways, so too slow | O(n²) | O(n log n)
+x Divide the number of stairs by 2 ~ That’s how often you can take two, but not the number of ways.
+x Take n, because it works for 1, 2 and 3 stairs ~ For 4 stairs, there are already 5 ways.
+t O(n) | O(2ⁿ) | O(n²) | O(log n)
+> What if you may also take 3 stairs at a time?
++ Add up the last three numbers instead of the last two
+- Multiply the result by 3
+- Then you need backtracking
+= The last step comes from 1, 2 or 3 stairs below. So you add the ways of these three stairs.
+746
+? Do I have to step on the last stair? ~ No, you can jump over it. The top is behind it.
+- Can a price be 0? ~ Yes.
+- Can I go back down? ~ No.
+s 2ⁿ | n | n²
+x Always step on the cheaper one of the next two stairs ~ A cheap stair can lead to an expensive one.
+x Always take two stairs, to pay less often ~ You can land on the most expensive ones.
+t O(n) | O(2ⁿ) | O(n²) | O(n log n)
+> Why do you only need two numbers, and no table?
++ Each stair only asks for the last two stairs
+- Because all the prices are small
+- Because the first stair is free
+= Everything further back never comes up again. So you can forget it, and it only takes O(1) memory.
+213
+? What if there’s only one house? ~ Then take it.
+- How much money can be in a house? ~ Up to 1,000.
+- May I rob two houses side by side? ~ No, then the alarm rings.
+s 2ⁿ | n | n²
+x Take every second house ~ Sometimes it’s better to skip two houses.
+x Calculate as before, and subtract the smaller one of the first and the last house ~ Then the rest of the plan may not be the best one anymore.
+t O(n) | O(2ⁿ) | O(n²) | O(n log n)
+> Why are two walks enough for the circle?
++ The first and the last house can’t both be taken, so leave out one of them each time
+- Because a circle has two directions
+- The second walk checks the first one
+= In every allowed plan, at least one of the two is missing. So one of the two streets contains the best plan.
+5
+? What if there are several longest ones? ~ Then return any of them.
+- Do capital letters matter? ~ Yes, A and a are different here.
+- Can there be digits in the text? ~ Yes.
+s n³ | n² | n log n
+x Turn the text around, and find the longest piece that’s in both ~ In “abcdba”, you find “ab”, and it isn’t a palindrome.
+x Compare the first letter with the last one, and go inward ~ The longest piece doesn’t have to be as long as the text.
+t O(n²) | O(n) | O(n³) | O(n log n)
+> Why are there 2n − 1 middles, and not n?
++ A palindrome like “abba” has its middle between two letters
+- Because you count each middle twice
+- Because the text is read in both directions
+= n letters and n − 1 gaps can be a middle. If you forget the gaps, you never find palindromes with an even length.
+647
+? Do I count the same piece at another place again? ~ Yes, each place counts.
+- Should I write the pieces down? ~ No, just count them.
+- Are there capital letters? ~ No, only a to z.
+s n³ | n² | n log n
+x Count the letters that are there twice ~ That says nothing about what stands between them.
+x Find the longest palindrome, and count its pieces ~ There can be others that aren’t inside of it.
+t O(n²) | O(n) | O(n³) | O(2ⁿ)
+> You go outward from a middle, and two letters don’t fit. Why can you stop right there?
++ Every larger piece around this middle contains the same mistake
+- Because no more palindromes come after that
+- Because the text ends there
+= A palindrome without its outer letters is still a palindrome. So if the inside is wrong, the outside can’t be right.
+91
+? Can there be zeros? ~ Yes! And there’s no letter for 0.
+- Are there small letters, too? ~ No, only A to Z.
+- Should I write down the texts? ~ No, just count them.
+s 2ⁿ | n | n²
+x Count the pairs from 10 to 26, and add 1 ~ The choices can be combined, so the numbers must be added step by step.
+x Multiply by 2 for each digit ~ Many pairs are larger than 26, and a 0 can’t stand alone.
+t O(n) | O(2ⁿ) | O(n²) | O(n · 26)
+> It’s almost like climbing stairs. What’s the difference?
++ Here, not every step is allowed: 0 can’t stand alone, and 27 is too large
+- There, you count backward
+- Here, you need a tree
+= Without these rules, you’d always add the last two numbers. With them, each of the two only counts if it’s allowed.
+152
+? Can there be zeros and negative numbers? ~ Yes, both.
+- Must the part have at least one number? ~ Yes.
+- Are they whole numbers? ~ Yes.
+s n² | n | n log n
+x Remember only the largest product so far ~ Then −2, 3, −4 gives 3, although all three together make 24.
+x Leave out all the negative numbers ~ Two of them make a positive product, and the part can’t have gaps.
+t O(n) | O(n²) | O(n log n) | O(2ⁿ)
+> What happens at a 0?
++ Both numbers become 0, and the next number begins a new part
+- The walk ends there
+- Nothing, you can skip it
+= Every part that contains a 0 has the product 0. So the best part is either before it or behind it.
+139
+? May I use the same word several times? ~ Yes, as often as you like.
+- Do I need all the words from the list? ~ No.
+- Is it a real language? ~ Not always.
+s 2ⁿ | n · w | w log w
+x Always take the longest word that fits ~ With the words car, cars and sand, that fails for “carsand”, although car + sand works.
+x Check whether every word is in the text ~ They must also cover the text without gaps.
+t O(n · w), with w words | O(2ⁿ) | O(n log w) | O(w)
+> And what if you want to see all the ways to cut it?
++ Then you need backtracking, because there can be very many of them
+- The same table is enough
+- Then you only sort the words
+= The table only knows yes or no. To write down every way, you have to walk every way.
+416
+? Are all the numbers positive? ~ Yes, and they’re whole numbers.
+- Must both groups have equally many numbers? ~ No, only the same sum.
+- Should I return the groups? ~ No, just yes or no.
+s 2ⁿ | n · s | n log n
+x Sort them, and always give the next one to the smaller group ~ With 3, 3, 2, 2, 2, that ends with 7 and 5, but 6 and 6 is possible.
+x Check only whether the sum is even ~ With 1 and 3, the sum is even, but there are no two equal groups.
+t O(n · s), for the sum s | O(2ⁿ) | O(n log n) | O(n²)
+> Why do you only look for one group, and not for both?
++ If one group has half of the sum, the rest has the other half
+- Because the second group is always empty
+- Because the numbers are sorted
+= The question about two groups turns into a simpler one: is there a subset with exactly half of the sum?
+57
+? If two intervals only touch, are they merged? ~ Yes, [1, 3] and [3, 5] become [1, 5].
+- Can the list be empty? ~ Yes, and then only the new one is there.
+- Can I return a new list? ~ Yes, that’s fine.
+s = O(n log n): up to 130,000 steps, so fast enough | O(n) | O(n²)
+x Put it in at the right place, and stop there ~ It can overlap with its neighbors, also with several of them.
+x Merge it with the first interval that it touches ~ After that, the longer interval may touch the next one, too.
+t O(n) | O(n log n) | O(n²) | O(log n)
+> You find the place with binary search. Is it O(log n) then?
++ No, because you still have to move or copy the intervals
+- Yes, always
+- Yes, if the new interval is short
+= You find the place faster. But a new list has up to n + 1 intervals, and somebody has to write them down.
+435
+? If one interval ends where the next one begins, is that okay? ~ Yes, touching is fine.
+- Should I return the ones that I removed? ~ No, only how many.
+- Can the numbers be negative? ~ Yes.
+s n² | n log n | n
+x Always remove the longest interval ~ A long one can be free, and two short ones can overlap.
+x Sort by the start, and always keep the first one ~ The first one can last very long, and block all the others.
+t O(n log n) | O(n) | O(n²) | O(2ⁿ)
+> Why do you keep the interval that ends first?
++ It leaves the most room for all the others
+- Because it’s the shortest one
+- Because it begins first
+= Whatever else you keep, it has to start after that end. The earlier the end, the more can still follow.
+252
+? Can a meeting start when the last one ends? ~ Yes, that’s no overlap.
+- How many people come? ~ That doesn’t matter.
+- Are the meetings in order? ~ No, but you may sort them.
+s n² | n log n | n
+x Add up all the lengths, and compare them with the day ~ Two short meetings can still be at the same time.
+x Compare each meeting with the next one in the list as it is ~ The list isn’t sorted, so two overlapping ones can be far apart.
+t O(n log n) | O(n) | O(n²) | O(log n)
+> And how many rooms do you need for all the meetings?
++ As many as there are meetings at the same time at most
+- As many as there are meetings
+- One room for every two meetings
+= Walk through the day: each start needs a room, and each end gives one back. The highest number on the way is the answer.
+1851
+? May I answer the questions in another order? ~ Yes, as long as the results come back in the right order.
+- Can two intervals be the same? ~ Yes.
+- Do the ends belong to the interval? ~ Yes, both of them.
+s n · q | n log n + q log q | n + q
+x Take the first interval that contains q ~ A later one can be shorter.
+x Sort the intervals by their length, and only check the first one ~ The shortest one may not contain q.
+t O((n + q) log (n + q)) | O(n · q) | O(n + q) | O(n²)
+> Some intervals in the heap have ended long ago. Why aren’t they all removed right away?
++ They only disturb if they’re on top, and then they’re thrown out
+- They don’t disturb at all, even on top
+- Because a heap can’t delete anything
+= You only look at the top. So it’s enough to clean up there, and each interval leaves at most once.
+45
+? Is nums[i] exactly how far I jump, or at most? ~ At most. You may also jump less far.
+- Can I jump back? ~ No, only forward.
+- Should I return the way? ~ No, only the number of jumps.
+s n · k | n | n log n
+x Always jump as far as possible ~ From a closer place, you may get much further with the next jump.
+x Divide the length by the largest jump ~ You may never land on the place with the largest jump.
+t O(n) | O(n²) | O(2ⁿ) | O(n log n)
+> This is a hidden BFS. What’s a floor here?
++ All the places that you can reach with the same number of jumps
+- All the places with the same number
+- Each place is a floor of its own
+= In each round, you look at everybody who’s reachable with that many jumps, and find out how far the next round goes.
+134
+? Do I start with an empty tank? ~ Yes, and it can hold as much as you want.
+- Can I drive in the other direction? ~ No, only forward.
+- Can there be several answers? ~ No, at most one.
+s n² | n | n log n
+x Start where you get the most gas ~ The way behind that station can be very expensive.
+x Start where the difference between gas and cost is the largest ~ After that, there can still be a long way with too little gas.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> You run out of gas before station i. Why can’t you start at any station in between?
++ You arrived there with something in the tank, or with nothing. Without it, you don’t get further
+- Because each station has gas only once
+- Because the circle is too long
+= With more gas than an empty tank, it wasn’t enough. So a start in between fails at the same place, and you can go on right behind it.
+846
+? Can the same card be there several times? ~ Yes, and then it belongs to several groups.
+- Are the cards sorted? ~ No.
+- Should I return the groups? ~ No, just yes or no.
+s n² | n log n | n
+x Check only whether n can be divided by k ~ That’s necessary, but 1, 2, 5, 9 still doesn’t make two groups of two.
+x Sort them, and cut the list into pieces of k ~ With 1, 1, 2, 2, the first piece would be 1, 1.
+t O(n log n) | O(n) | O(n²) | O(n · k!)
+> Why do you always begin with the smallest card?
++ Nobody else can stand before it, so it must be the first one of a group
+- Because small cards are more common
+- It also works with any card in the middle
+= For the smallest card, there’s no choice. And after its group is gone, the same is true for the next smallest one.
+1899
+? May I use the same triplet several times? ~ Yes, but it doesn’t change anything.
+- Do I have to use all the triplets? ~ No, choose the ones that help.
+- Are there negative numbers? ~ No.
+s 2ⁿ | n | n²
+x Look for the target itself in the list ~ It can also come from several triplets together.
+x Merge all the triplets ~ One number that’s too large spoils everything, and it never gets smaller again.
+t O(n) | O(2ⁿ) | O(n²) | O(n log n)
+> Why don’t you have to choose between the good triplets?
++ A triplet that’s nowhere too large can never hurt, so take them all
+- Because there are at most three of them
+- Because the order decides
+= Merging takes the larger number at each place. If nobody is above the target, the result never gets above it.
+763
+? Must the pieces stay in the same order? ~ Yes, you only cut. All the pieces together are the text again.
+- Can a piece have only one letter? ~ Yes.
+- Are there capital letters? ~ No, only a to z.
+s n² | n | n log n
+x Cut after each letter that’s there only once ~ That letter can stand between two others that belong together.
+x Cut as soon as a letter repeats ~ It must be the other way around: all the equal letters belong into the same piece.
+t O(n) | O(n²) | O(n log n) | O(26ⁿ)
+> Why does the end of a piece sometimes move while you walk?
++ A letter inside may come again later, and then the piece must reach that far
+- Because the pieces must be equally long
+- It never moves
+= The piece may only end when none of its letters comes back. So the furthest last place counts.
+678
+? Is an empty text valid? ~ Yes.
+- Are there other brackets? ~ No, only round ones and stars.
+- Should I say what each star means? ~ No, just yes or no.
+s 3ⁿ | n | n²
+x Compare the number of ( and ) with the number of stars ~ With )*(, the numbers fit, but the order is wrong.
+x Let each star be an open bracket ~ Sometimes, it must be a closing one, or nothing.
+t O(n) | O(3ⁿ) | O(n²) | O(n log n)
+> Why isn’t one counter enough here?
++ Because of the stars, the number of open brackets isn’t certain, only its range
+- Because there are two kinds of brackets
+- One counter would be enough, but slower
+= The two counters are the fewest and the most open brackets that are possible. If 0 is in the range at the end, the text can be valid.
+309
+? Can I have two stocks at the same time? ~ No, sell before you buy again.
+- How long can I keep a stock? ~ As long as you want.
+- Is there a fee? ~ Not here.
+s 3ⁿ | n | n²
+x Add up every step upward ~ Then you buy again right after selling, without the day of rest.
+x Take the largest profit, rest, and take the next largest one ~ Several small profits can be better than a large one.
+t O(n) | O(3ⁿ) | O(n²) | O(n log n)
+> What if there’s a fee for each sale, but no day of rest?
++ Two states are enough: with a stock and without one. The fee is subtracted when you sell
+- Then you have to try all the plans
+- Then you never sell
+= The state is everything that matters for tomorrow. Without the day of rest, “just sold” isn’t special anymore.
+518
+? Can the amount be 0? ~ Yes, and then there’s one way: no coin at all.
+- Are the coins sorted? ~ Not always.
+- Which country do the coins come from? ~ That doesn’t matter.
+e For each kind of coin, try every possible number of them, and count the ways that fit exactly. | Many choices leave the same rest for the same coins, and then you count the same ways again.
+s = Exponential: hopeless with 300 kinds of coins | O(a · c) | O(a²)
+x Always take the largest coin that fits ~ That’s only one of the ways.
+x For each amount, try every coin as the last one, and add up the ways ~ Then 1 + 2 and 2 + 1 count as two ways.
+t O(a · c), for the amount a and c coins | O(2ⁿ) | O(a log c) | O(c²)
+> What do you get if you swap the two loops?
++ You count orders, so 1 + 2 and 2 + 1 are different
+- The same result
+- It gets faster
+= With the coins outside, you first use up all the ones, then all the twos. So each mix has only one order.
+494
+? Can a number be 0? ~ Yes, and then +0 and −0 count as two ways.
+- Can the target be negative? ~ Yes.
+- May I change the order of the numbers? ~ That wouldn’t change the result.
+s 2ⁿ | n · s | n log n
+x Always subtract if the sum is too large, and add otherwise ~ That finds one way at most, and you should count all of them.
+x Look for the target among the sums of the pieces ~ Every number must be used, with + or with −.
+t O(n · s), for the sum s | O(n²) | O(n!) | O(s²)
+> Can you turn this into a question about subsets?
++ Yes: which numbers get a +? Their sum must be (target + s) / 2
+- No, because of the minus signs
+- Yes, take all the subsets that add up to the target
+= If P is the sum of the numbers with a +, the others sum up to s − P. So P − (s − P) must be the target.
+97
+? Must I use all the letters of both texts? ~ Yes, every single one.
+- Do I have to take turns? ~ No, you can take several letters in a row from one text.
+- Can a text be empty? ~ Yes.
+s = Exponential: hopeless with 200 letters | O(m · n) | O(m + n)
+x Always take from the first text if it fits ~ If both fit, the second one can be the right choice.
+x Compare the letter counts ~ The letters can be the same, and still in the wrong order.
+t O(m · n) | O(2ⁿ) | O(m + n) | O(m log n)
+> Why doesn’t the table need the position in the third text?
++ It’s always i + j, the letters used from both texts
+- Because the third text is sorted
+- It should be there, but it takes too much memory
+= Each letter of the third text comes from one of the two. So if you know how many you’ve used from each, you know where you are.
+329
+? May I go diagonally? ~ No, only up, down, left and right.
+- Can I start at any cell? ~ Yes.
+- Can there be equal numbers? ~ Yes, but you can’t step between them.
+s = Exponential: the number of paths explodes | O(m · n) | O(m + n)
+x Always go to the largest neighbor ~ A smaller step often leaves room for more steps.
+x Sort all the numbers, and count them ~ They must also be neighbors in the grid.
+t O(m · n) | O(4ⁿ) | O(m² · n²) | O(m + n)
+> Why don’t you need a set of visited cells here?
++ The numbers always grow, so you can never come back
+- Because the grid is small
+- You do need one, otherwise it never ends
+= To come back to a cell, you’d have to go down at some point, and that’s not allowed. So there are no rings.
+115
+? May I change the order of the letters? ~ No, only delete some of them.
+- Are capital letters different? ~ Yes, a and A are two different letters.
+- Can the second text be longer? ~ Yes, and then the answer is 0.
+s 2ⁿ | m · n | m + n
+x Count each letter of the second text in the first one, and multiply ~ The letters must also come in the right order.
+x Search for the second text as one piece ~ The letters can have gaps between them.
+t O(m · n) | O(2ⁿ) | O(m + n) | O(n log m)
+> Your table has only one row. Why do you fill it from back to front?
++ Then each letter of the first text is used only once
+- Because the texts are read backward
+- It would also work from front to back
+= Each place needs the old value of the place before it. From front to back, that one would already be changed.
+72
+? Does each kind of change cost the same? ~ Yes, each one is one step.
+- Can a word be empty? ~ Yes. Then you need as many steps as the other one has letters.
+- Should I list the changes? ~ No, only count them.
+s 3ⁿ | m · n | m + n
+x Count the places where the letters are different ~ With “abc” and “bc”, all the places are different, but one step is enough.
+x Take the difference of the lengths ~ “cat” and “dog” are equally long, but they need three steps.
+t O(m · n) | O(3ⁿ) | O(m + n) | O(n log n)
+> The letters are equal. Why can you simply take the value from the diagonal?
++ Nothing has to be done here, so it costs as much as the two shorter words
+- Because the diagonal is always the smallest number
+- Because that’s the shortest way through the table
+= Two equal letters fit for free. No other choice can be better than that.
+312
+? What’s next to the first and the last balloon? ~ Imagine a 1 there, on both sides.
+- Can a balloon have the number 0? ~ Yes.
+- Must I burst all of them? ~ Yes.
+s n! | n³ | n²
+x Always burst the smallest balloon first ~ Sometimes, a large neighbor is already gone then, and you get less.
+x Always burst the largest one first ~ Then it can’t multiply the others anymore.
+t O(n³) | O(n²) | O(n!) | O(2ⁿ)
+> Why do you ask which balloon bursts last, and not first?
++ The last one divides the row into two parts that don’t touch each other
+- Because the last one always brings the most
+- It makes no difference
+= If you begin with the first one, its neighbors move together, and both sides depend on each other. The last one keeps them apart.
+10
+? Must the pattern fit the whole text? ~ Yes, from the first letter to the last one.
+- Can the pattern begin with a star? ~ No, there’s always something before it.
+- Are there capital letters? ~ No, only a to z.
+s = Exponential: with many stars, the number of ways explodes | O(m · n) | O(m + n)
+x Let each star take as many letters as possible ~ With “aa” and a*a, the star takes both, and nothing is left for the last a.
+x Compare text and pattern place by place ~ A star can stand for no letter, or for many.
+t O(m · n) | O(m + n) | O(2ⁿ) | O(m³)
+> What does “.*” mean?
++ Any letters, as many as you like, and they can all be different
+- The same letter, repeated many times
+- A dot, and then a star
+= The star repeats the dot, and not the letter that the dot found. So each time, it can be another letter.
+332
+? Is there always a way that uses all the tickets? ~ Yes, at least one.
+- Can I have the same ticket twice? ~ Yes, and then you fly twice.
+- How long is a flight? ~ That doesn’t matter.
+s n! | n log n | n²
+x Always fly to the first city in the alphabet ~ You can get stuck there, although some tickets are left.
+x Sort the tickets by the alphabet, and use them in that order ~ The next ticket has to start where you’ve landed.
+t O(n log n), for n tickets | O(n!) | O(n²) | O(2ⁿ)
+> Why do you write the route backward?
++ The place where you get stuck first must be the end of the trip
+- Because the tickets are sorted backward
+- Because lists are faster that way
+= You only get stuck where nothing leads out anymore. So that’s the last stop, and everything else is put in front of it.
+778
+? Do I have to wait until the start is under water, too? ~ Yes, the start has a height as well.
+- Does swimming take any time? ~ No, you can swim as far as you like at once.
+- Are all the heights different? ~ Yes.
+s n⁴ | n² log n | n²
+x Take the way with the fewest steps ~ It can lead over a very high cell. A longer way around may be better.
+x Always go to the lowest neighbor ~ That can be a dead end, and you have to come back.
+t O(n² log n) | O(n²) | O(n⁴) | O(2ⁿ)
+> Could you also do it with binary search?
++ Yes: if you can get there at time t, you can also do it later
+- No, because the grid isn’t sorted
+- Only if the heights grow from left to right
+= No, no, no, yes, yes, yes: you look for the first yes. For each time, a walk through the grid says whether there’s a way.
+269
+? What if there are several possible orders? ~ Then return any of them.
+- How do the letters sound? ~ Nobody knows. 👽
+- Are there only small letters? ~ Yes, a to z.
+s = O(26!): about 4 · 10²⁶ alphabets, so too slow | O(26²) | O(n · w)
+x Take the letters in the order in which they appear ~ Inside of a word, the order of the letters says nothing.
+x Take the first letter of each word ~ Those are in the right order, but letters that never stand in front are missing.
+t O(C), for C letters in all the words | O(26!) | O(n²) | O(C²)
+> Why do you only look at the first difference between two words?
++ That’s where the order is decided. What comes behind it says nothing
+- Because words have only one difference
+- To save time, but you lose something
+= “ant” comes before “bee” because of a and b. The letters behind them tell you nothing.
+191
+? Can the number be negative? ~ No, it’s always positive.
+- Should I return the binary number? ~ No, only how many ones it has.
+- Is the number even? ~ Not always.
+s = O(log n): at most 31 steps, so fast enough | O(n) | O(√n)
+x Count the digits of the number that are 1 ~ It’s about the binary digits. 5 has no digit 1, but in binary, it’s 101.
+x Divide the number by 2 once, and take the rest ~ That only tells you the last bit.
+t O(number of ones) | O(n) | O(n²) | O(√n)
+> What does n & (n − 1) do?
++ It deletes the last 1
+- It deletes the last bit
+- It halves the number
+= Minus 1 turns the last 1 into a 0, and all the zeros behind it into ones. With &, all of that disappears.
+338
+? Do you want the result for all the numbers, also for 0? ~ Yes, a list with n + 1 numbers.
+- Can n be negative? ~ No.
+- Should I print the binary numbers? ~ No, only the counts.
+s n log n | n | n²
+x Count up by 1 for each number ~ 3 has two ones, but 4 has only one.
+x Take the number of binary digits ~ The zeros don’t count.
+t O(n) | O(n log n) | O(n²) | O(log n)
+> Why do i and i // 2 have almost the same number of ones?
++ i // 2 is the same number without its last bit
+- Because i // 2 is always even
+- That’s only true for powers of two
+= Halving moves everything one place to the right. Only the last bit falls out, and that one is i % 2.
+190
+? Are there always 32 places, also with zeros in front? ~ Yes, and the zeros move to the end.
+- Is the number even? ~ Not always.
+- Should I return a text? ~ No, a number.
+s = O(1): always 32 steps, so fast enough | O(n) | O(n²)
+x Turn the digits of the number around ~ It’s about the bits: 11 is 1011 in binary.
+x Turn every 0 into a 1, and every 1 into a 0 ~ That changes the bits, but not their order.
+t O(1), because there are always 32 steps | O(n) | O(n²) | O(32ⁿ)
+> The function is called millions of times. How can you make it faster?
++ Prepare the answers for all 256 bytes, and put four of them together
+- Do only 16 steps, and leave out the rest
+- Store the answers for all the numbers
+= A byte has only 256 possible values, so the table is small. And then 4 steps are enough instead of 32.
+268
+? Are all the numbers different? ~ Yes, and exactly one is missing.
+- Is the list sorted? ~ No.
+- Should I return the position? ~ No, the missing number.
+s n² | n | n log n
+x Take the largest number, and add 1 ~ That’s only right if n itself is missing.
+x Look for a gap between two neighbors ~ The list isn’t sorted, so there are gaps everywhere.
+t O(n) | O(n²) | O(n log n) | O(log n)
+> How can you solve it with a sum instead?
++ Subtract the sum of the list from 0 + 1 + … + n
+- Divide the sum by n
+- That doesn’t work, because the list isn’t sorted
+= Everything that’s in the list cancels out, and only the missing number is left. XOR does the same, but its numbers never get large.
+371
+? Can the numbers be negative? ~ Yes, both of them.
+- May I write a second function? ~ Yes.
+- Are the numbers very large? ~ No, from −1,000 to 1,000.
+e Write both numbers in binary, and add them bit by bit, like on paper. Carry the ones. | You go through all 32 places, one after the other. You can also add all of them at the same time.
+s = O(1): always 32 places, so fast enough | O(a) | O(a · b)
+x Count up from a, b times ~ Counting up by 1 is also a +, and it doesn’t work with a negative b.
+x Connect the bits of both numbers with OR ~ For 1 and 1, that gives 1, and not 2.
+t O(1), because there are at most 32 rounds | O(a + b) | O(a · b) | O(2ⁿ)
+> Which part does the XOR do, and which one the AND?
++ XOR adds without carrying, and AND finds the places where something is carried
+- XOR multiplies, and AND adds
+- Both do the same, for safety
+= 1 + 1 gives 0, and a 1 one place further to the left. XOR gives the 0, and AND with a shift gives the 1.
+7
+? What about a minus in front? ~ It stays in front: −123 becomes −321.
+- Is 0 possible? ~ Yes, and it stays 0.
+- Can the number have 100 digits? ~ No, it fits into 32 bits.
+s = O(log x): at most 10 digits, so fast enough | O(x) | O(x²)
+x Swap only the first and the last digit ~ With 1234, that gives 4231, and the middle is still wrong.
+x Subtract the number from 9,999 ~ That changes the digits, but not their order.
+t O(log x), one step for each digit | O(x) | O(x²) | O(√x)
+> In other languages, the number can overflow. When do you have to check that?
++ Before you multiply by 10, because after that it’s too late
+- Only at the very end
+- Never, the computer reports it
+= After an overflow, the number is simply wrong, and often negative. So you compare with the limit before each step.
+48
+? Is the grid always a square? ~ Yes, n × n.
+- Can the numbers be negative? ~ Yes, but that changes nothing.
+- Should I return the grid? ~ No, just change it.
+s n² | n | n³
+x Turn only the outer ring ~ The inner rings must turn, too.
+x Reverse each row ~ That’s a mirror, and not a turn.
+t O(n²) | O(n) | O(n³) | O(n log n)
+> How do you turn it in the other direction?
++ Mirror it along the diagonal, and then turn the columns around instead of the rows
+- The same steps, but twice
+- That needs a second grid
+= Two mirrors make a turn. Which second mirror you take decides the direction.
+54
+? Can the grid be a single row or a single column? ~ Yes! And that’s where many solutions fail.
+- Which numbers are inside? ~ Any numbers.
+- In which direction do I walk? ~ To the right first, and then clockwise.
+s m · n | m + n | m² · n²
+x Read the rows, one from the left and the next one from the right ~ That’s a snake, and not a spiral.
+x Read only the outer ring ~ The numbers inside belong to it, too.
+t O(m · n) | O(m + n) | O(m² · n²) | O(n log n)
+> Why do you check again whether there’s still a row before you walk back?
++ With a single row, you’d read it a second time
+- To save time
+- Because the grid could be empty
+= After the way to the right, this row is finished. If it was the last one, there’s no way back to the left.
+73
+? Do the new zeros clear more rows? ~ No, only the zeros that were there at the beginning.
+- Is the grid a square? ~ Not always.
+- Are there negative numbers? ~ Yes.
+s m² · n + m · n² | m · n | m + n
+x Clear the row and the column as soon as you see a 0 ~ Then you meet the new zeros, and soon everything is 0.
+x Clear only the cells next to the 0 ~ The whole row and the whole column must go.
+t O(m · n) | O(m² · n²) | O(m + n) | O(m · n · log n)
+> You use the first row and the first column as a notepad. What do you have to watch out for?
++ Remember first whether they had a 0 of their own
+- Nothing, they’re always 0
+- They must be sorted
+= The notes write zeros into them. Later, nobody could tell the notes from the real zeros.
+202
+? Can it get larger and larger, and never repeat? ~ Good question. No: from three digits on, it gets smaller again.
+- Is 1 happy? ~ Yes.
+- Can the number be negative? ~ No.
+s = O(log n): after at most 730 numbers, one comes back, so fast enough | O(n) | O(n²)
+x Try it ten times, and say no if there’s no 1 ~ That’s only a guess. How do you know that ten steps are enough?
+x Stop as soon as the number gets smaller ~ Happy numbers go up and down before they reach 1.
+t About O(log n) | O(n) | O(n²) | O(2ⁿ)
+> Why do the slow and the fast one always meet?
++ In a circle, the fast one gets one step closer in each round
+- Because both of them end at 1
+- That’s just luck, but it happens often
+= The distance shrinks by 1 with each round, so it can’t jump over 0. And the 1 is a circle, too, with only one number.
+66
+? Does the first digit come first? ~ Yes, just as we write numbers.
+- Can there be zeros in front? ~ No, only the number 0 itself.
+- Can the number be negative? ~ No.
+s n | n² | log n
+x Add 1 to the last digit, and stop there ~ With a 9 at the end, that would be 10, and that isn’t a digit.
+x Hang a 1 onto the end ~ That makes 12 into 121, and not into 13.
+t O(n) | O(1) in every case | O(n²) | O(log n)
+> How many digits do you have to change on average?
++ Hardly more than one, because only one number in ten ends with a 9
+- Always all of them
+- About half of them
+= You only go on if there’s a 9. That happens in 1 of 10 cases, twice in a row only in 1 of 100, and so on.
+43
+? Can one of the numbers be 0? ~ Yes, and then the result is just “0”.
+- Can there be a minus? ~ No.
+- Can there be zeros in front? ~ No, only the number 0 itself.
+e Add the first number again and again, as often as the second one says, always digit by digit. | That would never end. On paper, you multiply digit by digit, and each pair of digits only comes up once.
+s = O(10ⁿ): more than 10²⁰⁰ steps, so too slow | O(m · n) | O(m + n)
+x Turn both texts into numbers, and multiply them ~ That’s exactly what the problem doesn’t allow.
+x Multiply only the digits that stand below each other ~ On paper, each digit meets every digit of the other number.
+t O(m · n) | O(m + n) | O(10ⁿ) | O(n log n)
+> How many digits can the result have at most?
++ As many as both numbers together
+- Twice as many as the longer one, always
+- You can’t know that before
+= 99 · 99 = 9,801 has four digits, and 99 · 99 is the largest product of two numbers with two digits. So m + n places are always enough.
+2013
+? Can the same point be there several times? ~ Yes, and then each of them makes a square of its own.
+- Can the coordinates be negative? ~ Not here.
+- Can points be deleted? ~ No, only added.
+s q³ | q² | q
+x Check only the point next to the new one ~ The corners can be far away.
+x Count the points with the same row or column ~ The distances must fit, too: all the sides are equally long.
+t O(n) for each question, with n points | O(1) for each question | O(n²) for each question | O(n³) for each question
+> Why do you look for the corner across, and not for one on the side?
++ It decides everything: with two opposite corners, the other two are clear
+- Because it’s always the closest one
+- Because there’s only one such point
+= From a corner on the side, the square could still lie on either side. From the opposite one, there’s only one square.

@@ -60,7 +60,7 @@ Knowing a trick is one thing, and seeing that you need it is another. The practi
 - **Speed round:** ten short clues, and the clock is running.
 - **How slow may it be?** The drill for the speed questions. You see a limit like n ≤ 100,000, and decide which idea is fast enough. 33 problems with three ideas each, 20 pieces of code with hidden loops, and a table that shows how many steps each speed takes.
 - **Code:** all of the NeetCode 150 in three levels. First you fill in the most important line, then you put the lines in order, and then you write the solution yourself. Real Python runs your code in the browser and tells you what went wrong.
-- **Mock interview:** 45 problems in seven steps: ask a question, give the simple way and say how slow it is, name the better pattern, say how fast that is, write the code, find the input that shows a bug, and answer a follow-up. At the end, you get a scorecard for communication, problem solving, code and testing, and the one thing to train first.
+- **Mock interview:** all 150 problems in seven steps: ask a question, give the simple way and say how slow it is, name the better pattern, say how fast that is, write the code, find the input that shows a bug, and answer a follow-up. At the end, you get a scorecard for communication, problem solving, code and testing, and the one thing to train first.
 
 **Am I ready? 📊** For each topic, there are four small goals: know its must-know tricks, recognize five problems, write up to three solutions from memory, and do well in one mock interview. The page shows how far you are, and what to do next. The goals are in `practice/ready.js`.
 
