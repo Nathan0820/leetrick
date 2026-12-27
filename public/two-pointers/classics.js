@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, hills, num }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 125: { under: 'one-pardon', emoji: '🪞', test: 'isPalindrome("No, on!")', cost: 'O(n) time and O(1) memory.',
   ask: 'Does the text read the same from both sides? Ignore upper and lower case, and everything that isn’t a letter or a digit.',
   idea: ['Put one finger on the **first** letter, and one on the **last**. If they’re equal, both move inward. If they’re different, it isn’t a palindrome.', 'You don’t have to clean the text first. If a finger stands on a comma or a space, just **skip it**.'],

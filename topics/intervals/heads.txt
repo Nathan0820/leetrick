@@ -145,7 +145,7 @@ init: Sort by the start
 go ~ first one: Compare neighbors
 go: Two overlap
 #lc-253
-init: In any order
+init: Look at the times
 go ~ begins: One begins
 go: One ends
 done: The most at the same time

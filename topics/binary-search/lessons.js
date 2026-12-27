@@ -791,20 +791,21 @@ class Solution:
     add('init', 'The best average lies between the smallest number, −6, and the largest, 50.', view(), S.snap(lo, hi));
     let g = 0;
     while (hi - lo > 1e-5) {
-      const mid = (lo + hi) / 2, show = g++ < 6;
-      if (show) add('mid', `Guess an average of **${num(mid)}**, and subtract it from every number.`, view(mid), S.snap(lo, hi, mid), { g: 1 });
+      const mid = (lo + hi) / 2, show = g++ < 2, short = !show && g < 5; let F;
+      if (show || short) add('mid', `Guess an average of **${num(mid)}**, and subtract it from every number.`, view(mid), S.snap(lo, hi, mid), { g: 1 });
       let tot = 0, e = 0, low = 0, ok = false;
       for (let i = 0; i < a.length; i++) {
         tot += a[i] - mid; if (i >= k) { e += a[i - k] - mid; low = Math.min(low, e); }
-        const gap = tot - low, F = { Total: num(tot), 'Lowest, 4+ back': i + 1 >= k ? num(low) : '–', Difference: i + 1 >= k ? num(gap) : '–' };
+        const gap = tot - low; F = { Total: num(tot), 'Lowest, 4+ back': i + 1 >= k ? num(low) : '–', Difference: i + 1 >= k ? num(gap) : '–' };
         if (i + 1 >= k && gap >= 0) { ok = true; if (show) add('yes', `${num(tot)} − (${num(low)}) = ${num(gap)}, which is ≥ 0. A good enough subarray ends here: **true**.`, view(mid, i, F), S.snap(lo, hi, mid)); break; }
         if (show) add('add', i + 1 < k ? `Running total: ${num(tot)}. Too short to check yet.` : `Best sum ending here is ${num(gap)}, below 0. Keep going.`, view(mid, i, F), S.snap(lo, hi, mid));
       }
       if (show && !ok) add('no', 'No subarray reached 0: **false**.', view(mid, 5), S.snap(lo, hi, mid));
       ok ? lo = mid : hi = mid;
+      if (short) add(ok ? 'lo' : 'hi', ok ? `Check it in the same way: a good enough subarray is there. So \`low = ${num(lo)}\`.` : `Check it in the same way: no subarray reaches 0. So \`high = ${num(hi)}\`.`, view(mid, 5), S.snap(lo, hi));
       if (show) add(ok ? 'lo' : 'hi', ok ? `An average of ${num(mid)} is possible, so aim higher: \`low = ${num(lo)}\`.` : `${num(mid)} is out of reach: \`high = ${num(hi)}\`.`, view(mid, 5), S.snap(lo, hi));
     }
-    add('loop', `You get the idea. ${g - 6} more halvings shrink the range below 0.00001.`, view(+lo.toFixed(4), 5), S.snap(+lo.toFixed(4), +hi.toFixed(4)), { g: 1 });
+    add('loop', `You get the idea. ${g - 4} more halvings shrink the range below 0.00001.`, view(), S.snap(+lo.toFixed(4), +hi.toFixed(4)), { g: 1 });
     add('done', `The best average is **12.75**, from (12 − 5 − 6 + 50) / 4. 🎉`, view(undefined, -1, 0, i => i >= 1 && i <= 4), S.snap(+lo.toFixed(4), +hi.toFixed(4)), { win: 1 });
     return +lo.toFixed(3);
   }, expect: 12.75,

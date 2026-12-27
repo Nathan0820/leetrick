@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, range, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 48: { under: 'turn-the-map', emoji: '🔃', test: 'rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])', cost: 'O(n²) time and O(1) memory.',
   ask: 'Turn a square grid by 90° clockwise, without a second grid.',
   idea: ['Turning directly is hard, because four cells trade places in a circle. But two **simple mirrors** together do the same.', 'First flip along the diagonal: rows become columns. Then turn each row around. Try it with a piece of paper, and you’ll believe it.'],

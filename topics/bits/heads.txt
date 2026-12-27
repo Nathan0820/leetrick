@@ -129,7 +129,7 @@ done: Each one used an earlier one
 init: Look at the bits
 go ~ Take: Move one bit over
 go ~ only zeros: Now only zeros come
-go: All the bits are turned
+go: All 32 bits, not only 8
 done: The whole number
 #lc-268
 init: Start with n

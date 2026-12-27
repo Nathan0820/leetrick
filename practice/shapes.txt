@@ -70,6 +70,7 @@ lc-76 | dict need | | letters that we still need | ~Still needed
 lc-239 | deque candidates | nums[x], f'at {x}' | the largest one in front | The line of candidates
 
 ## linked-list
+lc-138 | dict copy | k and k.val, v and f'{v.val}′' | node → its copy | 
 build-from-the-back | stack digits1 | | | ~🥞
 build-from-the-back | stack digits2 | | |
 same-total | dict last_node | k, 'D' if v is dummy else f'the {v.val}' | running total → the last node with it | 🧮
@@ -112,8 +113,8 @@ draw-the-skyline | heap standing | -x[0], f'until {x[1]}' | the tallest on top |
 lc-703 | heap self.best | | the smallest on top | The best
 lc-1046 | heap heap | -x | stored with a minus | The stones
 lc-973 | heap heap | f'({x[1]}, {x[2]})', -x[0] | the farthest on top: point and distance² | ~The best
-lc-621 | heap ready | -x | how often each task is left, the most on top | ~Ready
-lc-621 | queue resting | -x[0], f'back at {x[1]}' | how often is left, and when it’s back | ~Resting
+lc-621 | heap ready | x[1], -x[0] | the most frequent on top: task and how often it’s left | ~Ready
+lc-621 | queue resting | x[2], f'back at {x[0]}' | tasks that rest, and when they’re back | ~Resting
 lc-355 | heap heap | x[1], -x[0] | the newest tweet on top | Heap
 lc-295 | heap self.small | -x | the largest on top, stored with a minus | Small half
 lc-295 | heap self.large | | the smallest on top | Large half

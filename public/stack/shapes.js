@@ -11,8 +11,8 @@ const SHAPES = (() => {
   const tray = (B, s) => most(B, t => outs(t).length) ? `<div class="xtray"><small${outs(s).length ? '' : ' class="xoff"'}>${LEFT[B.kind]}</small><div class="chips">${gone(B, outs(s))}</div></div>` : '';
   const DRAW = {
     heap(B, s) {
-      const SHOW = 15, n = Math.min(SHOW, most(B, t => t.now.length)), deep = Math.floor(Math.log2(Math.max(1, n))), H = 47, h = deep * H + 42, d = i => Math.floor(Math.log2(i + 1)), X = i => (i + 1.5 - 2 ** d(i)) / 2 ** d(i) * 100, Y = i => d(i) * H + 20, now = s.now.slice(0, SHOW);
-      return `<div class="kt xheap" style="height:${h}px;--deep:${2 ** deep};--w:${Math.max(52, 9 * Math.max(...B.steps.map(t => Math.max(0, ...t.now.map(x => String(x[1]).length)))) + 20)}px"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true">${now.map((_, i) => i ? `<path d="M${X((i - 1) >> 1)} ${Y((i - 1) >> 1)}L${X(i)} ${Y(i)}"/>` : '').join('')}</svg>${now.map((x, i) => `<div class="cell ${i ? '' : 'xtop'} ${mark(s, x)}" data-id="${B.name}${x[0]}" style="left:${X(i)}%;top:${Y(i)}px">${safe(x[1])}</div>`).join('')}</div>${tray(B, s)}
+      const SHOW = 15, n = Math.min(SHOW, most(B, t => t.now.length)), deep = Math.floor(Math.log2(Math.max(1, n))), subs = B.steps.some(t => t.now.some(x => x[2])), long = (k, w) => w * Math.max(0, ...B.steps.map(t => Math.max(0, ...t.now.map(x => String(x[k] ?? '').length)))), H = subs ? 70 : 47, h = deep * H + (subs ? 60 : 42), d = i => Math.floor(Math.log2(i + 1)), X = i => (i + 1.5 - 2 ** d(i)) / 2 ** d(i) * 100, Y = i => d(i) * H + 20, now = s.now.slice(0, SHOW);
+      return `<div class="kt xheap" style="height:${h}px;--deep:${2 ** deep};--w:${Math.max(52, long(1, 9) + 20, long(2, 7) + 10)}px"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true">${now.map((_, i) => i ? `<path d="M${X((i - 1) >> 1)} ${Y((i - 1) >> 1) + (subs ? 36 : 0)}L${X(i)} ${Y(i)}"/>` : '').join('')}</svg>${now.map((x, i) => `<div class="cell ${i ? '' : 'xtop'} ${mark(s, x)}" data-id="${B.name}${x[0]}" style="left:${X(i)}%;top:${Y(i)}px">${safe(x[1])}</div>${x[2] ? `<small data-id="${B.name}${x[0]}t" style="left:${X(i)}%;top:${Y(i) + 18}px">${safe(x[2])}</small>` : ''}`).join('')}</div>${tray(B, s)}
         <div class="xbehind"><small>The list behind it</small><div class="chips">${now.map(x => `<span class="chip" data-id="${B.name}${x[0]}r"><b>${safe(x[3])}</b></span>`).join('') || '<em>Empty</em>'}${s.now.length > SHOW ? `<em>+${s.now.length - SHOW}</em>` : ''}</div></div>`;
     },
     stack(B, s) {
@@ -43,7 +43,7 @@ const SHAPES = (() => {
     const change = (c, a, b, many) => { if (!a) c.classList.add('xnew'); else if (many || a.length > 5) c.classList.add('xturn'); else c.dataset.was = a; said.push(say('', a ? turn(a, b) : plus(b))); };
     for (const f of now.querySelectorAll('.facts span')) { const b = f.querySelector('b'), k = text(f).slice(0, -text(b).length), o = [...old.querySelectorAll('.facts span')].find(x => text(x).slice(0, -text(x.querySelector('b')).length) === k)?.querySelector('b'); if (o && text(o) !== text(b)) { b.dataset.was = text(o); said.push(say(clean(k), turn(text(o), text(b)))); } }
     for (const r of now.querySelectorAll(ROWS)) {
-      const o = twin(r, ROWS); if (!o) continue;
+      const o = twin(r, ROWS); if (!o || r.matches('.still')) continue;
       const A = [...o.querySelectorAll(':scope>.cell')], B = [...r.querySelectorAll(':scope>.cell')], from = [...o.querySelectorAll(PTR)], to = [...r.querySelectorAll(PTR)], where = (L, n) => L.findIndex(p => [...p.children].some(i => text(i) === n));
       const other = B.filter((c, i) => A[i] && text(A[i]) !== text(c)).length, grew = B.length > A.length && !other && !r.matches('.kg,.grid');
       // If nearly everything is different, it's another picture, and marks would only confuse.
@@ -58,7 +58,7 @@ const SHAPES = (() => {
       for (const [e, a] of other) if (text(e)) { if (e.matches('.cell')) change(e, text(a), text(e)); else { e.classList.add('xsub'); said.push(say('', text(a) ? turn(text(a), text(e)) : plus(text(e)))); } }
     }
     for (const l of now.querySelectorAll('.chips')) {
-      const o = twin(l, '.chips'); if (!o) continue; const real = '.chip:not(.miss)', A = [...o.querySelectorAll(real)], C = [...l.querySelectorAll(real)], bag = [...A], went = [], came = [], stay = [];
+      const o = twin(l, '.chips'); if (!o || l.matches('.still')) continue; const real = '.chip:not(.miss)', A = [...o.querySelectorAll(real)], C = [...l.querySelectorAll(real)], bag = [...A], went = [], came = [], stay = [];
       // A list with equal values, like the heights of columns: the place counts.
       if (A.length === C.length && [A, C].some(L => new Set(L.map(key)).size < L.length && !L[0].children[1])) { C.forEach((c, i) => { const a = key(A[i]), b = key(c); if (a !== b) { if (a.length > 5) c.classList.add('xturn'); else c.dataset.was = a; said.push(say('', turn(a, b))); } }); continue; }
       for (const c of C) { const i = bag.findIndex(a => key(a) === key(c)); stay.push(i < 0 ? null : bag.splice(i, 1)[0]); }

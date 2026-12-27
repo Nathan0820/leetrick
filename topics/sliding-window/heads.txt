@@ -167,6 +167,7 @@ move: No match, so slide
 init: Everything is missing
 grow ~ nothing is: Now nothing is missing
 grow ~ don’t need: Not needed, but it may stay
+grow ~ too many: More than we need
 grow: A letter we need
 shrink ~ Now it’s missing: Shrink until one is missing
 shrink: Shrink from the left
@@ -175,4 +176,6 @@ done: The shortest valid piece
 init: Nobody is in line
 go ~ can go: The smaller ones leave
 go: It joins the line
+old: The front is too old
+best: The front is the largest
 done: The front was always the largest

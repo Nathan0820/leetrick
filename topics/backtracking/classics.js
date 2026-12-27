@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 78: { under: 'pick-a-kind', emoji: '🎒', test: 'subsets([1, 2, 3])', cost: 'O(n · 2ⁿ), because there are 2ⁿ subsets.',
   ask: 'Write down all the subsets of a list with different numbers, also the empty one.',
   idea: ['For each number, there are exactly two possibilities: it’s **in, or it’s out**. That’s 2 · 2 · 2 = 8 results for three numbers.', 'So decide about one number after the other. Take it, go on with the rest, and then **take it out again** and go on without it. This “do it, go on, undo it” is all there is to backtracking.'],
@@ -94,14 +94,14 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
     build(0)
     return result¤done`,
   run(s) { const A = [1, 2, 2], R = [], P = []; const v = is => [row(A, { is: { ...is, hit: P } }), chips('Finished', R.map(r => r.length ? r.join(' ') : '–'), { none: 'None yet' })]; s('init', 'Sorted, so the two 2s stand side by side.', ...v({})); const go = st => { R.push(P.map(i => A[i])); s('add', P.length ? `Our choice is **[${R.at(-1).join(', ')}]**. Write it down.` : 'We begin with the empty subset.', ...v({ now: P.at(-1) })); for (let i = st; i < 3; i++) { if (i > st && A[i] === A[i - 1]) { s('twin', `The second 2 at the same place would give [${[...P.map(k => A[k]), 2].join(', ')}] **again**. Skip it.`, ...v({ bad: i })); continue; } P.push(i); go(i + 1); P.pop(); } }; go(0); s('done', `**${R.length}** subsets instead of 8. 🎉`, ...v({})); return R; } },
-79: { under: 'leave-no-trace', emoji: '🐾', test: 'exist([["A", "B", "C"], ["S", "F", "C"], ["A", "D", "E"]], "BCCED")', cost: 'O(m · n · 3ᴸ) for a word with L letters.',
+79: { under: 'leave-no-trace', emoji: '🐾', test: 'exist([["X", "C", "A", "T"], ["O", "A", "E", "S"], ["D", "O", "G", "E"]], "CATS")', cost: 'O(m · n · 3ᴸ) for a word with L letters.',
   ask: 'Can you find the word in the grid by walking from letter to letter, up, down, left or right? You can’t use a cell twice.',
   idea: ['Begin at each cell with the right first letter. From there, look at the four neighbors: does the **next letter** fit?', 'So that you don’t use a cell twice, mark it while you’re on it. If the path turns out to be a dead end, go back and **remove the mark**, because another path may need this cell.'],
   code: `def exist(board, word):
     rows, cols = len(board), len(board[0])¤init
     def search(row, col, i):
-        if i == len(word):
-            return True
+        if i == len(word):¤full
+            return True¤full
         if (not (0 <= row < rows and 0 <= col < cols)¤look
                 or board[row][col] != word[i]):¤look
             return False¤look
@@ -110,11 +110,22 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
                  or search(row - 1, col, i + 1)¤step
                  or search(row, col + 1, i + 1)¤step
                  or search(row, col - 1, i + 1))¤step
-        board[row][col] = word[i]  # leave no trace¤step
-        return found¤step
-    return any(search(row, col, 0) for row in range(rows)¤init
-               for col in range(cols))¤init`,
-  run(s) { const B = ['ABC', 'SFC', 'ADE'].map(x => [...x]), W = 'BCCED', P = [[0, 1], [0, 2], [1, 2], [2, 2], [2, 1]]; const v = (k, is = {}) => [grid(B, { max: 52, is: { ...is, now: [P[k - 1] || [9, 9]], hit: P.slice(0, k) } }), row([...W], { label: 'The word', max: 38, is: { hit: i => i < k, now: k } })]; s('init', 'We’re looking for a **B** to begin with.', ...v(0)); s('step', 'Here’s the **B**. Mark it, and look around for a C.', ...v(1)); s('look', 'Below it is an F, on the left an A. These don’t fit.', ...v(1, { bad: [[1, 1], [0, 0]] })); s('step', 'On the right is a **C**. Go there.', ...v(2)); s('step', 'Below it is another **C**.', ...v(3)); s('step', 'And then an **E**.', ...v(4)); s('step', 'On the left is the **D**. The whole word is there! 🎉', ...v(5)); return true; } },
+        board[row][col] = word[i]  # leave no trace¤back
+        return found¤back
+    return any(search(row, col, 0) for row in range(rows)¤look
+               for col in range(cols))¤look`,
+  run(s) {
+    const B = ['XCAT', 'OAES', 'DOGE'].map(x => [...x]), W = [...'CATS'], P = []; const v = (is = {}, k = P.length) => [grid(B, { max: 48, is: { ...is, now: [P.at(-1) || [9, 9]], hit: P } }), row(W, { label: 'The word', max: 38, is: { hit: i => i < k, now: k } })];
+    s('init', 'We’re looking for the word **CATS**. Green cells are marked: they’re already used.', ...v());
+    s('look', 'The first cell is an **X**, but the word begins with a C. So nothing starts here.', ...v({ bad: [[0, 0]] }));
+    P.push([0, 1]); s('step', 'Here’s a **C**. Mark it, and look for an A: first below, then above, right and left.', ...v());
+    P.push([1, 1]); s('step', '**Below** is an **A**. Mark it, too. Now we need a T.', ...v());
+    s('look', 'Around this A are an O, the C that we’ve used, an E and another O. No T, so it’s a **dead end**.', ...v({ bad: [[2, 1], [0, 1], [1, 2], [1, 0]] }));
+    P.pop(); s('back', 'Go back to the C, and **remove the mark**. The A is free again, because another path might need it.', ...v({ ghost: [[1, 1]] }));
+    P.push([0, 2]); s('step', 'Above the C, the grid ends. But on the **right** is another **A**. Mark it.', ...v());
+    P.push([0, 3]); s('step', 'Below it is an E, so look on the right: a **T**!', ...v());
+    P.push([1, 3]); s('step', 'And below the T is an **S**.', ...v());
+    s('full', 'No letter is left over. The whole word is there! 🎉', ...v()); return true; } },
 131: { under: 'remember-the-endings', emoji: '✂️', test: 'partition("aabb")', cost: 'O(n · 2ⁿ) in the worst case.',
   ask: 'Cut the text into pieces so that **every piece** is a palindrome. Find all the ways.',
   idea: ['Cut off the first piece. It can have one letter, or two, or three, … But only if it’s a **palindrome**. Then do the same with the rest.', 'If the rest is empty, all the pieces fit, and you write down the cuts. And if a piece isn’t a palindrome, you don’t even have to look at what comes after it.'],
@@ -178,5 +189,12 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
             up.remove(row + col)¤back
     place(0)
     return result¤done`,
-  run(s) { const Q = [], R = []; let n = 0; const hit = (r, c) => Q.some((q, i) => q === c || Math.abs(q - c) === Math.abs(i - r)); const v = (r, is = {}) => [grid(range(0, 3).map(i => range(0, 3).map(j => Q[i] === j ? '👑' : '')), { max: 50, is: { ...is, hit: (i, j) => Q[i] === j, bad: (i, j) => i === r && hit(i, j), a: (i, j) => i === r } }), facts({ Solutions: R.length })]; s('init', 'One queen per row. We begin at the top.', ...v(0)); const go = r => { if (r === 4) { R.push(Q.map(c => '.'.repeat(c) + 'Q' + '.'.repeat(3 - c))); s('full', R.length === 1 ? 'All four queens stand safely. **The first solution!**' : 'The second solution. It’s the mirror image of the first one.', ...v(-1)); return; } let any = 0; for (let c = 0; c < 4; c++) { if (hit(r, c)) continue; any = 1; Q.push(c); if (R.length < 1) s('put', `Row ${r + 1}: column ${c + 1} is free. Put a queen there.`, ...v(-1, { now: [[r, c]] })); go(r + 1); Q.pop(); } if (!any && !R.length) s('test', `Row ${r + 1}: every place is attacked. **Go back**, and move the queen above.`, ...v(r)); else if (r === 0) s('back', 'We’ve tried all the columns in the first row.', ...v(-1)); }; go(0); s('done', '**2** solutions for n = 4. 🎉', ...v(-1)); return R; } },
+  run(s) {
+    const Q = [], R = []; const why = (r, c) => { for (let i = 0; i < Q.length; i++) { if (Q[i] === c) return '↓'; if (c - Q[i] === r - i) return '↘'; if (Q[i] - c === r - i) return '↙'; } return ''; };
+    const v = (r, is = {}) => [grid(range(0, 3).map(i => range(0, 3).map(j => Q[i] === j ? '👑' : i === r ? why(r, j) : '')), { max: 50, left: [0, 1, 2, 3], top: [0, 1, 2, 3], is: { ...is, hit: (i, j) => Q[i] === j, bad: (i, j) => i === r && why(i, j), a: (i, j) => i === r } }), chips('↓ Taken columns', [...Q]), chips('↘ Taken: row − column', Q.map((c, i) => i - c)), chips('↙ Taken: row + column', Q.map((c, i) => i + c)), facts({ Solutions: R.length })];
+    s('init', 'One queen per row. The three sets below remember what’s attacked: the column, and both diagonals.', ...v(-1));
+    let deep = 0; const go = r => { if (r === 4) { R.push(Q.map(c => '.'.repeat(c) + 'Q' + '.'.repeat(3 - c))); s('full', R.length === 1 ? 'All four queens stand safely. **The first solution!**' : 'The second solution. It’s the mirror image of the first one.', ...v(-1)); return; }
+      let any = 0, bad = []; if (r > deep) deep = r; for (let c = 0; c < 4; c++) { if (why(r, c)) { bad.push(c); continue; } Q.push(c); if (!R.length) s('put', `**Row ${r}.** ${any ? `${deep > r + 1 ? `Below, nothing else fits either. So we’re back here, and move this queen on. ` : 'Move this queen on. '}` : ''}${bad.length ? `${bad.length > 1 ? 'Columns' : 'Column'} ${list(bad)} ${bad.length > 1 ? 'are' : 'is'} attacked, but **${c}** is free.` : `Column **${c}** is free.`} Put ${any ? 'it' : 'a queen'} there.`, ...v(-1, { now: [[r, c]] })); bad = []; any = 1; deep = r; go(r + 1); Q.pop(); }
+      if (!any && !R.length) s('test', `**Row ${r}.** Every place is attacked, from above (↓) or on a diagonal (↘ ↙). **Go back**, and move the queen above.`, ...v(r)); else if (r === 0) s('back', 'We’ve tried all the columns in the first row.', ...v(-1)); };
+    go(0); s('done', '**2** solutions for n = 4. 🎉', ...v(-1)); return R; } },
 }))(KIT);

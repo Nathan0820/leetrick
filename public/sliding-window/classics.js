@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 121: { under: 'whats-left', emoji: '📈', test: 'maxProfit([7, 2, 5, 1, 6, 4])', cost: 'O(n) time and O(1) memory.',
   ask: 'You know the price of a stock for each day. Buy once, and sell once on a later day. What’s the largest profit?',
   idea: ['Imagine that you sell today. Then you’d have wanted to buy on the **cheapest day so far**. So that’s the only thing you have to remember.', 'It’s a window whose left edge stands on the cheapest day. As soon as you find a cheaper one, the left edge **jumps there**.'],
@@ -39,8 +39,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
             count[s[left]] -= 1¤shrink
             left += 1¤shrink
     return len(s) - left¤done`,
-  run(s) { const T = [...'ABAABBB'], C = {}; let l = 0, m = 0; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], is: { ...is, hit: i => i >= l && i <= r, dim: i => i < l } }), chips('Counts in the window', Object.entries(C)), facts({ Window: r - l + 1, 'Most common': m, 'To change': Math.max(0, r - l + 1 - m) })]; s('init', 'We may change **one** letter.', ...v(-1));
-    T.forEach((c, r) => { C[c] = (C[c] || 0) + 1; m = Math.max(m, C[c]); const n = r - l + 1 - m; if (n > 1) { s('grow', `**${c}** comes in. Now we’d have to change ${n} letters, and that’s too many.`, ...v(r, { now: r })); C[T[l]]--; l++; s('shrink', `So the window doesn’t grow, but moves: the **${T[l - 1]}** on the left goes.`, ...v(r, { now: r })); } else s('grow', `**${c}** comes in. ${n > 0 ? `We’d have to change one letter, and that’s allowed.` : 'Nothing to change.'} The window has ${r - l + 1}.`, ...v(r, { now: r })); }); s('done', `The window never got smaller, so its size is the answer: **${7 - l}**. 🎉`, ...v(6)); return 7 - l; } },
+  run(s) { const T = [...'ABAABBB'], C = {}; let l = 0, m = 0; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], is: { ...is, hit: i => i >= l && i <= r, dim: i => i < l } }), chips('Counts in the window', Object.entries(C)), facts({ Window: r - l + 1, 'Most so far': m, 'To change': Math.max(0, r - l + 1 - m) })]; s('init', 'We may change **one** letter.', ...v(-1));
+    T.forEach((c, r) => { C[c] = (C[c] || 0) + 1; m = Math.max(m, C[c]); const n = r - l + 1 - m; if (n > 1) { s('grow', `**${c}** comes in. Now we’d have to change ${n} letters, and that’s too many.`, ...v(r, { now: r })); C[T[l]]--; l++; s('shrink', `So the window doesn’t grow, but moves: the **${T[l - 1]}** on the left goes.${r === 4 ? ' “Most so far” stays at 3, although only two A’s are left. That’s fine: only an even higher number makes the window grow.' : ''}`, ...v(r, { now: r })); } else s('grow', `**${c}** comes in. ${n > 0 ? `We’d have to change one letter, and that’s allowed.` : 'Nothing to change.'} The window has ${r - l + 1}.`, ...v(r, { now: r })); }); s('done', `The window never got smaller, so its size is the answer: **${7 - l}**. 🎉`, ...v(6)); return 7 - l; } },
 567: { under: 'one-in-one-out', emoji: '🔀', test: 'checkInclusion("ab", "cbdbaa")', cost: 'O(n) time, with at most 26 letters per check.',
   ask: 'Does the long text contain a piece that’s a **shuffled version** of the short one?',
   idea: ['A shuffled version has the same length and the same letters. So the window has a **fixed size**, and only the letter counts matter.', 'In each step, one letter comes in on the right, and one goes out on the left. You only change **two counts**, instead of counting everything again.'],
@@ -55,7 +55,7 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
             window[s2[right - size]] -= 1¤move
     return False`,
   run(s) { const T = [...'cbdbaa'], v = (l, is) => { const w = T.slice(l, l + 2); return [row(T, { frame: [l, l + 1], is: { ...is, now: [l, l + 1] } }), chips('We need', [['a', 1], ['b', 1]]), chips('In the window', [...new Set(w)].sort().map(c => [c, w.filter(x => x === c).length]))]; }; s('init', 'We need one a and one b. The first window is “cb”.', ...v(0));
-    for (let l = 0; ; l++) { const w = T.slice(l, l + 2); if (w.sort().join('') === 'ab') { s('test', `The window “${T[l] + T[l + 1]}” has one a and one b. **Found!** 🎉`, ...v(l, { hit: [l, l + 1] })); return true; } s('move', `“${T[l] + T[l + 1]}” doesn’t have the right counts. The **${T[l + 2]}** comes in, and the **${T[l]}** goes out.`, ...v(l, { a: l + 2, bad: l })); } } },
+    for (let l = 0; ; l++) { const w = T.slice(l, l + 2); if (w.sort().join('') === 'ab') { s('test', `The window “${T[l] + T[l + 1]}” has one a and one b. **Found!** 🎉`, ...v(l, { hit: [l, l + 1] })); return true; } s('move', `“${T[l] + T[l + 1]}” doesn’t have the right counts. So move on: the **${T[l + 2]}** comes in, and the **${T[l]}** goes out.`, ...v(l + 1, { a: l + 2, bad: l })); } } },
 76: { under: 'fix-the-kinds', emoji: '🪟', test: 'minWindow("adobecba", "abc")', cost: 'O(n), because each edge only moves to the right.',
   ask: 'Find the shortest piece of s that has all the letters of t, each one often enough.',
   idea: ['First stretch the window to the right until **everything is inside**. Then it’s valid, but probably too long. So shrink it from the left, as long as it stays valid.', 'How do you know that it’s valid, without counting all the letters again? Keep one number: **how many letters are still missing**. At 0, you’re allowed to shrink.'],
@@ -76,8 +76,8 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
             left += 1¤shrink
     return best¤done`,
   run(s) { const T = [...'adobecba'], N = { a: 1, b: 1, c: 1 }; let m = 3, l = 0, best = ''; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], max: 38, is: { ...is, hit: i => i >= l && i <= r && 'abc'.includes(T[i]), a: i => i >= l && i <= r, dim: i => i < l } }), chips('Still needed', Object.entries(N).filter(([k]) => 'abc'.includes(k))), facts({ Missing: m, Best: best || '–' })]; s('init', 'We need an a, a b and a c. So three letters are missing.', ...v(-1));
-    T.forEach((c, r) => { const u = (N[c] ?? 0) > 0; if (u) m--; N[c] = (N[c] ?? 0) - 1; s('grow', u ? `**${c}** comes in, and we needed it. Now ${m ? `${m} ${m > 1 ? 'are' : 'is'} missing` : '**nothing is missing**'}.` : `**${c}** comes in. We don’t need it, but it may stay.`, ...v(r, { now: r })); while (!m) { const w = T.slice(l, r + 1).join(''), up = !best || w.length < best.length; if (up) best = w; const c = T[l]; N[c]++; const gone = N[c] > 0; if (gone) m++; s('shrink', `“${w}” is valid${up ? ', and the shortest so far' : ''}. The **${c}** on the left goes. ${gone ? 'Now it’s missing.' : 'We don’t miss it.'}`, ...v(r, { bad: l })); l++; } }); s('done', `The shortest valid piece is **${best}**. 🎉`, ...v(7)); return best; } },
-239: { under: 'two-queues', emoji: '🏔️', test: 'maxSlidingWindow([1, 3, -1, -3, 5, 3], 3)', cost: 'O(n), because each number goes in once and out once.',
+    T.forEach((c, r) => { const u = (N[c] ?? 0) > 0; if (u) m--; N[c] = (N[c] ?? 0) - 1; s('grow', u ? `**${c}** comes in, and we needed it. Now ${m ? `${m} ${m > 1 ? 'are' : 'is'} missing` : '**nothing is missing**'}.` : 'abc'.includes(c) ? `**${c}** comes in, but we already have one. Its number is ${num(N[c])}: that’s **one too many**, and it may stay.` : `**${c}** comes in. We don’t need it, but it may stay.`, ...v(r, { now: r })); while (!m) { const w = T.slice(l, r + 1).join(''), up = !best || w.length < best.length; if (up) best = w; const c = T[l]; N[c]++; const gone = N[c] > 0; if (gone) m++; s('shrink', `“${w}” is valid${up ? ', and the shortest so far' : ''}. The **${c}** on the left goes. ${gone ? 'Now it’s missing.' : 'abc'.includes(c) ? 'We had one too many, so we don’t miss it.' : 'We don’t need it.'}`, ...v(r, { bad: l })); l++; } }); s('done', `The shortest valid piece is **${best}**. 🎉`, ...v(7)); return best; } },
+239: { under: 'two-queues', emoji: '🏔️', test: 'maxSlidingWindow([5, 3, 1, 2, 6, 4], 3)', cost: 'O(n), because each number goes in once and out once.',
   ask: 'A window of size k slides over the numbers. What’s the largest number in each window?',
   idea: ['When a large number comes in, all the smaller ones **before it** are finished: they’re smaller, and they leave earlier. They can never be the largest again.', 'So keep a line of candidates. A newcomer throws out the smaller ones **at the back**, and then lines up. That way, the largest one is always **in front**. And if the front has left the window, take it away.'],
   code: `def maxSlidingWindow(nums, k):
@@ -86,11 +86,17 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, num, list }) => ({
         while candidates and nums[candidates[-1]] <= num:¤go!
             candidates.pop()¤go
         candidates.append(i)¤go
-        if candidates[0] == i - k:  # left the window¤go
-            candidates.popleft()¤go
-        if i >= k - 1:¤go
-            result.append(nums[candidates[0]])¤go
+        if candidates[0] == i - k:  # left the window¤old
+            candidates.popleft()¤old
+        if i >= k - 1:¤best
+            result.append(nums[candidates[0]])¤best
     return result¤done`,
-  run(s) { const A = [1, 3, -1, -3, 5, 3], Q = [], R = []; const v = (i, is = {}) => [row(A, { frame: i < 0 ? null : [Math.max(0, i - 2), Math.min(i, A.length - 1)], is: { ...is, now: i, a: j => j > i - 3 && j < i } }), chips('The line of candidates', Q.map(j => A[j]), { is: { hit: 0 } }), chips('Largest per window', R, { none: 'No full window yet' })]; s('init', 'The window has size **3**. Nobody is in line yet.', ...v(-1));
-    A.forEach((x, i) => { const out = []; while (Q.length && A[Q.at(-1)] <= x) out.push(A[Q.pop()]); Q.push(i); const old = Q[0] === i - 3; if (old) Q.shift(); if (i > 1) R.push(A[Q[0]]); s('go', `**${num(x)}** comes. ${out.length ? `${list(out.map(num))} ${out.length > 1 ? 'are' : 'is'} smaller, and can go.` : Q.length > 1 ? 'Nobody at the back is smaller, so line up.' : 'It’s the first in line.'}${old ? ' The front has left the window.' : ''}${i > 1 ? ` The largest one is **${num(A[Q[0]])}**.` : ''}`, ...v(i)); }); s('done', 'Each window has its largest number. 🎉', ...v(-9)); return R; } },
+  run(s) {
+    const A = [5, 3, 1, 2, 6, 4], Q = [], R = []; const v = (i, is = {}, q = {}) => [row(A, { names: true, frame: i < 0 ? null : [Math.max(0, i - 2), i], is: { ...is, now: i, a: j => i >= 0 && Q.includes(j), dim: j => j < i - 2 || i >= 0 && j < i } }), chips('The line of candidates', Q.map(j => A[j]), { is: { ...q, hit: 0 } }), chips('Largest per window', R, { none: 'No full window yet' })];
+    s('init', 'The window has size **3**. Nobody is in line yet.', ...v(-1));
+    A.forEach((x, i) => { const out = []; while (Q.length && A[Q.at(-1)] <= x) out.push(A[Q.pop()]); Q.push(i);
+      s('go', `**${x}** comes. ${out.length ? `${list(out)} ${out.length > 1 ? 'are' : 'is'} smaller and will leave earlier, so ${out.length > 1 ? 'they' : 'it'} can go.` : Q.length > 1 ? `The ${A[Q.at(-2)]} in front of it is larger. But it leaves earlier, so the ${x} may still get its turn. Line up.` : 'It’s the first in line.'}`, ...v(i));
+      if (Q[0] === i - 3) { const o = Q.shift(); s('old', `The front is the **${A[o]}** from position ${o}, but the window begins at ${i - 2}. It’s **too old**, so take it away.`, ...v(i, { bad: o })); }
+      if (i > 1) { R.push(A[Q[0]]); s('best', `The front is always the largest one: **${A[Q[0]]}**.`, ...v(i, { hit: Q[0] })); } });
+    s('done', 'Each window has its largest number. 🎉', ...v(-9)); return R; } },
 }))(KIT);

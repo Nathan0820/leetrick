@@ -159,6 +159,7 @@ skip: Keep only the smaller ones
 hit: The pivot is the answer
 #lc-621
 init: The most frequent comes first
+back: One is ready again
 go ~ nobody is ready: Nobody is ready, so wait
 go: Do the most frequent one
 done: Count the time
@@ -175,5 +176,6 @@ take: Take the newest one
 init: Two heaps, face to face
 med ~ one more: The middle one is the median
 med: The average of the middle two
-add: Through the small half
+add: First into the small half
+move: The largest one moves over
 bal: Bring one back

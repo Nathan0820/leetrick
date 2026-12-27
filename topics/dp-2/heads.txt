@@ -155,8 +155,8 @@ init: Two empty texts work
 go: Who gives the next letter?
 done: The last cell says yes
 #lc-329
-go ~ answer first: Start with the largest
-go ~ nothing is larger: Nowhere to go
+ask: Ask the larger one first
+go ~ nothing around: Nowhere to go
 go: The best larger one, plus 1
 done: The longest path
 #lc-115
@@ -178,4 +178,5 @@ init: Empty fits empty
 star ~ zero times: The star as nothing
 star: The star takes one more
 one: This letter fits
+no: No way to fit
 done: The last cell says yes

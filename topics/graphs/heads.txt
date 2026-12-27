@@ -136,7 +136,8 @@ cycle: The first one did it
 #lc-200
 init: Look at every cell
 found: A new island
-sink: Explore all of it
+sink ~ is done: The last cell of the island
+sink: Sink it, and look around
 done: Count the islands
 #lc-695
 init ~ Blue: Count each island’s cells
@@ -164,6 +165,7 @@ both: In both sets
 #lc-130
 edge ~ Two groups: Who’s surrounded?
 edge: Look along the border
+save ~ connected: Its neighbors are safe, too
 save: This one is safe
 turn ~ Nobody: Not safe, so surrounded
 turn: Turn them around

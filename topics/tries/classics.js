@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ chips, net }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 208: { under: 'count-at-every-door', emoji: '🌳', test: 'run("insert car", "insert cat", "insert do", "search car", "search ca", "startsWith ca", "search dog")', cost: 'O(L) for a word with L letters, no matter how many words there are.',
   ask: 'Build a tree of words with three operations: insert a word, search for a whole word, and ask if any word begins with a prefix.',
   idea: ['Each letter is a step down, and words with the same beginning **share their path**. “car” and “cat” only part ways at the last letter.', 'To know that a word **ends** at a place, and doesn’t just pass through, you need a mark there. That’s the only difference between `search` and `startsWith`. In Python, a node can simply be a dictionary.'],

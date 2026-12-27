@@ -177,8 +177,7 @@ same ~ Found: Found!
 same: The same, so compare further
 #lc-235
 init: Start at the root
-left ~ Both: Both are smaller, so go left
-left: Look again from here
+left: Both are smaller, so go left
 right: Both are larger, so go right
 hit: Here they part ways
 #lc-102
@@ -212,7 +211,9 @@ init: Report the better arm
 go: Join both arms, report one
 done: The best path
 #lc-297
-write: Write # for empty places
+write ~ empty places: Write # for empty places
+write ~ Then comes: Write the node first
+write: Then the right side
 init: Now read it back
 empty: Two empty places
 read: Read the next node

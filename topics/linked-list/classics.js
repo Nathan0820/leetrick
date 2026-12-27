@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 206: { under: 'pull-to-the-front', emoji: '🔄', test: 'reverseList([1, 2, 3, 4])', cost: 'O(n) time and O(1) memory.',
   ask: 'Turn a linked list around, so that the last node comes first.',
   idea: ['You don’t have to move any nodes. You only turn **the arrows** around, one after the other.', 'But as soon as you turn an arrow around, you lose the way to the rest. So always do it in this order: **save the next node**, turn the arrow around, and take a step forward.'],
@@ -28,7 +28,7 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
         tail = tail.next¤go
     tail.next = list1 or list2  # hang on the rest¤rest
     return dummy.next¤done`,
-  run(s) { const A = [1, 4, 6], B = [2, 3, 7], R = []; let i = 0, j = 0; const v = is => [chain(A, { label: 'List a', is: { now: is && i, dim: k => k < i } }), chain(B, { label: 'List b', is: { now: is && j, dim: k => k < j } }), chain(['D', ...R], { label: 'The result, behind the dummy', is: { ghost: 0, hit: R.length } })]; s('init', 'The dummy D makes sure that there’s always a node to append to.', ...v()); while (i < 3 && j < 3) { const a = A[i], b = B[j]; s('go', `${a} or ${b}? The **${Math.min(a, b)}** is smaller, so it’s next.`, ...v(1)); R.push(a <= b ? A[i++] : B[j++]); } R.push(...A.slice(i), ...B.slice(j)); i = j = 3; s('rest', 'List a is empty. Hang on the rest of list b, without looking at it.', ...v()); s('done', 'The answer begins behind the dummy. 🎉', ...v()); return R; } },
+  run(s) { const A = [1, 4, 6], B = [2, 3, 7], R = []; let i = 0, j = 0; const v = is => [chain(A, { label: 'List a', is: { now: is && i, dim: k => k < i } }), chain(B, { label: 'List b', is: { now: is && j, dim: k => k < j } }), chain(['D', ...R], { label: 'The result, behind the dummy', is: { ghost: 0, hit: R.length } })]; s('init', 'The dummy D makes sure that there’s always a node to append to.', ...v()); while (i < 3 && j < 3) { const a = A[i], b = B[j]; R.push(a <= b ? A[i++] : B[j++]); s('go', `${a} or ${b}? The **${Math.min(a, b)}** is smaller, so it’s next.`, ...v(1)); } R.push(...A.slice(i), ...B.slice(j)); i = j = 3; s('rest', 'List a is empty. Hang on the rest of list b, without looking at it.', ...v()); s('done', 'The answer begins behind the dummy. 🎉', ...v()); return R; } },
 143: { under: 'cut-and-merge', emoji: '🧥', test: 'reorderList([1, 2, 3, 4, 5])', cost: 'O(n) time and O(1) memory.',
   ask: 'Reorder the list so that it goes: first, last, second, second to last, and so on.',
   idea: ['You’d need to walk from both ends, but a list only goes forward. So **prepare the back half**: find the middle, cut there, and turn the second half around.', 'Now you have two short lists that both go forward. Merge them **like a zipper**: one from the left, one from the right. Three small tools that you already know, one after the other.'],
@@ -109,7 +109,7 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
             return True¤go
     return False`,
   run(s) { const at = { 1: [0, 40], 2: [28, 40], 3: [60, 0], 4: [96, 40], 5: [60, 84] }, E = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 2]], nx = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 2 }; let a = 1, b = 1; const v = () => [net(at, E, { dir: 1, is: { hit: k => a === b && a > 1 && +k === a, a, nb: b } }), facts({ Slow: a, Fast: b })]; s('init', 'Both start at the 1. Slow is blue, and fast is pink.', ...v()); do { a = nx[a]; b = nx[nx[b]]; s('go', a === b ? `They meet at the **${a}**. So there’s a loop! 🎉` : `Slow goes to ${a}, and fast goes to ${b}.`, ...v()); } while (a !== b); return true; } },
-287: { under: 'close-the-ring', emoji: '🕳️', test: 'findDuplicate([1, 3, 4, 2, 2])', cost: 'O(n) time and O(1) memory.',
+287: { under: 'close-the-ring', emoji: '🕳️', test: 'findDuplicate([1, 3, 4, 2, 5, 3])', cost: 'O(n) time and O(1) memory.',
   ask: 'The list has n + 1 numbers from 1 to n, so one of them appears more than once. Find it without changing the list, and with O(1) memory.',
   idea: ['Read each position as a node, and its value as an **arrow**: from position i, you go to position `nums[i]`. If two positions have the same value, then two arrows lead to the same node. That’s where a **loop begins**.', 'So find the start of the loop. First let slow and fast meet. Then put one of them back to the start, and let both walk **one step at a time**. They meet exactly where the loop begins.'],
   code: `def findDuplicate(nums):
@@ -123,7 +123,13 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
     while slow != fast:
         slow, fast = nums[slow], nums[fast]¤walk
     return slow¤done`,
-  run(s) { const A = [1, 3, 4, 2, 2], at = { 0: [0, 40], 1: [27, 40], 3: [54, 40], 2: [78, 0], 4: [96, 76] }, E = [[0, 1], [1, 3], [3, 2], [2, 4], [4, 2]]; let a = 0, b = 0; const v = is => [row(A, { names: true }), net(at, E, { dir: 1, is: is || { a, nb: b } })]; s('init', 'Position 0 has a 1, so there’s an arrow from 0 to 1. The positions 3 and 4 both lead to **2**.', ...v({})); do { a = A[a]; b = A[A[b]]; s('meet', a === b ? `They meet at position ${a}, inside of the loop.` : `Slow goes to ${a}, and fast goes to ${b}.`, ...v(a === b ? { hit: a } : null)); } while (a !== b); a = 0; s('back', 'Slow goes back to the start. From now on, both take single steps.', ...v()); while (a !== b) { a = A[a]; b = A[b]; if (a !== b) s('walk', `Slow goes to ${a}, and fast goes to ${b}.`, ...v()); } s('done', `They meet at **${a}**. That’s where the loop begins, so ${a} is the duplicate. 🎉`, ...v({ hit: a })); return a; } },
+  run(s) {
+    const A = [1, 3, 4, 2, 5, 3], at = { 0: [0, 50], 1: [24, 50], 3: [48, 50], 2: [72, 0], 4: [98, 50], 5: [72, 100] }, E = [[0, 1], [1, 3], [3, 2], [2, 4], [4, 5], [5, 3]]; let a = 0, b = 0; const v = is => [row(A, { names: true, is: is ? {} : { a, nb: b } }), net(at, E, { dir: 1, is: is || { a, nb: b }, line: e => is?.loop && ![0, 1].includes(e[0]) ? 'hot' : '' })];
+    s('init', 'Position 0 has a 1, so there’s an arrow from 0 to 1. The positions 1 and 5 both have a **3**. So two arrows lead to 3, and there’s a **loop**.', ...v({ now: 3, loop: 1 }));
+    do { a = A[a]; b = A[A[b]]; s('meet', a === b ? `Slow and fast meet at **${a}**, inside of the loop.` : `Slow goes to ${a}, and fast takes two steps to ${b}.`, ...v(a === b ? { hit: a } : null)); } while (a !== b);
+    a = 0; s('back', 'Slow goes back to the start, and fast stays. From now on, both take single steps.', ...v());
+    while (a !== b) { a = A[a]; b = A[b]; if (a !== b) s('walk', `Slow goes to ${a}, and fast goes to ${b}.`, ...v()); }
+    s('done', `They meet at **${a}**. That’s where the loop begins, so ${a} is the duplicate. 🎉`, ...v({ hit: a })); return a; } },
 146: { under: 'list-for-every-count', emoji: '🗄️', test: 'run(2, "put 1 A", "put 2 B", "get 1", "put 3 C", "get 2", "get 3")', cost: 'O(1) for get and for put.',
   ask: 'Build a memory with a fixed size. When it’s full, it throws out whatever hasn’t been used for the **longest time**. Both `get` and `put` must take O(1).',
   idea: ['You need two things at once. **Finding** a key in O(1): that’s a dictionary. And knowing the **order** of use: that’s a list, with the oldest one in front and the newest one at the back.', 'To move an entry from the middle to the back, a **doubly linked list** is perfect: each node knows both neighbors, so you can take it out in O(1). The dictionary leads you directly to the node.'],
@@ -178,7 +184,13 @@ const CLASSIC_PAGES = (({ row, chips, facts, chain, net }) => ({
         lists = [merge(lists[i], lists[i + 1])¤round
                  for i in range(0, len(lists), 2)]¤round
     return lists[0] if lists else None¤done`,
-  run(s) { let L = [[1, 5], [2, 6], [3, 4], [0, 7]]; const v = is => L.map((l, i) => chain(l, { max: 34, is: { [is && is(i) || 'x']: () => 1 } })); s('round', 'Four lists. The first round has two pairs.', ...v(i => i < 2 ? 'a' : 'nb')); const m = (a, b) => [...a, ...b].sort((x, y) => x - y); L.splice(0, 2, m(L[0], L[1])); s('pair', 'Merge the first two: always take the smaller front.', ...v(i => i ? 'nb' : 'hit')); L.splice(1, 2, m(L[1], L[2])); s('pair', 'Merge the other two.', ...v(i => i ? 'hit' : '')); s('round', 'Round 2: only one pair is left.', ...v(i => i ? 'nb' : 'a')); L = [m(L[0], L[1])]; s('pair', 'Merge them, too.', ...v(() => 'hit')); s('done', 'Two rounds for four lists. For 1,000 lists, it would be ten. 🎉', ...v()); return L[0]; } },
+  run(s) {
+    let L = [[1, 5], [2, 6], [3, 4], [0, 7]]; const v = is => L.map((l, i) => chain(l, { max: 34, is: { [is && is(i) || 'x']: () => 1 } })); const m = (a, b) => [...a, ...b].sort((x, y) => x - y);
+    s('round', 'Four lists. The first round has two pairs.', ...v(i => i < 2 ? 'a' : 'nb'));
+    const Z = [], w = (i, j) => [chain(L[0], { max: 34, label: 'First', is: { dim: k => k < i } }), chain(L[1], { max: 34, label: 'Second', is: { dim: k => k < j } }), chain(Z, { max: 34, label: 'Merged', links: '>'.repeat(Z.length - 1) + ' ', is: { hit: Z.length - 1 } })];
+    Z.push(1); s('pair', 'The first pair. Compare the two fronts: **1** is smaller than 2, so take it.', ...w(1, 0)); Z.push(2); s('pair', 'Now the fronts are 5 and 2: **2** is smaller, so take it.', ...w(1, 1)); Z.push(5); s('pair', '5 or 6? The **5** is smaller, so take it.', ...w(2, 1)); Z.push(6); s('pair', 'The first list is empty. **Hang on** the rest of the second one.', ...w(2, 2));
+    L.splice(0, 2, m(L[0], L[1])); L.splice(1, 2, m(L[1], L[2])); s('pair', 'Merge the second pair in the same way: 3 → 4 and 0 → 7.', ...v(i => i ? 'hit' : '')); s('round', 'Round 2: only one pair is left.', ...v(i => i ? 'nb' : 'a')); L = [m(L[0], L[1])]; s('pair', 'Merge them, too.', ...v(() => 'hit'));
+    s('done', 'Two rounds for four lists. For 1,000 lists, it would be ten. 🎉', ...v()); return L[0]; } },
 25: { under: 'count-then-flip', emoji: '🔁', test: 'reverseKGroup([1, 2, 3, 4, 5], 2)', cost: 'O(n) time and O(1) memory.',
   ask: 'Turn the list around in groups of k nodes. If fewer than k are left at the end, they stay as they are.',
   idea: ['For each group, do three things. **Check** that k nodes are really there. **Turn** the arrows inside of the group around. And **tie both ends** back on.', 'The third part is the tricky one. Before the group, there’s a node that must now point to the group’s **last** node. And the first one becomes the last one, so it’s the anchor for the next group.'],

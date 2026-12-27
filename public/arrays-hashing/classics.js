@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, facts, range, list, s1 }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 217: { under: 'first-sighting', emoji: '👯', test: 'containsDuplicate([4, 1, 7, 1])', cost: 'O(n) time and O(n) memory.',
   ask: 'You get a list of numbers. Does any number appear at least twice?',
   idea: ['Comparing every number with every other one takes n² steps. But you don’t need to compare. You only need to **remember what you’ve seen**.', 'A **set** answers “have I seen this?” in one step. So walk through the list once. If the number is already in the set, you’re done. Otherwise, put it in.'],
@@ -99,7 +99,7 @@ def decode(s):
     return result¤done`,
   run(s) { const A = [2, 3, 4, 5], R = [1, 1, 1, 1]; let l = 1, r = 1; const v = (i, o, k) => [row(A, { label: 'Numbers', is: { now: i, [k || 'dim']: j => k === 'a' ? j < i : k ? j > i : 0 } }), row(R, { label: 'Result', is: { hit: i } }), facts(o)]; s('init', 'The result starts with ones.', ...v(-1, { 'Left product': 1, 'Right product': 1 }));
     for (let i = 0; i < 4; i++) { R[i] = l; s('left', `Everything on the left of ${A[i]} gives **${l}**. Then ${l} · ${A[i]} = ${l * A[i]} for the next one.`, ...v(i, { 'Left product': l, 'Right product': r }, 'a')); l *= A[i]; } for (let i = 3; i >= 0; i--) { const o = R[i]; R[i] *= r; s('right', `Everything on the right of ${A[i]} gives ${r}. So ${o} · ${r} = **${R[i]}**.`, ...v(i, { 'Left product': l, 'Right product': r }, 'nb')); r *= A[i]; } s('done', 'Each place has left times right. 🎉', ...v(-1, {})); return R; } },
-36: { under: 'same-key', emoji: '🔢', test: 'isValidSudoku(["53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1", "7...2...6", ".6....28.", "...419..5", "....8..79"])', cost: 'O(81), so it’s constant.', fig: 'A board with 30 digits',
+36: { under: 'same-key', emoji: '🔢', test: 'isValidSudoku(["83..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1", "7...2...6", ".6....28.", "...419..5", "....8..79"])', cost: 'O(81), so it’s constant.', fig: 'A board with 30 digits',
   ask: 'Is this Sudoku board valid so far? No digit may appear twice in a row, a column, or a 3 × 3 box. It doesn’t have to be solvable.',
   idea: ['Each digit lives in three groups: its row, its column, and its box. So give it **three names**, for example “5 in row 0”, “5 in column 0” and “5 in box 0,0”.', 'Put all the names into one set. If a name is already there, the board isn’t valid. The box of a cell is simply **row // 3 and column // 3**.'],
   code: `def isValidSudoku(board):
@@ -112,12 +112,16 @@ def decode(s):
             places = {('row', row, digit),¤go
                       ('col', col, digit),¤go
                       ('box', row // 3, col // 3, digit)}¤go!
-            if places & seen:¤go
-                return False¤go
+            if places & seen:¤twice
+                return False¤twice
             seen |= places¤go
     return True¤done`,
-  run(s) { const B = ["53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1", "7...2...6", ".6....28.", "...419..5", "....8..79"].map(r => [...r].map(c => c === '.' ? '' : c)), box = (r, c) => (i, j) => r === i || c === j || (i / 3 | 0) === (r / 3 | 0) && (j / 3 | 0) === (c / 3 | 0), g = is => grid(B, { max: 30, is }); s('init', 'We’ll look at every digit, row by row.', g({}), facts({ Places: 0 })); let n = 0;
-    B.forEach((row, r) => row.forEach((d, c) => { if (!d) return; n += 3; if ([1, 2, 4, 9, 20, 30].includes(n / 3)) s('go', `**${d}** in row ${r}, column ${c}: its box is (${r / 3 | 0}, ${c / 3 | 0}). The blue cells must not have another ${d}, and they don’t. Three new names.`, g({ now: (i, j) => i === r && j === c, a: box(r, c) }), facts({ Places: n })); })); s('done', `All 30 digits have three new names each. The board is valid. 🎉`, g({ hit: (i, j) => B[i][j] }), facts({ Places: n })); return true; } },
+  run(s) {
+    const B = ["83..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1", "7...2...6", ".6....28.", "...419..5", "....8..79"].map(r => [...r].map(c => c === '.' ? '' : c)), N = {}, box = (r, c) => (i, j) => r === i || c === j || (i / 3 | 0) === (r / 3 | 0) && (j / 3 | 0) === (c / 3 | 0), g = is => grid(B, { max: 30, is }); let n = 0;
+    s('init', 'We look at every digit, row by row. For each one, we write down three names: its row, its column and its box.', g({}), facts({ Names: 0 }));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) { const d = B[r][c]; if (!d) continue; const b = `box (${r / 3 | 0}, ${c / 3 | 0})`, mine = [`row ${r}`, `column ${c}`, b], old = N[d] || [], at = mine.findIndex(x => old.includes(x));
+      if (at >= 0) { s('twice', `**${d}** in row ${r}, column ${c}. But there’s already an ${d} in **${b}**! So the board isn’t valid, and we can stop.`, g({ now: [[r, c]], bad: [[0, 0]], a: box(r, c) }), chips(`Names with an ${d} so far`, old, { still: 1, is: { bad: old.indexOf(mine[at]) } }), facts({ Names: n })); return false; }
+      N[d] = [...old, ...mine]; n += 3; s('go', `**${d}** in row ${r}, column ${c}. ${old.length ? `There was a ${d} before, but in another row, column and box.` : `No ${d} so far.`} Three new names.`, g({ now: [[r, c]], a: box(r, c) }), chips(`Names with ${d === '8' ? 'an' : 'a'} ${d} so far`, N[d], { still: 1, is: { now: i => i >= old.length } }), facts({ Names: n })); if (r === 2 && d !== '9') break; } } },
 128: { under: 'first-sighting', emoji: '🚂', test: 'longestConsecutive([10, 4, 20, 1, 3, 2])', cost: 'O(n), because each number belongs to one train only.',
   ask: 'How long is the longest chain of numbers that follow each other, like 1, 2, 3, 4? The list isn’t sorted, and you need O(n).',
   idea: ['Put all the numbers into a set. Then you can start at any number, and ask for the next one: is 2 there? Is 3 there? But if you do that from everywhere, you count the same chain again and again.', 'So begin only at the **start of a chain**: x is a start if **x − 1 isn’t there**. It’s like a train: only the locomotive counts the wagons.'],
@@ -129,8 +133,15 @@ def decode(s):
             end = num¤count
             while end + 1 in numbers:¤count
                 end += 1¤count
-            best = max(best, end - num + 1)¤count
+            best = max(best, end - num + 1)¤best
     return best¤done`,
-  run(s) { const A = [10, 4, 20, 1, 3, 2], S = new Set(A); let best = 0; const v = is => [row(A, { is }), facts({ Best: best })]; s('init', 'All the numbers go into a set, so we can ask “is it there?” in one step. Now walk through the set: Python gives us 1, 2, 3, 4, 10 and 20.', ...v({}));
-    [1, 2, 3, 4, 10, 20].forEach(x => { const i = A.indexOf(x); if (S.has(x - 1)) return s('start', `**${x}**: ${x - 1} is there, so ${x} isn’t a start. Skip it.`, ...v({ dim: i, a: A.indexOf(x - 1) })); let y = x; while (S.has(y + 1)) y++; best = Math.max(best, y - x + 1); s('count', `**${x}**: ${x - 1} isn’t there, so it’s a start. ${y > x ? `Then we find ${list(range(x + 1, y))}.` : `But ${x + 1} isn’t there either.`} Length **${y - x + 1}**.`, ...v({ now: i, hit: j => A[j] > x && A[j] <= y })); }); s('done', `The longest chain has **${best}** numbers. 🎉`, ...v({ hit: j => A[j] < 5 })); return best; } },
+  run(s) {
+    const A = [10, 4, 20, 1, 3, 2], Z = [1, 2, 3, 4, 10, 20]; let best = 0; const v = (is = {}) => [row(A, { label: 'nums' }), row(Z, { label: 'The set, in the order in which Python walks through it', is }), facts({ Best: best })], p = x => Z.indexOf(x);
+    s('init', 'All the numbers go into a set. So we can ask “is it there?” in one step.', ...v());
+    s('start', 'Is **0** there? No. So the **1** is a start.', ...v({ now: 0 }));
+    for (const y of [2, 3, 4]) s('count', `Is **${y}** there? Yes, so the chain goes on.`, ...v({ now: p(y), hit: j => Z[j] < y }));
+    best = 4; s('best', '**5** isn’t there. So this chain ends, with **4** numbers.', ...v({ hit: j => Z[j] < 5 }));
+    s('start', 'For **2**, **3** and **4**, the number before is there. They aren’t starts, so skip them. We never count this chain again.', ...v({ dim: j => Z[j] < 5 }));
+    for (const x of [10, 20]) s('best', `**${x}**: there’s no ${x - 1}, so it’s a start. But there’s no ${x + 1} either. That’s only **1**.`, ...v({ now: p(x), dim: j => Z[j] < x }));
+    s('done', `The longest chain has **${best}** numbers: 1, 2, 3 and 4. 🎉`, ...v({ hit: j => Z[j] < 5 })); return best; } },
 }))(KIT);

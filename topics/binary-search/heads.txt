@@ -170,5 +170,7 @@ right ~ Yes: Right is sorted: go there
 #lc-981
 init: One list per key
 set: Append it, still sorted
-get ~ all the times: Nothing early enough
-get: Find the last one in time
+ask: Which one is the first later one?
+look: Look in the middle
+get ~ just before: The one before it
+get: Nothing early enough

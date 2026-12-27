@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 703: { under: 'worst-on-top', emoji: '🥇', test: 'run(3, [4, 5, 8, 2], "add 3", "add 5", "add 10")', cost: 'O(log k) for each new number.',
   ask: 'Numbers keep arriving. After each one, tell what the k-th largest number is right now.',
   idea: ['You don’t need all the numbers, only the **k best ones**. All the others can never be the k-th largest again.', 'Keep these k numbers in a heap with the **smallest one on top**. That top is exactly the k-th largest. When a new number comes, push it in, and throw out the smallest one.'],
@@ -59,19 +59,26 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
   ask: 'Each letter is a task that takes one unit of time. Between two equal tasks, there must be at least n other units. How long does it take to finish everything?',
   idea: ['The task that’s left **most often** is the most dangerous one, because it needs the most breaks. So always do that one first. A heap by count finds it.', 'After it’s done, the task has to rest. Put it in a **queue** together with the time when it’s allowed to come back. If nobody is ready, you have to wait.'],
   code: `def leastInterval(tasks, n):
-    ready = [-count for count in Counter(tasks).values()]¤init
+    counts = Counter(tasks).items()¤init
+    ready = [(-count, task) for task, count in counts]¤init
     heapify(ready)¤init
-    resting, time = deque(), 0  # (left, back at)¤init
+    resting, time = deque(), 0¤init
     while ready or resting:
-        if resting and resting[0][1] <= time:¤go
-            heappush(ready, resting.popleft()[0])¤go
+        if resting and resting[0][0] <= time:¤back
+            _, left, task = resting.popleft()¤back
+            heappush(ready, (left, task))¤back
         if ready:¤go
-            left = heappop(ready) + 1¤go!
-            if left:¤go
-                resting.append((left, time + n + 1))¤go
-        time += 1¤go
+            left, task = heappop(ready)¤go
+            if left + 1:  # do it, and let it rest¤go
+                resting.append((time + n + 1, left + 1, task))¤go!
+        time += 1
     return time¤done`,
-  run(s) { let H = [['A', 3], ['B', 2], ['C', 1]], Q = [], t = 0; const T = []; const v = () => [row([...T, ...Array(7 - T.length).fill('')], { label: 'What happens when', names: true, is: { now: T.length - 1, ghost: i => i >= T.length } }), chips('Ready: task → how often', H, { none: 'Nobody' }), chips('Resting: task → back at', Q.map(q => [q[0], q[2]]), { none: 'Nobody' })]; s('init', 'A has to be done three times, so it’s the most dangerous one. After a task, it rests for 2 units.', ...v()); while (H.length || Q.length) { let back = ''; if (Q.length && Q[0][2] <= t) { const q = Q.shift(); back = `${q[0]} is back. `; H.push([q[0], q[1]]); H.sort((a, b) => b[1] - a[1]); } if (H.length) { const [c, k] = H.shift(); T.push(c); if (k > 1) Q.push([c, k - 1, t + 3]); s('go', `Time ${t}: ${back}Do **${c}**.${k > 1 ? ` It has to be done ${k > 2 ? 'twice' : 'once'} more, and may come back at ${t + 3}.` : ' That one is finished.'}`, ...v()); } else { T.push('–'); s('go', `Time ${t}: nobody is ready. **Wait.**`, ...v()); } t++; } s('done', `Together, that’s **${t}** units of time. 🎉`, ...v()); return t; } },
+  run(s) {
+    let H = [['A', 3], ['B', 2], ['C', 1]], Q = [], t = 0; const T = []; const v = () => [row([...T, ...Array(7 - T.length).fill('')], { label: 'What happens when', names: true, is: { now: T.length - 1, ghost: i => i >= T.length } }), chips('Ready: task → how often', H, { none: 'Nobody' }), chips('Resting: task → back at', Q.map(q => [q[0], q[2]]), { none: 'Nobody' })];
+    s('init', 'A has to be done three times, so it’s the most dangerous one. After a task, it rests for 2 units.', ...v());
+    while (H.length || Q.length) { if (Q.length && Q[0][2] <= t) { const q = Q.shift(); H.push([q[0], q[1]]); H.sort((a, b) => b[1] - a[1]); s('back', `Time ${t}: **${q[0]}** has rested long enough. It goes back into the heap.`, ...v()); }
+      if (H.length) { const [c, k] = H.shift(); T.push(c); if (k > 1) Q.push([c, k - 1, t + 3]); s('go', `Time ${t}: do **${c}**.${k > 1 ? ` It has to be done ${k > 2 ? 'twice' : 'once'} more, and may come back at ${t + 3}.` : ' That one is finished.'}`, ...v()); } else { T.push('–'); s('go', `Time ${t}: nobody is ready. **Wait.**`, ...v()); } t++; }
+    s('done', `Together, that’s **${t}** units of time. 🎉`, ...v()); return t; } },
 355: { under: 'one-from-each', emoji: '🐦', test: 'run("post 1 a", "post 2 b", "post 2 c", "follow 1 2", "post 1 d", "feed 1", "unfollow 1 2", "feed 1")', cost: 'The feed takes O(f + 10 log f) for f people.',
   ask: 'Build a tiny Twitter: post, follow, unfollow, and show the **10 newest** tweets from yourself and everyone that you follow.',
   idea: ['Give each tweet a **time**, and store a list for each person. Each of these lists is already sorted by itself, with the newest one at the end.', 'So the feed is: merge several sorted lists, but only the first 10. Put the **newest tweet of each person** into a heap. Take the newest of all, and push in the next one **from the same person**.'],
@@ -112,13 +119,20 @@ const CLASSIC_PAGES = (({ row, chips, facts, num }) => ({
         self.small, self.large = [], []¤init
     def addNum(self, num):
         # through the small half into the large one
-        middle = -heappushpop(self.small, -num)¤add!
-        heappush(self.large, middle)¤add
+        heappush(self.small, -num)¤add
+        heappush(self.large, -heappop(self.small))¤move!
         if len(self.large) > len(self.small):¤bal
             heappush(self.small, -heappop(self.large))¤bal
     def findMedian(self):
         if len(self.small) > len(self.large):¤med
             return float(-self.small[0])¤med
         return (self.large[0] - self.small[0]) / 2¤med`,
-  run(s) { const A = [], B = [], O = []; const v = (a, b) => [chips('Small half, the largest on the right', A, { is: a }), chips('Large half, the smallest on the left', B, { is: b }), chips('Medians', O, { none: 'None yet' })]; const srt = H => H.sort((x, y) => x - y); s('init', 'Two empty heaps that face each other.', ...v()); for (const c of [5, 2, 8, 'm', 9, 'm']) { if (c === 'm') { const o = A.length > B.length; O.push(o ? A.at(-1) : (A.at(-1) + B[0]) / 2); s('med', o ? `The small half has one more. So the median is its largest number: **${O.at(-1)}**.` : `Both halves are equally large. So it’s the average of ${A.at(-1)} and ${B[0]}: **${O.at(-1)}**. 🎉`, ...v({ hit: A.length - 1 }, o ? {} : { hit: 0 })); continue; } A.push(c); srt(A); const x = A.pop(); B.push(x); srt(B); s('add', `**${c}** goes into the small half, and its largest number, the ${x}, moves over.`, ...v({}, { now: B.indexOf(x) })); if (B.length > A.length) { const y = B.shift(); A.push(y); s('bal', `Now the large half is too big. Its smallest number, the **${y}**, comes back.`, ...v({ now: A.length - 1 })); } } return O; } },
+  run(s) {
+    const A = [], B = [], O = []; const v = (a, b) => [chips('Small half, the largest on the right', A, { is: a }), chips('Large half, the smallest on the left', B, { is: b }), chips('Medians', O, { none: 'None yet' })]; const srt = H => H.sort((x, y) => x - y);
+    s('init', 'Two empty heaps that face each other.', ...v());
+    for (const c of [5, 2, 8, 'm', 9, 'm']) { if (c === 'm') { const o = A.length > B.length; O.push(o ? A.at(-1) : (A.at(-1) + B[0]) / 2); s('med', o ? `The small half has one more. So the median is its largest number: **${O.at(-1)}**.` : `Both halves are equally large. So it’s the average of ${A.at(-1)} and ${B[0]}: **${O.at(-1)}**. 🎉`, ...v({ hit: A.length - 1 }, o ? {} : { hit: 0 })); continue; }
+      A.push(c); srt(A); s('add', `**${c}** comes. We don’t know yet where it belongs, so it goes into the small half first.`, ...v({ now: A.indexOf(c) }, {}));
+      const x = A.pop(); B.push(x); srt(B); s('move', `The largest number of the small half, the **${x}**, moves over into the large half. Now every number is on its right side.`, ...v({}, { now: B.indexOf(x) }));
+      if (B.length > A.length) { const y = B.shift(); A.push(y); s('bal', `Now the large half is too big. Its smallest number, the **${y}**, comes back.`, ...v({ now: A.length - 1 })); } }
+    return O; } },
 }))(KIT);

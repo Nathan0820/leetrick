@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, facts, net, range, list, s1 }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 200: { under: 'name-the-islands', emoji: '🏝️', test: 'numIslands([[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]])', cost: 'O(m · n) time and memory.',
   ask: 'In the grid, 1 is land and 0 is water. Land that touches above, below or at the side belongs together. How many islands are there?',
   idea: ['Walk over the grid until you find land. That’s a **new island**. Now explore it completely, and sink every cell of it. Then you’ll never count it again.', 'To explore, go from cell to cell to all four neighbors, until there’s only water around. Each cell is sunk only once, so it’s fast.'],
@@ -21,7 +21,13 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, net, range, list, s1 }) => ({
                 count += 1¤found
                 sink(row, col)¤sink
     return count¤done`,
-  run(s) { const G = [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]], D = []; let n = 0; const v = is => [grid(G, { is: { ...is, hit: (r, c) => G[r][c] && D.includes(r * 4 + c), dim: (r, c) => !G[r][c] } }), facts({ Islands: n })]; s('init', 'We look at the cells one after the other, row by row.', ...v({})); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if (G[r][c] && !D.includes(r * 4 + c)) { n++; s('found', `Here’s land that we don’t know yet: **island ${n}**.`, ...v({ now: [[r, c]] })); let q = [[r, c]]; while (q.length) { const nx = []; for (const [a, b] of q) if (a >= 0 && b >= 0 && a < 3 && b < 4 && G[a][b] && !D.includes(a * 4 + b)) { D.push(a * 4 + b); nx.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } q = nx; } s('sink', 'Explore it completely. Everything green is done, and will never be counted again.', ...v({})); } s('done', `There are **${n}** islands. 🎉`, ...v({})); return n; } },
+  run(s) {
+    const G = [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]], D = []; let n = 0; const has = (r, c) => D.some(d => d[0] === r && d[1] === c); const v = is => [grid(G, { is: { ...is, hit: (r, c) => G[r][c] && has(r, c), dim: (r, c) => !G[r][c] } }), facts({ Islands: n })];
+    s('init', 'We look at the cells one after the other, row by row.', ...v({}));
+    const T = { '0,0': 'Sink this cell first, so that we never count it again. Then look below, above, right and left.', '1,0': '**Below** is more land. Sink it, too. Around it, there’s nothing new.', '0,1': 'Go back to the first cell. On the **right** is land. Sink it. The first island is done.', '1,3': 'Sink it, and look below, above, right and left.', '2,3': '**Below** is more land. Sink it.', '2,2': 'Below and on the right, the grid ends. But on the **left** is one more cell. Now this island is done, too.' };
+    const sink = (r, c) => { if (!G[r]?.[c] || has(r, c)) return; D.push([r, c]); s('sink', T[`${r},${c}`], ...v({ now: [[r, c]] })); sink(r + 1, c); sink(r - 1, c); sink(r, c + 1); sink(r, c - 1); };
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if (G[r][c] && !has(r, c)) { n++; s('found', `Here’s land that we don’t know yet: **island ${n}**.`, ...v({ now: [[r, c]] })); sink(r, c); }
+    s('done', `There are **${n}** islands. 🎉`, ...v({})); return n; } },
 695: { under: 'name-the-islands', emoji: '📐', test: 'maxAreaOfIsland([[0, 1, 0, 0], [1, 1, 0, 1], [0, 1, 0, 1]])', cost: 'O(m · n) time and memory.',
   ask: 'How many cells does the largest island have?',
   idea: ['It’s the same walk as with “Number of Islands”. But this time, the walk also **returns something**: the number of cells.', 'Each cell says: “me, plus everything that my four neighbors find”. Water returns 0, and so does land that’s already counted.'],
@@ -127,7 +133,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, net, range, list, s1 }) => ({
     both = climb(top + left) & climb(bottom + right)¤both
     return [list(cell) for cell in sorted(both)]¤both`,
   run(s) { const H = [[1, 2, 3], [8, 9, 4], [7, 6, 5]], S = { P: [], A: [] }; const g = (is, label) => grid(H, { is, label }), in_ = X => (r, c) => X.includes(r * 3 + c); s('init', 'The Pacific touches the top and the left side. The Atlantic touches the bottom and the right side.', g({ a: (r, c) => !r || !c }, 'At the Pacific'), g({ nb: (r, c) => r === 2 || c === 2 }, 'At the Atlantic')); for (const [k, nm, st, col] of [['P', 'Pacific', (r, c) => !r || !c, 'a'], ['A', 'Atlantic', (r, c) => r === 2 || c === 2, 'nb']]) { const X = S[k]; let q = []; range(0, 2).forEach(r => range(0, 2).forEach(c => { if (st(r, c)) { X.push(r * 3 + c); q.push([r, c]); } })); s('climb', `We begin at the **${nm}**, with ${X.length} cells.`, g({ [col]: in_(X) })); while (q.length) { const nx = []; for (const [r, c] of q) for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) if (H[a]?.[b] >= H[r][c] && !X.includes(a * 3 + b)) { X.push(a * 3 + b); nx.push([a, b]); } if (nx.length) s('climb', `From here, we can climb up to the **${list(nx.map(([a, b]) => H[a][b]))}**.`, g({ now: nx, [col]: in_(X) })); q = nx; } } const B = S.P.filter(x => S.A.includes(x)).sort((a, b) => a - b); s('both', `**${B.length}** cells are in both sets: ${list(B.map(x => H[x / 3 | 0][x % 3]))}. 🎉`, g({ hit: in_(B), a: in_(S.P), nb: in_(S.A) })); return B.map(x => [x / 3 | 0, x % 3]); } },
-130: { under: 'walk-the-arrows-backward', emoji: '🛡️', test: 'solve([["X", "X", "X", "X"], ["X", "O", "O", "X"], ["X", "X", "X", "X"], ["X", "O", "X", "X"]])', cost: 'O(m · n) time and memory.',
+130: { under: 'walk-the-arrows-backward', emoji: '🛡️', test: 'solve([["X", "X", "X", "X", "X"], ["X", "O", "O", "X", "O"], ["X", "X", "X", "O", "O"], ["X", "X", "X", "X", "X"]])', cost: 'O(m · n) time and memory.',
   ask: 'A group of O’s that’s completely surrounded by X’s is captured and turns into X’s. Groups that touch the border stay.',
   idea: ['Finding out whether a group is surrounded is annoying. The opposite is easy: a group is safe if it **touches the border**.', 'So begin at the O’s on the border, and mark everything that’s connected to them as safe. All the other O’s are captured. At the end, turn the marks back into O’s.'],
   code: `def solve(board):
@@ -150,7 +156,13 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, net, range, list, s1 }) => ({
         for col in range(cols):
             safe = board[row][col] == 'S'¤turn
             board[row][col] = 'O' if safe else 'X'¤turn`,
-  run(s) { const B = ['XXXX', 'XOOX', 'XXXX', 'XOXX'].map(x => [...x]), v = is => grid(B, { is: { ...is, hit: (r, c) => B[r][c] === 'S', a: (r, c) => B[r][c] === 'O', dim: () => 1 } }), e = (r, c) => !r || !c || r === 3 || c === 3; s('edge', 'Two groups of O’s. Which ones are surrounded?', v({})); s('edge', 'We only look along the **border**. There’s one O, at the bottom.', v({ now: [[3, 1]] })); B[3][1] = 'S'; s('save', 'It’s **safe** (S). Everything that’s connected to it would be safe, too, but its neighbors are all X’s.', v({})); s('turn', 'Nobody saved these two. So they’re surrounded.', v({ bad: [[1, 1], [1, 2]] })); B[1][1] = B[1][2] = 'X'; B[3][1] = 'O'; s('turn', 'They turn into X’s, and the S becomes an O again. 🎉', v({ now: [[1, 1], [1, 2]] })); return B; } },
+  run(s) {
+    const B = ['XXXXX', 'XOOXO', 'XXXOO', 'XXXXX'].map(x => [...x]), v = is => grid(B, { is: { ...is, hit: (r, c) => B[r][c] === 'S', a: (r, c) => B[r][c] === 'O', dim: () => 1 } });
+    s('edge', 'Two groups of O’s. Which one is surrounded?', v({})); s('edge', 'We only look along the **border**. There’s an O, on the right side.', v({ now: [[1, 4]] }));
+    B[1][4] = 'S'; s('save', 'An O at the border can’t be surrounded. So it’s **safe**: turn it into an S.', v({ now: [[1, 4]] }));
+    B[2][4] = 'S'; s('save', 'The O **below** is connected to it. So it’s safe, too.', v({ now: [[2, 4]] }));
+    B[2][3] = 'S'; s('save', 'This O isn’t at the border itself. But it’s **connected** to a safe one, and that’s enough.', v({ now: [[2, 3]] }));
+    s('turn', 'Nobody saved these two. So they’re surrounded.', v({ bad: [[1, 1], [1, 2]] })); B[1][1] = B[1][2] = 'X'; B[1][4] = B[2][4] = B[2][3] = 'O'; s('turn', 'They turn into X’s, and each S becomes an O again. 🎉', v({ now: [[1, 1], [1, 2]] })); return B; } },
 207: { under: 'what-lies-on-top', emoji: '🎓', test: 'canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]])', cost: 'O(n + E) time and memory.',
   ask: 'For some courses, you must first take another one: [1, 0] means 0 before 1. Can you finish all of them?',
   idea: ['Begin with the courses that **need nothing**. When a course is finished, it no longer blocks the others. So lower their counters by 1. Whoever reaches 0 is free.', 'In the end, count: did you finish all of them? If not, some courses wait for each other **in a ring**, and nobody can begin.'],

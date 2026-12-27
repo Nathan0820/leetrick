@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 20: { under: 'save-your-place', emoji: '🥐', test: 'isValid("([]{})")', cost: 'O(n) time and O(n) memory.',
   ask: 'The text has only the brackets ( ) [ ] { }. Is every open bracket closed by the right one, in the right order?',
   idea: ['The bracket that was opened **last** must be closed **first**. That’s exactly what a stack does: the last one in is the first one out.', 'Push every open bracket. When a closing one comes, the top of the stack must be its partner. At the end, nobody may be left over.'],
@@ -14,7 +14,7 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
         elif not stack or stack.pop() != partner[char]:¤pop!
             return False¤pop
     return not stack¤done`,
-  run(s) { const T = [...'([]{})'], S = [], P = { ')': '(', ']': '[', '}': '{' }; const v = (i, is = {}) => [row(T, { is: { now: i, dim: j => j < i } }), chips('Stack, the top is on the right', S, { is })]; s('init', 'The stack is empty.', ...v(-1)); T.forEach((c, i) => { if (!P[c]) { S.push(c); s('push', `**${c}** opens. Push it.`, ...v(i, { now: S.length - 1 })); } else { S.pop(); s('pop', `**${c}** closes. The top was **${P[c]}**, and they fit. Both are gone.`, ...v(i)); } }); s('done', 'Nobody is left on the stack, so it’s valid. 🎉', ...v(9)); return true; } },
+  run(s) { const T = [...'([]{})'], S = [], P = { ')': '(', ']': '[', '}': '{' }; const v = (i, is = {}) => [row(T, { is: { now: i, dim: j => j < i } }), chips('Stack, the top is on the right', S, { is })]; s('init', 'The stack is empty.', ...v(-1)); T.forEach((c, i) => { if (!P[c]) { S.push(c); s('push', `**${c}** opens. Push it.`, ...v(i, { now: S.length - 1 })); } else { S.pop(); s('pop', `**${c}** closes. The top was **${P[c]}**, and they fit. Both are gone.`, ...v(i)); } }); s('done', 'Nobody is left on the stack, so it’s valid. 🎉 With “([)]”, the “)” would meet a “[”, and the answer would be no.', ...v(9)); return true; } },
 155: { under: 'leave-a-note', emoji: '📉', test: 'run("push 5", "push 2", "push 7", "getMin", "pop", "pop", "getMin")', cost: 'O(1) for each operation.',
   ask: 'Build a stack that can also tell you its smallest value at any time, in O(1).',
   idea: ['One variable for the minimum isn’t enough. When the smallest value is popped, you’d have to search for the next one.', 'So give every item a **note**: “the smallest value from here down”. When you push, you calculate it from the note below. And when you pop, the old minimum comes back **by itself**.'],
@@ -95,7 +95,15 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
             fleets += 1¤go
             slowest = time¤go
     return fleets¤done`,
-  run(s) { const C = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], X = []; let f = 0, m = 0; const v = i => [row(range(0, 12).map(p => { const k = C.findIndex(c => c[0] === p); return p === 12 ? '🏁' : k >= 0 ? '🚗' : ''; }), { max: 26, names: true, is: { now: i === undefined ? -1 : C[i][0], a: p => C.some((c, k) => c[0] === p && k < i) } }), chips('Arrival times, from the front', X, { is: { now: X.length - 1 } }), facts({ Groups: f })]; s('init', 'Five cars drive to 12. We begin with the one that’s closest to the goal.', ...v()); C.forEach(([p, w], i) => { const t = (12 - p) / w, n = t > m; X.push([`from ${p}`, t]); if (n) { f++; m = t; } s('go', `From ${p} with speed ${w}: (12 − ${p}) / ${w} = **${t}**. ${n ? i ? `That’s later than the group in front, so it’s a **new group**.` : 'The first group.' : `That’s ${t === m ? 'just as fast' : 'faster'}, so it catches up and joins them.`}`, ...v(i)); }); s('done', `**${f}** groups arrive. 🎉`, ...v()); return f; } },
+  run(s) {
+    const C = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], X = []; let f = 0, m = 0;
+    const road = (at, label, is = {}) => row(range(0, 12).map(p => { const n = at.filter(x => x === p).length; return n > 1 ? `${n}🚗` : n ? '🚗' : p === 12 ? '🏁' : ''; }), { label, max: 26, names: true, is });
+    const pos = t => { let front = 99; return C.map(([p, w]) => front = Math.min(front, 12, p + w * t)); }; const start = C.map(c => c[0]);
+    const v = (i, t, note) => { const a = t === undefined ? null : pos(t); return [road(start, 'At the start', { now: i === undefined ? -1 : C[i][0], a: p => start.indexOf(p) > -1 && start.indexOf(p) < i }), a ? road(a, note, { now: a[i], a: p => a.indexOf(p) > -1 && a.indexOf(p) < i }) : '', chips('Hours to the goal, if the road were empty', X, { is: { now: X.length - 1 } }), facts({ Groups: f })]; };
+    s('init', 'Five cars drive to 12. We begin with the one that’s closest to the goal.', ...v());
+    const say = ['Nobody is in front of it, so it’s the **first group**.', 'That’s no later than the car in front. So it **catches up** before the goal, and joins the group.', 'The group in front needs only 1 hour. So this car never sees them again: a **new group**.', 'It would be faster than the group in front, but it can’t overtake. It **catches up** at 6, and joins them.', 'Everybody else is there before. It drives alone: a **new group**.'], when = [1, 1, 1, 1, 7];
+    C.forEach(([p, w], i) => { const t = (12 - p) / w; X.push([`from ${p}`, t]); if (t > m) { f++; m = t; } s('go', `From ${p} with speed ${w}: (12 − ${p}) / ${w} = **${t}** ${t === 1 ? 'hour' : 'hours'}. ${say[i]}`, ...v(i, when[i], `After ${when[i]} ${when[i] === 1 ? 'hour' : 'hours'}`)); });
+    s('done', `**${f}** groups arrive. 🎉`, ...v()); return f; } },
 84: { under: 'count-the-kingdom', emoji: '📊', test: 'largestRectangleArea([2, 1, 5, 6, 2, 3])', cost: 'O(n), because each bar goes in once and out once.',
   ask: 'The bars stand side by side, each one with width 1. What’s the area of the largest rectangle that fits inside them?',
   idea: ['The best rectangle is as high as one of its bars. So for each bar, you need to know how far it can reach to the left and to the right, until a **lower one** stops it.', 'Let the bars wait on a stack that always gets higher. When a lower bar arrives, the higher ones are **finished**: the new one is their right border, and the one below them on the stack is their left border.'],
@@ -111,5 +119,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, hills, range, s1 }) => ({
             best = max(best, tall * width)¤pop
         stack.append(i)¤push
     return best¤done`,
-  run(s) { const A = [2, 1, 5, 6, 2, 3, 0], S = [-1]; let best = 0; const v = is => [hills(A, { is, names: range(0, 6) }), chips('Waiting bars', S.slice(1).map(i => A[i])), facts({ Best: best })]; s('init', 'We add a bar with height 0 at the end, so that everybody gets finished.', ...v({})); A.forEach((h, i) => { while (S.at(-1) >= 0 && A[S.at(-1)] >= h) { const k = S.pop(), w = i - S.at(-1) - 1, x = A[k] * w, L = S.at(-1) + 1; best = Math.max(best, x); s('pop', `The new bar stops the **${A[k]}**. It reaches over ${s1(w, 'bar')}: ${A[k]} · ${w} = **${x}**.`, ...v({ now: i, hit: j => j >= L && j < i })); } S.push(i); if (i < 6) s('push', `**${h}** is higher than the one below it, so it waits.`, ...v({ now: i, a: j => S.includes(j) })); }); s('done', `The largest rectangle has the area **${best}**: the 5 and the 6, both with height 5. 🎉`, ...v({ hit: [2, 3] })); return best; } },
+  run(s) {
+    const A = [2, 1, 5, 6, 2, 3, 0], S = [-1]; let best = 0; const v = (is, box) => [hills(A, { is, box, names: range(0, 6) }), chips('Waiting bars', S.slice(1).map(i => A[i])), facts({ Best: best })];
+    s('init', 'We add a bar with height 0 at the end, so that everybody gets finished.', ...v({}));
+    A.forEach((h, i) => { while (S.at(-1) >= 0 && A[S.at(-1)] >= h) { const k = S.pop(), w = i - S.at(-1) - 1, x = A[k] * w, L = S.at(-1) + 1; best = Math.max(best, x); s('pop', `The new bar, the ${h}, stops the **${A[k]}**. A rectangle with height ${A[k]} reaches over ${s1(w, 'bar')}: ${A[k]} · ${w} = **${x}**.`, ...v({ now: i, hit: k }, [L, i - 1, A[k]])); }
+      S.push(i); if (i < 6) s('push', `**${h}** is higher than the one below it, so it waits.`, ...v({ now: i, a: j => S.includes(j) })); });
+    s('done', `The largest rectangle has the area **${best}**: the 5 and the 6, both with height 5. 🎉`, ...v({}, [2, 3, 5])); return best; } },
 }))(KIT);

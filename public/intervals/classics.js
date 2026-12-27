@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ chips, facts, spans, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 57: { under: 'one-list-of-edges', emoji: '📌', test: 'insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 14]], [4, 8])', cost: 'O(n) time and O(n) memory.',
   ask: 'The intervals are sorted and don’t overlap. Insert a new one, and merge it with everything that it touches.',
   idea: ['Seen from the new interval, there are only three kinds: those that lie completely **before** it, those that lie completely **after** it, and those that **touch** it.', 'Before and after, you just copy. Everything that touches melts into the new one: take the smaller start and the larger end.'],

@@ -192,7 +192,7 @@ go ~ meet: They meet, so there’s a loop
 go: One step, two steps
 #lc-287
 init: Read the numbers as arrows
-meet ~ They meet: They meet in the loop
+meet ~ fast meet: They meet in the loop
 meet: One step, two steps
 back: Send slow back to the start
 walk: One step each
@@ -207,6 +207,8 @@ out: The oldest is gone
 #lc-23
 round ~ Four: Pair up the lists
 round: The next round
+pair ~ so take it: Take the smaller front
+pair ~ Hang on: Hang on the rest
 pair: Merge a pair
 done: Few rounds for many lists
 #lc-25

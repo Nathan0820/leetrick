@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 62: { under: 'two-walk-at-once', emoji: '🤖', test: 'uniquePaths(3, 4)', cost: 'O(m · n) time.',
   ask: 'A robot stands at the top left, and wants to get to the bottom right. It can only move right or down. How many ways are there?',
   idea: ['You reach a cell either from **above** or from the **left**. So the number of ways is the sum of both.', 'In the first row and in the first column, there’s only one way: straight on. Fill the rest row by row.'],
@@ -27,7 +27,11 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
                 best[i][j] = max(best[i - 1][j],¤diff
                                  best[i][j - 1])¤diff
     return best[m][n]¤done`,
-  run(s) { const A = 'ace', B = 'abcde', G = range(0, 3).map(i => range(0, 5).map(j => i && j ? '' : 0)); const v = is => grid(G, { left: ['–', ...A], top: ['–', ...B], max: 40, is: { ...is, ghost: (r, c) => G[r][c] === '' } }); s('init', 'If one text is empty, there’s nothing in common: 0. (Here, the shorter text is on the left.)', v({ a: (r, c) => !r || !c })); let k = 0; for (let i = 1; i <= 3; i++) for (let j = 1; j <= 5; j++) { const e = A[i - 1] === B[j - 1]; G[i][j] = e ? G[i - 1][j - 1] + 1 : Math.max(G[i - 1][j], G[i][j - 1]); if (e || k++ < 3 || i === 3 && j === 3) s(e ? 'same' : 'diff', e ? `**${A[i - 1]}** and **${B[j - 1]}** are the same: ${G[i - 1][j - 1]} + 1 = **${G[i][j]}**, from the diagonal.` : `${A[i - 1]} and ${B[j - 1]} are different: the better one of ${G[i - 1][j]} and ${G[i][j - 1]} is **${G[i][j]}**.`, v({ now: [[i, j]], a: e ? [[i - 1, j - 1]] : [[i - 1, j], [i, j - 1]] })); } s('done', `**${G[3][5]}** letters: “ace”. 🎉`, v({ hit: [[3, 5]] })); return G[3][5]; } },
+  run(s) {
+    const A = 'ace', B = 'abcde', G = range(0, 3).map(i => range(0, 5).map(j => i && j ? '' : 0)); const v = is => grid(G, { left: ['–', ...A], top: ['–', ...B], max: 40, is: { ...is, ghost: (r, c) => G[r][c] === '' } });
+    s('init', 'If one text is empty, there’s nothing in common: 0. Now we fill the table cell by cell.', v({ a: (r, c) => !r || !c }));
+    for (let i = 1; i <= 3; i++) for (let j = 1; j <= 5; j++) { const e = A[i - 1] === B[j - 1], x = G[i - 1][j], y = G[i][j - 1]; G[i][j] = e ? G[i - 1][j - 1] + 1 : Math.max(x, y); s(e ? 'same' : 'diff', e ? `**${A[i - 1]}** and **${B[j - 1]}** are the same: ${G[i - 1][j - 1]} + 1 = **${G[i][j]}**, from the diagonal.` : `${A[i - 1]} and ${B[j - 1]} are different. ${x === y ? `Above and on the left, it’s the same` : `Above is ${x}, and on the left is ${y}. Take the better one`}: **${G[i][j]}**.`, v({ now: [[i, j]], a: e ? [[i - 1, j - 1]] : [[i - 1, j], [i, j - 1]] })); }
+    s('done', `**${G[3][5]}** letters: “ace”. 🎉`, v({ hit: [[3, 5]] })); return G[3][5]; } },
 309: { under: 'a-column-is-one-state', emoji: '🧊', test: 'maxProfit([1, 2, 3, 0, 2])', cost: 'O(n) time and O(1) memory.',
   ask: 'Buy and sell a stock as often as you like. But after selling, you must rest for one day before you can buy again. What’s the largest profit?',
   idea: ['On each evening, you’re in one of three **states**: you hold a stock, you’ve just sold one, or you’re free. For each state, keep the best amount of money.', 'Then just ask: how can I get into this state? You only **buy when you’re free**, not when you’ve just sold. That’s the whole rest day.'],
@@ -95,12 +99,17 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
             if (0 <= near_row < rows and 0 <= near_col < cols¤go
                     and matrix[near_row][near_col]¤go
                     > matrix[row][col]):¤go
-                after = longest_from(near_row, near_col)¤go
+                after = longest_from(near_row, near_col)¤ask
                 best = max(best, after)¤go
         return best + 1¤go!
     return max(longest_from(row, col) for row in range(rows)¤done
                for col in range(cols))¤done`,
-  run(s) { const M = [[9, 9, 4], [6, 6, 8], [2, 1, 1]], D = [['', '', ''], ['', '', ''], ['', '', '']]; const v = is => [grid(M, { label: 'Numbers', max: 46, is }), grid(D, { label: 'The longest path from here', max: 46, is: { ...is, ghost: (r, c) => D[r][c] === '' } })]; s('go', 'The large numbers can answer first. So we begin with the 9s.', ...v({})); for (const x of [9, 8, 6, 4, 2, 1]) { const N = []; let u = []; M.forEach((w, r) => w.forEach((y, c) => { if (y !== x) return; const O = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => M[a]?.[b] > x); u.push(...O); D[r][c] = 1 + Math.max(0, ...O.map(([a, b]) => D[a][b])); N.push([r, c]); })); s('go', u.length ? `The **${x}**${N.length > 1 ? 's' : ''}: 1 plus the best larger neighbor. That’s ${list(N.map(([r, c]) => D[r][c]))}.` : `Around the **${x}**${N.length > 1 ? 's' : ''}, nothing is larger. So 1.`, ...v({ now: N, a: u })); } s('done', 'The longest one has **4** cells: 1 → 2 → 6 → 9. 🎉', ...v({ hit: [[2, 1], [2, 0], [1, 0], [0, 0]] })); return 4; } },
+  run(s) {
+    const M = [[9, 9, 4], [6, 6, 8], [2, 1, 1]], D = [['', '', ''], ['', '', ''], ['', '', '']], W = []; const v = (is = {}) => [grid(M, { label: 'Numbers', max: 46, is: { ...is, bad: (r, c) => W.some(w => w[0] === r && w[1] === c) } }), grid(D, { label: 'The longest path from here', max: 46, is: { ...is, ghost: (r, c) => D[r][c] === '' } })];
+    const ask = (r, c) => { const x = M[r][c], O = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => M[a]?.[b] > x); for (const [a, b] of O) if (D[a][b] === '') { W.push([r, c]); s('ask', `The **${x}** could go on to the **${M[a][b]}**. But we don’t know the answer of the ${M[a][b]} yet. So the ${x} waits, and asks it first.`, ...v({ now: [[a, b]] })); ask(a, b); W.pop(); }
+      D[r][c] = 1 + Math.max(0, ...O.map(([a, b]) => D[a][b])); s('go', !O.length ? `The **${x}**: nothing around it is larger. So the path has only this one cell: **1**.` : `The **${x}**: ${O.length > 1 ? `the larger neighbors say ${list(O.map(([a, b]) => D[a][b]))}. The best one, plus 1` : `its larger neighbor, the ${M[O[0][0]][O[0][1]]}, says ${D[O[0][0]][O[0][1]]}. Plus 1`}: **${D[r][c]}**.`, ...v({ now: [[r, c]], a: O })); };
+    M.forEach((w, r) => w.forEach((_, c) => D[r][c] === '' && ask(r, c)));
+    s('done', 'The longest one has **4** cells: 1 → 2 → 6 → 9. 🎉', ...v({ hit: [[2, 1], [2, 0], [1, 0], [0, 0]] })); return 4; } },
 115: { under: 'count-the-columns-first', emoji: '🔍', test: 'numDistinct("rabbbit", "rabbit")', cost: 'O(m · n) time and O(n) memory.',
   ask: 'In how many ways can you delete letters from the first text so that the second one is left?',
   idea: ['Walk through the first text letter by letter, and count: in how many ways do I already have the first j letters of the second text?', 'If the new letter fits place j, each way for **j − 1** letters becomes a way for j letters. So add it. And all the old ways stay, because you may also leave the letter out.'],
@@ -129,7 +138,12 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
                                   steps[i - 1][j],¤diff
                                   steps[i][j - 1])¤diff
     return steps[m][n]¤done`,
-  run(s) { const A = 'horse', B = 'ros', G = range(0, 5).map(i => range(0, 3).map(j => i && j ? '' : i + j)); const v = is => grid(G, { left: ['–', ...A], top: ['–', ...B], max: 42, is: { ...is, ghost: (r, c) => G[r][c] === '' } }); s('init', 'To turn a word into nothing, you delete every letter. So the edges are easy.', v({ a: (r, c) => !r || !c })); for (let i = 1; i <= 5; i++) for (let j = 1; j <= 3; j++) { const e = A[i - 1] === B[j - 1]; G[i][j] = e ? G[i - 1][j - 1] : 1 + Math.min(G[i - 1][j - 1], G[i - 1][j], G[i][j - 1]); if (e || i === 1 || i === 5) s(e ? 'same' : 'diff', e ? `**${A[i - 1]}** and **${B[j - 1]}** are the same. It costs nothing: **${G[i][j]}** from the diagonal.` : `${A[i - 1]} and ${B[j - 1]} are different: 1 + the smallest of ${G[i - 1][j - 1]}, ${G[i - 1][j]} and ${G[i][j - 1]} = **${G[i][j]}**.`, v({ now: [[i, j]], a: e ? [[i - 1, j - 1]] : [[i - 1, j - 1], [i - 1, j], [i, j - 1]] })); } s('done', `**${G[5][3]}** steps: horse → rorse → rose → ros. 🎉`, v({ hit: [[5, 3]] })); return G[5][3]; } },
+  run(s) {
+    const A = 'horse', B = 'ros', G = range(0, 5).map(i => range(0, 3).map(j => i && j ? '' : i + j)); const v = is => grid(G, { left: ['–', ...A], top: ['–', ...B], max: 42, is: { ...is, ghost: (r, c) => G[r][c] === '' } });
+    s('init', 'To turn a word into nothing, you delete every letter. So the edges are easy. Now we fill the table cell by cell.', v({ a: (r, c) => !r || !c }));
+    for (let i = 1; i <= 5; i++) for (let j = 1; j <= 3; j++) { const e = A[i - 1] === B[j - 1], x = [G[i - 1][j - 1], G[i - 1][j], G[i][j - 1]], m = Math.min(...x), how = [`replace the ${A[i - 1]} with ${B[j - 1]}`, `delete the ${A[i - 1]}`, `insert the ${B[j - 1]}`][x.indexOf(m)]; G[i][j] = e ? x[0] : 1 + m;
+      s(e ? 'same' : 'diff', e ? `**${A[i - 1]}** and **${B[j - 1]}** are the same. It costs nothing: **${G[i][j]}** from the diagonal.` : `${A[i - 1]} and ${B[j - 1]} are different. The smallest of ${list(x)} is ${m}: ${how}. 1 + ${m} = **${G[i][j]}**.`, v({ now: [[i, j]], a: e ? [[i - 1, j - 1]] : [[i - 1, j - 1], [i - 1, j], [i, j - 1]] })); }
+    s('done', `**${G[5][3]}** steps: horse → rorse → rose → ros. 🎉`, v({ hit: [[5, 3]] })); return G[5][3]; } },
 312: { under: 'who-is-the-third', emoji: '🎈', test: 'maxCoins([3, 1, 5])', cost: 'O(n³) time.',
   ask: 'If you burst a balloon, you get left · balloon · right coins. Then its neighbors move together. What’s the most you can get?',
   idea: ['If you think about which one bursts **first**, everything gets mixed up, because the neighbors change. So turn it around: which one in this part bursts **last**?', 'When the last one bursts, its neighbors are exactly the **borders** of the part. And before that, the left side and the right side were completely independent. So solve small parts first, and then the larger ones.'],
@@ -140,12 +154,17 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
     for size in range(2, n):
         for left in range(n - size):
             right = left + size  # both borders stay¤go
-            best[left][right] = max(¤go
-                best[left][last] + best[last][right]¤go
-                + coins[left] * coins[last] * coins[right]¤go!
-                for last in range(left + 1, right))¤go
+            for last in range(left + 1, right):¤go
+                total = (best[left][last] + best[last][right]¤go
+                         + coins[left] * coins[last] * coins[right])¤go!
+                best[left][right] = max(best[left][right], total)¤go
     return best[0][-1]¤done`,
-  run(s) { const A = [1, 3, 1, 5, 1], B = {}, g = (l, h) => B[l + ',' + h] || 0; const v = (l, h, k) => [row(A, { label: 'Balloons with a border of 1s', is: { now: k, a: [l, h], hit: i => i > l && i < h, dim: () => l !== undefined } }), chips('Best for the balloons', Object.entries(B).map(([x, y]) => { const [p, q] = x.split(',').map(Number); return [A.slice(p + 1, q).join(' '), y]; }), { none: 'None yet' })]; s('init', 'Put a **1** on both sides. These are the borders.', ...v()); for (let z = 2; z < 5; z++) for (let l = 0; l + z < 5; l++) { const h = l + z; let b = -1, w; const O = []; for (let k = l + 1; k < h; k++) { const x = g(l, k) + A[l] * A[k] * A[h] + g(k, h); O.push(`${A[k]} last: ${x}`); if (x > b) { b = x; w = k; } } B[l + ',' + h] = b; s('go', z === 2 ? `Only the **${A[l + 1]}** between ${A[l]} and ${A[h]}: ${A[l]} · ${A[l + 1]} · ${A[h]} = **${b}**.` : `Between ${A[l]} and ${A[h]}. ${O.join('. ')}. The best is **${b}**.`, ...v(l, h, w)); } s('done', `The most is **${g(0, 4)}**: 1 first, then 3, and the 5 last. 🎉`, ...v()); return g(0, 4); } },
+  run(s) {
+    const A = [1, 3, 1, 5, 1], B = {}, g = (l, h) => B[l + ',' + h] || 0; const v = (l, h, k) => [row(A, { label: 'Balloons with a border of 1s', is: { now: k, a: [l, h], ghost: i => i > l && i < h, dim: () => l !== undefined }, names: A.map((_, i) => i === k ? 'last' : i === l || i === h ? 'border' : i > l && i < h ? 'gone' : '') }), chips('Best for the balloons', Object.entries(B).map(([x, y]) => { const [p, q] = x.split(',').map(Number); return [A.slice(p + 1, q).join(' '), y]; }), { none: 'None yet' })];
+    s('init', 'Put a **1** on both sides. These are the borders.', ...v());
+    for (let z = 2; z < 5; z++) for (let l = 0; l + z < 5; l++) { const h = l + z; for (let k = l + 1; k < h; k++) { const o = range(l + 1, h - 1).filter(i => i !== k).map(i => A[i]), rest = g(l, k) + g(k, h), x = rest + A[l] * A[k] * A[h], was = B[l + ',' + h]; B[l + ',' + h] = Math.max(was || 0, x);
+      s('go', z === 2 ? `Only the **${A[k]}** is between the borders ${A[l]} and ${A[h]}: ${A[l]} · ${A[k]} · ${A[h]} = **${x}**.` : `What if the **${A[k]}** bursts **last**? Before that, the ${list(o)} ${o.length > 1 ? 'bring' : 'brings'} ${rest}. Then only the borders are left: ${A[l]} · ${A[k]} · ${A[h]} = ${x - rest}. Together: **${x}**${was === undefined ? '' : x > was ? ', and that’s better' : ', and that isn’t better'}.`, ...v(l, h, k)); } }
+    s('done', `The most is **${g(0, 4)}**: 1 first, then 3, and the 5 last. 🎉`, ...v()); return g(0, 4); } },
 10: { under: 'the-star-stays', emoji: '✳️', test: 'isMatch("aab", "c*a*b")', cost: 'O(m · n) time.',
   ask: 'Does the whole text fit the pattern? A dot stands for any letter. A star means: the letter before it, **zero times or more**.',
   idea: ['Always look at a letter together with its star, like “a*”. There are only two possibilities. **Zero times**: skip the letter and the star. **Once more**: use up a letter of the text, and stay at the same star.', 'You don’t know how often to use the star, so you try both. And with a table, you don’t check anything twice.'],
@@ -154,7 +173,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
     fits = [[False] * (n + 1) for _ in range(m + 1)]
     fits[0][0] = True¤init
     for i in range(m + 1):
-        for j in range(1, n + 1):
+        for j in range(1, n + 1):¤no
             if p[j - 1] == '*':
                 fits[i][j] = fits[i][j - 2]  # zero times¤star
                 if i and p[j - 2] in (s[i - 1], '.'):¤star
@@ -163,5 +182,11 @@ const CLASSIC_PAGES = (({ row, grid, chips, range, num, list }) => ({
                 if i and p[j - 1] in (s[i - 1], '.'):¤one
                     fits[i][j] = fits[i - 1][j - 1]¤one
     return fits[m][n]¤done`,
-  run(s) { const T = 'aab', P = 'c*a*b', G = range(0, 3).map(() => range(0, 5).map(() => '')); G[0][0] = '✓'; const v = is => grid(G, { left: ['–', ...T], top: ['–', ...P], max: 40, is: { ...is, hit: (r, c) => G[r][c] === '✓', dim: (r, c) => G[r][c] === '✗', ghost: () => 1 } }); s('init', 'The empty text fits the empty pattern.', v({})); for (let i = 0; i <= 3; i++) for (let j = i ? 0 : 1; j <= 5; j++) { if (!j) { G[i][0] = '✗'; continue; } const st = P[j - 1] === '*', c = P[st ? j - 2 : j - 1], f = i && c === T[i - 1], z = st && G[i][j - 2] === '✓', o = st ? f && G[i - 1][j] === '✓' : f && G[i - 1][j - 1] === '✓'; G[i][j] = z || o ? '✓' : '✗'; if (z || o) s(st ? 'star' : 'one', z ? `**${c}*** zero times: then it’s the same as two columns to the left. ✓` : st ? `**${c}*** once more: use the letter ${T[i - 1]}, and stay at the star. ✓` : `**${c}** and ${T[i - 1]} fit, and before that there was a ✓.`, v({ now: [[i, j]], a: z ? [[i, j - 2]] : st ? [[i - 1, j]] : [[i - 1, j - 1]] })); } s('done', 'The cell at the bottom right is a ✓. **Yes!** 🎉', v({ now: [[3, 5]] })); return true; } },
+  run(s) {
+    const T = 'aab', P = 'c*a*b', G = range(0, 3).map(() => range(0, 5).map(() => '')); G[0][0] = '✓'; const v = is => grid(G, { left: ['–', ...T], top: ['–', ...P], max: 40, is: { ...is, hit: (r, c) => G[r][c] === '✓', dim: (r, c) => G[r][c] === '✗', ghost: () => 1 } });
+    s('init', 'The empty text fits the empty pattern. In each row, we use one more letter of the text.', v({}));
+    for (let i = 0; i <= 3; i++) { let no = []; const flush = () => { if (no.length) s('no', no.length > 1 ? `The first ${['', '', 'two', 'three', 'four'][no.length]} patterns don’t fit “${T.slice(0, i)}”. ${['', 'There’s no c in the text.', 'There’s no c in the text, and one a isn’t enough.', 'The last letter is a **b**, and none of these patterns can end with a b.'][i]}` : `${P[no[0] - 1]} needs ${P[no[0] - 1] === 'a' ? 'an' : 'a'} **${P[no[0] - 1]}** at the end, but ${i ? `“${T.slice(0, i)}” ends with ${T[i - 1] === 'a' ? 'an' : 'a'} ${T[i - 1]}` : 'the text is empty'}. ✗`, v({ now: no.map(j => [i, j]) })); no = []; };
+      for (let j = i ? 0 : 1; j <= 5; j++) { if (!j) { G[i][0] = '✗'; continue; } const st = P[j - 1] === '*', c = P[st ? j - 2 : j - 1], f = i && c === T[i - 1], z = st && G[i][j - 2] === '✓', o = st ? f && G[i - 1][j] === '✓' : f && G[i - 1][j - 1] === '✓'; if (!z && !o) { no.push(j); G[i][j] = '✗'; continue; } flush(); G[i][j] = '✓';
+        s(st ? 'star' : 'one', z ? `**${c}*** zero times: then it’s the same as two columns to the left. ✓` : st ? `**${c}*** once more: use the letter ${T[i - 1]}, and stay at the star. So look above. ✓` : `**${c}** and ${T[i - 1]} fit, and before that there was a ✓ on the diagonal.`, v({ now: [[i, j]], a: z ? [[i, j - 2]] : st ? [[i - 1, j]] : [[i - 1, j - 1]] })); } flush(); }
+    s('done', 'The cell at the bottom right is a ✓. **Yes!** 🎉', v({ now: [[3, 5]] })); return true; } },
 }))(KIT);

@@ -134,9 +134,11 @@ done: None came twice
 #lc-79
 init: Find the first letter
 step ~ Here’s: The first letter
-step ~ whole word: The whole word is there
 step: Go to the next letter
-look: No match here
+look ~ dead end: A dead end
+look: The wrong first letter
+back: Go back, and remove the mark
+full: The whole word is there
 #lc-131
 init: Where’s the first cut?
 full: Everything is cut

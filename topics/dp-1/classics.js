@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, range, num, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 70: { under: 'the-ragged-edge', emoji: '🪜', test: 'climbStairs(6)', cost: 'O(n) time and O(1) memory.',
   ask: 'You climb n stairs, and take 1 or 2 at a time. In how many ways can you get to the top?',
   idea: ['Look at the **last step**. You came either from the stair right below, or from the one below that. So the number of ways is the sum of both: `ways(n) = ways(n − 1) + ways(n − 2)`.', 'Calculate it from the bottom up. For each new number, you only need the last two, so you don’t even need a list.'],

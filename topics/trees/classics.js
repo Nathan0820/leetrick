@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 226: { under: 'walk-in-all-directions', emoji: '🪞', test: 'invertTree([4, 2, 7, 1, 3, 6, 9])', cost: 'O(n) time, and O(h) memory for the height h.',
   ask: 'Mirror a binary tree: left becomes right, everywhere.',
   idea: ['A tree is a node with two **smaller trees**. So if someone mirrors the two small ones for you, you only have to swap them.', 'And who mirrors the small ones? The same function. Each node swaps its two children, and tells them to do the same. An empty tree is already mirrored.'],
@@ -91,7 +91,10 @@ const CLASSIC_PAGES = (({ row, chips, facts, tree, num, list }) => ({
             node = node.right¤right
         else:
             return node  # here they part ways¤hit!`,
-  run(s) { const T = tree([6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]), v = is => T.draw({ is: { ...is, a: [7, 8] } }); s('init', 'p is the 3, and q is the 5 (blue). We begin at the root.', v({ now: 0 })); s('left', 'Both are smaller than **6**, so go left. The whole right side is out.', v({ now: 0, dim: [2, 5, 6] })); s('left', 'Now we’re at the **2**.', v({ now: 1, dim: [0, 2, 5, 6] })); s('right', 'Both are larger than **2**, so go right.', v({ now: 1, dim: [0, 2, 3, 5, 6] })); s('hit', 'We’re at the **4**. 3 is smaller, and 5 is larger. Here they **part ways**, so 4 is the answer. 🎉', v({ hit: 4, dim: [0, 1, 2, 3, 5, 6] })); return 4; } },
+  run(s) {
+    const T = tree([6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]), v = is => T.draw({ is: { ...is, a: [7, 8] } });
+    s('init', 'p is the 3, and q is the 5 (blue). We begin at the root.', v({ now: 0 })); s('left', 'Both are smaller than **6**, so go left, to the 2. The whole right side is out.', v({ now: 1, dim: [0, 2, 5, 6] })); s('right', 'Both are larger than **2**, so go right, to the 4.', v({ now: 4, dim: [0, 1, 2, 3, 5, 6] }));
+    s('hit', 'At the **4**, 3 is smaller, and 5 is larger. Here they **part ways**, so 4 is the answer. 🎉', v({ hit: 4, dim: [0, 1, 2, 3, 5, 6] })); return 4; } },
 102: { under: 'number-the-seats', emoji: '🏢', test: 'levelOrder([3, 9, 20, null, null, 15, 7])', cost: 'O(n) time and O(n) memory.',
   ask: 'Return the values floor by floor, each floor from left to right.',
   idea: ['Going down along the branches doesn’t help here. You need a **queue**: whoever is found first is handled first. That way, the floors come one after the other.', 'And how do you know where a floor ends? When you begin with a floor, the queue has **exactly this floor** in it. So take out as many nodes as there are now. Their children are the next floor.'],
@@ -216,5 +219,10 @@ def deserialize(data):
         node.left, node.right = build(), build()¤read
         return node¤read
     return build()¤done`,
-  run(s) { const T = tree([1, 2, 3, null, null, 4, 5]), W = '1 2 # # 3 4 # # 5 # #'.split(' '), O = []; const v = (k, i) => [row(W, { max: 30, is: { now: k, dim: j => j < k } }), T.draw({ is: { now: i, none: j => !O.includes(j) } })]; O.push(0, 1, 2, 3, 4); s('write', 'Write down node, left, right, and a **#** for each empty place.', ...v(-1)); O.length = 0; s('init', 'Now the way back, from the text alone.', ...v(-1)); let k = 0, e = 0; const id = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4 }; while (k < W.length) { if (W[k] === '#') { s('empty', `Two times **#**: the ${W[k - 1]} has no children.`, ...v(k)); k += 2; } else { O.push(id[W[k]]); s('read', `**${W[k]}** is a node. Next comes its left side.`.replace('Next comes its left side', W[k] === '3' ? 'It’s the right side of the 1' : W[k] === '5' ? 'It’s the right side of the 3' : W[k] === '1' ? 'It’s the root, and next comes its left side' : `It’s the left side of the ${W[k] === '2' ? 1 : 3}`), ...v(k, id[W[k]])); k++; } } s('done', 'The same tree as before. 🎉', ...v(99)); return [1, 2, 3, null, null, 4, 5]; } },
+  run(s) {
+    const T = tree([1, 2, 3, null, null, 4, 5]), W = '1 2 # # 3 4 # # 5 # #'.split(' '), O = []; const v = (k, i) => [row(W, { max: 30, is: { now: k, dim: j => j < k } }), T.draw({ is: { now: i, none: j => !O.includes(j) } })], w = (n, i) => [row(W.map((x, j) => j < n ? x : ''), { max: 30, is: { ghost: j => j >= n } }), T.draw({ is: { now: i, hit: j => j < i } })];
+    s('write', 'Write down the **1**. Then comes its left side.', ...w(1, 0)); s('write', 'The **2**, and a **#** for each of its two empty places. So the left side of the 1 is finished.', ...w(4, 1)); s('write', 'Now the right side of the 1: the **3**.', ...w(5, 2)); s('write', 'Its left side: the **4**, with two empty places.', ...w(8, 3)); s('write', 'And its right side: the **5**, with two empty places. The whole tree is a text now.', ...w(11, 4));
+    s('init', 'Now the way back, from the text alone.', ...v(-1)); let k = 0; const id = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4 }, say = { 1: 'It’s the root, and next comes its left side', 3: 'It’s the right side of the 1', 5: 'It’s the right side of the 3', 2: 'It’s the left side of the 1', 4: 'It’s the left side of the 3' };
+    while (k < W.length) { if (W[k] === '#') { s('empty', `Two times **#**: the ${W[k - 1]} has no children.`, ...v(k)); k += 2; } else { O.push(id[W[k]]); s('read', `**${W[k]}** is a node. ${say[W[k]]}.`, ...v(k, id[W[k]])); k++; } }
+    s('done', 'The same tree as before. 🎉', ...v(99)); return [1, 2, 3, null, null, 4, 5]; } },
 }))(KIT);

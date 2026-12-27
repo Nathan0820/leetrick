@@ -63,9 +63,9 @@
 1046 | heavy, light = heappop(heap), heappop(heap) ‖ heavy, light = -heap[0], -heap[1] ‖ light, heavy = -heappop(heap), -heappop(heap)
 973 | heappush(heap, (x * x + y * y, x, y)) ‖ heappush(heap, (-(x + y), x, y)) ‖ heappush(heap, (-max(abs(x), abs(y)), x, y))
 215 | if k < len(larger): ‖ if k >= len(larger): ‖ if larger:
-621 | left = heappop(ready) - 1 ‖ left = heappop(ready) ‖ left = ready[0] + 1
+621 | resting.append((time + n, left + 1, task)) ‖ resting.append((time + n + 1, left, task)) ‖ resting.append((time + 1, left + 1, task))
 355 | if index > 1: ‖ if not index: ‖ if person == user:
-295 | middle = heappushpop(self.small, num) ‖ middle = num ‖ middle = -heappushpop(self.small, num)
+295 | heappush(self.large, heappop(self.small)) ‖ heappush(self.large, num) ‖ heappush(self.large, -self.small[0])
 78 | bag = [nums[i]] ‖ result.append([nums[i]]) ‖ bag.append(i)
 39 | build(i + 1, remaining - num) ‖ build(0, remaining - num) ‖ build(start, remaining - num)
 40 | if i and num == candidates[i - 1]: ‖ if num in path: ‖ if i >= start and num == candidates[i - 1]:
@@ -125,7 +125,7 @@
 329 | return best ‖ return max(best, 1) ‖ return best + 2
 115 | ways[j] = ways[j - 1] ‖ ways[j] += 1 ‖ ways[j] = max(ways[j], ways[j - 1])
 72 | steps[i][j] = min(steps[i - 1][j - 1], ‖ steps[i][j] = 1 + max(steps[i - 1][j - 1], ‖ steps[i][j] = 2 + min(steps[i - 1][j - 1] - 1,
-312 | + coins[last - 1] * coins[last] * coins[last + 1] ‖ + coins[last] ‖ * coins[left] * coins[last] * coins[right]
+312 | + coins[last - 1] * coins[last] * coins[last + 1]) ‖ + coins[last]) ‖ * coins[left] * coins[last] * coins[right])
 10 | fits[i][j] = fits[i - 1][j] ‖ fits[i][j] = True ‖ fits[i][j] |= fits[i - 1][j - 1]
 743 | node, time = heappop(heap) ‖ time, node = heap.pop() ‖ time, node = heap.pop(0)
 332 | route.append(stack[0]) or stack.pop() ‖ route.insert(0, stack.pop()) ‖ route.append(stack.pop(0))

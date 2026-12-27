@@ -214,11 +214,14 @@ left: Everything on the left
 right: Everything on the right
 done: Left times right
 #lc-36
-init: One look per digit
+init: Three names per digit
 go: Check row, column and box
-done: No name came up twice
+twice: This name is already there
 #lc-128
 init: Put them all in a set
+start ~ is a start: A start
 start: Not a start, so skip it
-count: A start, so count up
+count: The chain goes on
+best ~ ends: The chain ends here
+best: A chain of one
 done: Only starts had to count

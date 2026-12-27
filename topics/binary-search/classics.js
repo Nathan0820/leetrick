@@ -1,6 +1,6 @@
 // The NeetCode 150 problems of this chapter. Each page: the trick it belongs to (under), the problem, the idea, Python code, an example, and its animation.
 // In `code`, text after ¤ is a tag that the steps use to say which lines are running, and ! marks the most important line. A string means that this trick already solves the problem.
-const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
+const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, spans, range, num, list, s1 }) => ({
 704: { under: 'first-true', emoji: '🎯', test: 'search([2, 5, 8, 12, 16, 23, 38], 16)', cost: 'O(log n). For a million numbers, that’s 20 steps.',
   ask: 'The list is sorted. At which position is the target? If it isn’t there, return −1.',
   idea: ['Look at the **middle**. If it’s too small, then everything to the left of it is also too small. So half of the list is gone after a single question.', 'Keep doing this with the half that’s left. Between `low` and `high`, there’s always everything that’s still possible. If nothing is left, the number isn’t there.'],
@@ -81,7 +81,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
                 high = mid - 1¤right
     return -1`,
   run(s) { const A = [6, 7, 8, 9, 1, 2, 3, 4, 5], T = 2; let l = 0, h = 8; const v = (is = {}, p = {}) => row(A, { names: true, ptr: { low: l, high: h, ...p }, is: { ...is, dim: i => i < l || i > h } }); s('init', 'We’re looking for **2**.', v()); while (l <= h) { const m = (l + h) >> 1; if (A[m] === T) { s('hit', `The middle is **2**. Found at position ${m}! 🎉`, v({ hit: m }, { mid: m })); return m; } if (A[l] <= A[m]) { const y = A[l] <= T && T < A[m]; s('left', `The left half goes from ${A[l]} to ${A[m]}, so it’s sorted. Is 2 in there? ${y ? '**Yes**, so go there' : 'No, so go right'}.`, v({ now: m, a: i => i >= l && i < m }, { mid: m })); y ? h = m - 1 : l = m + 1; } else { const y = A[m] < T && T <= A[h]; s('right', `The right half goes from ${A[m]} to ${A[h]}, so it’s sorted. Is 2 in there? ${y ? '**Yes**, so go there' : 'No, so go left'}.`, v({ now: m, a: i => i > m && i <= h }, { mid: m })); y ? l = m + 1 : h = m - 1; } } } },
-981: { under: 'prefix', emoji: '🕰️', test: 'run("set mood happy 1", "set mood tired 4", "set mood awake 7", "get mood 5", "get mood 7", "get mood 0")', cost: 'O(1) for set, and O(log n) for get.',
+981: { under: 'prefix', emoji: '🕰️', test: 'run("set mood happy 1", "set mood tired 4", "set mood awake 7", "get mood 5", "get mood 0")', cost: 'O(1) for set, and O(log n) for get.',
   ask: 'Store values with a time. When someone asks for a key at time t, return the value with the **latest time that’s at most t**, or an empty text.',
   idea: ['The times always arrive in increasing order. So if you simply append to a list for each key, that list is **already sorted**.', 'Then a question is a binary search: how many of the times are at most t? The last one of them is the answer. If there are none, return "".'],
   code: `class TimeMap:
@@ -90,15 +90,22 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, range }) => ({
     def set(self, key, value, timestamp):
         self.history[key].append((timestamp, value))¤set
     def get(self, key, timestamp):
-        entries = self.history[key]¤get
-        low, high = 0, len(entries)¤get
-        while low < high:  # the first one that's later¤get
-            mid = (low + high) // 2¤get
-            if entries[mid][0] > timestamp:¤get!
-                high = mid¤get
-            else:¤get
-                low = mid + 1¤get
+        entries = self.history[key]¤ask
+        low, high = 0, len(entries)¤ask
+        while low < high:  # the first one that's later¤look
+            mid = (low + high) // 2¤look
+            if entries[mid][0] > timestamp:¤look!
+                high = mid¤look
+            else:¤look
+                low = mid + 1¤look
         return entries[low - 1][1] if low else ''¤get`,
-  run(s) { const D = [], O = []; const v = is => [chips('mood: time → value', D, { is }), chips('Answers', O.map(x => `"${x}"`), { none: 'None yet' })]; s('init', 'One list per key. Here, we only use the key “mood”.', ...v()); for (const x of [[1, 'happy'], [4, 'tired'], [7, 'awake']]) { D.push(x); s('set', `**set** at time ${x[0]}: append it. The list stays sorted.`, ...v({ now: D.length - 1 })); } for (const t of [5, 7, 0]) { const k = D.filter(d => d[0] <= t).length; O.push(k ? D[k - 1][1] : ''); s('get', `**get** at time ${t}: ${k ? `the last time that’s at most ${t} is ${D[k - 1][0]}. That’s “**${D[k - 1][1]}**”.` : 'all the times are later. So the answer is an empty text. 🎉'}`, ...v({ hit: k - 1, dim: i => i >= k })); } return O; } },
+  run(s) {
+    const D = [], O = []; const v = (is, ptr) => [row([...D.map(d => d[0]), ...(ptr ? ['–'] : [])], { label: 'mood: the times, and the value at each time', max: 62, is: { ...is, ghost: D.length }, names: [...D.map(d => d[1]), ...(ptr ? ['end'] : [])], ptr }), chips('Answers', O.map(x => `"${x}"`), { none: 'None yet' })];
+    s('init', 'One list per key. Here, we only use the key “mood”.', chips('mood', [], { none: 'Nothing stored yet' }), chips('Answers', [], { none: 'None yet' }));
+    for (const x of [[1, 'happy'], [4, 'tired'], [7, 'awake']]) { D.push(x); s('set', `**set** at time ${x[0]}: append it. The list stays sorted.`, ...v({ now: D.length - 1 })); }
+    for (const t of [5, 0]) { let l = 0, h = 3; s('ask', `**get** at time ${t}: where does the first time begin that’s **later than ${t}**? It can be anywhere, also behind the end.`, ...v({}, { low: l, high: h }));
+      while (l < h) { const m = l + h >> 1, late = D[m][0] > t, p = { low: l, high: h, mid: m }; if (late) h = m; else l = m + 1; s('look', `Look in the middle, at time **${D[m][0]}**. That’s ${late ? `later than ${t}, so the first later one is **here or further left**.` : `not later than ${t}, so the first later one is **further right**.`}`, ...v({ now: m, dim: i => i < l || i >= h && i !== m && i < 3 }, { low: l, high: h })); }
+      O.push(l ? D[l - 1][1] : ''); s('get', l ? `The first later one is at position ${l}. So the one **just before it** is our answer: time ${D[l - 1][0]}, “**${D[l - 1][1]}**”.` : 'Even the very first time is later than 0. There’s nothing before it, so the answer is an empty text. 🎉', ...v(l ? { hit: l - 1 } : {}, { low: l, high: h })); }
+    return O; } },
 4: 'partition',
 }))(KIT);

@@ -527,7 +527,7 @@ def mood(text):
     return None if bool(no) == bool(yes) else bool(yes)
 def meant(v, s):
     """Does the step talk about this value? Otherwise it's the answer of a small helper, and it would only confuse."""
-    if v in ('True', 'False'): return True
+    if v in ('True', 'False'): return mood(s[1]) == (v == 'True')
     t = {w.strip('.').replace('−', '-') for w in WORD.findall(re.sub('[*`“”‘"]', ' ', ' '.join([s[1], *map(str, s[4]), *(str(c) for _, L in s[3] for x in L for c in x), *(str(x[2]) for x in s[2])])))}; w = [x for x in WORD.findall(v.replace('−', '-')) if x not in ('True', 'False')]
     if {x.lstrip('-') for x in w} <= {'0', '1'}: t = {x.strip('.').replace('−', '-') for x in WORD.findall(re.sub('[*`“”‘"]', ' ', s[1]))} if len(w) == 1 else set()  # these are everywhere
     return bool(w) and set(w) <= t and v != 'None'
@@ -782,6 +782,7 @@ def solve(job):
         if new != cuts: MOVED[0] = [(j, a, b) for j, (a, b) in enumerate(zip(cuts, new)) if a != b]; best = rest(on, via, new, best[3])
     on, via, cuts, bad, drawn, fit, told, hit, all_, gap, sure = best; wrong += bad; off = tells(cuts)
     told = [L if j in (0, len(steps) - 1) else [t for t in L if t[1] != '↩' or t[0] not in ('find', '__lt__', 'next_letter', 'options', 'patterns', 'neighbors', 'order', 'entry', 'zeros') and meant(t[2], steps[j])] for j, L in enumerate(told)]
+    hide = {a for k, L in notes.get(-1, []) if k == 'hide' for a in L}; told = [[t for t in L if t[0].split('[')[0] not in hide] for L in told]
     for j, x in off.items(): gap[j] = gap.get(j, []) + x
     wrong += odd(steps, told, watch, drawn, {a for k, L in notes.get(-1, []) if k == 'fine' for a in L})
     late = lists(steps, cuts, after)
@@ -838,7 +839,7 @@ def calls():
         page, call, *rest = [w.strip() for w in line.split('|')]; notes = {}
         for w in rest[0].split('; ') if rest else []:
             kind, *a = w.split(' ')
-            if kind in ('fine', 'split', 'old'): notes.setdefault(-1, []).append((kind, a))
+            if kind in ('fine', 'split', 'old', 'hide'): notes.setdefault(-1, []).append((kind, a))
             elif kind == 'quiet': [notes.setdefault(int(j), []).append(('quiet', [])) for j in a]
             else: notes.setdefault(int(kind), []).append((a[0], [int(x) for x in a[1:]]))
         out[f'{slug}/{page}'] = (call, notes)

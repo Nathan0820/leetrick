@@ -37,7 +37,7 @@ lc-347 | The 5 appears three times, the 2 twice, and the 9 only once.
 lc-271 | The list goes into one string and comes out unchanged, even though one word has a # in it.
   in: strs = ["we", "4#", "say"]
 lc-238 | 60 = 3 · 4 · 5, 40 = 2 · 4 · 5, 30 = 2 · 3 · 5 and 24 = 2 · 3 · 4.
-lc-36 | No digit appears twice in a row, a column or a box.
+lc-36 | The two 8’s at the top left are in the same box.
 lc-128 | The longest chain is 1, 2, 3, 4. The 10 and the 20 have no neighbors.
 
 ## two-pointers
@@ -134,7 +134,7 @@ lc-3 | The longest piece is “cbade”. Together with the b before it, the b wo
 lc-424 | Change the B in “ABAA”, and you get four A’s. With only one change, five equal letters aren’t possible.
 lc-567 | “ba” is in “cbdbaa”, and that’s “ab” shuffled.
 lc-76 | “cba” has an a, a b and a c. Nothing shorter can have three letters.
-lc-239 | The windows are [1, 3, -1], [3, -1, -3], [-1, -3, 5] and [-3, 5, 3].
+lc-239 | The windows are [5, 3, 1], [3, 1, 2], [1, 2, 6] and [2, 6, 4].
 
 ## binary-search
 first-true | The first 8 is at index 3, and the last one is at index 5.
@@ -158,7 +158,7 @@ lc-74 | The 16 is in the second row.
 lc-875 | At speed 4, the piles take 1 + 2 + 2 + 3 = 8 hours. At speed 3, they would take 1 + 2 + 3 + 4 = 10.
 lc-153 | The sorted list 0, 1, 2, 4, 5, 6, 7 was turned. The 0 is the smallest.
 lc-33 | The 2 is at position 5, counted from 0.
-lc-981 | At time 5, the latest value is the one from time 4. At time 7, there’s a new one. At time 0, nothing was stored yet.
+lc-981 | At time 5, the latest value is the one from time 4. At time 0, nothing was stored yet.
   in: TimeMap(), set("mood", "happy", 1), set("mood", "tired", 4), set("mood", "awake", 7), get("mood", 5), get("mood", 7), get("mood", 0)
 
 ## linked-list
@@ -202,7 +202,7 @@ lc-138 | Each pair is a value and the index of the node where the second arrow g
 lc-2 | The lists mean 742 and 465. Their sum is 1207, and with the last digit first, that’s [7, 0, 2, 1].
 lc-141 | After the 5 comes the 2 again, then 3, 4, 5, and so on forever.
   in: head = [1, 2, 3, 4, 5], and the last node points back to the 2
-lc-287 | The 2 is there twice.
+lc-287 | The 3 is there twice. All the other numbers are there once.
 lc-146 | There’s room for 2. When key 3 comes, key 2 is thrown out, because key 1 was just used. So get(2) is −1.
   in: LRUCache(2), put(1, "A"), put(2, "B"), get(1), put(3, "C"), get(2), get(3)
 lc-23 | All eight numbers are now in one sorted list.
@@ -328,7 +328,7 @@ lc-39 | 2 + 2 + 3 = 7, and the 7 alone.
 lc-40 | 1 + 2 + 2 = 5, and the 5 alone. The 2 is there three times, but the combination counts only once.
 lc-46 | Three numbers can come first, then two are left, and then one: 3 · 2 · 1 = 6.
 lc-90 | The two 2s look the same, so [2] and [1, 2] are in the answer only once.
-lc-79 | Start at the B in the first row. Go right to the C, down to the C, down to the E, and left to the D.
+lc-79 | Start at the C in the first row. Go right to the A and the T, and then down to the S.
 lc-131 | Both “aa” and “bb” can stay together or be cut. That’s 2 · 2 = 4 ways.
 lc-17 | The 2 stands for a, b, c, and the 3 for d, e, f. That’s 3 · 3 = 9 texts.
 lc-51 | A dot is an empty cell. In both solutions, no two queens share a row, a column or a diagonal.
@@ -391,7 +391,7 @@ lc-133 | Each list has the neighbors of one node. The copy has the same lists, b
 lc-286 | The top left room is 3 steps away from the gate below it. The walls keep their −1, and the gates their 0.
 lc-994 | It spreads by one step per minute. The orange at the bottom right is 4 steps away from the rotten one.
 lc-417 | Only the 1 and the 2 are missing. From there, the water can’t get to the right side or to the bottom. Each pair in the answer is a row and a column.
-lc-130 | The two O’s in the second row are surrounded, so they turn into X’s. The O at the bottom touches the border and stays.
+lc-130 | The two O’s on the left are surrounded by X’s. The three on the right are connected to the border, so they stay.
 lc-207 | For example, take the courses in the order 0, 1, 2, 3, 4.
 lc-210 | Course 0 comes first, then 1 and 2, and the 3 needs both of them. 0, 2, 1, 3 would also be right.
 lc-261 | All 5 nodes are connected with 4 lines, and there’s no ring.
@@ -559,7 +559,7 @@ the-overlap-is-the-node | The codes are, in this order, 000, 001, 011, 111, 110,
 only-the-odd-ones-matter | The nodes 1, 2, 3 and 4 have an odd degree. Add the edges 1–4 and 2–3, which don’t exist yet, and all the degrees are even.
 begin-in-the-middle | 5 + 9 + 8 + 4 = 26. The row 0–1–2–3 would give only 24.
 lc-743 | Node 2 is reached at time 1, node 3 at time 3, and node 4 at time 6.
-lc-332 | KUL comes first in the alphabet, but from there, no ticket leads on. So you go to NRT and back first.
+lc-332 | If you fly to KUL first, you’re stuck there, and three tickets are left over. So fly the round trip first.
 lc-1584 | Connect (0, 0) and (2, 2) for 4, (2, 2) and (5, 2) for 3, (5, 2) and (7, 0) for 4, and (2, 2) and (3, 9) for 8. Together, that’s 19.
 lc-778 | The way is 0, 1, 4, 2, 3. Its highest cell is the 4.
 lc-269 | “wrt” before “wrf” says that t comes before f. In the same way, w comes before e, r before t, and e before r. Together, that’s w, e, r, t, f.
