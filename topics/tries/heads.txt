@@ -142,8 +142,8 @@ init: Only the root is there
 insert ~ three: A new path
 insert ~ already: Share the beginning
 insert: A new branch
-search ~ Yes: A path with a mark
-search: A path without a mark
+search ~ Yes: A path with a flag
+search: A path without a flag
 starts: Here, the path is enough
 walk: The path ends
 #lc-211
@@ -151,4 +151,4 @@ add: Two words are in
 dot: A dot tries everything
 letter ~ neither: No path goes on
 letter: A letter knows the way
-end: The pattern ends at a mark
+end: The pattern ends at a flag

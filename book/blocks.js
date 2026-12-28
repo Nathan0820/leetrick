@@ -9,7 +9,7 @@ const BLOCKS = (() => {
 //   y: how far to the back a block stands, and d: how deep it is. A grid has rows behind each other. story.back: where one step to the back goes, story.deep: how deep the blocks are, story.flat: 1 if their text is on top
 //   link: lines between blocks, { name: color, or null }. story.links says which: { name: [block, block, 1 for an arrow] }
 //   to / low: the arrows above and below the blocks, { block: block }
-//   pin: { name: block }, the pointers     was: old arrows, dotted     tie: dotted lines between two shelves     flag: a sign over a block     tray: a line of text with values
+//   pin: { name: block }, the pointers. story.pins says where they stand: up or down, or at the side of their block     was: old arrows, dotted     tie: dotted lines between two shelves     flag: a sign over a block     tray: a line of text with values
 const spot = (t, i) => { const row = Math.floor(Math.log2(i + 1)), side = k => k % 2 ? -1 : 1, rows = Math.floor(Math.log2(t.n)); return [t.x + (row === 2 ? side((i - 1) >> 1) * t.a + side(i) * t.b : row ? side(i) * t.a : 0), t.s + (rows - row) * t.v]; };
 // The place i of a tree, counted like in a heap: the root is 0, and below i are 2i + 1 and 2i + 2. t: { x, s: where the root is, a: how far each row goes to the sides, v: from row to row }
 const place = (t, i) => { let x = t.x, n = 0; const path = []; for (let j = i; j; j = (j - 1) >> 1) path.unshift(j % 2 ? -1 : 1); for (const d of path) x += d * t.a[n++]; return [x, t.s - n * (t.v ?? .95)]; };
@@ -95,7 +95,7 @@ const board = (svg, story) => {
   }
   for (const id in story.ties || {}) ties[id] = el('path', 'i-tie', G3);
   for (const kind of ['low', 'to']) for (const id of ids) if (kind === 'to' ? !first.block[id].none : story.lows) { const was = el('path', 'was', G3), g = el('g', '', G3); arrows.push({ kind, id, was, g, back: el('path', 'i-halo', g), line: el('path', 'i-line', g), tip: el('path', 'i-tip', g), dot: el('ellipse', 'i-dot', g) }); }
-  for (const name in story.pins) { const g = el('g', '', G4), w = name.length * 7.6 + 20; pins[name] = { g, w, up: story.pins[name][0] === 'up', line: el('path', '', g), dot: el('circle', '', g, { r: 3.2 }), r: el('rect', '', g, { rx: 13, height: 26, width: w }), text: label(g, name) }; g.style.setProperty('--c', `var(--${story.pins[name][1]})`); }
+  for (const name in story.pins) { const g = el('g', '', G4), w = name.length * 7.6 + 20; pins[name] = { g, w, up: story.pins[name][0] === 'up', side: story.pins[name][0] === 'side', line: el('path', '', g), dot: el('circle', '', g, { r: 3.2 }), r: el('rect', '', g, { rx: 13, height: 26, width: w }), text: label(g, name) }; g.style.setProperty('--c', `var(--${story.pins[name][1]})`); }
   const flag = el('g', 'flag', G4), flagR = el('rect', '', flag, { rx: 9, height: 28 }), flagT = label(flag, '');
 
   // Draws the moment between two scenes: e = 0 is A, and e = 1 is Z.
@@ -146,16 +146,16 @@ const board = (svg, story) => {
     }
     for (const id in ties) { const [f, t] = story.ties[id], a = at3[f], b = at3[t]; set(ties[id], { opacity: (mix(A.tie[id] ? 1 : 0, Z.tie[id] ? 1 : 0, e) * Math.min(a.o, b.o)).toFixed(2), d: `M${at(P(a.x - .16, 0, a.s))}L${at(P(b.x - .16, D / 2, b.s + b.z + b.h))}` }); }
     // Where a pointer stands: under its block, or over it, and never outside of the picture. In a tree, it keeps away from the block above. Pointers that would touch make room for each other: a little to the side if that's enough, or one row further.
-    const stand = (p, m, lane) => { const half = p.w / 2 + 3, fit = x => Math.max(half, Math.min(w - half, x)); if (p.up) { const y = P(m.x, m.y + D * .8, m.s + m.z + m.h)[1]; const aside = m.away ? m.away * Math.max(0, Math.min(.3 * k, half + .33 * k - m.gap * k)) : 0; return [fit(P(m.x, m.y + D / 2, 0)[0] + aside), Math.max(14, y - Math.max(story.slim ? 32 : 38, k * .4) - lane * 30), y]; } return [fit(P(m.x, 0, 0)[0] - k * .06), P(m.x, F, m.s - T)[1] + (story.slim ? 16 : 19) + lane * 30, P(m.x, 0, m.s)[1]]; };
+    const stand = (p, m, lane) => { const half = p.w / 2 + 3, fit = x => Math.max(half, Math.min(w - half, x)); if (p.side) { const d = m.away || 1, [x, y] = P(m.x + d * m.w / 2, m.y + D / 2 * (d > 0), m.s + m.z + m.h / 2); return [fit(x + d * (p.w / 2 + 12)), y, y, x]; } if (p.up) { const y = P(m.x, m.y + D * .8, m.s + m.z + m.h)[1]; const aside = m.away ? m.away * Math.max(0, Math.min(.3 * k, half + .33 * k - m.gap * k)) : 0; return [fit(P(m.x, m.y + D / 2, 0)[0] + aside), Math.max(14, y - Math.max(story.slim ? 32 : 38, k * .4) - lane * 30), y]; } return [fit(P(m.x, 0, 0)[0] - k * .06), P(m.x, F, m.s - T)[1] + (story.slim ? 16 : 19) + lane * 30, P(m.x, 0, m.s)[1]]; };
     const pushes = s => { const done = [], push = {}; for (const n of Object.keys(pins).filter(n => s.pin[n]).sort((a, b) => s.lane[a] - s.lane[b])) { const p = pins[n], [x, y] = stand(p, { y: 0, ...s.block[s.pin[n]] }, s.lane[n] || 0), hit = (u, v) => done.find(q => q.up === p.up && Math.abs(q.x - x - u) < (q.w + p.w) / 2 + 2 && Math.abs(q.y - y - v) < 27); let u = 0, v = 0, q = hit(0, 0);
       if (q) { const side = Math.sign(x - q.x) * ((q.w + p.w) / 2 + 3 - Math.abs(x - q.x)); if (Math.abs(side) <= 16 && x + side > p.w / 2 && x + side < w - p.w / 2 && !hit(side, 0)) u = side; else for (let i = 0; q && i < 4; i++) { v = q.y + (p.up ? -28 : 28) - y; q = hit(0, v); } }
       done.push({ x: x + u, y: y + v, w: p.w, up: p.up }); push[n] = [u, v]; } return push; };
     const pushA = pushes(A), pushZ = A === Z ? pushA : pushes(Z);
     for (const name in pins) {
-      const p = pins[name], a = A.pin[name], b = Z.pin[name], spot = (id, lane, [u, v]) => { const [x, y, to] = stand(p, at3[id], lane); return [x + u, y + v, to]; };
+      const p = pins[name], a = A.pin[name], b = Z.pin[name], spot = (id, lane, [u, v]) => { const [x, y, to, tx = x + u] = stand(p, at3[id], lane); return [x + u, y + v, to, tx]; };
       set(p.g, { opacity: mix(a ? 1 : 0, b ? 1 : 0, e).toFixed(2) }); if (!a && !b) continue;
-      const u = spot(a || b, (a ? A : Z).lane[name] || 0, (a ? pushA : pushZ)[name] || [0, 0]), v = spot(b || a, (b ? Z : A).lane[name] || 0, (b ? pushZ : pushA)[name] || [0, 0]), x = mix(u[0], v[0], e), y = mix(u[1], v[1], e) + (a && b && a !== b ? arc * 12 * (p.up ? -1 : 1) : 0), to = mix(u[2], v[2], e);
-      set(p.line, { d: `M${x.toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${to.toFixed(1)}` }); set(p.dot, { cx: x, cy: to }); set(p.r, { x: x - p.w / 2, y: y - 13 }); set(p.text, { x, y: y + 5 });
+      const u = spot(a || b, (a ? A : Z).lane[name] || 0, (a ? pushA : pushZ)[name] || [0, 0]), v = spot(b || a, (b ? Z : A).lane[name] || 0, (b ? pushZ : pushA)[name] || [0, 0]), x = mix(u[0], v[0], e), y = mix(u[1], v[1], e) + (a && b && a !== b ? arc * 12 * (p.up ? -1 : 1) : 0), to = mix(u[2], v[2], e), tx = mix(u[3], v[3], e);
+      set(p.line, { d: `M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${to.toFixed(1)}` }); set(p.dot, { cx: tx, cy: to }); set(p.r, { x: x - p.w / 2, y: y - 13 }); set(p.text, { x, y: y + 5 });
     }
     const fl = Z.flag || A.flag; set(flag, { opacity: mix(A.flag ? 1 : 0, Z.flag ? 1 : 0, e).toFixed(2) });
     if (fl) { const m = at3[fl.id], wide = fl.text.length * 7.3 + 22, q = P(m.x, m.y + D / 2, m.s + m.z + m.h), x = Math.max(wide / 2 + 4, Math.min(w - wide / 2 - 4, q[0])), y = Math.max(16, q[1] - Math.max(story.slim ? 38 : 46, k * .62)); flagT.textContent = fl.text; set(flagR, { x: x - wide / 2, y: y - 14, width: wide }); set(flagT, { x, y: y + 5 }); }

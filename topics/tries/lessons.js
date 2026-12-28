@@ -660,7 +660,7 @@ const LESSONS = [
     const kids = i => P.T.map((t, j) => j).filter(j => P.T[j].p === i && !gone.has(j));
     const view = (on, hot) => grid(B, (r, c) => { const k = path.indexOf(r * 3 + c); return k < 0 ? '' : k === path.length - 1 ? hot || 'now' : 'a'; }) + P.draw({ on, hot, H: 52, mark: i => gone.has(i) ? 'off' : flag[i] ? 'end' : '' });
     const m = () => panel('📜', 'Found', chips(out.map(o => [o])));
-    add('add', 'The grid above, and the four words in a trie below. The double rings are the flags.', view([0]), m());
+    add('add', 'The grid, and the four words in a trie. The whole word hangs where it ends: that’s its flag.', view([0]), m());
     const say = () => { if (!cut.length) return; const v = cut.map(i => P.T[i].v); add('saw', `${cut.length > 1 ? `The nodes ${list(v.map(x => `**${x}**`))} have` : `The **${v[0]}** has`} no children and no flag anymore. **Saw** ${cut.length > 1 ? 'them' : 'it'} off.`, view([0]), m(), { g: 0 }); cut = []; };
     const walk = (r, c, n, on) => {
       if (!B[r]?.[c] || path.includes(r * 3 + c)) return; const k = kids(n).find(j => P.T[j].v === B[r][c]); if (k === undefined) return;
