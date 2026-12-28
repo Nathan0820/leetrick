@@ -1,0 +1,115 @@
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
+const STORIES = (() => {
+  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(m(v))}</span>`;
+  const name = ([a, z]) => `${a}–${z}`, same = (p, q) => name(p) === name(q);
+  // An interval is a bar: the longer it takes, the longer the bar. Time goes to the right.
+  const H = .92, bar = (S, id, [a, z], s, o = {}) => S.row([id], (a + z) / 2, s, { link: 0, w: z - a - .06, h: H, labels: [name([a, z])], ...o });
+  const reach = (S, id, [a, z]) => { S.now.block[id].x = (a + z) / 2; S.size(id, z - a - .06, H); S.label(id, name([a, z])); };
+  const hours = (S, a, z, s, by = 1) => { for (let t = a; t <= z; t += by) S.mark(`t${t}`, `${t}`, t, s); };
+  // Many bars, one below the other. The rows go from the top to the bottom.
+  const LOW = 1.75, UP = 1.04, lane = (r, n) => LOW + (n - 1 - r) * UP;
+  const LINE = { slim: 1, tilt: 0, pad: 46, head: 6, pins: {} };
+
+  return {
+  // ---------- Merge Intervals ----------
+  'lc-56': { ...LINE, cam: [.3, 13.7], high: 6.2, room: 285, ran: { 6: '7|2' },
+    set(S) { const A = this.A = [[8, 10], [1, 4], [2, 6], [9, 13]]; S.shelf('result', .4, 13.6); hours(S, 1, 13, 0); A.forEach((p, i) => bar(S, `n${i}`, p, lane(i, 4))); S.tray('one bar for every interval'); },
+    run(S) {
+      const { A } = this, order = [1, 2, 0, 3], tray = p => S.tray(`${val('start', p[0])} ${val('end', p[1])}`); let last, R;
+      S.step(); S.beat([], 'As they come', `Every bar is one interval, and time goes to the right. ${b('Bars that overlap')} have to become one.`);
+      S.step(); S.beat([1, 2], 'Sort', `Sort them by their ${b('start')}. Now bars that overlap are neighbors.`, () => order.forEach((i, r) => S.move(`n${i}`, (A[i][0] + A[i][1]) / 2, lane(r, 4))));
+      order.forEach((i, r) => {
+        const p = A[i], id = `n${i}`, x = (p[0] + p[1]) / 2; S.step();
+        if (!r) S.beat(3, 'Overlap?', `The first one is ${b(name(p))}. The result is still ${b('empty')}, so there’s nothing to overlap.`, () => { S.color('now', id); tray(p); });
+        const hit = r && p[0] <= R[1]; if (r) S.beat([2, 3], 'Overlap?', hit ? `The next one begins at ${b(p[0])}, and the last bar ends at ${b(R[1])}. So ${b('they overlap')}.` : `The next one begins at ${b(p[0])}, but the last bar already ended at ${b(R[1])}. ${b('No overlap')}.`, [() => { S.color('now', id); S.color('a', last); tray(p); }, ...(hit ? [() => S.move(id, x, 0, H)] : [])]);
+        if (hit) { const end = Math.max(R[1], p[1]), old = R[1]; R = [R[0], end]; S.beat(4, 'Melt', `Melt them into one bar. It ends at the ${b('later')} end: ${old} or ${p[1]}, so at ${b(end)}.`, [() => { S.show(id, 0); reach(S, last, R); S.color('done', last); }]); }
+        else { S.beat(6, 'New bar', r ? `So it’s a ${b('new bar')} in the result.` : `So put it into the result.`, () => { S.move(id, x, 0); S.color('done', id); if (last) S.color('done', last); }); last = id; R = p; }
+      });
+      S.step(); S.beat(7, 'Return', `Two bars are left: ${b('1–6')} and ${b('8–13')}. 🎉`);
+    } },
+
+  // ---------- Insert Interval ----------
+  'lc-57': { ...LINE, cam: [.3, 14.7], high: 4.6, room: 260,
+    set(S) { const A = this.A = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 14]]; S.shelf('old', .4, 14.6, 1.75); S.shelf('result', .4, 14.6); hours(S, 1, 14, 0); A.forEach((p, i) => bar(S, `n${i}`, p, 1.75)); bar(S, 'new', [4, 8], 3.2, { c: 'b' }); S.tray(`${val('new_start', 4)} ${val('new_end', 8)}`); },
+    run(S) {
+      const { A } = this; let N = [4, 8]; const mid = p => (p[0] + p[1]) / 2, tray = () => S.tray(`${val('new_start', N[0])} ${val('new_end', N[1])}`);
+      S.step(); S.beat([1, 2], 'Start', `The pink bar ${b('4–8')} is new. The others are sorted, and they don’t overlap. The result comes below.`, () => tray());
+      A.forEach((p, i) => {
+        const id = `n${i}`; S.step();
+        if (p[1] < N[0]) { S.beat([3, 4], 'Over before?', `${b(name(p))} ends at ${p[1]}, ${b('before')} the new one begins at ${N[0]}. They don’t touch.`, () => S.color('now', id)); S.beat(5, 'Copy', `So it stays as it is.`, () => { S.move(id, mid(p), 0); S.color('done', id); }); }
+        else if (p[0] > N[1]) { const E = [...N]; S.beat([3, 4, 6], 'After it?', `${b(name(p))} begins at ${p[0]}, ${b('after')} the new one ends at ${E[1]}. They don’t touch.`, () => S.color('now', id)); S.beat(7, 'Copy', `So it stays as it is, too.`, () => { S.move(id, mid(p), 0); S.color('done', id); }); }
+        else { const old = N; N = [Math.min(N[0], p[0]), Math.max(N[1], p[1])]; const E = N; S.beat([3, 4, 6], 'Touch?', `${b(name(p))} isn’t over before ${old[0]}, and it doesn’t begin after ${old[1]}. So ${b('they touch')}.`, [() => S.color('now', id), () => S.move(id, mid(p), 3.2, H)]); S.beat([9, 10], 'Melt', same(old, E) ? `It lies fully inside the new bar. So the new bar stays ${b(name(E))}.` : `Take the earlier start and the later end. So the new bar grows to ${b(name(E))}.`, () => { S.show(id, 0); reach(S, 'new', E); S.tray(`${val('new_start', E[0])} ${val('new_end', E[1])}`); }); }
+      });
+      S.step(); S.beat(11, 'Return', `Now the new bar goes between the others. Three old bars melted into it. 🎉`, () => { S.move('new', mid(N), 0); S.color('done', 'new'); });
+    } },
+
+  // ---------- Meeting Rooms ----------
+  'lc-252': { ...LINE, cam: [7.3, 18.7], high: 6.1, room: 285, ran: { 2: '3|2' },
+    set(S) { const A = this.A = [[13, 15], [8, 10], [9, 12], [16, 18]]; S.shelf('day', 7.4, 18.6); hours(S, 8, 18, 0); A.forEach((p, i) => bar(S, `n${i}`, p, lane(i, 4))); S.put('both', 9.5, 0, { w: 1, h: 2 * H + .12, o: 0, c: 'window', label: '' }); S.tray('one person, four meetings'); },
+    run(S) {
+      const { A } = this, order = [1, 2, 0, 3], mid = p => (p[0] + p[1]) / 2;
+      S.step(); S.beat([], 'As they come', `Every bar is a meeting. Can ${b('one person')} go to all of them?`);
+      S.step(); S.beat(1, 'Sort', `Sort them by their ${b('start')}. Now it’s enough to compare neighbors.`, () => order.forEach((i, r) => S.move(`n${i}`, mid(A[i]), lane(r, 4))));
+      S.step(); S.beat([2, 3], 'The first one', `The first meeting goes from ${b(8)} to ${b(10)}. Put it into the day. When does the next one begin?`, [() => { S.color('a', 'n1'); S.move('n1', 9, 0); }, () => S.color('now', 'n2')]);
+      S.step(); S.beat(3, 'Overlap?', `It begins at ${b(9)}. But the first one ends at ${b(10)}. From 9 to 10, there would be ${b('two meetings')}.`, [() => S.move('n2', 10.5, 0, H), () => { S.show('both'); S.color('bad', 'n2'); }]);
+      S.beat(4, 'Return', `Nobody can be in two meetings. So the answer is ${b('False')}. 🎉`, () => { S.color('dim', 'n0', 'n3'); });
+    } },
+
+  // ---------- Meeting Rooms II ----------
+  'lc-253': { ...LINE, cam: [-.6, 9.6], high: 6.75, room: 330,
+    set(S) {
+      const A = this.A = [[0, 6], [1, 3], [2, 5], [5, 8], [7, 9]]; S.shelf('time', -.5, 9.5, 1.95); S.shelf('rooms', -.5, 9.5); hours(S, 0, 9, 1.95); A.forEach((p, i) => S.row([`n${i}`], (p[0] + p[1]) / 2, 1.95 + (4 - i) * .84, { link: 0, w: p[1] - p[0] - .06, h: .72, labels: [name(p)] }));
+      A.forEach((_, i) => { S.now.block[`n${i}`].over = 1; }); range(0, 2).forEach(k => S.row([`r${k}`], 1.5 + k * 3, 0, { link: 0, o: 0, w: 2.7, h: .72, labels: [`room ${k + 1}`] })); S.put('line', 0, 0, { s: 1.95, w: .1, h: 4.3, d: .2, o: 0, c: 'window' }); S.tray(`${val('running', 0)} ${val('rooms', 0)}`);
+    },
+    run(S) {
+      const { A } = this; let running = 0, rooms = 0;
+      S.step(); S.beat([1, 2, 3], 'Moments', `Every meeting gives two moments. It ${b('begins')}: one more is running (+1). It ${b('ends')}: one less (−1).`); S.beat(4, 'Start', `Now walk through the day, from moment to moment. Nothing is running yet.`, () => S.show('line'), .7);
+      for (const t of [0, 1, 2, 3, 5, 6, 7, 8, 9]) {
+        const out = A.map((p, i) => i).filter(i => A[i][1] === t), into = A.map((p, i) => i).filter(i => A[i][0] === t); S.step();
+        out.forEach(i => { running--; const k = running, w = rooms; S.beat([5, 6, 7], 'One ends', `At ${b(t)}, the meeting ${b(name(A[i]))} is over. So a room is free again.`, () => { S.now.block.line.x = t; S.color('dim', `n${i}`); range(0, 2).forEach(q => S.color(q < k ? 'now' : '', `r${q}`)); S.tray(`${val('running', k)} ${val('rooms', w)}`); }); });
+        into.forEach(i => { running++; const more = running > rooms; rooms = Math.max(rooms, running); const k = running, w = rooms; S.beat([5, 6, 7], 'One begins', `At ${b(t)}, the meeting ${b(name(A[i]))} begins. ${more ? `Every room is taken, so we need ${b(k === 1 ? 'a room' : 'one more')}.` : `There’s a ${b('free room')} for it.`}`, () => { S.now.block.line.x = t; S.color('now', `n${i}`); if (more) S.show(`r${k - 1}`); range(0, 2).forEach(q => S.color(q < k ? 'now' : '', `r${q}`)); S.tray(`${val('running', k)} ${val('rooms', w)}`); }); });
+      }
+      S.step(); S.beat(8, 'Return', `We need ${b(3)} rooms, because at 2 o’clock, three meetings are running at once. 🎉`, () => { S.now.block.line.x = 2; S.uncolor(); S.color('window', 'line'); S.color('done', 'r0', 'r1', 'r2'); S.color('now', 'n0', 'n1', 'n2'); });
+    } },
+
+  // ---------- Non-overlapping Intervals ----------
+  'lc-435': { ...LINE, cam: [.3, 9.7], high: 6.35, room: 320,
+    set(S) { const A = this.A = [[1, 5], [2, 4], [4, 6], [5, 9], [7, 8]]; S.shelf('keep', .4, 9.6); hours(S, 1, 9, 0); A.forEach((p, i) => S.row([`n${i}`], (p[0] + p[1]) / 2, 1.6 + (4 - i) * .84, { link: 0, w: p[1] - p[0] - .06, h: .72, labels: [name(p)] })); S.put('line', 1, 0, { w: .1, h: 5.7, d: .2, o: 0, c: 'window' }); S.tray(`${val('removed', 0)} ${val('last_end', '-∞')}`); },
+    run(S) {
+      const { A } = this, order = [1, 0, 2, 4, 3], mid = p => (p[0] + p[1]) / 2; let end = null, removed = 0;
+      S.step(); S.beat(1, 'Sort', `Sort them by their ${b('end')}. Whoever ends first leaves the most room for the others.`, () => order.forEach((i, r) => S.move(`n${i}`, mid(A[i]), 1.6 + (4 - r) * .84))); S.beat(2, 'Start', `Nothing is removed yet, and nothing is kept.`, null, .5);
+      const say = { 1: `It ends first, so we ${b('keep')} it.`, 2: `So we ${b('keep')} it.`, 4: `So we ${b('keep')} it.` };
+      order.forEach(i => {
+        const p = A[i], id = `n${i}`, ok = end === null || p[0] >= end, was = end; S.step();
+        S.beat([3, 4], 'Does it fit?', was === null ? `${b(name(p))} is the first one. There’s nothing before it.` : ok ? `${b(name(p))} begins at ${p[0]}. The last one we kept is over at ${was}. ${b('It fits.')}` : `${b(name(p))} begins at ${p[0]}, but the last one we kept ends at ${was}. ${b('They overlap.')}`, () => S.color('now', id));
+        if (ok) { end = p[1]; const k = removed; S.beat(5, 'Keep it', `${say[i]} From now on, the next one mustn’t begin before ${b(p[1])}.`, [() => { S.move(id, mid(p), 0); S.color('done', id); }, () => { S.show('line'); S.now.block.line.x = p[1]; S.tray(`${val('removed', k)} ${val('last_end', p[1])}`); }]); }
+        else { removed++; const k = removed; S.beat(7, 'Remove it', `One of the two has to go. This one ends ${b('later')}, so it’s the worse one.`, () => { S.color('bad', id); S.tray(`${val('removed', k)} ${val('last_end', was)}`); }); }
+      });
+      S.step(); S.beat(8, 'Return', `We remove ${b(2)} and keep 3. Now nothing overlaps anymore. 🎉`, () => { S.show('line', 0); S.show('n0', 0); S.show('n3', 0); });
+    } },
+
+  // ---------- Minimum Interval to Include Each Query ----------
+  'lc-1851': { ...LINE, cam: [.1, 6.8], high: 4.75, room: 325, subs: 1,
+    set(S) {
+      const A = this.A = [[1, 4], [2, 4], [3, 6], [4, 4]]; S.shelf('time', .35, 6.65, 1.6); S.shelf('heap', .35, 6.65); hours(S, 1, 6, 1.6); A.forEach(([a, z], i) => { S.row([`n${i}`], (a + z) / 2, 1.6 + (3 - i) * .6, { link: 0, w: z - a + .92, h: .5, labels: [name([a, z])] }); S.row([`k${i}`], 1 + i * 1.3, 0, { link: 0, o: 0, w: 1.15, h: .74, labels: [z - a + 1] }); S.label(`k${i}`, `${z - a + 1} long`, `to ${z}`); });
+      S.put('line', 2, 0, { s: 1.6, w: .98, h: 2.5, d: .75, o: 0, c: 'window' }); S.mark('heap', 'heap: the shortest is in front', 3.5); S.tray('questions: 5, 2, 4');
+    },
+    run(S) {
+      const { A } = this, len = i => A[i][1] - A[i][0] + 1, got = []; let H = []; const tray = q => S.tray(`${val('query', q)} <span>answers: ${b(got.length ? got.join(', ') : '–')}</span>`);
+      const lay = () => { H.sort((p, q) => len(p) - len(q) || A[p][1] - A[q][1]); H.forEach((i, r) => S.move(`k${i}`, 1.05 + r * 1.44, 0)); };
+      S.step(); S.beat([1, 2, 3], 'Sort', `Sort the intervals by their start. We answer the questions from small to large: ${b('2, 4, 5')}.`, () => { S.show('line'); tray(2); });
+      let opened = 0; const steps = { 2: 1, 4: 1, 5: 1 };
+      for (const q of [2, 4, 5]) {
+        const fresh = []; while (opened < 4 && A[opened][0] <= q) fresh.push(opened++); S.step();
+        if (q > 2) S.beat(3, 'Next question', `Now the question is ${b(q)}: which is the shortest bar over the ${q}?`, () => { S.now.block.line.x = q; tray(q); S.color('', ...H.map(i => `k${i}`)); }, .8);
+        if (fresh.length) S.beat([4, 5, 6, 7, 8], 'Into the heap', `${b(fresh.map(i => name(A[i])).join(' and '))} ${fresh.length > 1 ? 'have' : 'has'} begun by now. So they go into the heap, with their ${b('length')} and their end.`, fresh.map(i => () => { S.color('a', `n${i}`); H.push(i); lay(); S.show(`k${i}`); }));
+        else S.beat([4, 5], 'Into the heap?', `All the bars are already in. ${b('No new one')}.`, null, .5);
+        const over = H.filter(i => A[i][1] < q); if (over.length) { S.step(); S.beat([9, 10], 'It’s over', `In front, there are three bars that end at 4. That’s ${b('before the 5')}. So throw them out.`, over.map(i => () => { S.color('dim', `n${i}`); H = H.filter(j => j !== i); S.show(`k${i}`, 0); lay(); }), .9); }
+        S.step(); S.beat([9, 11], 'The shortest', `In front is the bar ${b(name(A[H.sort((p, r) => len(p) - len(r) || A[p][1] - A[r][1])[0]]))}, and it isn’t over yet. So the answer is ${b(len(H[0]))}.`, () => { const top = H[0]; S.color('done', `k${top}`); got.push(`${q} → ${len(top)}`); tray(q); }); void steps;
+      }
+      S.step(); S.beat(12, 'Return', `At the end, give the answers in the old order 5, 2, 4: ${b('4, 3, 1')}. 🎉`, () => { S.show('line', 0); });
+    } },
+  };
+})();
+if (typeof module !== 'undefined') module.exports = { STORIES };
