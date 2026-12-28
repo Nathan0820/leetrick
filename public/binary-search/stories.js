@@ -1,0 +1,141 @@
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for `partition`.
+// S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
+const STORIES = (() => {
+  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
+  // The colors of a row: { color: [places] }. All the others are plain.
+  const paint = (S, n, o = {}, p = 'h') => { for (let i = 0; i < n; i++) S.color('', p + i); for (const k in o) S.color(k, ...[o[k]].flat().map(i => p + i)); };
+  // A box of glass around everything that's still possible: the blocks l to r, which stand `gap` apart.
+  const pane = (S, s, h, thin) => S.put('win', 0, thin ? -.02 : -.12, { s, h, o: 0, w: .9, d: thin ? .6 : .8, c: 'window' });
+  const frame = (S, l, r, { x = 0, gap = 1, w = .86 } = {}) => { if (r < l) { S.show('win', 0); return; } S.show('win'); Object.assign(S.now.block.win, { x: x + (l + r) / 2 * gap, w: (r - l) * gap + w }); };
+  // Bars whose height shows how large the number is.
+  const bars = (S, A, tall, p = 'h') => { S.row(A.map((_, i) => p + i), 0, 0, { link: 0, w: .76, labels: A }); A.forEach((v, i) => S.size(p + i, .76, tall(v))); };
+  const possible = n => `<span>still possible: ${b(n)}</span>`, middle = (l, r) => `(${l} + ${r}) // 2 = ${b((l + r) >> 1)}`;
+
+  return {
+  // ---------- Binary Search ----------
+  'lc-704': { cam: [-.5, 8.85], high: 2.35, tilt: .03, slim: 1, pad: 64, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') }, ran: { 1: '4,6|2,3', 2: '7|', 3: '4,6|2,3', 4: '9|' },
+    said: { 1: [['mid', '', '3']], 2: [['low', '0', '4']], 3: [['mid', '3', '5']], 4: [['high', '6', '4']] },
+    set(S) {
+      const A = this.A = [2, 5, 8, 12, 16, 23, 38], tall = this.tall = v => .3 + v * .036; S.shelf('nums', -.55, 6.65); S.shelf('side', 7, 8.85); bars(S, A, tall); bars(S, A, tall, 'k'); A.forEach((_, i) => { S.show(`k${i}`, 0); S.mark(`m${i}`, `${i}`, i); }); pane(S, 0, 1.78);
+      S.row(['goal'], 8.35, 0, { link: 0, w: .7, h: tall(16), c: 'dummy', labels: ['16'] }); S.mark('goal', 'target', 8.35); S.mark('mid', 'mid', 7.45); S.tray(possible(7));
+    },
+    run(S) {
+      const { A } = this, n = A.length; let l = 0, r = n - 1; const look = (o = {}, mid) => { paint(S, n, { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); frame(S, l, r); };
+      const mid = () => { const i = (l + r) >> 1; S.beat([2, 3], 'Middle', `${middle(l, r)}. So look at the ${b(A[i])}.`, [() => { look({ now: i }, i); range(0, n - 1).forEach(j => { S.show(`k${j}`, 0); S.move(`k${j}`, j, 0); }); }, () => { S.show(`k${i}`); S.color('now', `k${i}`); S.move(`k${i}`, 7.45, 0); }]); return i; };
+      S.step(); S.beat(1, 'Start', `The numbers are sorted, like stairs. The ${b('16')} could be anywhere, so all 7 places are possible.`, () => look());
+      S.step(); let i = mid(); S.beat(4, 'Equal?', `No, 12 isn’t 16.`, null, .5); S.beat(6, 'Too small?', `${b('Yes')}, 12 is lower than 16. And everything on its left is even lower!`, () => look({ bad: range(l, i) }, i));
+      S.step(); S.beat(7, 'Move low', `So ${b('4 numbers')} are out at once. ${c('low')} goes to the place after the middle.`, () => { l = i + 1; look(); S.show(`k${i}`, 0); S.tray(possible(3)); });
+      S.step(); i = mid(); S.beat(4, 'Equal?', `No, 23 isn’t 16.`, null, .5); S.beat(6, 'Too small?', `${b('No')}, it’s too large. And everything on its right is even larger!`, () => look({ bad: range(i, r) }, i));
+      S.step(); S.beat(9, 'Move high', `So these two are out. ${c('high')} goes to the place before the middle, and only ${b('one')} is left.`, () => { r = i - 1; look(); S.show(`k${i}`, 0); S.tray(possible(1)); });
+      S.step(); i = mid(); S.beat(4, 'Equal?', `${b('Yes!')} Both are 16.`, () => { look({ done: i }, i); S.color('done', `k${i}`, 'goal'); }); S.beat(5, 'Return', `It’s at place ${b(4)}. We only looked at 3 of the 7 numbers. 🎉`);
+    } },
+
+  // ---------- Search a 2D Matrix ----------
+  'lc-74': { cam: [-.4, 6.6], high: 3.85, tilt: .03, slim: 1, pad: 100, head: 4, room: 315, pins: { low: down('lo'), mid: down('mid'), high: down('hi') }, ran: { 1: '5,6,8,9|3,4', 2: '5,6,8,11|3,4', 3: '5,6,7|3,4' },
+    said: { 1: [['low', '0', '6'], ['num', '', '11'], ['mid', '', '5']], 2: [['high', '11', '7'], ['num', '11', '23'], ['mid', '5', '8']], 3: [['num', '23', '16'], ['mid', '8', '6'], ['searchMatrix', '↩', 'True']] },
+    set(S) {
+      const M = this.M = [1, 3, 5, 7, 10, 11, 16, 20, 23, 30, 34, 60], G = this.G = .565; [0, 1, 2].forEach(r => { const s = 3.2 - r * .85; S.shelf(`r${r}`, 1.1, 5.4, s); S.row(range(0, 3).map(k => `h${r * 4 + k}`), 1.65, s, { link: 0, w: .72, h: .5, labels: M.slice(r * 4, r * 4 + 4) }); S.mark(`r${r}`, `row ${r}`, .45, s + .32); });
+      range(0, 3).forEach(k => S.mark(`c${k}`, `col ${k}`, 1.65 + k, 1.5)); S.shelf('line', -.4, 6.6); S.row(M.map((_, i) => `p${i}`), 0, 0, { link: 0, w: .47, h: .42, gap: G, labels: M.map((_, i) => i) }); pane(S, 0, .5, 1); S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(12)}`);
+    },
+    run(S) {
+      const { M, G } = this, n = M.length; let l = 0, r = n - 1; const tray = () => S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(r - l + 1)}`);
+      const look = (o = {}, mid) => { const all = { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }; paint(S, n, all); paint(S, n, all, 'p'); S.pin({ low: `p${l}`, high: `p${r}`, mid: mid === undefined ? null : `p${mid}` }); frame(S, l, r, { gap: G, w: .5 }); };
+      const mid = () => { const i = (l + r) >> 1, y = i >> 2, x = i % 4; S.beat([3, 4], 'Middle', `${middle(l, r)}. That’s a place in the ${b('long line')}.`, () => { look(); S.color('now', `p${i}`); S.pin({ mid: `p${i}` }); }); S.beat(5, 'Translate', `${i} // 4 = ${b(y)} is the row, and ${i} % 4 = ${b(x)} is the column. There stands the ${b(M[i])}.`, () => { S.color('now', `h${i}`); S.hop(`h${i}`); }); return i; };
+      S.step(); S.beat(1, 'Size', `The table has 3 rows and 4 columns. Every row ${b('goes on')} where the one above it ends.`, null, .6); S.beat(2, 'Start', `So read it like a book: that’s ${b('one long sorted line')}, with the places 0 to 11.`, () => look());
+      S.step(); let i = mid(); S.beat(6, 'Equal?', `No, 11 isn’t 16.`, null, .5); S.beat([8, 9], 'Move low', `11 is ${b('too small')}, so everything up to here is out.`, [() => look({ bad: range(l, i) }, i), () => { l = i + 1; look(); tray(); }]);
+      S.step(); i = mid(); S.beat(6, 'Equal?', `No, 23 isn’t 16.`, null, .5); S.beat([8, 11], 'Move high', `23 is ${b('too large')}, so everything from here on is out.`, [() => look({ bad: range(i, r) }, i), () => { r = i - 1; look(); tray(); }]);
+      S.step(); i = mid(); S.beat(6, 'Equal?', `${b('Yes!')} That’s the 16.`, () => look({ done: i }, i)); S.beat(7, 'Return', `Found, after only ${b('3')} of the 12 numbers. 🎉`);
+    } },
+
+  // ---------- Koko Eating Bananas ----------
+  'lc-875': { cam: [-.35, 6.05], high: 4.05, tilt: .03, slim: 1, pad: 100, head: 4, room: 320, pins: { low: down('lo'), speed: down('mid'), high: down('hi') },
+    set(S) {
+      const P = this.P = [3, 6, 7, 11], U = this.U = .22; S.shelf('piles', .2, 5.7, 1.45); S.shelf('speed', -.4, 6.1); P.forEach((p, j) => { S.mark(`m${j}`, `${p} 🍌`, .85 + j * 1.35, 1.45); range(0, 3).forEach(t => { S.row([`b${j}${t}`], .85 + j * 1.35, 1.45 + (t ? p * U : 0), { link: 0, c: 'now', w: .84, h: t ? .001 : p * U, labels: [t ? '' : p] }); }); });
+      S.row(range(1, 11).map(v => `h${v - 1}`), 0, 0, { link: 0, w: .47, h: .42, gap: .565, labels: range(1, 11) }); pane(S, 0, .5, 1); S.tray(`${c('h')} ${b('8 hours')}`);
+    },
+    run(S) {
+      const { P, U } = this, n = 11; let l = 1, r = 11; const yes = [], no = [];
+      const look = speed => { paint(S, n, { done: yes.map(v => v - 1), dim: no.map(v => v - 1), ...(speed ? { now: speed - 1 } : {}) }); S.pin({ low: `h${l - 1}`, high: `h${r - 1}`, speed: speed ? `h${speed - 1}` : null }); frame(S, l - 1, r - 1, { gap: .565, w: .5 }); };
+      // Cuts every pile into the parts that Koko eats in one hour. With 0, the piles are whole again.
+      const cut = speed => P.forEach((p, j) => range(0, 3).forEach(t => { const id = `b${j}${t}`, k = speed || p, part = Math.max(0, Math.min(k, p - t * k)), below = Math.min(p, t * k), gaps = part ? t : Math.ceil(p / k) - 1; S.sit(id, [.85 + j * 1.35, 1.45 + below * U + (speed ? gaps * .07 : 0)], 1e-6); S.size(id, .84, part * U || .001); S.label(id, part || ''); }));
+      S.step(); S.beat(1, 'Start', `The ${c('speed')} is between 1 and ${b(11)}, the largest pile. More doesn’t help: Koko eats from only one pile per hour.`, () => look());
+      for (const speed of [6, 3, 5, 4]) {
+        const hours = P.map(p => Math.ceil(p / speed)), sum = hours.reduce((x, y) => x + y), ok = sum <= 8; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. Is ${b(speed)} bananas per hour fast enough?`, () => { cut(0); look(speed); S.tray(`${c('h')} ${b('8 hours')}`); });
+        S.beat(4, 'Count hours', `Cut the piles into parts of ${speed}. Every part takes ${b('one hour')}, also a smaller one: ${hours.join(' + ')} = ${b(sum)}.`, () => { cut(speed); S.tray(`<span>${c('hours')} ${b(sum)}</span> <span>${c('h')} ${b('8 hours')}</span>`); }, 1.2);
+        if (ok) S.beat([5, 6], 'Enough', `${b('Yes')}, so every faster speed is enough, too. ${speed === 4 ? `${c('high')} moves here.` : 'Maybe a slower one works as well?'}`, [() => { yes.push(...range(speed, r).filter(v => !yes.includes(v))); look(speed); S.color('done', `h${speed - 1}`); }, () => { r = speed; look(); }]);
+        else S.beat([5, 8], 'Too slow', `${b('No')}, and every slower speed is too slow, too. So these ${speed} are out.`, [() => S.color('bad', ...range(l, speed).map(v => `h${v - 1}`)), () => { no.push(...range(l, speed)); l = speed + 1; look(); }]);
+      }
+      S.step(); S.beat(2, 'They meet', `${c('low')} and ${c('high')} stand at the same speed. So there’s nothing left to try.`, null, .5); S.beat(9, 'Return', `${b(4)} is the slowest speed that’s fast enough. We only tested 4 of the 11. 🎉`, () => { S.hide('speed'); });
+    } },
+
+  // ---------- Find Minimum in Rotated Sorted Array ----------
+  'lc-153': { cam: [-.5, 6.68], high: 2.45, tilt: .03, slim: 1, pad: 60, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) {
+      const A = this.A = [4, 5, 6, 7, 0, 1, 2], tall = v => .3 + v * .22; S.shelf('nums', -.55, 6.65); bars(S, A, tall); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i)); pane(S, 0, 1.98);
+      // The water stands behind the bars, as high as the last number.
+      S.put('sea', 3.02, .1, { w: 6.95, h: tall(2), d: .44, c: 'water', o: 0 }); S.tray(possible(7));
+    },
+    run(S) {
+      const { A } = this, n = A.length; let l = 0, r = n - 1; const look = (o = {}, mid) => { paint(S, n, { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); frame(S, l, r); S.tray(possible(r - l + 1)); };
+      const mid = () => { const i = (l + r) >> 1; S.beat([2, 3], 'Middle', `${middle(l, r)}. There’s the ${b(A[i])}.`, () => look({ now: i }, i)); return i; };
+      S.step(); S.beat(1, 'Start', `Fill in water, as high as the ${b('last number')}, 2. The left part sticks out, and the right part doesn’t. We’re looking for the ${b('edge')}.`, [() => look(), () => S.show('sea')]);
+      S.step(); let i = mid(); S.beat(4, 'Above water?', `${b('Yes')}, 7 is larger than 2. So we’re in the left part, and the edge is further right.`, () => look({ bad: range(l, i) }, i)); S.beat(5, 'Move low', `The minimum can’t be here. So ${c('low')} goes to the place ${b('after')} the middle.`, () => { l = i + 1; look(); });
+      S.step(); i = mid(); S.beat([4, 7], 'Above water?', `${b('No')}, 1 isn’t larger than 2. So we’re in the right part. The minimum is here or further left.`, () => look({ bad: range(i + 1, r), now: i }, i)); S.beat(7, 'Move high', `The 1 could be the minimum. So ${c('high')} goes ${b('exactly here')}, and not past it.`, () => { r = i; look(); });
+      S.step(); i = mid(); S.beat([4, 7], 'Above water?', `${b('No')}, 0 isn’t larger than 2. So again, it’s here or further left.`, () => look({ bad: range(i + 1, r), now: i }, i)); S.beat(7, 'Move high', `${c('high')} comes here, too.`, () => { r = i; look(); });
+      S.step(); S.beat(2, 'They meet', `Only ${b('one')} place is left.`, null, .5); S.beat(8, 'Return', `So the minimum is ${b(0)}, right after the edge. 🎉`, () => { look({ done: l }); S.hide(); });
+    } },
+
+  // ---------- Search in Rotated Sorted Array ----------
+  'lc-33': { cam: [-.5, 8.65], high: 2.75, tilt: .03, slim: 1, pad: 60, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) { const A = this.A = [6, 7, 8, 9, 1, 2, 3, 4, 5]; S.shelf('nums', -.55, 8.65); bars(S, A, v => .25 + v * .2); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i)); pane(S, 0, 2.2); S.tray(`<span>${c('target')} ${b(2)}</span> ${possible(9)}`); },
+    run(S) {
+      const { A } = this, n = A.length; let l = 0, r = n - 1; const look = (o = {}, mid) => { paint(S, n, { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); frame(S, l, r); S.tray(`<span>${c('target')} ${b(2)}</span> ${possible(r - l + 1)}`); };
+      const mid = not => { const i = (l + r) >> 1; S.beat(not ? [2, 3, 4] : [2, 3], 'Middle', `${middle(l, r)}. There’s the ${b(A[i])}${not ? ', and that isn’t 2' : ''}.`, () => look({ now: i }, i)); return i; };
+      S.step(); S.beat(1, 'Start', `The stairs have ${b('one break')}. So when we cut them in the middle, one half has no break, and it’s normally sorted.`, () => look());
+      S.step(); let i = mid(1); S.beat(6, 'Sorted?', `Is the left half sorted? ${b('No')}, it goes from 6 to 1, so the break is there. Then the ${b('right half')} is sorted.`, () => look({ now: i, a: range(i + 1, r), bad: range(l, i - 1) }, i));
+      S.beat(12, 'Inside?', `The right half goes from 1 to 5. ${b('Yes')}, the 2 has to be in there.`, () => look({ now: i, a: range(i + 1, r) }, i)); S.beat(13, 'Move low', `So the left half and the middle are out.`, () => { l = i + 1; look(); });
+      S.step(); i = mid(1); S.beat(6, 'Sorted?', `Is the left half sorted? ${b('Yes')}, it goes up, from 2 to 3.`, () => look({ now: i, a: range(l, i - 1) }, i)); S.beat(7, 'Inside?', `${b('Yes')}, 2 is at least 2, and it’s smaller than 3.`, null, .5); S.beat(8, 'Move high', `So the right half and the middle are out.`, () => { r = i - 1; look(); });
+      S.step(); i = mid(); S.beat(4, 'Equal?', `${b('Yes!')} There’s the 2.`, () => look({ done: i }, i)); S.beat(5, 'Return', `It’s at place ${b(5)}. We only looked at 3 of the 9 numbers. 🎉`);
+    } },
+
+  // ---------- Time Based Key-Value Store ----------
+  'lc-981': { cam: [-.65, 6.45], high: 3.1, tilt: .04, slim: 1, pad: 46, head: 22, room: 290, subs: 1, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    said: { 11: [['get', '↩', '""']] },
+    set(S) {
+      const T = this.T = [1, 4, 7], V = this.V = ['happy', 'tired', 'awake'], X = this.X = t => t * .6; S.shelf('entries', -.7, 6.45, 1.25); S.shelf('time', -.7, 6.45); T.forEach((t, i) => { S.row([`h${i}`], X(t), 1.25, { link: 0, o: 0, w: 1.15, h: .84, labels: [t] }); S.label(`h${i}`, t, V[i]); });
+      S.row(['h3'], X(9.4), 1.25, { link: 0, o: 0, w: .7, h: .4, c: 'dummy', labels: ['end'] }); for (const t of range(0, 9)) S.mark(`t${t}`, `${t}`, X(t)); for (const t of [5, 0]) S.row([`q${t}`], X(t), 0, { link: 0, o: 0, w: .54, h: .5, c: 'now', labels: [t] }); S.mark('time', 'time', 6); S.tray(`${c('mood')} is still empty`);
+    },
+    run(S) {
+      const { T, V } = this, out = []; let l = 0, r = 3; const tray = () => S.tray(out.length ? `answers: ${out.map(x => b(`“${x}”`)).join(', ')}` : `${c('mood')} has ${b(3)} entries`);
+      const look = (o = {}, mid) => { paint(S, 3, { dim: [...range(0, l - 1), ...range(r + 1, 2)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); };
+      S.step(); S.beat(2, 'Start', `Every key gets its own list. Below, you see the ${b('time')}.`, null, .5);
+      T.forEach((t, i) => { S.step(); S.beat(4, 'Append', `At time ${b(t)}, the mood is “${V[i]}”. It goes to the end of the list${i ? ', so the times stay ' + b('sorted') : ''}.`, () => { S.show(`h${i}`); paint(S, 3, { now: i }); S.tray(`${c('mood')} has ${b(i + 1)} ${i ? 'entries' : 'entry'}`); }); });
+      const ask = (t, first) => { S.step(); S.beat(6, 'The question', `What was the mood at time ${b(t)}? ${first ? 'Nobody wrote anything at that time.' : 'That’s before the first entry.'}`, () => { S.show('q5', 0); S.show(`q${t}`); paint(S, 3); tray(); }); S.beat(7, 'Start', `Look for the first entry that’s ${b(`later than ${t}`)}. If none is later, it’s the end.`, () => { l = 0; r = 3; S.show('h3'); look(); }); };
+      const test = t => { const i = (l + r) >> 1, late = T[i] > t; S.step(); S.beat([8, 9], 'Middle', `${middle(l, r)}. That’s the entry of time ${b(T[i])}.`, () => look({ now: i }, i)); S.beat(10, `Later than ${t}?`, late ? `${b('Yes')}. So the first later one is here, or further left.` : `${b('No')}. So the first later one is further right.`, () => look({ now: i, bad: late ? range(i + 1, r - 1) : range(l, i) }, i)); S.beat(late ? 11 : 13, late ? 'Move high' : 'Move low', late ? `${c('high')} comes ${b('exactly here')}, because this could be the one.` : `${c('low')} goes to the place ${b('after')} it.`, () => { if (late) r = i; else l = i + 1; look(); }); };
+      ask(5, 1); test(5); test(5);
+      S.step(); S.beat(8, 'They meet', `The first entry that’s later than 5 is the one of time ${b(7)}.`, () => look({ dim: [] })); S.beat(14, 'One before it', `So the entry ${b('just before it')} still counts at time 5: “tired”.`, () => { out.push('tired'); look({ dim: [], done: 1 }); tray(); });
+      ask(0); test(0); test(0);
+      S.step(); S.beat(8, 'They meet', `Even the ${b('very first')} entry is later than 0.`, () => look({ dim: [] })); S.beat(14, 'Nothing before', `There’s nothing before it, so the answer is an ${b('empty text')}. 🎉`, () => { out.push(''); tray(); });
+    } },
+
+  // ---------- Median of Two Sorted Arrays ----------
+  partition: { cam: [-.95, 8.85], high: 3.05, tilt: .025, slim: 1, pad: 100, head: 4, room: 300, pins: { low: down('lo'), cut_a: down('mid'), high: down('hi') },
+    set(S) {
+      const A = this.A = [1, 3, 8, 9, 15], B = this.B = [7, 11, 18, 19, 21, 25], C = this.C = 3.95; S.shelf('A', -.5, 8.75, 2.35); S.shelf('B', -.5, 8.75, 1.4); S.shelf('line', 1.25, 6.65); S.row(A.map((_, i) => `a${i}`), C - 2, 2.35, { link: 0, w: .8, h: .5, labels: A }); S.row(B.map((_, i) => `b${i}`), C - 2.5, 1.4, { link: 0, w: .8, h: .5, labels: B });
+      // The knife stands still, and the rows slide. So both cuts are always in the middle.
+      S.put('knife', C, -.14, { s: 1.28, h: 1.88, w: .05, d: .84, c: 'now', o: 0 }); S.row(range(0, 5).map(i => `h${i}`), 1.7, 0, { link: 0, w: .7, h: .42, gap: .9, labels: range(0, 5) }); pane(S, 0, .5, 1); S.mark('A', 'A', -.85, 2.7); S.mark('B', 'B', -.85, 1.75); S.mark('left', 'left side', .45, 1.4); S.mark('right', 'right side', 7.75, 1.4); S.now.mark.left.o = S.now.mark.right.o = 0; S.tray(`${b(11)} numbers`);
+    },
+    run(S) {
+      const { A, B, C } = this, half = 6; let l = 0, r = 5; const look = cut => { paint(S, 6, { dim: [...range(0, l - 1), ...range(r + 1, 5)], ...(cut === undefined ? {} : { now: cut }) }); S.pin({ low: `h${l}`, high: `h${r}`, cut_a: cut === undefined ? null : `h${cut}` }); frame(S, l, r, { x: 1.7, gap: .9, w: .78 }); };
+      const sides = i => { A.forEach((_, k) => S.color(k < i ? 'a' : '', `a${k}`)); B.forEach((_, k) => S.color(k < half - i ? 'a' : '', `b${k}`)); };
+      const slide = i => { A.forEach((_, k) => S.move(`a${k}`, C + (k - i) * .92 + (k < i ? .32 : .68), 2.35)); B.forEach((_, k) => S.move(`b${k}`, C + (k - half + i) * .92 + (k < half - i ? .32 : .68), 1.4)); for (const id of [...A.map((_, k) => `a${k}`), ...B.map((_, k) => `b${k}`)]) S.now.block[id].bob = 1e-6; S.show('knife'); S.now.mark.left.o = S.now.mark.right.o = 1; sides(i); S.tray(`<span>left side: ${i} + ${half - i} = ${b(half)}</span>`); };
+      const mid = first => { const i = (l + r) >> 1; if (first) S.beat(5, 'Start', `How many come from A? ${b('0 to 5')} are possible.`, () => look()); S.beat([6, 7], 'Try a cut', `${middle(l, r)}. We take ${b(i)} from A. Then B has to give ${half} − ${i} = ${b(half - i)}.`, [() => look(i), () => slide(i)]); return i; };
+      const test = i => { const x = A[i], y = B[half - i - 1], less = x < y; S.step(); S.beat(8, 'Right order?', less ? `${b('No')}: the ${x} is on the right side, but it’s ${b('smaller')} than the ${y} on the left side. A has to give more.` : `${b('Yes')}: the ${x} on the right isn’t smaller than the ${y} on the left. So A gives enough, or maybe too many.`, () => S.color(less ? 'bad' : 'done', `a${i}`, `b${half - i - 1}`)); return less; };
+      S.step(); S.beat([1, 3], 'Count', `${b('A')} is shorter, so we search there. Together, there are ${b(11)} numbers.`, null, .6); S.beat(4, 'Half', `The left side gets ${b('6')} of them, always the smaller ones. Then the ${b('largest on the left')} is the median.`, () => S.tray(`left side: ${b(half)}`), .6);
+      let i, first = 1; while (l < r) { S.step(); i = mid(first); first = 0; const less = test(i), j = i; S.step(); if (less) S.beat(9, 'Move low', `So we need ${b(`at least ${j + 1}`)} from A.`, () => { l = j + 1; sides(j); look(); }); else S.beat(11, 'Move high', `${b(j)} is enough. But fewer might be, too.`, () => { r = j; sides(j); look(); }); }
+      S.step(); S.beat(6, 'They meet', `Only ${b(l)} is left.`, () => look(), .5); S.beat(12, 'The cut', `So ${b(4)} come from A, and ${b(2)} from B. Now nothing on the left is larger than anything on the right.`, () => { slide(l); });
+      S.step(); S.beat([13, 14], 'Largest left', `At the cut stand the 9 and the 11. The ${b(11)} is larger.`, () => S.color('now', 'a3', 'b1')); S.beat(15, 'Odd?', `Yes, 11 numbers have ${b('one')} in the middle.`, null, .5); S.beat(16, 'Return', `So the median is ${b(11)}. We never had to merge the lists. 🎉`, () => { S.color('a', 'a3'); S.color('done', 'b1'); S.hide(); });
+    } },
+  };
+})();
+if (typeof module !== 'undefined') module.exports = { STORIES };
