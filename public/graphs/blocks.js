@@ -62,7 +62,7 @@ function tell(story, narrow) {
         if (!S.quiet) for (const id in old.to) if (old.to[id] && now.to[id] !== old.to[id] && now.block[id].o) now.was[id] ??= old.to[id];
         for (const id in now.was) if (now.was[id] === now.to[id]) delete now.was[id];
         // Pointers at the same block stand below each other. Whoever came first stays on top.
-        const spots = {}; has(now.pin).forEach((n, i) => { const at = now.pin[n]; if (at) (spots[at + (story.pins[n][0] === 'up')] ||= []).push([old.pin[n] === at ? old.lane[n] || 0 : 9 + i, n]); });
+        const spots = {}; has(now.pin).forEach((n, i) => { const at = now.pin[n]; if (at) (spots[at + (((narrow && story.phone?.pins) || story.pins)[n][0] === 'up')] ||= []).push([old.pin[n] === at ? old.lane[n] || 0 : 9 + i, n]); });
         for (const k in spots) spots[k].sort((a, b) => a[0] - b[0]).forEach(([, n], i) => now.lane[n] = i);
         scenes.push(copy(now));
       }
@@ -136,20 +136,26 @@ const board = (svg, story) => {
       const Ha = a.h, Hb = b.h, W = b.w; if (kind === 'low') { const d = f === t ? 1 : dir || 1, off = f === t ? .17 : .1, xa = a.x + d * off, xb = b.x - d * off; return [[xa, 0, za], [(xa + xb) / 2, 0, Math.min(za, zb) - .62 - far * .2], [xb, 0, zb - .02]]; }
       const xb = b.x - dir * W * .3; return [[a.x, D / 2, za + Ha], [(a.x + xb) / 2 + (dir ? 0 : .5), D / 2, Math.max(za + Ha, zb + Hb) + .42 + Math.min(.95, far * .3)], [xb, D / 2, zb + Hb]];
     };
+    // Between two shelves, an arrow starts or ends at the bottom of the upper block. So it never runs over a number.
+    const bend3 = (kind, f, t) => {
+      const q = bow(kind, f, t), a = at3[f], b = at3[t], gap = a.s - b.s, u = kind === 'to' ? clamp((Math.abs(gap) - .8) * 2) : 0; if (!u) return q;
+      const from = gap > 0 ? [a.x, 0, a.s + a.z] : q[0], to = gap > 0 ? [b.x, D / 2, b.s + b.z + b.h] : [b.x, 0, b.s + b.z - .02], dx = to[0] - from[0], mid = [(from[0] + to[0]) / 2 + (Math.abs(dx) < .4 ? .16 : 0), (from[1] + to[1]) / 2, (from[2] + to[2]) / 2];
+      return [from, mid, to].map((p, i) => p.map((v, j) => mix(q[i][j], v, u)));
+    };
     const line = ([S, C, E]) => [S, C, E].map(p => P(...p));
     for (const a of arrows) {
       const f = a.id, t0 = A[a.kind][f], t1 = Z[a.kind][f], o = at3[f].o, up = a.kind === 'to' ? 1 : -1;
-      const w0 = A.was[f], w1 = Z.was[f], ww = a.kind === 'to' && (w1 || w0); set(a.was, { opacity: ww ? (mix(w0 ? 1 : 0, w1 ? 1 : 0, e) * o * at3[ww].o).toFixed(2) : 0 }); if (ww) { const [S, C, E] = line(bow('to', f, ww)); set(a.was, { d: `M${at(S)}Q${at(C)} ${at(E)}` }); }
+      const w0 = A.was[f], w1 = Z.was[f], ww = a.kind === 'to' && (w1 || w0); set(a.was, { opacity: ww ? (mix(w0 ? 1 : 0, w1 ? 1 : 0, e) * o * at3[ww].o).toFixed(2) : 0 }); if (ww) { const [S, C, E] = line(bend3('to', f, ww)); set(a.was, { d: `M${at(S)}Q${at(C)} ${at(E)}` }); }
       const see = o * mix(t0 ? at3[t0].o : 0, t1 ? at3[t1].o : 0, t0 && t1 ? e : clamp(t1 ? e * 3 : e)); set(a.g, { opacity: see.toFixed(2) });
       const start = [at3[f].x, a.kind === 'to' ? D / 2 : 0, at3[f].s + at3[f].z + (a.kind === 'to' ? at3[f].h : 0)]; if (!t0 && !t1) { const [cx, cy] = P(...start); set(a.dot, { cx, cy }); continue; }
-      let q0 = t0 ? bow(a.kind, f, t0) : null, q1 = t1 ? bow(a.kind, f, t1) : null, bend = q0 && q1 && t0 !== t1 ? arc : 0; q0 ||= [start, start, start]; q1 ||= q0;
+      let q0 = t0 ? bend3(a.kind, f, t0) : null, q1 = t1 ? bend3(a.kind, f, t1) : null, bend = q0 && q1 && t0 !== t1 ? arc : 0; q0 ||= [start, start, start]; q1 ||= q0;
       const q = q0.map((p, i) => p.map((v, j) => mix(v, q1[i][j], e))); q[2][2] += bend * .85 * up; q[1][2] += bend * .1 * up;
       const [s, c, p] = line(q), d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1, x = (p[0] - c[0]) / d, y = (p[1] - c[1]) / d, t = Math.max(9, k * .115), path = `M${at(s)}Q${at(c)} ${at([p[0] - x * t * .8, p[1] - y * t * .8])}`;
       set(a.line, { d: path }); set(a.back, { d: path }); set(a.tip, { d: `M${at(p)}L${at([p[0] - x * t - y * t * .55, p[1] - y * t + x * t * .55])}L${at([p[0] - x * t + y * t * .55, p[1] - y * t - x * t * .55])}Z` }); set(a.dot, { cx: s[0], cy: s[1], rx: Math.max(3.4, k * .042), ry: Math.max(2.6, k * .031) });
     }
     for (const id in ties) { const [f, t] = story.ties[id], a = at3[f], b = at3[t]; set(ties[id], { opacity: (mix(A.tie[id] ? 1 : 0, Z.tie[id] ? 1 : 0, e) * Math.min(a.o, b.o)).toFixed(2), d: `M${at(P(a.x - .16, 0, a.s))}L${at(P(b.x - .16, D / 2, b.s + b.z + b.h))}` }); }
     // Where a pointer stands: under its block, or over it, and never outside of the picture. In a tree, it keeps away from the block above. Pointers that would touch make room for each other: a little to the side if that's enough, or one row further.
-    const stand = (p, m, lane) => { const half = p.w / 2 + 3, fit = x => Math.max(half, Math.min(w - half, x)); if (p.side) { const d = m.away || 1, [x, y] = P(m.x + d * m.w / 2, m.y + D / 2 * (d > 0), m.s + m.z + m.h / 2); return [fit(x + d * (p.w / 2 + 12)), y, y, x]; } if (p.up) { const y = P(m.x, m.y + D * .8, m.s + m.z + m.h)[1]; const aside = m.away ? m.away * Math.max(0, Math.min(.3 * k, half + .33 * k - m.gap * k)) : 0; return [fit(P(m.x, m.y + D / 2, 0)[0] + aside), Math.max(14, y - Math.max(story.slim ? 32 : 38, k * .4) - lane * 30), y]; } return [fit(P(m.x, 0, 0)[0] - k * .06), P(m.x, F, m.s - T)[1] + (story.slim ? 16 : 19) + lane * 30, P(m.x, 0, m.s)[1]]; };
+    const stand = (p, m, lane) => { const half = p.w / 2 + 3, fit = x => Math.max(half, Math.min(w - half, x)); if (p.side) { const d = m.away || 1, [x, y] = P(m.x + d * m.w / 2, m.y + D / 2 * (d > 0), m.s + m.z + m.h / 2); return [fit(x + d * (p.w / 2 + 12)), y, y, x]; } if (p.up) { const y = P(m.x, m.y + D * .8, m.s + m.z + m.h)[1]; const aside = m.away ? m.away * Math.max(0, Math.min(.3 * k, half + .33 * k - m.gap * k)) : 0; return [fit(P(m.x, m.y + D / 2, 0)[0] + aside), Math.max(14, y - Math.max(story.slim ? 32 : 38, k * .4) - (story.rise || 0) - lane * 30), y]; } return [fit(P(m.x, 0, 0)[0] - k * .06), P(m.x, F, m.s - T)[1] + (story.slim ? 16 : 19) + lane * 30, P(m.x, 0, m.s)[1]]; };
     const pushes = s => { const done = [], push = {}; for (const n of Object.keys(pins).filter(n => s.pin[n]).sort((a, b) => s.lane[a] - s.lane[b])) { const p = pins[n], [x, y] = stand(p, { y: 0, ...s.block[s.pin[n]] }, s.lane[n] || 0), hit = (u, v) => done.find(q => q.up === p.up && Math.abs(q.x - x - u) < (q.w + p.w) / 2 + 2 && Math.abs(q.y - y - v) < 27); let u = 0, v = 0, q = hit(0, 0);
       if (q) { const side = Math.sign(x - q.x) * ((q.w + p.w) / 2 + 3 - Math.abs(x - q.x)); if (Math.abs(side) <= 16 && x + side > p.w / 2 && x + side < w - p.w / 2 && !hit(side, 0)) u = side; else for (let i = 0; q && i < 4; i++) { v = q.y + (p.up ? -28 : 28) - y; q = hit(0, v); } }
       done.push({ x: x + u, y: y + v, w: p.w, up: p.up }); push[n] = [u, v]; } return push; };
@@ -167,7 +173,7 @@ const board = (svg, story) => {
   // ---------- moving ----------
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
   // A pointer that stands farther away is drawn first, so its line never crosses the words of another one.
-  const paint = (s, hot) => { for (const id of ids) { const b = s.block[id]; if (!b.none) blocks[id].g.setAttribute('class', `block ${b.c && 'is-' + b.c}`); } for (const a of arrows) a.g.setAttribute('class', `arrow ${a.kind} ${hot?.[a.kind].includes(a.id) ? 'hot' : ''}`); for (const n in wires) if (s.link[n] !== null) wires[n].g.setAttribute('class', `wire ${s.link[n] && 'is-' + s.link[n]}`); for (const n of Object.keys(pins).sort((a, b) => (s.lane[b] || 0) - (s.lane[a] || 0))) G4.insertBefore(pins[n].g, flag); for (const n in pins) pins[n].g.setAttribute('class', `pin ${n} ${hot?.pin.includes(n) ? 'hot' : ''}`); };
+  const paint = (s, hot) => { for (const id of ids) { const b = s.block[id]; if (!b.none) blocks[id].g.setAttribute('class', `block ${b.c && 'is-' + b.c}`); } for (const a of arrows) a.g.setAttribute('class', `arrow ${a.kind} ${hot?.[a.kind].includes(a.id) ? 'hot' : ''}`); for (const on of [false, true]) for (const a of arrows) if (!!hot?.[a.kind].includes(a.id) === on) G3.append(a.g); for (const n in wires) if (s.link[n] !== null) wires[n].g.setAttribute('class', `wire ${s.link[n] && 'is-' + s.link[n]}`); for (const n of Object.keys(pins).sort((a, b) => (s.lane[b] || 0) - (s.lane[a] || 0))) G4.insertBefore(pins[n].g, flag); for (const n in pins) pins[n].g.setAttribute('class', `pin ${n} ${hot?.pin.includes(n) ? 'hot' : ''}`); };
   const cut = () => { cancelAnimationFrame(frame); frame = 0; };
   // Glides through the scenes, each in ms. With 0, the last one is there at once. `then` runs when it has arrived.
   function go(scenes, hot, ms, then) {

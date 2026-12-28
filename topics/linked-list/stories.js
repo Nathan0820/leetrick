@@ -12,7 +12,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Set prev', `${c('prev')} begins at ${b('None')}, because there’s nothing behind the 1.`, () => S.pin({ prev: 'L' }));
       for (let i = 1; i < 5; i++) {
         S.step();
-        S.beat(3, 'Save', `${c('rest')} remembers ${name(i + 1)}. Now we can’t lose it.`, () => { S.pin({ rest: n(i + 1) }); if (i > 2) S.cam(-.25, 4.55); });
+        S.beat(3, 'Save', i < 4 ? `${c('rest')} remembers ${name(i + 1)}. Now we can’t lose it.` : `Behind the 4, there’s nothing. So ${c('rest')} is ${b('None')}.`, () => { S.pin({ rest: n(i + 1) }); if (i > 2) S.cam(-.25, 4.55); });
         S.beat(4, 'Turn', `The arrow of the ${b(i)} swings around. It points to ${name(i - 1)} now.`, () => S.to[n(i)] = n(i - 1), 1.35);
         S.beat(5, 'Move prev', `${c('prev')} steps onto the ${b(i)}. This part is done.`, () => { S.pin({ prev: n(i) }); S.color('done', n(i)); });
         S.beat(6, 'Move head', i < 4 ? `${c('head')} steps to ${name(i + 1)}, the one we saved.` : `${c('head')} is ${b('None')} now, so the loop ends.`, () => { S.pin({ head: n(i + 1) }); S.lift(n(i), 0); if (i < 4) { S.color('now', n(i + 1)); S.lift(n(i + 1)); } });
@@ -108,7 +108,7 @@ const STORIES = (() => {
         if (i < 3) for (const [n, L, lines] of [['l1', A, [6, 7]], ['l2', B, [9, 10]]]) { const was = total; total += v(L[i]); const t = total; S.beat(lines, `Add ${n}`, `${was} + ${b(v(L[i]))} = ${t}. ${c(n)} steps to ${L[i + 1][0] === 'N' ? 'None' : `the ${v(L[i + 1])}`}.`, [() => { S.color('now', L[i]); tray(t); }, () => S.pin({ [n]: L[i + 1] })]); }
         else S.beat([5, 8], 'No digits', `Both lists are empty, so there’s nothing to add.`);
         carry = Math.floor(total / 10); const digit = total % 10, k = carry, t = total;
-        S.beat(11, 'Split', `${t} is ${k ? `${b(k)} to carry, and` : ''} the digit ${b(digit)}${k ? '' : ', and nothing to carry'}.`, () => tray(t, k));
+        S.beat(11, 'Split', k ? `${t} is ${b(k)} to carry, and the digit ${b(digit)}.` : `${t} is just the digit ${b(digit)}, so there’s nothing to carry.`, () => tray(t, k));
         S.beat([12, 13], 'Write', `A new node with the ${b(digit)} goes behind ${c('tail')}.`, [() => { S.show(id); S.color('done', id); S.to[from] = id; }, () => S.pin({ tail: id })]); tail = id;
       }
       S.step(); S.beat(14, 'Return', `The answer begins behind the dummy. Read it backward: ${b('1207')}.`, () => { S.uncolor(...A, ...B); S.color('done', ...R); S.hide(); S.tray('742 + 465 = <b>1207</b>'); });
@@ -149,7 +149,7 @@ const STORIES = (() => {
     } },
 
   // ---------- LRU Cache ----------
-  'lc-146': { cam: [-.35, 4.35], tilt: .14, lows: 1, below: .4, pad: 40, head: 6, pins: { oldest: up('f') },
+  'lc-146': { cam: [-.35, 4.35], tilt: .14, lows: 1, below: .4, air: .5, pad: 40, head: 20, pins: { oldest: up('f') },
     set(S) { S.shelf('list', -.55, 4.55); S.row(['old'], 0, 0, { c: 'dummy', o: 0 }); S.row(['k1', 'k2', 'k3'], 1, 0, { link: 0, o: 0, labels: ['1 A', '2 B', '3 C'] }); S.row(['new'], 1, 0, { c: 'dummy', o: 0 }); S.tray(`${c('nodes')} ${b('empty')}`); },
     run(S) {
       let keys = [], out = []; const order = [], tray = () => S.tray(`${c('nodes')} ${keys.length ? keys.map(b).join(' ') : b('empty')}${out.length ? ` · answers ${out.map(b).join(' ')}` : ''}`), ab = { k1: 'A', k2: 'B', k3: 'C' };
@@ -158,7 +158,7 @@ const STORIES = (() => {
       const add = id => { tie(last(), id); tie(id, 'new'); order.push(id); tidy(); S.forget(); }, remove = id => { const i = order.indexOf(id), x = order[i - 1] || 'old', y = order[i + 1] || 'new'; tie(x, y); order.splice(i, 1); S.lift(id, .95); };
       S.step(); S.beat([2, 3], 'Two ends', `The dictionary ${c('nodes')} is empty. The list has two dummies: ${b('old')} on the left, and ${b('new')} on the right.`, () => { S.show('old'); S.show('new'); });
       S.beat([4, 5], 'Tie them', `Every node has ${b('two arrows')}: ${c('next')} above, and ${c('prev')} below in red.`, () => tie('old', 'new'));
-      const putting = (id, n) => { S.step(); S.beat(24, 'Make a node', `${b(put(n))}: make a node for ${ab[id]}, and write it into the dictionary.`, () => { S.uncolor('k1', 'k2', 'k3'); S.move('new', order.length + 2); S.move(id, order.length + 1, 0, .6); S.show(id); S.color('now', id); keys.push(n); tray(); });
+      const putting = (id, n) => { S.step(); S.beat(24, 'Make a node', `${b(put(n))}: make a node for ${ab[id]}, and write it into the dictionary.`, () => { S.uncolor('k1', 'k2', 'k3'); S.move('new', order.length + 2); S.move(id, order.length + 1, 0, .95); S.show(id); S.color('now', id); keys.push(n); tray(); });
         S.beat(25, 'Add it', `It’s the newest one, so it goes ${b('just before “new”')}. Four arrows change.`, () => add(id), 1.2); };
       const getting = (id, n, bye = '') => { S.step(); S.beat(17, 'Look it up', `${b(`get ${n}`)}: the dictionary leads straight to ${b(ab[id])}. No searching!`, () => { S.uncolor('k1', 'k2', 'k3'); S.color('done', id); S.lift(id); });
         S.beat([7, 8], 'Take it out', `Its two neighbors now point ${b('to each other')}. The list closes behind it.`, () => remove(id), 1.2);
@@ -171,7 +171,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Merge k Sorted Lists ----------
-  'lc-23': { cam: [-.35, 8.55], tilt: .08, slim: 1, pad: 84, head: 16, pins: { first: down('lo'), second: down('hi'), tail: down('vi') },
+  'lc-23': { phone: { head: 24, pins: { first: down('lo'), second: up('hi'), tail: down('vi') } }, cam: [-.35, 8.55], tilt: .08, slim: 1, pad: 84, head: 16, pins: { first: down('lo'), second: down('hi'), tail: down('vi') },
     set(S) { S.shelf('up', -.5, 8.75, 1.9); S.shelf('low', -.5, 8.75); [['n1', 'n5'], ['n2', 'n6'], ['n3', 'n4'], ['n0', 'n7']].forEach((l, i) => S.row(l, [0, 2.3, 4.9, 7.2][i], 1.9)); },
     run(S) {
       const n = v => `n${v}`; let at = .15, tail = null;
@@ -192,7 +192,7 @@ const STORIES = (() => {
 
   // ---------- Reverse Nodes in k-Group ----------
   'lc-25': { phone: { pad: 100, head: 34 }, said: { 2: [['1.next', '2', '3'], ['2.next', '3', '1'], ['first', '', '1'], ['prev', '', '2'], ['node', '', '3']], 3: [['0.next', '1', '2'], ['before', '0', '1']], 5: [['3.next', '4', '5'], ['4.next', '5', '3'], ['first', '1', '3'], ['prev', '2', '4'], ['node', '3', '5']], 6: [['1.next', '3', '4'], ['before', '1', '3']] },
-    cam: [-.35, 5.35], tilt: .16, pad: 62, pins: { before: down('lo'), last: up('vi'), first: up('t'), prev: down('mid'), node: down('hi') },
+    cam: [-.35, 5.35], tilt: .16, pad: 62, rise: 26, air: .2, pins: { before: down('lo'), last: up('vi'), first: up('t'), prev: down('mid'), node: down('hi') },
     set(S) { S.shelf('list', -.52, 5.52); S.row(['D', 'n1', 'n2', 'n3', 'n4', 'n5'], 0); S.color('dummy', 'D'); },
     run(S) {
       const n = v => v ? `n${v}` : 'D';

@@ -165,7 +165,7 @@ const STORIES = (() => {
     run(S) {
       const T = this.T, D = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let wave = [[0, 0]], fresh = 6;
       S.step(); S.beat([4, 5], 'First wave', `Yellow is the ${c('wave')}: all the oranges that infect others in the next minute. At first, that’s only one.`, () => T.paint({ now: wave })); S.beat([6, 7], 'Count', `And ${b(6)} oranges are still fresh.`, null, .5);
-      const say = ['', `The rotten orange infects its fresh neighbors: ${b('below')} and on the ${b('right')}.`, `Both yellow ones infect ${b('at the same time')}. But two of their neighbors are already rotten, so only two new ones come.`, `The one in the middle infects the one ${b('below')} it. The other one finds nobody.`, `It infects the last one, on the ${b('right')}.`];
+      const say = ['', `The rotten orange infects its fresh neighbors: ${b('below')} and on the ${b('right')}.`, `Both yellow ones infect ${b('at the same time')}. They share the orange in the middle, so only two new ones come.`, `The one in the middle infects the one ${b('below')} it. The other one finds nobody.`, `It infects the last one, on the ${b('right')}.`];
       for (let m = 1; m <= 4; m++) {
         const next = [], moves = [], now = wave; for (const p of now) for (const [r, k] of D) { const n = [p[0] + r, p[1] + k]; if (T.G[n[0]]?.[n[1]] === 1) { T.G[n[0]][n[1]] = 2; next.push(n); const f = --fresh; moves.push(() => { T.set(n, 2); S.hop(T.id(n)); this.tray(m - 1, f); }); } }
         S.step(); S.beat([10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 'Infect', say[m], moves); wave = next; const f = fresh;
@@ -207,7 +207,7 @@ const STORIES = (() => {
       S.step(); S.beat([10, 11, 12, 3, 4], 'The border', `We only walk along the ${b('border')}: X, X, X, and here’s an O, on the right side.`, [[0, 0], [0, 4], [1, 0], [1, 4]].map(on), .7);
       S.step(); S.beat([3, 4, 5], 'Save it', `An O at the border can’t be surrounded. So it’s ${b('safe')}: turn it into an ${b('S')}.`, save([1, 4]));
       S.step(); S.beat([6, 3, 4], 'Go below', `The O ${b('below')} is connected to it.`, on([2, 4])); S.beat(5, 'Save it', `So it’s safe, too.`, save([2, 4]));
-      S.step(); S.beat([9, 3, 4], 'Go left', `This O isn’t at the border itself. But it’s ${b('connected')} to a safe one, and that’s enough.`, on([2, 3])); S.beat(5, 'Save it', `So it’s safe.`, save([2, 3])); S.beat([13, 14, 15], 'The rest', `The top and the bottom have only X’s.`, () => T.paint(), .5);
+      S.step(); S.beat([9, 3, 4], 'Go left', `This O isn’t at the border itself. But it’s ${b('connected')} to a safe one, and that’s enough.`, on([2, 3])); S.beat(5, 'Save it', `So it’s safe.`, save([2, 3])); S.beat([13, 14, 15], 'The rest', `The rest of the border has only X’s.`, () => T.paint(), .5);
       S.step(); S.beat([16, 17, 18], 'Not saved', `Now we look at all the cells. Nobody saved these two, so they’re ${b('surrounded')}.`, () => T.paint({ bad: [[1, 1], [1, 2]] }));
       S.step(); S.beat([18, 19], 'Turn them', `They turn into X’s. And each S becomes an O again. 🎉`, [() => { T.set([1, 1], 'X'); T.paint({ now: [[1, 1]], bad: [[1, 2]] }); }, () => { T.set([1, 2], 'X'); T.paint({ now: [[1, 2]] }); }, () => { for (const p of [[1, 4], [2, 3], [2, 4]]) T.set(p, 'O'); T.paint(); }]);
     } },

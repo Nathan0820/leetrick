@@ -119,8 +119,8 @@ const STORIES = (() => {
       const T = this.T, pq = [9, 10];
       S.step(); S.beat(1, 'Start', `We’re looking for the lowest node above both ${b('3')} and ${b('5')}. ${c('node')} begins at the root.`, () => { S.pin({ node: 'n0', p: 'n9', q: 'n10' }); T.paint({ now: 0, a: pq }); });
       S.step(); S.beat([2, 3], 'Both smaller?', `3 and 5 are both smaller than ${b(6)}. So both must be on the ${b('left')}.`, () => T.paint({ now: 0, a: pq, dim: [2, 5, 6] })); S.beat(4, 'Go left', `${c('node')} goes to the 2. The whole right side is out.`, () => { S.pin({ node: 'n1' }); T.paint({ now: 1, a: pq, dim: [0, 2, 5, 6] }); });
-      S.step(); S.beat([2, 3], 'Both smaller?', `Than the ${b(2)}? No.`, null, .5); S.beat(5, 'Both larger?', `Yes, 3 and 5 are both larger than 2. So both must be on the ${b('right')}.`, () => T.paint({ now: 1, a: pq, dim: [0, 2, 5, 6, 3] })); S.beat(6, 'Go right', `${c('node')} goes to the 4.`, () => { S.pin({ node: 'n4' }); T.paint({ now: 4, a: pq, dim: [0, 1, 2, 5, 6, 3] }); });
-      S.step(); S.beat([2, 3], 'Both smaller?', `Than the ${b(4)}? The 3 is, but the 5 isn’t.`, null, .5); S.beat(5, 'Both larger?', `The 5 is, but the 3 isn’t.`, null, .5); S.beat(8, 'They part ways', `One goes left, and one goes right. So the ${b(4)} is the last node above both. 🎉`, () => T.paint({ done: 4, a: pq, dim: [0, 1, 2, 5, 6, 3] }));
+      S.step(); S.beat([2, 3], 'Both smaller?', `Are 3 and 5 both smaller than ${b(2)}? No.`, null, .5); S.beat(5, 'Both larger?', `Yes, 3 and 5 are both larger than 2. So both must be on the ${b('right')}.`, () => T.paint({ now: 1, a: pq, dim: [0, 2, 5, 6, 3] })); S.beat(6, 'Go right', `${c('node')} goes to the 4.`, () => { S.pin({ node: 'n4' }); T.paint({ now: 4, a: pq, dim: [0, 1, 2, 5, 6, 3] }); });
+      S.step(); S.beat([2, 3], 'Both smaller?', `Are both smaller than ${b(4)}? The 3 is, but the 5 isn’t.`, null, .5); S.beat(5, 'Both larger?', `Are both larger than 4? The 5 is, but the 3 isn’t.`, null, .5); S.beat(8, 'They part ways', `One goes left, and one goes right. So the ${b(4)} is the last node above both. 🎉`, () => T.paint({ done: 4, a: pq, dim: [0, 1, 2, 5, 6, 3] }));
     } },
 
   // ---------- Binary Tree Level Order Traversal ----------
@@ -151,16 +151,16 @@ const STORIES = (() => {
       S.mark('queue', 'queue', 5.95, 2); S.mark('view', 'what we see', 6.4, .3);
     },
     run(S) {
-      const T = this.T, q = i => `q${i}`, X = k => 5.35 + k * .8; let line = [0], seen = [];
+      const T = this.T, q = i => `q${i}`, X = k => 5.35 + k * .8; let line = [0], seen = [], hid = [];
       S.step(); S.beat(1, 'Start', `We look at the tree ${b('from the right')}. The queue always holds one whole floor. In the beginning, that’s only the root.`, () => { S.show('q0'); S.move('q0', X(0), 2, 0); T.paint({ a: 0 }); });
       for (let n = 0; line.length; n++) {
-        const last = line.at(-1), now = [...line], before = [...seen], names = now.map(T.v); seen.push(last); S.step();
-        S.beat([2, 3], 'See the last', `${now.length > 1 ? `This floor is ${names.join(' and ')}. The ${b('last one')} hides the others, so we see the ${b(T.v(last))}.` : `The ${b(T.v(last))} is alone on its floor${n > 1 ? '. It’s on the left, but nobody hides it' : ''}. So we see it.`}`, [() => T.paint({ done: before, a: now.slice(0, -1), now: last }), () => { S.sit(`w${last}`, [X(now.length - 1), 2]); S.show(`w${last}`); }, () => S.move(`w${last}`, 5.35 + n * .72, .3, 0)]);
+        const last = line.at(-1), now = [...line], before = [...seen], names = now.map(T.v), old = [...hid]; hid = [...old, ...now.slice(0, -1)]; const out = hid; seen.push(last); S.step();
+        S.beat([2, 3], 'See the last', `${now.length > 1 ? `This floor is ${names.join(' and ')}. The ${b('last one')} hides the others, so we see the ${b(T.v(last))}.` : `The ${b(T.v(last))} is alone on its floor${n > 1 ? '. It’s on the left, but nobody hides it' : ''}. So we see it.`}`, [() => T.paint({ done: before, dim: old, a: now.slice(0, -1), now: last }), () => { S.sit(`w${last}`, [X(now.length - 1), 2]); S.show(`w${last}`); }, () => S.move(`w${last}`, 5.35 + n * .72, .3, 0)]);
         const moves = [], next = []; for (const i of now) { const rest = now.slice(now.indexOf(i) + 1), kids = T.kids(i).filter(T.has); const old = [...next]; next.push(...kids); const l = [...rest, ...next]; moves.push(() => { S.show(q(i), 0); [...rest, ...old].forEach((j, k) => S.move(q(j), X(k), 2, 0)); }); if (kids.length) moves.push(() => { l.forEach((j, k) => { S.show(q(j)); S.move(q(j), X(k), 2, 0); }); }); }
-        moves.push(() => T.paint({ done: [...before, last], a: next }));
+        moves.push(() => T.paint({ done: [...before, last], dim: out, a: next }));
         const usesLeft = now.some(i => T.has(2 * i + 1)), usesRight = now.some(i => T.has(2 * i + 2)); S.beat([4, 5, 6, ...(usesLeft ? [7] : []), 8, ...(usesRight ? [9] : [])], 'Next floor', next.length ? `${now.length > 1 ? 'Everybody leaves' : `The ${T.v(last)} leaves`}, and ${now.length > 1 ? 'their' : 'its'} children come: ${b(next.map(T.v).join(' and '))}. Now the queue holds the next floor.` : `The ${T.v(last)} leaves, and it has no children. So the queue is empty.`, moves); line = next;
       }
-      S.step(); S.beat([2, 10], 'Return', `One node per floor: ${b('1, 3, 4, 6')}. 🎉`, () => T.paint({ done: seen }));
+      S.step(); S.beat([2, 10], 'Return', `One node per floor: ${b('1, 3, 4, 6')}. 🎉`, () => T.paint({ done: seen, dim: hid }));
     } },
 
   // ---------- Count Good Nodes in Binary Tree ----------
@@ -200,7 +200,7 @@ const STORIES = (() => {
       const T = this.T, pile = [], out = []; let k = 3; const paint = now => { const p = [...pile], o = [...out]; return () => T.paint({ a: p, done: o, ...(now === undefined ? {} : { now }) }); };
       S.step(); S.beat(1, 'Start', `The smallest value is ${b('as far left as possible')}. On the way there, everybody waits on a stack.`, () => { S.pin({ node: 'n0' }); T.paint({ now: 0 }); });
       const push = i => { const n = pile.length; pile.push(i); const f = paint(); return () => { S.pin({ node: T.id(i) }); S.show(`c${i}`); S.move(`c${i}`, 6.2, .2 + n * .58, 0); f(); }; };
-      S.step(); S.beat([2, 3, 4, 5], 'Push, go left', `The ${b('5')} and the ${b('3')} go on the stack. Each time, ${c('node')} steps to the left.`, [push(0), push(1)]); S.beat([3, 4, 5], 'Push, go left', `The ${b('2')} and the ${b('1')}, too. Behind the 1, there’s nothing on the left.`, [push(3), push(7), () => S.hide()]);
+      S.step(); S.beat([2, 3, 4, 5], 'Push, go left', `The ${b('5')} and the ${b('3')} go on the stack. Each time, ${c('node')} steps to the left.`, [push(0), push(1), () => S.pin({ node: 'n3' })]); S.beat([3, 4, 5], 'Push, go left', `The ${b('2')} and the ${b('1')}, too. Behind the 1, there’s nothing on the left.`, [push(3), push(7), () => S.hide()]);
       const pop = () => { const i = pile.pop(), f = paint(i); S.beat(6, `Pop ${T.v(i)}`, `The top one is the ${b('next smallest')}: the ${b(T.v(i))}.`, () => { S.sit(`c${i}`, T.at(i)); S.show(`c${i}`, 0); S.pin({ node: T.id(i) }); f(); }); k--; const n = k; S.beat(7, 'Count', `So ${c('k')} is ${b(n)} now.${n ? ' We’re not there yet.' : ''}`, () => S.tray(`${c('k')} ${b(n)}`), .6); out.push(i); };
       const right = (v, lines) => S.beat(lines, 'Go right', `Nothing is to the right of the ${b(v)}. So the next one is on the stack again.`, (() => { const f = paint(); return () => { S.hide(); f(); }; })(), .7);
       S.step(); S.beat(3, 'Go left?', `${c('node')} is None, so we can’t go further to the left.`, null, .5); pop(); S.step(); right(1, [8, 10, 2, 3]); pop(); S.step(); right(2, [10, 2, 3]); pop(); S.beat([8, 9], 'Return', `${c('k')} is 0, so the ${b(3)} is the answer. 🎉`, () => T.paint({ a: pile, done: out }), .7);
@@ -233,7 +233,7 @@ const STORIES = (() => {
       S.step(); S.beat([1, 2, 10], 'Start', `Every node tells its parent only one number: how much its ${b('better arm')} is worth. The best path so far goes into ${c('best')}.`);
       for (const { i, way } of order(T)) {
         const [l, r] = T.kids(i).map(k => worth[k] || 0), v = T.n(i), sum = v + l + r, out = worth[i] = v + Math.max(l, r), more = sum > best; S.step(); const old = [...line];
-        if (T.leaf(i)) S.beat([6, 7, 4, 5], 'Both arms', `${way.length > 1 ? `We go down to the ${b(T.v(i))} first. ` : `Next comes the ${b(T.v(i))}. `}Nothing is below it, so both arms are worth ${b(0)}.`, [...walk(S, T, 'node', way), () => { T.paint({ now: i, a: done, done: old }); A.empty(i)(); }]);
+        if (T.leaf(i)) S.beat([6, 7, 4, 5], 'Both arms', `${way.length > 1 ? `Then the right side: we go down to the ${b(T.v(i))}. ` : `${done.length ? 'Next' : 'First'} comes the ${b(T.v(i))}. `}Nothing is below it, so both arms are worth ${b(0)}.`, [...walk(S, T, 'node', way), () => { T.paint({ now: i, a: done, done: old }); A.empty(i)(); }]);
         else S.beat([6, 7], 'Both arms', `The ${b(T.v(i))} knows both arms: ${b(l)} on the left, and ${b(r)} on the right. An arm below 0 would count as 0.`, () => { S.pin({ node: T.id(i) }); T.paint({ now: i, a: done, done: old }); });
         if (more) { best = sum; line = T.leaf(i) ? [i] : [i, ...T.kids(i)]; } const n = best, on = [...line];
         S.beat(8, 'Join them', `The path through here is worth ${T.v(i)} + ${l} + ${r} = ${b(m(sum))}. ${more ? 'That’s the best one so far.' : `The ${n} is still better.`}`, () => { if (more) { S.tray(`${c('best')} ${b(n)}`); T.paint({ a: done, done: on }); } });

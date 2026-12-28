@@ -14,7 +14,7 @@ const STORIES = (() => {
     },
     run(S) {
       const V = [4, 5, 8, 2, 3, 5, 10], v = id => V[id[1]], H = S.heap('best', v), top = () => v(H.all[0]);
-      const push = (i, lines) => { const id = `n${i}`, r = H.push(id), met = r.met.map(v); S.beat(lines, `Push ${V[i]}`, `The ${b(V[i])} goes in ${b('at the end')}. ${met.length ? `It’s smaller than ${list(met.map(x => `the ${x}`))} above it, so it climbs up.` : H.all.length > 1 ? 'The one above it is smaller, so it stays there.' : ''}`, [() => { S.uncolor(...V.map((_, j) => `n${j}`)); S.pin({ val: id }); S.color('now', id); }, ...pinned(S, 'val', id, H, r.moves)]); };
+      const push = (i, lines) => { const id = `n${i}`, r = H.push(id), met = r.met.map(v); S.beat(lines, `Push ${V[i]}`, `The ${b(V[i])} goes in ${b('at the end')}. ${met.length ? `It’s smaller than ${list(met.map(x => `the ${x}`))} above it, so it climbs up.` : H.all.length > 1 ? 'The one above it isn’t larger, so it stays there.' : ''}`, [() => { S.uncolor(...V.map((_, j) => `n${j}`)); S.pin({ val: id }); S.color('now', id); }, ...pinned(S, 'val', id, H, r.moves)]); };
       const pop = () => { const n = H.all.length; S.beat(7, 'Too many?', `Yes, now there are ${b(n)}. Only the best 3 may stay.`, () => S.color('bad', H.all[0]), .5); const out = v(H.all[0]), r = H.pop(); S.beat(8, 'Pop', `The top one is the smallest, the ${b(out)}. It goes. The last one, the ${v(r.last)}, fills the gap${r.met.length ? ', and sinks until it fits' : ''}.`, [() => { S.hide(); S.move(r.top, 6.75, 2, .7); S.show(r.top, 0); }, ...r.moves]); };
       S.step(); S.beat(2, 'Set up', `${c('best')} is an empty heap. In a heap, no block is smaller than the one ${b('above it')}.`); push(0, [3, 4, 6]); push(1, [3, 4, 6]); push(2, [3, 4, 6]);
       S.step(); push(3, [3, 4, 6]); pop();
@@ -93,7 +93,7 @@ const STORIES = (() => {
       const go = first => {
         S.step(); if (first) tick([5, 6, 13]); const t = time, r = H.pop(), id = r.top; S.beat([9, 10], `Do ${name(id)}`, `${b(name(id))} is on top, so it’s done ${b('now')}, at time ${t}.`, [() => { S.move(id, t, 2.55, 0); S.lift('clock', .56); S.color('now', id); }, ...(r.last ? r.moves : [r.moves[0]])]);
         left[id]--; const n = left[id];
-        if (n) { const at = t + 3, i = rest.length; rest.push([at, id]); S.beat([11, 12], 'Let it rest', `It’s needed ${n === 1 ? 'once' : 'twice'} more. It has to rest, and may come back at ${`${t} + 2 + 1 = `.replace(/ /g, '\u00a0')}${b(at)}.`, () => { S.show(`t${t}`); S.color('done', `t${t}`); S.label(id, `${name(id)}×${n}`, `at ${at}`); S.size(id, 1, .8); S.move(id, X(i), 0, 0); S.color('a', id); }); }
+        if (n) { const at = t + 3, i = rest.length; rest.push([at, id]); S.beat([11, 12], 'Let it rest', `It’s needed ${n === 1 ? 'once' : 'twice'} more. It rests for 2 places, so it may come back at ${`${t} + 2 + 1 = `.replace(/ /g, '\u00a0')}${b(at)}.`, () => { S.show(`t${t}`); S.color('done', `t${t}`); S.label(id, `${name(id)}×${n}`, `at ${at}`); S.size(id, 1, .8); S.move(id, X(i), 0, 0); S.color('a', id); }); }
         else S.beat(11, 'Finished', `That was the last ${b(name(id))}. It never has to come back.`, () => { S.show(`t${t}`); S.color('done', `t${t}`); S.show(id, 0); }); time++;
       };
       go(); go(1); go(1); back(); go(); back(); go();
@@ -133,7 +133,7 @@ const STORIES = (() => {
       const paint = () => { const a = [...A.all], z = [...B.all]; return () => { S.color('a', ...a); S.color('b', ...z); }; };
       const move = (from, to) => { const r = from.pop(), p = to.push(r.top); return { id: r.top, moves: [() => { S.hide(); if (!r.last) r.moves[0](); p.moves[0](); S.color('now', r.top); }, ...(r.last ? r.moves : []), ...p.moves.slice(1)], end: paint(), climbs: p.met.length }; };
       const add = i => { const id = `n${i}`, r = A.push(id); S.beat(5, 'Into the small half', `We don’t know yet where the ${b(V[i])} belongs. So it goes into the small half first.${r.met.length ? ` It’s larger than ${list(r.met.map(v))}, so it climbs up.` : ''}`, [() => { S.pin({ num: id }); S.color('now', id); }, ...pinned(S, 'num', id, A, r.moves)]); };
-      const over = () => { S.step(); const m = move(A, B); S.beat(6, 'Largest one over', `The top of the small half is its ${b('largest')} number, the ${b(v(m.id))}. It moves to the large half${m.climbs ? ', and climbs to its place' : ''}. Now every number is on its right side.`, m.moves); };
+      const over = () => { S.step(); const m = move(A, B); S.beat(6, 'Largest one over', `The top of the small half is its ${b('largest')} number, the ${b(v(m.id))}. It moves to the large half${m.climbs ? ', and climbs to its place' : ''}. Now every number is in the half where it belongs.`, m.moves); };
       const bal = () => { S.step(); S.beat(7, 'Too big?', `Yes, the large half has ${b(B.all.length)}, and the small half has only ${A.all.length}.`, paint(), .5); const m = move(B, A); S.beat(8, 'Smallest one back', `The top of the large half is its ${b('smallest')} number, the ${b(v(m.id))}. It comes back.`, m.moves); };
       const fine = () => S.beat(7, 'Too big?', `No, both halves have ${b(A.all.length)}. So nobody has to move.`, paint(), .5);
       const median = (k, moves) => [...moves, () => S.move(`m${k}`, .1 + k * .95, 0, 0)];
