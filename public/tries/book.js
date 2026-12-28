@@ -294,6 +294,9 @@ function race(c) {
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
   let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  // Some pages have a picture made of blocks, which moves line by line (blocks.js).
+  const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); };
+  const film = typeof BLOCKS === 'undefined' ? null : BLOCKS.film(L.id, view, ran, light, () => 1.75 / (1 + speed * .15));
   const memOf = i => L.nc ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
@@ -314,13 +317,13 @@ function play(L, steps, lines, glow) {
   }
   const ahead = () => { if (!quiz()) show(at + 1); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
-  const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = setInterval(ahead, 3600 / (1 + speed * .5)); };
+  const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = film ? setInterval(() => film.busy() || ahead(), 150) : setInterval(ahead, 3600 / (1 + speed * .5)); };
   function show(i, still) {
     at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
-    MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
+    if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
-    rows.forEach((r, j) => { r.classList.toggle('on', ran ? ran[at][0].has(j) : !!s.tag && lines[j][1] === s.tag); r.classList.toggle('by', !!ran && ran[at][1].has(j)); });
+    if (film) film.show(at, still); else light(ran ? ran[at][0] : new Set(lines.flatMap((l, j) => s.tag && l[1] === s.tag ? [j] : [])), ran ? ran[at][1] : new Set());
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
@@ -353,18 +356,19 @@ function play(L, steps, lines, glow) {
       touch = el => { for (const c of ['slimptr', 'stair']) if (!el.classList.contains(c) && near(el)) el.classList.add(c); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
     view.classList.remove('slimptr', 'stair'); mem.classList.remove('slimptr', 'stair'); view.style.zoom = view.style.minHeight = ''; view.style.setProperty('--small', 1);
     mem.style.minHeight = Math.ceil(hold(mem, memOf)) + 'px'; if (delta) delta.style.minHeight = Math.ceil(hold(delta, i => steps[i].delta)) + 'px'; const nh = hold(note, i => md(steps[i].note)); note.style.minHeight = nh ? Math.ceil(nh) + 'px' : ''; const hh = hold(head, i => safe(steps[i].head)); head.style.minHeight = hh ? Math.ceil(hh) + 'px' : '';
+    if (film) return show(at, true);
     view.style.flex = 'none';
     let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
     measure(); if (view.classList.contains('stair')) measure(); let z = 1;
     if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
     view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
   }
-  const go = i => { stop(); show(i); };
+  const go = i => { stop(); show(i); }; if (film) film.touched = stop;
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); if (!at) return open('learn'); go(at - 1); };
   $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return void (L.next[0][0] === '#' ? location.hash = L.next[0] : location.href = L.next[0]); stop(); at === end ? open('more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
-  $('#play').onclick = () => { if (timer) return stop(); if (tab !== 'steps') open('steps', 1); if (at === end) show(0); start(); };
+  $('#play').onclick = () => { if (timer) { stop(); if (film?.busy()) show(at, true); return; } if (tab !== 'steps') open('steps', 1); if (at === end) show(0); start(); };
   $('#speed').oninput = e => { speed = +e.target.value; if (timer) start(); };
   $('#scrub').oninput = e => { if (tab !== 'steps') open('steps', 1); go(+e.target.value); };
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
