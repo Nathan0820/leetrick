@@ -14,6 +14,8 @@ const BLOCKS = (() => {
 const spot = (t, i) => { const row = Math.floor(Math.log2(i + 1)), side = k => k % 2 ? -1 : 1, rows = Math.floor(Math.log2(t.n)); return [t.x + (row === 2 ? side((i - 1) >> 1) * t.a + side(i) * t.b : row ? side(i) * t.a : 0), t.s + (rows - row) * t.v]; };
 // The place i of a tree, counted like in a heap: the root is 0, and below i are 2i + 1 and 2i + 2. t: { x, s: where the root is, a: how far each row goes to the sides, v: from row to row }
 const place = (t, i) => { let x = t.x, n = 0; const path = []; for (let j = i; j; j = (j - 1) >> 1) path.unshift(j % 2 ? -1 : 1); for (const d of path) x += d * t.a[n++]; return [x, t.s - n * (t.v ?? .95)]; };
+// A short formula stays on one line. A long one may only break before a sign.
+const whole = t => t.replace(/[^\s(]+(?: [·=+−×] [^\s]+)+/g, f => f.replace(/<[^>]+>/g, '').length < 23 ? f.replace(/ /g, '\u00a0') : f.replace(/([·=+−×]) /g, '$1\u00a0'));
 function tell(story, narrow) {
   let now = { block: {}, to: {}, low: {}, pin: {}, lane: {}, was: {}, tie: {}, shelf: {}, mark: {}, tree: {}, up: {}, link: {}, flag: null, tray: '', cam: null }; const steps = [], copy = x => JSON.parse(JSON.stringify(x));
   const has = o => Object.keys(o), S = { narrow,
@@ -65,7 +67,7 @@ function tell(story, narrow) {
         scenes.push(copy(now));
       }
       const hot = { to: has(now.to).filter(k => now.to[k] && now.to[k] !== from.to[k]), low: has(now.low).filter(k => now.low[k] && now.low[k] !== from.low[k]), pin: has(now.pin).filter(k => now.pin[k] && now.pin[k] !== from.pin[k]) };
-      steps.at(-1).push({ lines: [lines].flat(), title, text, slow, scenes, hot });
+      steps.at(-1).push({ lines: [lines].flat(), title, text: whole(text), slow, scenes, hot });
     },
   };
   for (const n in story.trees) { const t = story.trees[n], r = (t.w || .62) / 2 + .09; now.tree[n] = 0; for (let i = 0; i < t.n; i++) { const [x, s] = spot(t, i); S.shelf(n + i, x - r, x + r, s); } }
@@ -108,7 +110,7 @@ const board = (svg, story) => {
     const ox = w / 2 - (mid + .1) * k, oy = h / 2 - mid * EX[1] * k + (high + (story.air || 0) - (story.below || 0)) / 2 * k - (PAD - 16) / 2 + (story.head || 0);
     const P = (x, y, z) => [ox + (x * EX[0] + y * EY[0]) * k, oy + (x * EX[1] + y * EY[1] - z) * k], at = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, poly = (...p) => 'M' + p.map(q => at(P(...q))).join('L') + 'Z';
     for (const id in shelves) { const p = shelves[id], a = A.shelf[id], b = Z.shelf[id], near = a.f ?? F, back = a.k ?? B, [L, R, s] = ['a', 'b', 's'].map(f => mix(a[f], b[f], e)); set(p.g, { opacity: mix(a.o, b.o, e).toFixed(2) }); set(p.top, { d: poly([L, near, s], [R, near, s], [R, back, s], [L, back, s]) }); set(p.edge, { d: poly([L, near, s], [R, near, s], [R, near, s - T], [L, near, s - T]) }); set(p.side, { d: poly([R, near, s], [R, back, s], [R, back, s - T], [R, near, s - T]) }); }
-    for (const id in marks) { const m = first.mark[id], [x, y] = P(m.x, m.y ?? F, m.s - T); set(marks[id], { x: x.toFixed(1), y: (y + 16).toFixed(1), opacity: mix(A.mark[id].o, Z.mark[id].o, e).toFixed(2) }); }
+    for (const id in marks) { const m = first.mark[id], [x, y] = P(mix(A.mark[id].x, Z.mark[id].x, e), m.y ?? F, m.s - T); set(marks[id], { x: x.toFixed(1), y: (y + 16).toFixed(1), opacity: mix(A.mark[id].o, Z.mark[id].o, e).toFixed(2) }); }
     // The branches of a heap stay where they are, pale if nobody is there. Only the blocks change places.
     for (const n in twigs) twigs[n].forEach((e2, j) => { const i = j + 1, t = trees[n], [x, s] = spot(t, i), [u, v] = spot(t, (i - 1) >> 1); const full = mix(i < A.tree[n] ? 1 : 0, i < Z.tree[n] ? 1 : 0, e); set(e2, { d: `M${at(P(u, D / 2, v - T))}L${at(P(x, D / 2, s + (t.h || .56) * full))}`, opacity: (.35 + .65 * full).toFixed(2) }); });
     // Where every block is right now. One that changes shelves, or jumps over others, flies in an arc.

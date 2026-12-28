@@ -42,7 +42,7 @@ const STORIES = (() => {
       go([7, 8], 'Down', `Walk along the ${b('right')} wall.`, [[1, 3], [2, 3]], 9, 'right', () => S.slide('right', 2.5, -.02), `This column is done. So the right wall moves ${b('in')}.`);
       go([10, 11, 12], 'To the left', `Walk back along the ${b('bottom')} wall.`, [[2, 2], [2, 1], [2, 0]], 13, 'bottom', () => S.slide('bottom', 1.5, .93), `This row is done. So the bottom wall moves ${b('up')}.`);
       go([14, 15, 16], 'Up', `Walk along the ${b('left')} wall. Only the 5 is left there.`, [[1, 0]], 17, 'left', () => S.slide('left', .5, -.02), `This column is done. So the left wall moves ${b('in')}.`);
-      go([4, 5], 'To the right', `And again from the beginning: along the ${b('top')} wall.`, [[1, 1], [1, 2]], 6, 'top', () => S.slide('top', 1.5, .97), `The top wall moves down. Now it’s ${b('below')} the bottom wall.`);
+      go([4, 5], 'To the right', `And again from the beginning: along the ${b('top')} wall.`, [[1, 1], [1, 2]], 6, 'top', () => S.slide('top', 1.5, .97), `The top wall moves down, right onto the bottom wall. So ${b('no row')} is left between them.`);
       S.step(); S.beat([7, 9, 10, 14, 15, 17], 'No cells', `Down, left and up: there are no cells between the walls anymore.`, () => paint()); S.beat([4, 18], 'Return', `The walls have met, so ${b('everything')} is read. 🎉`, () => { T.paint({ done: T.all }); S.color('b', ...walls); });
     } },
 
@@ -60,7 +60,7 @@ const STORIES = (() => {
       };
       note([1, 1], [3, 4, 5]); note([2, 3], [4, 5]);
       S.step(); const known = [[1, 0], [2, 0], [0, 1], [0, 3]];
-      for (const r of [1, 2]) S.beat([8, 9, 10, 11], `Row ${r + 1}`, `At the left of row ${r + 1}, there’s a 0 in the notes. So every cell here becomes ${b(0)}.`, [1, 2, 3].map(k => () => { zero.push([r, k]); paint({ dim: zero, bad: [[r, 0]], now: [[r, k]] }); S.label(`g${r}${k}`, 0); }), .8);
+      for (const r of [1, 2]) S.beat([8, 9, 10, 11], `Row ${r + 1}`, `At the left of row ${r + 1}, there’s a 0 in the notes. So every cell here becomes ${b(0)}.${r === 2 ? ' That also covers columns 2 and 4.' : ''}`, [1, 2, 3].map(k => () => { zero.push([r, k]); paint({ dim: zero, bad: [[r, 0]], now: [[r, k]] }); S.label(`g${r}${k}`, 0); }), .8);
       S.step(); S.beat([12, 14], 'The notepad', `The notes are already right: where they say 0, there has to be a 0 anyway. 🎉`, () => T.paint({ done: [...known, ...T.all.filter(([r, k]) => r && k)] }));
     } },
 
@@ -90,7 +90,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Four places', `Two digits times two digits: the result has at most ${b(4)} digits. All of them start at 0.`);
       for (const i of [1, 0]) for (const j of [1, 0]) {
         const p = i + j, old = D[p + 1], mul = A[i] * B[j], total = mul + old, before = D[p]; S.step();
-        S.beat(j ? [2, 3, 4, 5] : [3, 4, 5], 'Times', `${A[i]} · ${B[j]} = ${b(mul)}. ${old ? `In place ${p + 1}, there’s already a ${old}. Together, that’s ${b(total)}.` : `It belongs above the places ${p} and ${p + 1}.`}`, [
+        S.beat(j ? [2, 3, 4, 5] : [3, 4, 5], 'Times', `${A[i]} · ${B[j]} = ${b(mul)}. ${old ? `In place ${p + 1}, there’s already a ${old}. Together, that’s ${b(total)}.` : `We’re at i = ${i} and j = ${j}, and i + j = ${p}. So it belongs to the places ${b(`${p} and ${p + 1}`)}.`}`, [
           () => { plain(); S.pin({ i: `a${i}`, j: `b${j}` }); S.color('a', `a${i}`); S.color('b', `b${j}`); S.move('x', X(p), 1.35, 0); S.move('y', X(p + 1), 1.35, 0); S.label('x', mul / 10 | 0); S.label('y', mul % 10); },
           () => { S.show('x'); S.show('y'); S.color('now', 'x', 'y'); }, ...(old ? [() => { S.color('done', `d${p + 1}`); S.lift(`d${p + 1}`, .35); }, () => { S.lift(`d${p + 1}`, 0); S.label('x', total / 10 | 0); S.label('y', total % 10); }] : [])]);
         D[p + 1] = total % 10; D[p] += total / 10 | 0; const now = D[p];
@@ -122,10 +122,10 @@ const STORIES = (() => {
     run(S) {
       const at = i => () => { S.uncolor('d0', 'd1', 'd2'); S.pin({ i: `d${i}` }); S.color('now', `d${i}`); }, carry = i => [() => { S.label(`d${i}`, 0); }, () => S.move('one', i - 1, .95, 0)];
       S.step(); S.beat([], 'Plus 1', `299 + 1. Like on paper, the 1 begins ${b('at the back')}.`, () => S.show('one'));
-      S.step(); S.beat([1, 2], 'Under 9?', `No, it’s a ${b(9)}. 9 + 1 = 10, and that’s two digits.`, at(2)); S.beat(5, 'Carry', `So write a ${b(0)}, and the 1 goes on ${b('to the left')}.`, carry(2));
-      S.step(); S.beat([1, 2], 'Under 9?', `No, again a ${b(9)}.`, at(1)); S.beat(5, 'Carry', `So again a ${b(0)}, and the 1 goes on.`, carry(1));
-      S.step(); S.beat([1, 2], 'Under 9?', `${b('Yes')}, it’s a 2. So there’s room.`, at(0)); S.beat([3, 4], 'Add it', `2 + 1 = ${b(3)}. We’re done: ${b(300)}. 🎉`, [() => S.move('one', 0, 0, .6), () => { S.show('one', 0); S.label('d0', 3); S.uncolor(); S.color('done', 'd0', 'd1', 'd2'); }]);
-      S.step(); S.beat([], 'And with 99?', `Then all of them become ${b(0)}, and the 1 is still there.`, [() => { S.hide(); S.uncolor(); S.show('d0', 0); S.label('d1', 9); S.label('d2', 9); S.move('one', 2, .95, 0); S.color('a', 'one'); }, () => S.show('one'), () => { S.label('d2', 0); S.move('one', 1, .95, 0); }, () => { S.label('d1', 0); S.move('one', 0, .95, 0); }]);
+      S.step(); S.beat([1, 2], 'Under 9?', `Is it under 9? ${b('No')}, it’s a 9. And 9 + 1 = 10 has two digits.`, at(2)); S.beat(5, 'Carry', `So write a ${b(0)}, and the 1 goes on ${b('to the left')}.`, carry(2));
+      S.step(); S.beat([1, 2], 'Under 9?', `Is this one under 9? ${b('No')}, again a 9.`, at(1)); S.beat(5, 'Carry', `So again a ${b(0)}, and the 1 goes on.`, carry(1));
+      S.step(); S.beat([1, 2], 'Under 9?', `Is this one under 9? ${b('Yes')}, it’s a 2. So there’s room.`, at(0)); S.beat([3, 4], 'Add it', `2 + 1 = ${b(3)}. We’re done: ${b(300)}. 🎉`, [() => S.move('one', 0, 0, .6), () => { S.show('one', 0); S.label('d0', 3); S.uncolor(); S.color('done', 'd0', 'd1', 'd2'); }]);
+      S.step(); S.beat([], 'And with 99?', `And what about ${b('99 + 1')}? All the digits become 0, and the 1 is still there.`, [() => { S.hide(); S.uncolor(); S.show('d0', 0); S.label('d1', 9); S.label('d2', 9); S.move('one', 2, .95, 0); S.color('a', 'one'); }, () => S.show('one'), () => { S.label('d2', 0); S.move('one', 1, .95, 0); }, () => { S.label('d1', 0); S.move('one', 0, .95, 0); }]);
       S.beat(6, 'In front', `So put a ${b(1)} in front: ${b(100)}.`, [() => S.move('one', 0, 0, .6), () => { S.show('one', 0); S.label('d0', 1); S.show('d0'); S.color('now', 'd0'); }]);
     } },
 

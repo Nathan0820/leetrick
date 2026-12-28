@@ -75,7 +75,7 @@ const STORIES = (() => {
     },
     run(S) {
       const { A, X } = this, look = (o = {}) => { A.forEach(v => S.color('', `s${v}`)); for (const k in o) S.color(k, ...[o[k]].flat().map(v => `s${v}`)); }, ask = v => { S.show('ask'); S.label('ask', `${v}?`); S.move('ask', { 0: 0, 5: 5, 9: 5, 11: 7, 19: 7, 21: 9 }[v] ?? X[v], 0); }, best = n => S.tray(val('best', n));
-      S.step(); S.beat(1, 'Make a set', `All the numbers go into a set, the shelf below. There, we can ask “is it there?” in ${b('one step')}.`, () => A.forEach(v => { S.show(`s${v}`); S.move(`s${v}`, X[v], 0); S.color('dim', `n${v}`); }), 1.2); S.beat(2, 'Start', `The longest chain so far has 0 numbers.`, null, .5);
+      S.step(); S.beat(1, 'Make a set', `All the numbers go into a set, the shelf below. There, we can ask “is it there?” in ${b('one step')}.`, () => A.forEach(v => { S.show(`s${v}`); S.move(`s${v}`, X[v], 0); S.color('dim', `n${v}`); }), 1.2); S.beat(2, 'Start', `We only drew the set in order to see the chains. The code ${b('doesn’t sort')}. The longest chain so far: 0.`, null, .5);
       S.step(); S.beat([3, 4], 'A start?', `Is there a ${b(0)}, right before the 1? ${b('No')}. So the 1 starts a chain.`, () => { look({ now: 1 }); S.pin({ num: 's1' }); ask(0); });
       S.step(); S.beat(5, 'Begin', `The chain begins and ends at the 1.`, () => { S.show('ask', 0); look({ done: 1 }); S.pin({ end: 's1' }); }, .7);
       for (const v of [2, 3, 4]) { if (v > 2) S.step(); S.beat([6, 7], 'One more', `Is there a ${b(v)}? ${b('Yes')}, so the chain grows.`, () => { look({ done: range(1, v) }); S.pin({ end: `s${v}` }); S.hop(`s${v}`); }); }
@@ -94,7 +94,7 @@ const STORIES = (() => {
       A.forEach((x, i) => {
         S.step(); S.beat(2, 'Next', `Here’s ${i === 3 ? 'another' : 'the'} ${b(x)}.`, () => { paint(S, 4, { dim: range(0, i - 1), now: i }); S.pin({ num: `h${i}` }); }, .7);
         if (i < 3) { S.beat(3, 'Seen it?', `${b('No')}, ${i ? `there’s no ${x} in the set` : 'the set is still empty'}.`, null, .6); S.beat(5, 'Remember', `So the ${x} goes into the set.`, () => { S.show(`d${i}`); S.move(`d${i}`, i, 0); }); }
-        else { S.beat(3, 'Seen it?', `${b('Yes!')} The 1 is already in the set.`, () => { S.show('d3'); S.move('d3', 1, 0, .85); S.color('bad', 'd3', 'd1', 'h3'); }); S.beat(4, 'Return', `So there’s a duplicate, and we can stop. 🎉`); }
+        else { S.beat(3, 'Seen it?', `${b('Yes!')} The 1 is already in the set.`, () => { S.color('bad', 'd1', 'h3'); S.hop('d1'); }); S.beat(4, 'Return', `So there’s a duplicate, and we can stop. 🎉`); }
       });
     } },
 
@@ -109,7 +109,7 @@ const STORIES = (() => {
       const { A } = this, R = [1, 1, 1, 1]; let l = 1, r = 1; const tray = () => S.tray(`${val('left_product', l)} ${val('right_product', r)}`), look = (i, side, o = []) => { paint(S, 4, { [side]: o, ...(i === undefined ? {} : { now: i }) }); paint(S, 4, {}, 'r'); S.pin({ i: i === undefined ? null : `h${i}` }); };
       S.step(); S.beat([1, 2], 'All ones', `The result starts with ones.`, () => A.forEach((_, i) => S.show(`r${i}`))); S.beat(3, 'Two products', `One product comes from the ${b('left')}, and one from the ${b('right')}. Both start with 1.`, () => S.show('L'));
       A.forEach((x, i) => {
-        S.step(); const old = l; S.beat([4, 5], 'Write', i ? `The blue block has everything on the ${b('left')} of the ${x}: ${A.slice(0, i).join(' · ')} = ${b(l)}. Write it down.` : `There’s nothing on the left of the 2. So the product is still ${b(1)}.`, [() => look(i, 'a', range(0, i - 1)), () => { R[i] = old; S.show(`k${i}`); S.label(`k${i}`, old); S.move(`k${i}`, i, 0); S.size(`k${i}`, .8, .56); }, () => { S.show(`k${i}`, 0); S.label(`r${i}`, old); S.color('done', `r${i}`); }]); l *= x;
+        S.step(); const old = l; S.beat([4, 5], 'Write', i === 1 ? `The blue block has everything on the ${b('left')} of the 3. That’s only the ${b(2)}. Write it down.` : i ? `The blue block has everything on the ${b('left')} of the ${x}: ${A.slice(0, i).join(' · ')} = ${b(l)}. Write it down.` : `There’s nothing on the left of the 2. So the product is still ${b(1)}.`, [() => look(i, 'a', range(0, i - 1)), () => { R[i] = old; S.show(`k${i}`); S.label(`k${i}`, old); S.move(`k${i}`, i, 0); S.size(`k${i}`, .8, .56); }, () => { S.show(`k${i}`, 0); S.label(`r${i}`, old); S.color('done', `r${i}`); }]); l *= x;
         S.beat(6, 'Multiply', `Take the ${x} with it: ${old} · ${x} = ${b(l)}.${i < 3 ? ' So it’s ready for the next one.' : ''}`, () => { S.label('L', l); if (i < 3) S.move('L', i + 1, 1.1); tray(); });
       });
       range(0, 3).reverse().forEach(i => {
@@ -142,7 +142,7 @@ const STORIES = (() => {
     run(S) {
       const W = [['we', 0, 2], ['4#', 4, 2], ['say', 8, 3]], X = { 0: 2, 4: 5, 8: 8 }, heads = [0, 1, 4, 5, 8, 9]; let n = 0; const tray = size => S.tray(size ? val('size', size) : `words back: ${b(n)}`);
       const look = (o = {}) => { paint(S, 13, { a: heads, ...o }); };
-      S.step(); S.beat(1, 'Lengths in front', `Each word gets a small ${b('label')} in front: its length, and a #. Then everything becomes one text.`, () => { heads.forEach(i => S.show(`h${i}`)); look(); S.tray(`one text of ${b(13)} letters`); }, 1.2);
+      S.step(); S.beat(1, 'Three words', `We want to send three words as ${b('one')} text: “we”, “4#” and “say”.`, null, .8); S.beat(1, 'Lengths in front', `Each word gets a small ${b('label')} in front: its length, and a #. Then everything becomes one text.`, () => { heads.forEach(i => S.show(`h${i}`)); look(); S.tray(`one text of ${b(13)} letters`); }, 1.2);
       S.step(); S.beat(4, 'Now back', `Another computer only gets this one text. We start at the ${b('front')}.`, () => { S.pin({ start: 'h0' }); tray(); });
       W.forEach(([w, at, size]) => {
         S.step(); S.beat([5, 6], 'Find the #', `Go to the next ${b('#')}. It ends the label.`, () => { look({ dim: range(0, at - 1), now: [at, at + 1] }); S.pin({ start: `h${at}`, mark: `h${at + 1}` }); }); S.beat(7, 'Size', `In front of it, there’s a ${b(size)}. So the next word has ${size} letters.`, () => { tray(size); S.show('win'); Object.assign(S.now.block.win, { x: at + 1.5 + size / 2, w: size + .02 }); });

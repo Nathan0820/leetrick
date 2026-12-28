@@ -31,7 +31,7 @@ const STORIES = (() => {
       const T = this.T, H = S.heap('heap', id => +id.slice(1)), t = id => id[1], n = id => id[2], known = [], gone = [];
       const see = now => { T.paint({ done: known, ...(now ? { now } : {}) }); S.color('', ...H.all); for (const [x, y] of ROADS) S.link(gone.includes(`${x}`) ? 'soft' : '', road(x, y)); };
       // The last one fills the gap in the heap, and sinks.
-      const pop = (text, lines) => { const r = H.pop(); S.beat(lines, 'Pop', text(r.top), () => S.color('now', r.top)); return r; };
+      const pop = (text, lines) => { const r = H.pop(); S.beat(lines, 'Pop', text(r.top), () => { see(); S.color('now', r.top); }); return r; };
       S.step(); S.beat([1, 2, 3], 'The map', `The number on an arrow is the ${b('time')} the signal needs for it.`);
       S.beat(4, 'Start', `The signal starts at node ${b(1)}, at time ${b(0)}. That’s the first one in the ${c('heap')}.`, [() => { S.label('h01', 0, 'to 1'); S.show('h01'); }, ...H.push('h01').moves]);
       const visit = roads => {
@@ -62,7 +62,7 @@ const STORIES = (() => {
         S.beat(out.length ? [6, 7] : [6, 7, 8], 'Connect it', inside.length === 1 ? `It’s the first one ${b('inside')}. There’s nothing to pay yet.` : `Now it’s ${b('inside')}, too. We pay ${cost[me]}, so that’s ${b(total)} in total.`, () => { see(me); S.tray(val('total', T0)); });
         if (!out.length) break;
         const old = out.map(x => cost[x]), better = out.filter(x => far(me, x) < cost[x]); 
-        S.beat([8, 9, 10, 11, 12], 'Who’s closer?', inside.length === 1 ? `How far is it from here to the others? Write it down for ${b('each of them')}.` : better.length ? `${better.map(x => `From here to point ${b(x)}, it’s only ${b(far(me, x))} instead of ${cost[x]}`).join('. ')}.` : `From here to point ${b(out[0])}, it’s ${far(me, out[0])}. The old ${b(cost[out[0]])} is better, so it stays.`, [() => { S.link('now', ...out.map(x => pair(me, x))); }, () => { for (const x of better) { cost[x] = far(me, x); from[x] = me; S.label(`c${x}`, cost[x]); } see(me); S.color('a', ...better.map(x => `c${x}`)); }]);
+        S.beat([8, 9, 10, 11, 12], 'Who’s closer?', inside.length === 1 ? `How far is it from here to ${b('each of the others')}? Add the steps to the side and the steps up or down.` : better.length ? `${better.map(x => `From here to point ${b(x)}, it’s only ${b(far(me, x))} instead of ${cost[x]}`).join('. ')}.` : `From here to point ${b(out[0])}, it’s ${far(me, out[0])}. The old ${b(cost[out[0]])} is better, so it stays.`, [() => { S.link('now', ...out.map(x => pair(me, x))); }, () => { for (const x of better) { cost[x] = far(me, x); from[x] = me; S.label(`c${x}`, cost[x]); } see(me); S.color('a', ...better.map(x => `c${x}`)); }]);
         if (better.length) for (const x of better) { cost[x] = far(me, x); from[x] = me; }
       }
       S.step(); S.beat([4, 13], 'Return', `Everybody is connected, and we paid ${b(19)}. 🎉`, () => { S.hide(); see(); });

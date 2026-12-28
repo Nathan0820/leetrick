@@ -88,7 +88,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `Every palindrome has a ${b('middle')}. So we try every middle, and grow from there.`);
       S.step(); single(0, `On the left, the text ends. So it can’t grow.`);
       S.step(); S.beat([9, 10], 'Best so far', `“${b('c')}” has one letter. That’s our first one.`, () => S.tray(val('best', 'c')), .7); single(1, `The c and the b are ${b('different')}. Stop.`); S.step(); single(2, `The a and the b are ${b('different')}. Stop.`);
-      S.step(); S.beat([3, 4], 'Middle', `The middle can also be a ${b('gap')}, here between the two b’s.`, () => { look(); pins(2, 3); S.show('win', 0); }); S.beat([5, 6, 7, 8], 'The same?', `${b('Yes!')} So “bb” is a palindrome, and we can grow.`, [() => { look({ done: [2, 3] }); around(S, 2, 3); }, () => pins(1, 4)]);
+      S.step(); S.beat([3, 4], 'Middle', `The middle can also be a ${b('gap')}. The gaps before this one had two different letters. Here, there are two b’s.`, () => { look(); pins(2, 3); S.show('win', 0); }); S.beat([5, 6, 7, 8], 'The same?', `${b('Yes!')} So “bb” is a palindrome, and we can grow.`, [() => { look({ done: [2, 3] }); around(S, 2, 3); }, () => pins(1, 4)]);
       S.step(); S.beat([5, 6], 'The same?', `${b('Yes')}, there’s an a on both sides.`, () => { look({ done: range(1, 4) }); }); S.beat([7, 8], 'Grow', `So now it’s “abba”. Go one step further on both sides.`, () => { around(S, 1, 4); pins(0, 5); });
       S.step(); S.beat([5, 6], 'The same?', `${b('No')}, c and d are different. So it stops growing.`, () => look({ done: range(1, 4), bad: [0, 5] }));
       S.step(); S.beat([9, 10], 'Best so far', `“${b('abba')}” has 4 letters, more than “c”. So it’s the new best.`, () => { look({ done: range(1, 4) }); S.tray(val('best', 'abba')); });
@@ -106,7 +106,7 @@ const STORIES = (() => {
       const middle = i => S.beat([2, 3, 4], 'Middle', `The middle is the letter ${b(s[i])} at place ${i}.`, () => { paint(S, n, { now: i }); S.show('win', 0); pins(i, i); }, .7);
       S.step(); S.beat(1, 'Start', `Every palindrome has a ${b('middle')}: a letter, or the gap between two letters. We try them all.`);
       S.step(); middle(0); found(0, 0, 'One letter is always a palindrome.'); S.step(); middle(1); found(1, 1, 'One letter always counts.');
-      S.step(); S.beat([3, 4], 'Middle', `Now the ${b('gap')} between the two b’s.`, () => { paint(S, n, { now: [1, 2] }); S.show('win', 0); pins(1, 2); }, .7); found(1, 2, 'They’re the same.'); S.step(); found(0, 3, 'An a on both sides.');
+      S.step(); S.beat([3, 4], 'Middle', `Now the ${b('gap')} between the two b’s. (The gap before it, between a and b, counts nothing: they’re different.)`, () => { paint(S, n, { now: [1, 2] }); S.show('win', 0); pins(1, 2); }, .7); found(1, 2, 'They’re the same.'); S.step(); found(0, 3, 'An a on both sides.');
       S.step(); middle(2); found(2, 2, 'One letter always counts.'); S.step(); middle(3); found(3, 3, 'One letter always counts.');
       S.step(); S.beat(10, 'Return', `There are ${b(6)} palindromes in “abba”. 🎉`, () => { S.hide(); S.show('win', 0); paint(S, n); });
     } },
@@ -171,7 +171,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `A tick (✓) says: up to here, the text can be cut into words. The ${b('empty text')} always gets one.`, () => { S.show('t0'); look(); });
       for (let i = 1; i <= 7; i++) {
         const fit = W.map((_, j) => j).filter(j => W[j].length <= i), hit = fit.find(j => s.slice(0, i).endsWith(W[j]) && ok[i - W[j].length]), part = s.slice(0, i); S.step();
-        const tries = hit === undefined ? fit : fit.filter(j => j <= hit); S.beat([2, 3, 4, 5], 'Lay the words', hit === undefined ? `Which word ends right after “${part}”? ${fit.length ? `${b('None')} of them fits here.` : `They’re all ${b('too long')}.`}` : `Which word ends right after “${part}”? ${b(W[hit])} fits!`, tries.length ? tries.map(j => () => { look({ now: `h${i}` }); lay(j, i, j === hit ? 'done' : 'bad'); }) : () => look({ now: `h${i}` }));
+        const tries = hit === undefined ? fit : fit.filter(j => j <= hit); S.beat([2, 3, 4, 5], 'Lay the words', hit === undefined ? `Which word ends right after “${part}”? ${fit.length ? `${b('None')} of them fits here.` : `They’re all ${b('too long')}.`}` : `Which word ends right after “${part}”? ${b(W[hit])} fits!${i === 7 ? ' (So does “sand”, but one is enough.)' : ''}`, tries.length ? tries.map(j => () => { look({ now: `h${i}` }); lay(j, i, j === hit ? 'done' : 'bad'); }) : () => look({ now: `h${i}` }));
         if (hit !== undefined) { const from = i - W[hit].length; ok[i] = 1; S.beat([5, 6], 'A tick before it?', `${b('Yes')}, ${from ? `after “${s.slice(0, from)}”, there’s a tick` : 'the text begins here'}. So this place gets a ${b('✓')}, too.`, [() => { S.color('now', `t${from}`); S.hop(`t${from}`); }, () => { S.show(`t${i}`); S.label(`t${i}`, '✓'); S.color('done', `t${i}`, `t${from}`); }]); }
         else { ok[i] = 0; S.beat([5], 'No cut here', `So this place gets a ${b('✗')}.`, () => { look(); S.show(`t${i}`); S.label(`t${i}`, '✗'); S.color('dim', `t${i}`); }, .7); }
       }
@@ -187,10 +187,10 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `Below every number, we write the longest chain that ${b('ends there')}. Alone, every number is a chain of 1.`, () => A.forEach((_, i) => S.show(`r${i}`)));
       A.forEach((v, i) => {
         const small = range(0, i - 1).filter(j => A[j] < v); S.step(); if (!i) { S.beat([2, 3], 'Look back', `Before the ${b(v)}, there’s nobody. So its chain stays ${b(1)}.`, () => { paint(S, n, { now: 0 }); paint(S, n, { done: 0 }, 'r'); S.pin({ i: 'h0' }); }); return; }
-        const top = small.reduce((x, j) => B[j] > B[x] ? j : x, small[0]), names = small.map(j => A[j]), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0], seen = []; let cur = 1;
-        S.beat(small.length ? [2, 3, 4, 5] : [2, 3, 4], small.length ? 'Join the best' : 'Look back', small.length ? `Smaller ones before the ${b(v)}: ${list}. The longest chain of them ends at the ${b(A[top])}, with ${B[top]}. The ${v} joins it: ${B[top]} + 1 = ${b(B[top] + 1)}.` : `Nobody before the ${b(v)} is smaller. So it begins a new chain, and stays ${b(1)}.`,
-          [...range(0, i - 1).map(j => () => { const ok = A[j] < v; if (ok) { seen.push(j); cur = Math.max(cur, B[j] + 1); } paint(S, n, { now: i, a: [...seen], ...(ok ? {} : { bad: j }) }); paint(S, n, { done: i, ...(ok ? { a: j } : {}) }, 'r'); S.label(`r${i}`, cur); S.pin({ i: `h${i}`, j: `h${j}` }); }), ...(small.length ? [() => { paint(S, n, { now: i, a: top }); paint(S, n, { done: i, a: top }, 'r'); S.hop(`r${i}`); }] : [])], .8);
-        if (small.length) B[i] = B[top] + 1;
+        const top = small.reduce((x, j) => B[j] > B[x] ? j : x, small[0]), names = small.map(j => A[j]), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0], seen = [];
+        S.beat([2, 3, 4], 'Look back', small.length ? `Who’s smaller than the ${b(v)}, and stands before it? ${names.length > 1 ? 'The' : 'Only the'} ${b(list)}.` : `Nobody before the ${b(v)} is smaller. So it begins a new chain, and stays ${b(1)}.`,
+          [...range(0, i - 1).map(j => () => { const ok = A[j] < v; if (ok) seen.push(j); paint(S, n, { now: i, a: [...seen], ...(ok ? {} : { bad: j }) }); paint(S, n, { done: i, a: [...seen] }, 'r'); S.pin({ i: `h${i}`, j: `h${j}` }); }), () => { S.pin({ j: null }); paint(S, n, { now: i, a: small }); paint(S, n, { done: i, a: small }, 'r'); }], .8);
+        if (small.length) { const v1 = B[i] = B[top] + 1; S.beat(5, 'Join the best', `The longest of these chains ends at the ${b(A[top])}, with ${B[top]}. The ${v} joins it: ${B[top]} + 1 = ${b(v1)}.`, [() => { paint(S, n, { now: i, a: top }); paint(S, n, { done: i, a: top }, 'r'); S.hop(`r${top}`); }, () => { S.label(`r${i}`, v1); S.hop(`r${i}`); }]); }
       });
       S.step(); S.beat(6, 'Return', `The longest chain has ${b(4)} numbers: 2, 3, 4, 6. 🎉`, () => { S.hide(); paint(S, n, { done: [1, 2, 4, 5] }); paint(S, n, { done: [1, 2, 4, 5] }, 'r'); });
     } },
@@ -204,7 +204,7 @@ const STORIES = (() => {
       A.forEach((x, i) => {
         const old = [...reach], fresh = old.map(v => v + x).filter(v => !old.includes(v)).sort((p, q) => p - q); reach.push(...fresh); const now = [...reach]; S.step();
         S.beat([5, 6], `Add the ${x}`, `Every green sum may take the ${b(x)}, or not. So copy them all, and move the copies ${b(`${x} to the right`)}.`, [() => { paint(S, 13, { dim: range(0, 12), done: old }); paint(S, 4, { now: i }, 'n'); range(0, 12).forEach(q => S.show(`k${q}`, 0)); old.forEach(v => { S.now.block[`k${v}`].x = v; S.now.block[`k${v}`].z = 0; S.label(`k${v}`, v); }); }, () => old.forEach(v => { S.show(`k${v}`); S.lift(`k${v}`, .8); }), () => old.forEach(v => { S.now.block[`k${v}`].x = v + x; S.label(`k${v}`, v + x); }), () => old.forEach(v => S.lift(`k${v}`, 0))], 1);
-        S.beat(6, 'New sums', `New: ${b(fresh.length > 1 ? `${fresh.slice(0, -1).join(', ')} and ${fresh.at(-1)}` : fresh[0])}.${fresh.includes(6) ? ` The ${b(6)} is there!` : ''}`, () => { range(0, 12).forEach(q => S.show(`k${q}`, 0)); paint(S, 13, { dim: range(0, 12).filter(q => !now.includes(q)), done: now, now: fresh }); }, .7);
+        S.beat(6, 'New sums', `New: ${b(fresh.length > 1 ? `${fresh.slice(0, -1).join(', ')} and ${fresh.at(-1)}` : fresh[0])}.${fresh.includes(6) ? ` The ${b(6)} is there! This simple code still goes through the other numbers.` : ''}`, () => { range(0, 12).forEach(q => S.show(`k${q}`, 0)); paint(S, 13, { dim: range(0, 12).filter(q => !now.includes(q)), done: now, now: fresh }); }, .7);
       });
       S.step(); S.beat(7, 'Return', `We can reach the ${b(6)}: 1 + 5 on one side, and 3 + 3 on the other. 🎉`, () => { paint(S, 13, { dim: range(0, 12), done: reach }); paint(S, 4, { a: [0, 1], b: [2, 3] }, 'n'); });
     } },

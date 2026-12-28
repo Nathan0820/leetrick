@@ -20,7 +20,8 @@ const STORIES = (() => {
       // { color: [cells, or names of letters] }. A tick is green, and a cross is gray.
       paint(o = {}) { for (const p of all) { const t = S.now.block[id(p)].label; S.color(!known.has(id(p)) || t === '✗' ? 'dim' : t === '✓' ? 'done' : '', id(p)); } S.color('dummy', ...heads); for (const k in o) S.color(k, ...o[k].map(x => typeof x === 'string' ? x : id(x))); },
       // A copy of a cell flies to another one. Two moves: get ready, and go.
-      copy(from, to, f = 'fly', label) { const t = label ?? S.now.block[id(from)].label; return [() => { const [x, y] = at(from); Object.assign(S.now.block[f], { x, y }); S.label(f, t); S.show(f); }, () => { const [x, y] = at(to); Object.assign(S.now.block[f], { x, y }); }]; },
+      // side: it only takes the left (-1) or the right half (1), so two copies stand next to each other.
+      copy(from, to, f = 'fly', side = 0) { const t = S.now.block[id(from)].label, w = side ? .44 : .66; return [() => { const [x, y] = at(from); Object.assign(S.now.block[f], { x, y, w, s: .42 }); S.label(f, t); S.show(f); }, () => { const [x, y] = at(to); Object.assign(S.now.block[f], { x: x + side * .23, y }); }, ...(side ? [() => { S.now.block[f].s = LOW; }] : [])]; },
       land() { for (const f of ['fly', 'fly2', 'fly3']) S.show(f, 0); } };
     return T;
   };
@@ -35,7 +36,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'The edges', `You may only go right or down. So along the top and along the left edge, there’s just ${b('one way')}.`, () => { for (const p of T.all) if (!p[0] || !p[1]) T.fill(p, 1); T.paint({ a: T.all.filter(p => !p[0] || !p[1]) }); });
       for (const r of [1, 2]) for (const k of [1, 2, 3]) {
         const x = W[r - 1][k], y = W[r][k - 1], p = [r, k], A = [r - 1, k], L = [r, k - 1]; W[r][k] = x + y; S.step();
-        S.beat([...(k === 1 ? [2] : []), 3, 4, 5], 'Where from?', `Into this cell, you come from ${b('above')}, in ${b(x)} ${x === 1 ? 'way' : 'ways'}, or from the ${b('left')}, in ${b(y)}.`, [() => T.paint({ a: [A, L], now: [p] }), ...together(T.copy(A, p), T.copy(L, p, 'fly2'))]);
+        S.beat([...(k === 1 ? [2] : []), 3, 4, 5], 'Where from?', `Into this cell, you come from ${b('above')}, in ${b(x)} ${x === 1 ? 'way' : 'ways'}, or from the ${b('left')}, in ${b(y)}.`, [() => T.paint({ a: [A, L], now: [p] }), ...together(T.copy(A, p, 'fly', 1), T.copy(L, p, 'fly2', -1))]);
         S.beat(6, 'Add', `So there are ${x} + ${y} = ${b(x + y)} ways.`, () => { T.land(); T.fill(p, x + y); T.paint({ a: [A, L], now: [p] }); }, .7);
       }
       S.step(); S.beat(7, 'Return', `At the bottom right, there are ${b(10)} ways. 🎉`, () => T.paint({ done: [[2, 3]] }));
@@ -81,7 +82,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `Every number gets a ${b('+')} or a ${b('−')}. Before the first one, the sum is 0, in one way.`, () => { tower('s0', 1); S.color('now', 's0'); });
       A.forEach((x, i) => {
         const old = W, next = {}; for (const k in old) { next[+k + x] = (next[+k + x] || 0) + old[k]; next[+k - x] = (next[+k - x] || 0) + old[k]; } W = next; const keys = Object.keys(old).map(Number); S.step();
-        S.beat([2, 3, 4, 5, 6], `+${x} or −${x}`, `Every tower goes ${b(`${x} to the right`)} (+${x}), and a copy of it goes ${b(`${x} to the left`)} (−${x}).`, [() => { S.uncolor(); S.color('now', `n${i}`); keys.forEach(v => { for (const k of ['p', 'q']) { S.now.block[k + v].x = v; S.now.block[k + v].z = 0; tower(k + v, old[v]); } S.show(`s${v}`, 0); S.color('a', `p${v}`); S.color('b', `q${v}`); }); }, () => keys.forEach(v => { for (const k of ['p', 'q']) S.lift(k + v, k === 'p' ? .3 : .3); S.now.block[`p${v}`].x = v + x; S.now.block[`q${v}`].x = v - x; }), () => keys.forEach(v => { S.lift(`p${v}`, 0); S.lift(`q${v}`, 0); })], 1.1);
+        S.beat([2, 3, 4, 5, 6], `+${x} or −${x}`, `Every tower goes ${b(`${x} to the right`)} (+${x}), and a copy of it goes ${b(`${x} to the left`)} (−${x}).`, [() => { S.uncolor(); S.color('now', `n${i}`); keys.forEach(v => { for (const k of ['p', 'q']) { Object.assign(S.now.block[k + v], { x: v, z: 0, s: 0 }); tower(k + v, old[v]); } S.show(`s${v}`, 0); S.color('a', `p${v}`); S.color('b', `q${v}`); }); }, () => keys.forEach(v => { for (const k of ['p', 'q']) S.lift(k + v, k === 'p' ? .3 : .3); S.now.block[`p${v}`].x = v + x; S.now.block[`q${v}`].x = v - x; }), () => keys.forEach(v => { S.lift(`p${v}`, 0); S.lift(`q${v}`, 0); S.now.block[`q${v}`].s = old[v - 2 * x] ? H(old[v - 2 * x]) : 0; })], 1.1);
         const n = Object.values(next).reduce((p, q) => p + q, 0); S.beat(7, 'Together', i === 1 ? `Two of them meet at ${b(0)}. So that’s ${b(2)} ways: +1 −1 and −1 +1.` : `${i ? 'Where two meet, add them. ' : ''}Now there are ${b(n)} ways all together.`, () => { keys.forEach(v => { S.show(`p${v}`, 0); S.show(`q${v}`, 0); }); for (const v in next) { tower(`s${v}`, next[v]); S.color('', `s${v}`); } }, .8);
       });
       S.step(); S.beat(8, 'Return', `The tower at the sum 3 says ${b(3)}. So there are 3 ways. 🎉`, () => { S.uncolor(); S.color('done', 's3'); });
@@ -97,7 +98,7 @@ const STORIES = (() => {
         const x = X[i - 1], y = Y[j - 1], p = [i, j], from = [[i - 1, j - 1], [i - 1, j], [i, j - 1]], w = from.map(q => D[q[0]][q[1]]), same = x === y, best = Math.min(...w), v = D[i][j] = same ? w[0] : 1 + best, k = w.indexOf(best), how = [`replace the ${b(x)} with ${b(y)}`, `delete the ${b(x)}`, `insert the ${b(y)}`][k]; S.step();
         S.beat([...(j === 1 ? [4] : []), 5, 6], 'Compare', `Compare the last letters: ${b(x)} and ${b(y)}. ${same ? 'They’re the same!' : 'They’re different.'}`, () => T.paint({ [same ? 'done' : 'bad']: [`u${j}`, `l${i}`], now: [p] }), .7);
         if (same) S.beat(7, 'For free', `So there’s nothing to do. Take the ${b(v)} from the ${b('diagonal')}.`, [() => T.paint({ a: [from[0]], done: [`u${j}`, `l${i}`], now: [p] }), ...T.copy(from[0], p), () => { T.land(); T.fill(p, v); }]);
-        else S.beat([9, 10, 11], 'The cheapest', `Replace: ${w[0]}, delete: ${w[1]}, insert: ${w[2]}. The cheapest is to ${how}: ${best} + 1 = ${b(v)}.`, [() => T.paint({ a: from, now: [p] }), () => T.paint({ a: [from[k]], now: [p] }), ...T.copy(from[k], p), () => { T.land(); T.fill(p, v); }]);
+        else { if (i === 1 && j === 1) S.beat(9, 'Three ways', `Three neighbors help us: from the ${b('diagonal')}, we replace. From ${b('above')}, we delete. From the ${b('left')}, we insert.`, () => T.paint({ a: from, now: [p] })); S.beat([9, 10, 11], 'The cheapest', `Replace: ${w[0]}, delete: ${w[1]}, insert: ${w[2]}. The cheapest is to ${how}: ${best} + 1 = ${b(v)}.`, [() => T.paint({ a: from, now: [p] }), () => T.paint({ a: [from[k]], now: [p] }), ...T.copy(from[k], p), () => { T.land(); T.fill(p, v); }]); }
       }
       S.step(); S.beat(12, 'Return', `It takes ${b(3)} steps: horse → rorse → rose → ros. 🎉`, () => T.paint({ done: [[5, 3]] }));
     } },
@@ -111,7 +112,7 @@ const STORIES = (() => {
       for (let k = 1; k <= 6; k++) {
         const x = Z[k - 1], cells = T.all.filter(p => p[0] + p[1] === k), yes = [], ways = []; for (const [i, j] of cells) { const d = i && F[[i - 1, j]] && X[i - 1] === x, r = j && F[[i, j - 1]] && Y[j - 1] === x; if (d || r) { yes.push([i, j]); F[[i, j]] = 1; } if (d) ways.push([[i - 1, j], [i, j]]); if (r) ways.push([[i, j - 1], [i, j]]); }
         const before = T.all.filter(p => p[0] + p[1] === k - 1 && F[p]), heads = [...new Set(ways.map(([p, q]) => p[0] === q[0] ? `u${q[1]}` : `l${q[0]}`))]; S.step();
-        S.beat([6, 7, 8], 'Next letter', `Letter number ${k} of the third text is ${b(x)}. From ${before.length > 1 ? 'the green cells' : 'the green cell'} before, can we take ${x === 'a' ? 'an' : 'a'} ${x}?`, () => { say(k - 1); T.paint({ now: before }); }, .8);
+        S.beat([6, 7, 8], 'Next letter', `Letter number ${k} of the third text is ${b(x)}. From ${before.length > 1 ? 'the green cells' : 'the green cell'} before, can we take ${'ax'.includes(x) ? 'an' : 'a'} ${x}?`, () => { say(k - 1); T.paint({ now: before }); }, .8);
         S.beat(k === 5 ? [9, 11] : k === 4 ? [9, 10, 11] : [9, 10, 11, 12], 'Take it', `${{ 1: `${b('Yes')}, from the left text or from the top one. Both are possible.`, 2: `${b('Yes')}: from (0, 1) down, and from (1, 0) right or down.`, 3: `Only the ${b('top')} text has an x next. So go right.`, 4: `Only the ${b('left')} text has an a next. So go down.`, 5: `Only the ${b('left')} text has a b next. So go down.`, 6: `Only the ${b('top')} text has a y next. So go right.` }[k]}`, [() => T.paint({ now: before, a: heads }), ...together(...ways.slice(0, 3).map(([p, q], n) => T.copy(p, q, ['fly', 'fly2', 'fly3'][n]))), () => { T.land(); for (const p of cells) T.fill(p, F[p] ? '✓' : '✗'); T.paint({ now: yes }); }]);
       }
       S.step(); S.beat(13, 'Return', `The last cell has a ✓. All the letters are used, so the answer is ${b('True')}. 🎉`, () => { say(-1); T.paint(); });
@@ -141,7 +142,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `For “nothing”, there’s one way: ${b('leave everything out')}. For all the others, there’s none yet.`, () => paint(S, 7, { now: 0 }));
       s.forEach((x, i) => {
         const fit = range(1, 6).filter(j => t[j - 1] === x).reverse(), show = fit.filter(j => W[j - 1]), parts = [], say = []; for (const j of show) { const old = W[j], v = W[j] = old + W[j - 1]; say.push(`“${t.slice(0, j)}”: ${old} + ${v - old} = ${b(v)}`); parts.push(() => { paint(S, 7, { a: j - 1, now: j }); arrows(S, [`h${j - 1}`], `h${j}`); S.label(`h${j}`, v); }); }
-        S.step(); S.beat([2, 3, 4], `The ${x}`, `The next letter is ${b(x)}. In “rabbit”, it’s at ${fit.length > 1 ? 'two places. Go through them from the back' : 'one place'}.`, () => { arrows(S, []); paint(S, 7, { a: fit }); paint(S, 7, { now: i, dim: range(0, i - 1) }, 's'); }, .8);
+        S.step(); S.beat([2, 3, 4], `The ${x}`, `The next letter is ${b(x)}. In “rabbit”, it’s at ${fit.length > 1 ? 'two places. Go from the back to the front, or this one b would be used twice' : 'one place'}.`, () => { arrows(S, []); paint(S, 7, { a: fit }); paint(S, 7, { now: i, dim: range(0, i - 1) }, 's'); }, .8);
         S.beat([3, 4, 5], 'Add', `${say.join('. ')}. The old ways stay, and the ways from the left get ${x === 'r' || x === 'a' || x === 'i' ? 'an' : 'a'} ${x} more.`, parts);
       });
       S.step(); S.beat(6, 'Return', `There are ${b(3)} ways: leave out any one of the three b’s. 🎉`, () => { arrows(S, []); paint(S, 7, { done: 6 }); paint(S, 7, { a: [2, 3, 4] }, 's'); });

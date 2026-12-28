@@ -49,16 +49,16 @@ const STORIES = (() => {
     },
     run(S) {
       const { T } = this, found = [], left = k => 7 - (k === 'r' ? 0 : [...k].reduce((x, y) => x + +y, 0)), tray = k => S.tray(`${val('remaining', left(k))} <span>found: ${b(found.join(', ') || 'nothing yet')}</span>`);
-      const take = (k, back) => { const x = k.at(-1), up = k.slice(0, -1) || 'r'; S.step(); if (back) S.beat(12, 'Take it back', `Go one level up. ${b(left(up))} ${left(up) === 1 ? 'is' : 'are'} missing again.`, () => { T.look(up); tray(up); }); S.beat([6, 7, 8], 'Does it fit?', `The next one is the ${b(x)}. ${b('Yes')}, it fits into ${left(up)}.`, null, .5); S.beat([10, 11], 'Take it', k.at(-2) === x ? `Take another ${b(x)}. We may use a number ${b('again and again')}.` : `Take the ${b(x)}. Then ${left(k)} ${left(k) === 1 ? 'is' : 'are'} missing.`, () => { T.add(k); tray(k); }); };
+      const take = (k, back, why) => { const x = k.at(-1), up = k.slice(0, -1) || 'r'; S.step(); if (back) S.beat(12, 'Take it back', `Go one level up. ${b(left(up))} ${left(up) === 1 ? 'is' : 'are'} missing again.`, () => { T.look(up); tray(up); }); S.beat([6, 7, 8], 'Does it fit?', why || `The next one is the ${b(x)}. ${b('Yes')}, it fits into ${left(up)}.`, null, .5); S.beat([10, 11], 'Take it', k.at(-2) === x ? `Take another ${b(x)}. We may use a number ${b('again and again')}.` : `Take the ${b(x)}. Then ${left(k)} ${left(k) === 1 ? 'is' : 'are'} missing.`, () => { T.add(k); tray(k); }); };
       const stop = (k, x, back) => { S.step(); if (back) S.beat(12, 'Take it back', `Go one level up. ${b(left(k))} ${left(k) === 1 ? 'is' : 'are'} missing again.`, () => { T.look(k); tray(k); }); S.beat([6, 7, 8], 'Does it fit?', `The next one is the ${b(x)}. ${b('No')}, it’s larger than ${left(k)}.`, () => { T.look(k, 'bad'); S.hop(T.id(k)); }); S.beat(9, 'Stop here', `The numbers are sorted, so all after it are ${b('too large')}, too. This branch ends.`, null, .6); };
       const hit = (k, text) => { S.step(); S.beat([4, 5], 'Write it down', `Exactly 0 is left: ${b(text)}.`, () => { found.push([...k].join(' + ')); T.done.add(k); T.look(k, 'done'); tray(k); }); };
       S.step(); S.beat(1, 'Sort', `Sorted: 2, 3, 6 and 7. So the small numbers come first.`, null, .6); S.beat(2, 'Start', `We need the sum ${b(7)}. Every number that we take is a branch of this tree.`);
-      take('2'); take('22'); take('222'); stop('222', 2); take('223', 1); hit('223', '2 + 2 + 3 = 7'); stop('22', 6, 1); take('23', 1); stop('23', 3); stop('2', 6, 1); take('3', 1); take('33'); stop('33', 3); stop('3', 6, 1); take('6', 1); stop('6', 6); take('7', 1); hit('7', '7 = 7');
+      take('2'); take('22'); take('222'); stop('222', 2); take('223', 1); hit('223', '2 + 2 + 3 = 7'); stop('22', 6, 1); take('23', 1); stop('23', 3); stop('2', 6, 1); take('3', 1); take('33', 0, `The next one is the ${b(3)} again, not the 2: we only go ${b('forward')}, or we’d find 2 + 2 + 3 twice. It fits into 4.`); stop('33', 3); stop('3', 6, 1); take('6', 1); stop('6', 6); take('7', 1); hit('7', 'the 7 alone is enough');
       S.step(); S.beat([12, 14], 'Return', `The whole tree is done, and ${b(2)} branches ended with exactly 0. 🎉`, () => { T.look(); tray('r'); });
     } },
 
   // ---------- Combination Sum II ----------
-  'lc-40': { ...TREE, subs: 1, cam: [-.55, 6.8], high: 4.15, room: 300, ran: { 9: '14,12,13|4,6,7,8,10', 7: '14,10,11|6,7,8', 5: '14,10,11|6,7,8,9', 11: '14,10,11|6,7,8,9', 13: '14,10,11|6,7,8' }, said: { 10: [['start', '', '3'], ['remaining', '', '1']] },
+  'lc-40': { ...TREE, subs: 1, cam: [-.55, 6.8], high: 4.15, room: 300, ran: { 9: '14,12,13|4,6,7,8,10', 7: '14,10,11|6,7,8', 5: '14,10,11|6,7,8,9', 10: '12,13,6,7,8,9|4', 11: '14,10,11|6,7,8', 13: '14,10,11|6,7,8' }, said: { 10: [['start', '', '3'], ['remaining', '', '1']] },
     set(S) {
       const N = { r: [3.3, 0, undefined, 'start', '5 left'], 1: [1.2, 1, 'r', '1', '4 left'], '1a': [.6, 2, '1', '2', '2 left'], '1ab': [0, 3, '1a', '2', '0 left'], '1ac': [1.2, 3, '1a', '2', 'again'], '1b': [2, 2, '1', '2', 'again'], a: [3.9, 1, 'r', '2', '3 left'], ab: [3.4, 2, 'a', '2', '1 left'], ac: [4.6, 2, 'a', '2', 'again'], b: [5.05, 1, 'r', '2', 'again'], 5: [6.32, 1, 'r', '5', '0 left'] };
       this.T = choices(S, N, { v: 1.08, w: 1.08, h: .72 }); S.tray(`${val('remaining', 5)} <span>found: ${b('nothing yet')}</span>`);
@@ -69,10 +69,10 @@ const STORIES = (() => {
       const take = (k, x, from, extra) => { S.step(); if (from) back(from); S.beat([12, 13], 'Take it', `Take the ${b(x)}. Then ${miss(L[k])}.${extra || ''}`, () => { T.add(k); tray(k); }); };
       const twin = (k, up, two) => { S.step(); back(up, two); S.beat([10, 11], 'A twin', `Here comes ${b('another 2')} for the same place. It would give the same results again, so ${b('skip it')}.`, () => { T.out.add(k); T.look(up); S.show(T.id(k)); }); };
       const stop = k => { S.step(); S.beat([6, 7, 8, 9], 'Too large', `The ${b(5)} is too large for ${L[k]}. So this branch ends.`, () => T.look(k, 'bad')); };
-      const hit = (k, text) => { S.step(); S.beat([5], 'Write it down', `Nothing is missing: ${b(text)}.`, () => { found.push(text.split(' = ')[0]); T.done.add(k); T.look(k, 'done'); tray(k); }); };
+      const hit = (k, text, sum = text.split(' = ')[0]) => { S.step(); S.beat([5], 'Write it down', `Nothing is missing: ${b(text)}.`, () => { found.push(sum); T.done.add(k); T.look(k, 'done'); tray(k); }); };
       S.step(); S.beat(1, 'Sort', `Sorted: 1, 2, 2, 2, 5. So the three ${b('twins')} stand side by side.`, null, .6); S.beat(2, 'Start', `We need the sum ${b(5)}, and every number may be used only ${b('once')}.`);
-      take('1', 1); take('1a', 2); take('1ab', 2, 0, ' This is the next 2, one level deeper. That’s fine.'); hit('1ab', '1 + 2 + 2 = 5'); twin('1ac', '1a'); stop('1a'); twin('1b', '1'); stop('1'); take('a', 2, 'r'); take('ab', 2); twin('ac', 'a', 0); stop('a'); twin('b', 'r');
-      take('5', 5); hit('5', '5 = 5'); S.step(); S.beat([14, 16], 'Return', `${b(2)} combinations, and none of them twice. 🎉`, () => { T.look(); tray('r'); });
+      take('1', 1); take('1a', 2); take('1ab', 2, 0, ' This is the next 2, one level deeper. That’s fine.'); hit('1ab', '1 + 2 + 2 = 5'); twin('1ac', '1a'); stop('1a'); twin('1b', '1'); stop('1'); take('a', 2, 'r'); take('ab', 2); S.beat([6, 7, 8, 9], 'Too large', `The third ${b(2)} is too large for 1, and so is everything after it. So this branch ends.`, () => T.look('ab', 'bad')); twin('ac', 'a', 0); stop('a'); twin('b', 'r');
+      take('5', 5); hit('5', 'the 5 alone is enough', '5'); S.step(); S.beat([14, 16], 'Return', `${b(2)} combinations, and none of them twice. 🎉`, () => { T.look(); tray('r'); });
     } },
 
   // ---------- Permutations ----------
@@ -81,7 +81,7 @@ const STORIES = (() => {
     run(S) {
       const { T } = this; let n = 0; const tray = k => S.tray(`<span>used: ${b(k === 'r' ? 'nobody yet' : [...k].sort().join(', '))}</span> <span>orders: ${b(n)}</span>`), name = ['', 'first', 'second', 'last'];
       const put = k => S.beat([7, 9, 10, 11], `Take ${k.at(-1)}`, k.length === 3 ? `Only the ${b(k[2])} is left for the last place.` : `The ${b(k.at(-1))} is still free. So it goes on the ${name[k.length]} place.`, () => { T.add(k); tray(k); }, k.length === 3 ? .8 : 1);
-      const full = k => S.beat([4, 5], 'Write it', `All three places are full: ${b([...k].join(' '))}.`, () => { n++; T.done.add(k); S.label(T.id(k), k); T.look(k, 'done'); tray(k); }, .8);
+      const full = k => S.beat([4, 5], 'Write it', `All three places are full: ${b([...k].join(' '))}.`, () => { n++; T.done.add(k); S.label(T.id(k), [...k].join(' ')); T.look(k, 'done'); tray(k); }, .8);
       const back = (k, next) => { S.step(); const now = back.at; S.beat([12, 13], 'Go back', `${now.length - (k === 'r' ? 0 : k.length) === 2 ? 'Two levels up' : 'All the way up'}: these numbers are ${b('free again')}. Next in line is the ${b(next)}.`, range(1, now.length - (k === 'r' ? 0 : k.length)).map(i => () => { const q = now.slice(0, now.length - i) || 'r'; T.look(q); tray(q); })); };
       S.step(); S.beat(1, 'Start', `We fill three places, one after the other. Every way down this tree will be ${b('one order')}.`); S.beat(2, 'All free', `${c('used')} says who’s taken. At first, nobody is.`, null, .5);
       S.step(); put('1'); S.step(); put('12'); S.step(); put('123'); S.step(); full('123'); back.at = '123'; back('1', 3); S.step(); put('13'); S.step(); put('132'); S.step(); full('132'); back.at = '132'; back('r', 2);
@@ -90,7 +90,7 @@ const STORIES = (() => {
     } },
 
   // ---------- N-Queens ----------
-  'lc-51': { ...LAND, cam: [-1.05, 4.2], high: 3.55, pad: 60, head: 6, room: 290, ran: { 4: '12,13,14,15,16,17,18,19,20|8,9,10,11', 7: '12,13,14,15,16,17,18,19,20|8,9,10,11', 12: '4,5,6,7,12,13,14,15,16,17,18,19,20|8,9,10,11', 1: '8,12,13,14,15,16|4,9,10' },
+  'lc-51': { ...LAND, cam: [-1.05, 4.2], high: 3.55, pad: 60, head: 6, room: 290, ran: { 4: '12,13,14,15,16,17,18,19,20|8,9,10,11', 7: '12,13,14,15,16,17,18,19,20|8,9,10,11', 12: '4,5,6,7,12,13,14,15,16,17,18,19,20|8,9,10,11', 1: '8,12,13,14,15,16|4,9,10', 13: '17,18,19,20,8,9,10,12,13,14,15,16|11' },
     set(S) { this.T = board(S, ['....', '....', '....', '....'], () => ({ h: .1 })); for (const i of range(0, 3)) { S.mark(`c${i}`, `${i}`, i); S.mark(`r${i}`, `${i}`, -.85, .3, 3 - i + .15); } S.tray(`solutions: ${b(0)}`); },
     run(S) {
       const { T } = this, Q = []; let found = 0; const id = (r, k) => `g${r}${k}`, hits = (r, k) => Q.find(([y, x]) => x === k || Math.abs(y - r) === Math.abs(x - k)), tray = () => S.tray(`solutions: ${b(found)}`);
@@ -107,12 +107,13 @@ const STORIES = (() => {
       S.step(); test(1, 3); put(1, 3); S.step(); test(2, 0); put(2, 0); S.step(); test(3, 2); put(3, 2, undefined, `Column ${b(2)} is safe. The last queen stands!`);
       S.step(); S.beat([4, 5, 6, 7], 'Write it down', `Four rows, four queens, and nobody attacks anybody: ${b('the first solution')}.`, () => { found++; tray(); look(); Q.forEach(q => S.color('done', id(...q))); });
       S.step(); lift(4, `Take them back, one after the other, and try the other columns.`); S.beat([12, 13, 14, 15, 16], 'Go on', `With the first queen on column ${b(2)}, it works again.`, [[0, 2], [1, 0], [2, 3], [3, 1]].map(q => () => { Q.push(q); look(q); })); S.beat([4, 5, 6, 7], 'Write it down', `That’s the second solution, the ${b('mirror image')} of the first one.`, () => { found++; tray(); look(); Q.forEach(q => S.color('done', id(...q))); });
-      S.step(); lift(4, `Take them back again. A first queen on column 3 leads to nothing.`); S.step(); S.beat(22, 'Return', `There are ${b(2)} solutions for a 4 × 4 board. 🎉`);
+      S.step(); lift(4, `Take them back again.`); S.beat([8, 9, 10, 12, 13, 14, 15, 16], 'Column 3', `The last try: the first queen on column ${b(3)}. It leads to ${b('nothing')}, just like the one on column 0.`, () => { Q.push([0, 3]); look([0, 3]); });
+      S.step(); S.beat(22, 'Return', `There are ${b(2)} solutions for a 4 × 4 board. Here are both at once: one is blue, and one is green. 🎉`, () => { Q.length = 0; Q.push([0, 1], [1, 3], [2, 0], [3, 2], [0, 2], [1, 0], [2, 3], [3, 1]); look(); T.all.forEach(p => { if (!Q.some(q => id(...q) === T.id(p))) S.color('', T.id(p)); }); Q.slice(0, 4).forEach(q => S.color('done', id(...q))); });
     } },
 
   // ---------- Subsets ----------
   'lc-78': { ...TREE, cam: [-.5, 7.55], high: 3.65, room: 285, ran: { 8: '4,5,6,7|3', 11: '8,9|3', 12: '4,5,6,7|3', 16: '4,5,6,7|3' },
-    set(S) { const N = { r: [3.5, 0, undefined, '∅'] }, X = p => { let x = 3.5; [...p].forEach((q, i) => x += (q === '1' ? -1 : 1) * [2, 1, .5][i]); return x; }; for (const n of [1, 2, 3]) for (const i of range(0, 2 ** n - 1)) { const p = range(1, n).map(j => (i >> (n - j)) & 1 ? 0 : 1).join(''); N[p] = [X(p), n, p.slice(0, -1) || 'r', [...p].map((q, j) => q === '1' ? j + 1 : '').join('') || '∅']; } this.T = choices(S, N, { w: .84, h: .54 }); S.tray(`subsets: ${b(0)}`); },
+    set(S) { const N = { r: [3.5, 0, undefined, '∅'] }, X = p => { let x = 3.5; [...p].forEach((q, i) => x += (q === '1' ? -1 : 1) * [2, 1, .5][i]); return x; }; for (const n of [1, 2, 3]) for (const i of range(0, 2 ** n - 1)) { const p = range(1, n).map(j => (i >> (n - j)) & 1 ? 0 : 1).join(''); N[p] = [X(p), n, p.slice(0, -1) || 'r', [...p].map((q, j) => q === '1' ? j + 1 : '').filter(Boolean).join(' ') || '∅']; } this.T = choices(S, N, { w: .84, h: .54 }); S.tray(`subsets: ${b(0)}`); },
     run(S) {
       const { T } = this; let n = 0; const bag = p => [...p].map((q, j) => q === '1' ? j + 1 : 0).filter(Boolean).join(', '), show = p => `[${bag(p)}]`, tray = () => S.tray(`subsets: ${b(n)}`);
       const take = p => S.beat([6, 7], `Take ${p.length}`, `Go left: ${b(`take the ${p.length}`)}. The bag is ${show(p)}.`, () => T.add(p)), leave = p => { const k = p.length; S.beat([8, 9], `Leave ${k}`, `Go back up, and then to the right: ${b(`leave the ${k} out`)}. The bag is ${show(p)}.`, [() => T.look(p.slice(0, -1) || 'r'), () => T.add(p)]); };

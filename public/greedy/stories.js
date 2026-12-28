@@ -61,8 +61,8 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Enough?', `All the stations together have ${b(15)} gas, and all the roads need ${b(14)}. That’s enough, so ${b('there is')} a solution.`); S.beat(3, 'Start', `Let’s try station ${b(0)}, with an empty tank.`, () => S.pin({ start: 'h0' }), .7);
       G.forEach((g, i) => {
         const old = tank, full = old + g; tank = full - C[i]; const t = tank; S.step();
-        S.beat([4, 5], 'Fill up, drive', t < 0 ? `At station ${i}, we get ${b(g)}. But the road needs ${b(C[i])}. So we’re ${b(`${-t} short`)}. We’re stuck!` : `At station ${i}, we get ${b(g)}: ${old} + ${g} = ${full}. The road needs ${b(C[i])}. So ${b(t)} ${t === 1 ? 'is' : 'are'} left.`, [() => { at(i); fill(old); }, () => { fill(full); S.hop(`h${i}`); }, () => { fill(t); S.hop(`r${i}`); if (t < 0) S.color('bad', 'car'); S.tray(val('tank', t)); }]);
-        if (t < 0) { S.step(); start = i + 1; tank = 0; S.beat([6, 7, 8], 'Start again', `So don’t start at ${i}. Begin again ${b('behind it')}, at station ${b(i + 1)}, with an empty tank.`, () => { at(i + 1); fill(0); S.color('glass', 'car'); look(); S.pin({ start: `h${i + 1}` }); S.tray(val('tank', 0)); }); }
+        S.beat([4, 5], 'Fill up, drive', t < 0 ? `At station ${i}, we get ${b(g)}. But the road needs ${b(C[i])}. So we’re ${b(`${-t} short`)}. We’re stuck!` : `At station ${i}, we get ${b(g)}: ${old} + ${g} = ${full}. The road needs ${b(C[i])}. So ${b(t)} ${t === 1 ? 'is' : 'are'} left.`, [() => { at(i); fill(old); }, () => { fill(full); S.hop(`h${i}`); }, () => { fill(t); S.hop(`r${i}`); if (t < 0) S.label('car', m(t)); S.tray(val('tank', t)); }]);
+        if (t < 0) { S.step(); start = i + 1; tank = 0; S.beat([6, 7, 8], 'Start again', `So don’t start at ${i}. Begin again ${b('behind it')}, at station ${b(i + 1)}, with an empty tank.`, () => { at(i + 1); fill(0); S.label('car', ''); look(); S.pin({ start: `h${i + 1}` }); S.tray(val('tank', 0)); }); }
       });
       S.step(); S.beat(9, 'Return', `From station ${b(1)}, we never get stuck. With the 4 in the tank, the rest of the circle works, too. 🎉`, () => S.hop('h1'));
     } },
@@ -87,7 +87,7 @@ const STORIES = (() => {
     run(S) {
       const { s } = this, last = {}; s.forEach((x, i) => { last[x] = i; }); const sizes = []; let start = 0, end = 0, gap = 0;
       const look = (i, e) => { paint(S, 8, { done: range(0, start - 1), a: range(start, e), now: i }); S.pin({ end: `h${e}` }); };
-      S.step(); S.beat(1, 'Last places', `First, write down where every letter comes for the ${b('last time')}: a at 2, b at 1, c at 5, d at 4, e at 7.`, () => { for (const x in last) S.hop(`h${last[x]}`); }); S.beat(2, 'Start', `The first piece begins at place ${b(0)}.`, () => S.pin({ end: 'h0' }), .6);
+      S.step(); S.beat(1, 'Last places', `First, write down where every letter comes for the ${b('last time')}: a at 2, b at 1, c at 5, d at 4, e at 7.`, () => { paint(S, 8, { now: Object.values(last) }); for (const x in last) S.hop(`h${last[x]}`); }); S.beat(2, 'Start', `The first piece begins at place ${b(0)}.`, () => S.pin({ end: 'h0' }), .6);
       s.forEach((x, i) => {
         const old = end, to = last[x]; end = Math.max(end, to); const e = end; S.step();
         S.beat([3, 4], `Last ${x}?`, `The last ${b(x)} is at place ${b(to)}. ${to > old ? `So the piece must go on up to ${b(e)}.` : i === e ? `And we’re there: nothing in this piece comes again.` : `That’s still inside the piece.`}`, () => { arrow(S, to === i ? null : `h${Math.min(i, to)}`, `h${Math.max(i, to)}`); look(i, e); });

@@ -53,7 +53,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `11 is ${b('1011')} in binary. A 1 is tall, a 0 is flat. We only show 8 of the 32 bits.`, vals());
       for (let k = 0; k < 4; k++) {
         const d = N.has(k); S.step(); result = result * 2 + d; const t = vals();
-        S.beat([2, 3], `The last bit`, `${k ? 'In the result, everybody moves one place to the left. Then the' : 'The'} last bit of n, the ${b(d)}, comes in ${b('from the right')}.`, [...(k ? [room(k)] : []), () => { drop(k)(); S.color('now', N.id(k)); }]); n = Math.floor(n / 2); const e = vals();
+        S.beat([2, 3], `The last bit`, `${k ? 'In the result, everybody moves one place to the left. Then the' : 'The'} last bit of n, the ${b(d)}, comes in ${b('from the right')}.`, [...(k ? [room(k)] : []), () => { drop(k)(); S.color('now', N.id(k)); }, t]); n = Math.floor(n / 2); const e = vals();
         S.beat(4, 'n moves on', `What’s left of n moves to the ${b('right')}. So the next bit is the last one now.`, [() => { rest(k)(); S.color(d ? 'a' : 'dim', N.id(k)); }, e]);
       }
       S.step(); result = 208; const t = vals(); S.beat([2, 3, 4], 'Only zeros', `From now on, only ${b('zeros')} come. After 8 rounds, the result is 11010000. That’s ${b(208)}.`, [4, 5, 6, 7].flatMap(k => [() => { room(k)(); drop(k)(); rest(k)(); }]).concat(t));
@@ -101,7 +101,7 @@ const STORIES = (() => {
       const B = this.B, ones = [0], all = Array.from({ length: 9 }, (_, i) => `o${i}`); S.step(); S.beat(1, 'Start', `How many ones does every number have? The ${b(0)} has none. Below, we collect the answers.`, () => S.tray('i: not yet'));
       for (let i = 1; i < 9; i++) {
         const h = i >> 1, last = i % 2; ones[i] = ones[h] + last; const v = ones[i]; S.step();
-        S.beat([2, 3], 'Without the last', `${b(i)} is ${b(i.toString(2))}. Without the last bit, that’s ${b(h)}, and the ${h} has ${ones[h] === 1 ? 'one 1' : `${ones[h] || 'no'} ones`}. We ${b('already know')} that.`, [() => { S.uncolor(...all); for (const o of all) S.now.to[o] = null; S.forget(); B.set(i); B.show(); S.color('now', 'b0'); for (const j of [1, 2, 3]) if (i < 2 ** j) S.show(B.id(j), 0); S.tray(val('i', i)); }, () => { S.lift('b0', .4); S.color('done', `o${h}`); }]);
+        S.beat([2, 3], 'Without the last', `In binary, ${i} is ${b(i.toString(2))}. Without the last bit, that’s ${b(h)}, and the ${h} has ${ones[h] === 1 ? 'one 1' : `${ones[h] || 'no'} ones`}. We ${b('already know')} that.`, [() => { S.uncolor(...all); for (const o of all) S.now.to[o] = null; S.forget(); B.set(i); B.show(); S.color('now', 'b0'); for (const j of [1, 2, 3]) if (i < 2 ** j) S.show(B.id(j), 0); S.tray(val('i', i)); }, () => { S.lift('b0', .4); S.color('done', `o${h}`); }]);
         S.beat(3, `The last bit`, `The last bit is ${b(last)}. So the ${i} has ${ones[h]} + ${last} = ${b(v)}.`, [() => S.lift('b0', 0), () => { S.label(`o${i}`, v); S.show(`o${i}`); S.color('now', `o${i}`); S.to[`o${h}`] = `o${i}`; }]);
       }
       S.step(); S.beat([2, 4], 'Return', `Every answer took only ${b('one step')}, because a smaller number had done the rest. 🎉`, () => { for (const o of all) S.now.to[o] = null; S.forget(); S.color('done', ...all); });
@@ -115,7 +115,7 @@ const STORIES = (() => {
       while (x) {
         const both = a & x, carry = both * 2, sum = a ^ x, k = C.all.filter(i => Math.floor(both / 2 ** i) % 2), first = a === 11 && x === 6; S.step(); if (!first) S.beat(2, 'Once more', `These two are the new ${c('a')} and ${c('b')}. We still have to add the carry, so they move up.`, up(a, x));
         S.beat(first ? [2, 3] : 3, 'The carry', both ? `Where ${b('both')} have a 1, 1 + 1 = 10. So a 1 moves one place ${b('to the left')}: the carry is ${b(carry)}.` : `Nowhere do both have a 1. So there’s ${b('no carry')} anymore.`, both ? [() => { A.set(A.value); B.set(B.value); C.home(); C.set(both); C.show(); for (const i of k) S.color('now', A.id(i), B.id(i)); }, () => { C.show(); for (const i of C.all) if (i < 4) S.move(C.id(i), C.X(i + 1), H[2], 0); else S.show(C.id(i), 0); }, () => { A.set(A.value); B.set(B.value); C.home(); C.set(carry); C.show(); }] : [() => { C.home(); C.set(0); C.show(); }]);
-        S.beat(4, 'Without it', `Without the carry: a 1 where ${b('exactly one')} of them has a 1. That’s ${c('a ^ b')} = ${b(sum)}.`, [() => { R.home(); R.set(sum); R.show(); }, () => S.tray(val('a', sum) + val('b', carry))]); a = sum; x = carry;
+        S.beat(4, 'Without it', `Without the carry: a 1 where ${b('exactly one')} of them has a 1. That’s ${c('a ^ b')} = ${b(sum)}, the new ${c('a')}.`, [() => { R.home(); R.set(sum); R.show(); }, () => S.tray(val('a', sum) + val('b', carry))]); a = sum; x = carry;
       }
       S.step(); S.beat([2, 5], 'Done?', `Yes, ${c('b')} is 0. There’s nothing to carry anymore.`, up(17, 0)); S.beat(7, 'Return', `So 11 + 6 = ${b(17)}, without a single plus. 🎉`, () => { A.set(17, 'dim'); A.one(0, 1, 'done'); A.one(4, 1, 'done'); });
     } },
