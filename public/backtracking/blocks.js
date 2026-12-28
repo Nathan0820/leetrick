@@ -10,6 +10,7 @@ const BLOCKS = (() => {
 //   y: how far to the back a block stands, and d: how deep it is. A grid has rows behind each other. story.back: where one step to the back goes, story.deep: how deep the blocks are, story.flat: 1 if their text is on top
 //   link: lines between blocks, { name: color, or null }. story.links says which: { name: [block, block, 1 for an arrow] }
 //   to / low: the arrows above and below the blocks, { block: block }
+//   c: 'sign' is a block without a body, only its text: + or < between two others
 //   pin: { name: block }, the pointers. story.pins says where they stand: up or down, or at the side of their block     was: old arrows, dotted     tie: dotted lines between two shelves     flag: a sign over a block     tray: a line of text with values
 const spot = (t, i) => { const row = Math.floor(Math.log2(i + 1)), side = k => k % 2 ? -1 : 1, rows = Math.floor(Math.log2(t.n)); return [t.x + (row === 2 ? side((i - 1) >> 1) * t.a + side(i) * t.b : row ? side(i) * t.a : 0), t.s + (rows - row) * t.v]; };
 // The place i of a tree, counted like in a heap: the root is 0, and below i are 2i + 1 and 2i + 2. t: { x, s: where the root is, a: how far each row goes to the sides, v: from row to row }
@@ -46,6 +47,8 @@ function tell(story, narrow) {
     // ids: the blocks of a tree, row by row, and null for an empty place.
     tree(ids, t, { labels, o = 1, w = .62, h = .56, c = '' } = {}) { ids.forEach((id, i) => { if (!id) return; const [x, s] = place(t, i); now.block[id] = { x, s, z: 0, air: 1, o, c, w, h, label: `${labels[i]}`, away: i && (i % 2 ? -1 : 1), gap: i && Math.abs(x - place(t, (i - 1) >> 1)[0]) }; now.up[id] = ids[(i - 1) >> 1] || null; }); },
     // To a place in the air. bob: on the way, it goes up or down a little, so two blocks can pass each other.
+    // A copy of a block. It begins exactly where the original is, and flies to x and s.
+    copy(id, of, x, s, { c, h, w, label, y } = {}) { const a = now.block[of], b = now.block[id]; Object.assign(b, { from: { x: a.x, s: a.s + a.z, z: 0, w: a.w, h: a.h, y: a.y || 0, label: a.label }, x, s, z: 0, o: 1, w: w || b.w, h: h || a.h, label: `${label ?? a.label}` }); if (y !== undefined) b.y = y; if (c !== undefined) b.c = c; },
     sit(id, [x, s], bob) { Object.assign(now.block[id], { x, s, z: 0, air: 1 }); if (bob) now.block[id].bob = bob; }, place,
     get now() { return now; }, get to() { return now.to; }, get low() { return now.low; }, get tie() { return now.tie; },
     pin(o) { Object.assign(now.pin, o); }, hide(...names) { for (const n of names.length ? names : has(now.pin)) now.pin[n] = null; },
@@ -57,7 +60,7 @@ function tell(story, narrow) {
     beat(lines, title, text, moves, slow = 1) {
       const from = copy(now), scenes = []; if (S.fresh) { now.was = {}; S.fresh = false; }
       for (const f of [moves].flat()) {
-        const old = copy(now); for (const id in now.block) { delete now.block[id].hop; delete now.block[id].swing; delete now.block[id].bob; } S.quiet = false; f?.(S);
+        const old = copy(now); for (const id in now.block) { delete now.block[id].hop; delete now.block[id].swing; delete now.block[id].bob; delete now.block[id].from; } S.quiet = false; f?.(S);
         // An arrow that turned leaves a dotted one behind, until the next step.
         if (!S.quiet) for (const id in old.to) if (old.to[id] && now.to[id] !== old.to[id] && now.block[id].o) now.was[id] ??= old.to[id];
         for (const id in now.was) if (now.was[id] === now.to[id]) delete now.was[id];
@@ -114,7 +117,7 @@ const board = (svg, story) => {
     // The branches of a heap stay where they are, pale if nobody is there. Only the blocks change places.
     for (const n in twigs) twigs[n].forEach((e2, j) => { const i = j + 1, t = trees[n], [x, s] = spot(t, i), [u, v] = spot(t, (i - 1) >> 1); const full = mix(i < A.tree[n] ? 1 : 0, i < Z.tree[n] ? 1 : 0, e); set(e2, { d: `M${at(P(u, D / 2, v - T))}L${at(P(x, D / 2, s + (t.h || .56) * full))}`, opacity: (.35 + .65 * full).toFixed(2) }); });
     // Where every block is right now. One that changes shelves, or jumps over others, flies in an arc.
-    const at3 = {}; for (const id of ids) { const a = A.block[id], b = Z.block[id], fresh = !a.o && b.o, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && !['glass', 'water', 'window'].includes(b.c) ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; }
+    const at3 = {}; for (const id of ids) { const b = Z.block[id], a = b.from ? { ...A.block[id], ...b.from } : A.block[id], fresh = !a.o && b.o && !b.from, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && !['glass', 'water', 'window'].includes(b.c) ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: b.from ? clamp(e * 8) : mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; }
     for (const id in limbs) { const a = A.up[id], b = Z.up[id], p = at3[b || a], q = at3[id]; set(limbs[id], { opacity: p ? (mix(a ? 1 : 0, b ? 1 : 0, e) * Math.min(p.o, q.o)).toFixed(2) : 0 }); if (p) set(limbs[id], { d: `M${at(P(p.x, D / 2, p.s + p.z))}L${at(P(q.x, D / 2, q.s + q.z + q.h))}` }); }
     // A line grows from its first block to the second one. The blocks cover its ends, and the tip of an arrow stops in front of the block.
     for (const n in wires) {
@@ -127,8 +130,8 @@ const board = (svg, story) => {
     for (const id of ids) {
       const { x, y: Y, d: D, s, z, o, move, w: W, h: H, label, sub } = at3[id], b = blocks[id], v = s + z, l = x - W / 2, r = x + W / 2, Q = Y + D, front = poly([l, Y, v], [r, Y, v], [r, Y, v + H], [l, Y, v + H]), over = poly([l, Y, v + H], [r, Y, v + H], [r, Q, v + H], [l, Q, v + H]), side = poly([r, Y, v], [r, Q, v], [r, Q, v + H], [r, Y, v + H]), len = Math.max(1, label.length);
       let see = o; if (b.lines) { set(b.lines, { d: side + over + front }); see *= clamp(1 + Math.min(P(l, 0, 0)[0], w - P(r, D, 0)[0] + 6) / (k * .3)); } else set(b.front, { d: front }), set(b.top, { d: over }), set(b.side, { d: side });
-      set(b.g, { opacity: see.toFixed(2) }); const size = b.lines ? Math.max(13, Math.min(18, k * .19)) : Math.max(13, k * (story.flat ? Math.min(.36, W * 1.4 / len, -EY[1] * D * .62) : Math.min(.32, W * 1.29 / len, H * (sub ? .36 : .8)))), [px, py] = story.flat ? P(x, Y + D / 2, v + H) : P(x, 0, v + H * (sub ? .7 : .5)), skew = (x, y) => `matrix(1 ${EX[1]} ${story.flat ? (-EY[0] / 2).toFixed(2) : 0} 1 ${x.toFixed(1)} ${(y + size * .35).toFixed(1)})`; if (b.sub) { b.sub.textContent = sub || ''; set(b.sub, { transform: skew(px, P(x, 0, v + H * .28)[1]), 'font-size': size.toFixed(1) }); } if (b.lines) b.text.textContent = k * W < 38 ? '∅' : 'None'; else if (b.text.textContent !== label) b.text.textContent = label; set(b.text, { transform: skew(px, py), 'font-size': size.toFixed(1) });
-      const g = .04 + z * .3; set(b.shadow, { d: b.lines ? '' : poly([l - g, Y - g, s], [r + g, Y - g, s], [r + g, Q + g, s], [l - g, Q + g, s]), opacity: (A.block[id].air || Z.block[id].air || move && A.block[id].s !== Z.block[id].s && e < 1 ? 0 : o * (document.documentElement.dataset.theme === 'dark' ? .4 : .13)).toFixed(2) });
+      set(b.g, { opacity: see.toFixed(2) }); const sign = Z.block[id].c === 'sign', size = sign ? Math.max(20, k * .5) : b.lines ? Math.max(13, Math.min(18, k * .19)) : Math.max(13, k * (story.flat ? Math.min(.36, W * 1.4 / len, -EY[1] * D * .62) : Math.min(.32, W * 1.29 / len, H * (sub ? .36 : .8)))), [px, py] = story.flat ? P(x, Y + D / 2, v + H) : P(x, 0, v + H * (sub ? .7 : .5)), skew = (x, y) => `matrix(1 ${EX[1]} ${story.flat ? (-EY[0] / 2).toFixed(2) : 0} 1 ${x.toFixed(1)} ${(y + size * .35).toFixed(1)})`; if (b.sub) { b.sub.textContent = sub || ''; set(b.sub, { transform: skew(px, P(x, 0, v + H * .28)[1]), 'font-size': size.toFixed(1) }); } if (b.lines) b.text.textContent = k * W < 38 ? '∅' : 'None'; else if (b.text.textContent !== label) b.text.textContent = label; set(b.text, { transform: skew(px, py), 'font-size': size.toFixed(1) });
+      const g = .04 + z * .3; set(b.shadow, { d: b.lines ? '' : poly([l - g, Y - g, s], [r + g, Y - g, s], [r + g, Q + g, s], [l - g, Q + g, s]), opacity: (Z.block[id].c === 'sign' || A.block[id].air || Z.block[id].air || move && A.block[id].s !== Z.block[id].s && e < 1 ? 0 : o * (document.documentElement.dataset.theme === 'dark' ? .4 : .13)).toFixed(2) });
     }
     // An arrow from block f to block t: where it starts, how it bends, and where it ends.
     const bow = (kind, f, t) => {
@@ -180,7 +183,7 @@ const board = (svg, story) => {
     cut(); if (!ms || calm.matches) { now = scenes.at(-1); messy = true; paint(now, hot); draw(now, now, 1); then?.(); return; }
     const from = now, [to, ...more] = scenes, began = performance.now(); paint(to, hot);
     // What moves is drawn over the rest, until it has landed.
-    messy = true; tidy(ids.filter(id => to.block[id].c !== 'water' && (from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y)), to);
+    messy = true; tidy(ids.filter(id => to.block[id].c !== 'water' && (to.block[id].from || from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y)), to);
     const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); more.length ? go(more, hot, ms, then) : then?.(); };
     frame = requestAnimationFrame(tick);
   }
