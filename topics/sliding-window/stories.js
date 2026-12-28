@@ -1,0 +1,151 @@
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
+const STORIES = (() => {
+  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
+  // The colors of a row: { color: [places] }. All the others are plain.
+  const paint = (S, n, o = {}, p = 'h') => { for (let i = 0; i < n; i++) S.color('', p + i); for (const k in o) S.color(k, ...[o[k]].flat().map(i => p + i)); };
+  // The window is a box of glass around the blocks l to r of the upper row. It's a bit deeper than they are.
+  const pane = (S, s, h = .68) => S.put('win', 0, -.12, { s, h, o: 0, w: .86, d: .8, c: 'window' });
+  const frame = (S, l, r) => { if (r < l) { S.show('win', 0); return; } S.show('win'); S.now.block.win.x = (l + r) / 2; S.now.block.win.w = r - l + .86; };
+  // A letter falls from the upper row onto a pile. Afterwards, the pile has no holes.
+  const settle = (S, ids, x, s, h) => ids.forEach((id, i) => { const u = S.now.block[id], y = s + i * h; if (u.x === x && u.s === y) return; const down = u.x === x; S.move(id, x, y, 0); if (down) u.bob = 1e-6; });
+
+  return {
+  // ---------- Best Time to Buy and Sell Stock ----------
+  'lc-121': { cam: [-.45, 5.6], high: 3, tilt: .04, slim: 1, pad: 54, head: 16, room: 265, pins: { cheapest: ['down', 'lo'], price: up('mid') },
+    set(S) {
+      const A = this.A = [7, 2, 5, 1, 6, 4], U = this.U = .3; S.shelf('prices', -.5, 5.6); S.row(A.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: A }); A.forEach((p, i) => S.size(`h${i}`, .74, p * U));
+      // On every bar lies a flat lid. When we sell, the lid is the profit.
+      S.row(A.map((_, i) => `p${i}`), 0, 0, { link: 0, w: .74, h: .001, labels: A.map(() => '') }); A.forEach((p, i) => S.move(`p${i}`, i, p * U)); S.tray(`${c('best')} ${b(0)}`);
+    },
+    run(S) {
+      const { A, U } = this, n = A.length; let low = 0, best = 0, at = [];
+      const look = now => { const o = { dim: range(0, now - 1).filter(k => k !== low), now, ...(low === now ? {} : { a: low }) }; paint(S, n, o); paint(S, n, o, 'p'); };
+      const lid = (i, s, h, text) => { S.sit(`p${i}`, [i, s * U], 1e-6); S.size(`p${i}`, .74, h * U || .001); S.label(`p${i}`, text); };
+      const whole = () => A.forEach((p, i) => { S.size(`h${i}`, .74, p * U); S.label(`h${i}`, p); lid(i, p, 0, ''); });
+      const split = i => { const from = A[low]; S.size(`h${i}`, .74, from * U); S.label(`h${i}`, from); lid(i, from, A[i] - from, `+${A[i] - from}`); S.color('a', `h${i}`); S.color('done', `p${i}`); };
+      S.step(); S.beat(1, 'Start', `The first price, ${b(7)}, is the ${c('cheapest')} one so far. And there’s no profit yet.`, () => { S.color('a', 'h0', 'p0'); S.pin({ cheapest: 'h0' }); });
+      A.forEach((p, i) => {
+        const old = A[low], lower = p < old; S.step(); S.beat(2, 'Next day', `On day ${i + 1}, the ${c('price')} is ${b(p)}.`, () => { whole(); look(i); S.pin({ price: `p${i}` }); });
+        S.beat(3, 'Cheapest?', lower ? `Yes, ${p} is lower than ${old}. So ${c('cheapest')} ${b('jumps')} here: buying earlier would only cost more.` : i ? `No, ${p} isn’t lower than ${old}. So ${c('cheapest')} stays.` : `It’s the only price so far, so ${c('cheapest')} stays.`, () => { if (lower) low = i; look(i); S.pin({ cheapest: `h${low}` }); });
+        const w = p - A[low], more = w > best; if (more) at = [low, i];
+        S.beat(4, 'Sell today?', w ? `We paid ${A[low]} of the ${p}. So the rest is the profit: ${b(w)}. ${more ? 'That’s a new best!' : `But the best is ${best}.`}` : `Buying and selling on the same day brings ${b(0)}.`, () => { if (w) split(i); if (more) best = w; S.tray(`${c('best')} ${b(best)}`); });
+      });
+      S.step(); S.beat(5, 'Return', `Buy at ${b(A[at[0]])}, and sell at ${b(A[at[1]])}. The best profit is ${b(best)}. 🎉`, () => { S.hide(); whole(); low = at[0]; paint(S, n, { a: low }); paint(S, n, { a: low }, 'p'); split(at[1]); });
+    } },
+
+  // ---------- Longest Substring Without Repeating Characters ----------
+  'lc-3': { cam: [-.55, 6.6], high: 3, tilt: .05, slim: 1, pad: 40, head: 12, room: 265, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const T = this.T = [...'abcbade']; S.shelf('s', -.55, 6.65, 1.5); S.shelf('inside', 1, 5.95); S.row(T.map((_, i) => `h${i}`), 0, 1.5, { link: 0, labels: T }); S.row(T.map((_, i) => `k${i}`), 0, 1.5, { link: 0, o: 0, w: .56, h: .5, labels: T }); pane(S, 1.5);
+      // Every letter has its own place in the set.
+      [...'abcde'].forEach((x, i) => S.mark(`m${x}`, x, 1.45 + i)); S.mark('inside', 'inside', .3, .3); S.tray(`${c('best')} ${b(0)}`);
+    },
+    run(S) {
+      const { T } = this, n = T.length, at = x => 1.45 + 'abcde'.indexOf(x); let l = 0, best = 0, end = -1;
+      const look = r => { paint(S, n, { dim: range(0, l - 1), ...(r === undefined ? {} : { now: r }) }); for (const i of range(l, end)) S.color('a', `k${i}`); S.pin({ left: `h${l}`, right: r === undefined ? null : `h${r}` }); frame(S, l, end); };
+      const next = r => S.beat(2, 'Next letter', `The ${b(T[r])} comes.`, () => look(r));
+      const drop = (r, again) => { const old = l + T.slice(l, r).indexOf(T[r]), gone = l; S.beat(3, again ? 'Still inside?' : 'Inside?', `${b('Yes')}, the place of the ${T[r]} is ${again ? 'still ' : ''}taken. Two of them aren’t allowed.`, () => S.color('bad', `k${old}`, `h${old}`)); S.beat([4, 5], 'Shrink', `So the ${b(T[gone])} on the left goes out, and ${c('left')} moves.${gone === old ? ' Now the place is free!' : ''}`, [() => S.show(`k${gone}`, 0), () => { l++; look(r); }]); };
+      const add = (r, again) => {
+        S.beat(3, again ? 'Still inside?' : 'Inside?', `${b('No')}, the place of the ${T[r]} is free.`, null, .5); S.beat(6, 'Add', `So the ${T[r]} goes in, and the window ${b('stretches')}.`, [() => { S.show(`k${r}`); S.color('now', `k${r}`); }, () => { S.move(`k${r}`, at(T[r]), 0); end = r; look(r); }]);
+        const size = r - l + 1, more = size > best; S.beat(7, 'Best?', more ? `The window has ${b(size)} ${size > 1 ? 'letters' : 'letter'}. That’s a new best!` : `The window has ${size} letters. The best is still ${b(best)}.`, () => { if (more) best = size; S.tray(`${c('best')} ${b(best)}`); }, .6);
+      };
+      S.step(); S.beat(1, 'Start', `The window is empty. Below, every letter has its ${b('own place')}. So we see at once if it’s inside.`, () => look());
+      for (let r = 0; r < n; r++) { let again = false; S.step(); next(r); while (T.slice(l, r).includes(T[r])) { drop(r, again); again = true; S.step(); } add(r, again); }
+      S.step(); S.beat(8, 'Return', `The longest piece is “cbade”, with ${b(5)} letters. 🎉`, () => { S.hide(); paint(S, n, { done: range(l, 6), dim: range(0, l - 1) }); S.color('done', ...range(l, 6).map(i => `k${i}`)); });
+    } },
+
+  // ---------- Longest Repeating Character Replacement ----------
+  'lc-424': { phone: { air: .55 }, cam: [-.55, 6.6], high: 3.2, tilt: .05, slim: 1, pad: 40, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') }, ran: { 1: '4,5|3,6', 6: '7,8|6', 7: '4,5|3,6', 8: '7,8|6', 9: '4,5|3,6', 10: '7,8|6' },
+    set(S) {
+      const T = this.T = [...'ABAABBB']; this.H = .38; S.shelf('s', -.55, 6.65, 1.75); S.shelf('count', .5, 3.1); S.shelf('most', 4, 5.4); S.row(T.map((_, i) => `h${i}`), 0, 1.75, { link: 0, labels: T }); S.row(T.map((_, i) => `k${i}`), 0, 1.75, { link: 0, o: 0, h: this.H, labels: T }); pane(S, 1.75);
+      S.row(['most'], 4.7, 0, { link: 0, h: .06, c: 'dummy', labels: [''] }); S.mark('A', 'A', 1.1); S.mark('B', 'B', 2.4); S.mark('most', 'most', 4.7); S.tray(`${c('k')} ${b(1)}`);
+    },
+    run(S) {
+      const { T, H } = this, n = T.length, pile = { A: [], B: [] }, X = { A: 1.1, B: 2.4 }; let l = 0, most = 0; const all = () => { for (const x in pile) settle(S, pile[x], X[x], 0, H); };
+      const look = (r, o = {}) => { paint(S, n, { dim: range(0, l - 1), ...(r < 0 ? {} : { now: r }), ...o }); for (const x in pile) S.color('a', ...pile[x]); S.pin({ left: `h${l}`, right: r < 0 ? null : `h${r}` }); frame(S, l, r); }, tray = (size, change) => S.tray(`<span>${size} − ${most} = ${b(change)} to change</span> <span>${c('k')} ${b(1)}</span>`);
+      S.step(); S.beat(1, 'Count', `Each kind of letter gets a ${b('pile')}. Its height is the count.`, null, .5); S.beat(2, 'Start', `The tower ${c('most')} will be as high as the highest pile. And ${c('k')} says that we may change ${b('one')} letter.`, () => look(-1));
+      for (let r = 0; r < n; r++) {
+        const x = T[r]; S.step(); S.beat(3, 'Next letter', `The window stretches over the next letter, ${b(x)}.`, () => { look(r); S.color('dummy', 'most'); S.tray(`${c('k')} ${b(1)}`); });
+        const h = pile[x].length + 1, higher = h > most; S.beat(4, 'Count', `It goes on the pile of the ${x}s. Now that’s ${b(h)}.`, [() => { S.show(`k${r}`); S.color('now', `k${r}`); }, () => { pile[x].push(`k${r}`); all(); }]);
+        S.beat(5, 'Most?', higher ? `That’s higher than before, so ${c('most')} grows to ${b(h)}.` : `${c('most')} stays at ${b(most)}.`, () => { if (higher) { most = h; S.size('most', .62, h * H); S.label('most', h); } }, higher ? 1 : .5);
+        const size = r - l + 1, change = size - most, common = pile.A.length === most ? 'A' : 'B', other = range(l, r).filter(i => T[i] !== common), bad = change > 1;
+        S.beat(6, 'Too many?', b(bad ? 'Yes' : 'No') + (bad ? `, we’d have to change ${change} letters, but only one is allowed.` : change ? `. We only have to change the ${T[other[0]]}, and that’s allowed.` : '. There’s nothing to change.'), () => { look(r, { [bad ? 'bad' : 'b']: other }); tray(size, change); });
+        if (!bad) continue;
+        const gone = T[l], left = l; S.step(); S.beat(7, 'Take one away', `So the ${b(gone)} on the left goes out. Its pile gets lower.`, [() => { look(r); frame(S, left, r); S.show(`k${left}`, 0); }, () => { pile[gone].shift(); all(); }]);
+        S.beat(8, 'Move left', `The window ${b('moves along')}. It has 4 letters again.`, () => { l++; look(r); tray(r - l + 1, r - l + 1 - most); });
+        if (left === 0) S.beat(8, 'Most stays', `Why isn’t ${c('most')} lowered to 2? Because only a pile ${b('higher than 3')} could give us a longer window.`, () => S.color('now', 'most'));
+      }
+      S.step(); S.beat(9, 'Return', `The window never got smaller, so its size is the answer: 7 − 3 = ${b(4)}. 🎉`, () => { S.hide(); S.tray(''); paint(S, n, { done: range(l, 6), dim: range(0, l - 1) }); });
+    } },
+
+  // ---------- Permutation in String ----------
+  'lc-567': { cam: [-.5, 6.15], high: 3.25, tilt: .05, slim: 1, pad: 40, head: 12, room: 270, pins: { right: up('hi') },
+    set(S) {
+      const T = this.T = [...'cbdbaa']; S.shelf('s2', -.05, 5.95, 1.75); S.shelf('need', -.5, 1.5); S.shelf('window', 2.2, 6.2); S.row(T.map((_, i) => `h${i}`), .5, 1.75, { link: 0, labels: T }); S.row(T.map((_, i) => `k${i}`), .5, 1.75, { link: 0, o: 0, h: .5, labels: T }); pane(S, 1.75);
+      S.row(['n0', 'n1'], 0, 0, { link: 0, o: 0, h: .5, c: 'dummy', labels: ['a', 'b'] }); S.mark('need', 'need', .5); S.mark('window', 'window', 4.2);
+    },
+    run(S) {
+      const { T } = this, n = T.length, pile = { a: [], b: [], c: [], d: [] }, X = x => 2.7 + 'abcd'.indexOf(x); let l = 0, r = 1; const all = () => { for (const x in pile) settle(S, pile[x], X(x), 0, .5); };
+      const look = (o = {}) => { paint(S, n, { dim: range(0, l - 1), ...o }); for (const x in pile) S.color('a', ...pile[x]); frame(S, l + .5, r + .5); }, fall = (...is) => [() => is.forEach(i => { S.show(`k${i}`); S.color('now', `k${i}`); }), () => { is.forEach(i => pile[T[i]].push(`k${i}`)); all(); }];
+      S.step(); S.beat(1, 'Count', `We need one ${b('a')} and one ${b('b')}. So every window has ${b(2)} letters.`, () => { S.show('n0'); S.show('n1'); }); S.beat(2, 'First window', `The first window is “cb”. Its letters go to ${b('their places')}: a, b, c, d.`, [() => look({ now: [0, 1] }), ...fall(0, 1)]);
+      const odd = ['the a is missing, and the c is one too many', 'the a is missing, and the d is one too many', 'the a is still missing'];
+      for (const s of [0, 1, 2]) {
+        S.step(); S.beat(3, 'Next', `${c('right')} stands at the letter ${b('after')} the window.`, () => { look(); S.pin({ right: `h${r + 1}` }); }); S.beat(4, 'The same?', `${b('No')}, ${odd[s]}.`, () => { S.color('bad', 'n0', ...(s < 2 ? pile['cd'[s]] : pile.d)); });
+        const came = T[r + 1], went = T[l]; S.beat([6, 7], 'One in', `The ${b(came)} comes in on the right.`, [() => { S.color('dummy', 'n0'); r++; look({ now: r }); }, ...fall(r + 1)]);
+        S.beat(8, 'One out', `And the ${b(went)} on the left goes out.${came === went ? ' So there’s one b, as before.' : ''}`, [() => { S.show(pile[went][0], 0); S.color('dim', `h${l}`); }, () => { pile[went].shift(); l++; all(); look(); }]);
+      }
+      S.step(); S.beat(3, 'Next', `${c('right')} stands after the window again.`, () => S.pin({ right: `h${r + 1}` })); S.beat(4, 'The same?', `${b('Yes!')} One a and one b, exactly what we need.`, () => { S.color('done', 'n0', 'n1', ...pile.a, ...pile.b, `h${l}`, `h${r}`); }); S.beat(5, 'Return', `So “ba” is a shuffled “ab”. We always changed only ${b('two counts')}. 🎉`, () => S.hide());
+    } },
+
+  // ---------- Minimum Window Substring ----------
+  'lc-76': { cam: [-.55, 7.6], high: 3.3, tilt: .045, slim: 1, pad: 40, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const T = this.T = [...'adobecba'], P = this.P = .3; S.shelf('s', -.55, 7.65, 1.8); S.shelf('need', -.55, 2.6); S.shelf('best', 3.35, 7.65); S.row(T.map((_, i) => `h${i}`), 0, 1.8, { link: 0, labels: T }); S.row(T.map((_, i) => `e${i}`), 0, 1.8, { link: 0, o: 0, w: .54, h: .5, c: 'done', labels: T }); S.row(T.map((_, i) => `k${i}`), 0, 1.8, { link: 0, o: 0, w: .56, h: .46, labels: T }); pane(S, 1.8);
+      // The plates: how many of each letter we still need. The letters fall on them.
+      S.row(['na', 'nb', 'nc'], 0, 0, { link: 0, w: .8, h: P, c: 'dummy', labels: [1, 1, 1] }); [...'abc'].forEach((x, i) => S.mark(x, x, i)); S.mark('best', 'best', 5.5); S.tray(`${c('missing')} ${b(3)}`);
+    },
+    run(S) {
+      const { T, P } = this, n = T.length, pile = { a: [], b: [], c: [] }, need = { a: 1, b: 1, c: 1 }; let l = 0, missing = 3, best = null; const all = () => { for (const x in pile) settle(S, pile[x], 'abc'.indexOf(x), P, .46); };
+      const look = (r, o = {}) => { paint(S, n, { dim: range(0, l - 1), ...(r < 0 ? {} : { now: r }), ...o }); S.pin({ left: `h${l}`, right: r < 0 ? null : `h${r}` }); frame(S, l, r); };
+      const plates = () => { for (const x in need) { S.label(`n${x}`, m(need[x])); S.color(need[x] > 0 ? 'dummy' : '', `n${x}`); S.color('a', ...pile[x]); } S.tray(`${c('missing')} ${b(missing)}`); };
+      S.step(); S.beat(1, 'Count', `We need one a, one b and one c. The plates show ${b('how many we still need')}, so ${b(3)} letters are ${c('missing')}.`, null, .5); S.beat(2, 'Start', `The window is empty, and there’s no ${c('best')} yet.`, () => look(-1));
+      for (let r = 0; r < n; r++) {
+        const x = T[r], mine = x in need, want = mine && need[x] > 0; S.step(); S.beat(3, 'Next letter', `The window stretches over the ${b(x)}.`, () => look(r)); if (want) missing--; const left = missing;
+        const fall = () => { need[x]--; pile[x].push(`k${r}`); all(); plates(); };
+        if (mine) S.beat(want ? [4, 5, 6] : [4, 6], want ? 'Needed' : 'One too many', want ? `We need it, so it falls on its plate. ${left ? `${b(left)} ${left > 1 ? 'are' : 'is'} still missing.` : `Now ${b('nothing is missing')}!`}` : `We already have a ${x}. So its plate shows ${b('−1')}: we could ${b('do without')} one of them.`, [() => { S.show(`k${r}`); S.color('now', `k${r}`); }, fall]);
+        else S.beat([4, 6], 'Not needed', `There’s no plate for the ${x}, because we don’t need it. It may stay.`, null, .6);
+        while (!missing) {
+          const y = T[l], own = y in need, from = l, size = r - l + 1, old = best && best[1] - best[0] + 1, more = !best || size < old, word = T.slice(l, r + 1).join(''); S.step(); S.beat(7, 'Valid', `“${word}” has ${b('everything we need')}. Can it be shorter?`, () => look(r, { a: range(l, r).filter(i => T[i] in need), now: [] }));
+          S.beat(more ? [8, 9, 10] : [8, 9], more ? 'New best' : 'Best?', more ? `It has ${b(size)} letters${old ? `, and that’s less than ${old}` : ''}. So it’s the ${old ? 'new ' : 'first '}${c('best')}.` : `It has ${size} letters, but the best one only has ${b(old)}.`, more ? [() => range(from, r).forEach(i => S.show(`e${i}`)), () => { range(0, n - 1).forEach(i => { if (i < from || i > r) { S.show(`e${i}`, 0); } else { S.move(`e${i}`, 3.8 + (i - from) * .68, 0); } }); }] : null, more ? 1 : .6); if (more) best = [l, r];
+          const lost = own && need[y] === 0; S.beat(lost ? [11, 12, 13] : [11, 12], 'Give it back', own ? (lost ? `The ${b(y)} on the left goes out, and now it’s ${b('missing')}.` : `The ${b(y)} on the left goes out. We had ${b('one too many')}, so nothing is missing.`) : `The ${b(y)} on the left goes out. We don’t need it, so nothing is missing.`, [() => { S.color('bad', `h${from}`); if (own) S.color('bad', pile[y][0]); }, ...(own ? [() => S.show(pile[y][0], 0), () => { need[y]++; pile[y].shift(); if (lost) missing = 1; all(); plates(); }] : [])]);
+          S.beat(14, 'Move left', lost ? `The window isn’t valid anymore. So ${b('stretch')} it again.` : `The window is still valid, so go on ${b('shrinking')}.`, () => { l++; look(r, { now: [] }); }); if (lost) break;
+        }
+      }
+      S.step(); S.beat(15, 'Return', `The shortest valid piece is ${b('cba')}. 🎉`, () => { S.hide(); paint(S, n, { done: [5, 6, 7], dim: range(0, 4) }); frame(S, 5, 7); });
+    } },
+
+  // ---------- Sliding Window Maximum ----------
+  'lc-239': { cam: [-.55, 6], high: 3.4, tilt: .05, slim: 1, pad: 40, head: 12, room: 280, pins: { i: up('mid') },
+    set(S) {
+      const A = this.A = [5, 3, 1, 2, 6, 4], U = this.U = .15; S.shelf('nums', -.55, 5.75, 1.86); S.shelf('candidates', -.5, 2.5); S.shelf('result', 3.05, 6.05); for (const p of 'hk') { S.row(A.map((_, i) => p + i), 0, 1.86, { link: 0, o: p === 'h' ? 1 : 0, labels: A }); A.forEach((v, i) => S.size(p + i, .62, .1 + v * U)); } pane(S, 1.86, 1.08);
+      S.row(['r0', 'r1', 'r2', 'r3'], 0, 0, { link: 0, o: 0, w: .56, h: .5, c: 'done', labels: [5, 3, 6, 6] }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.86)); S.mark('candidates', 'candidates', 1); S.mark('result', 'result', 4.55);
+    },
+    run(S) {
+      const { A } = this, n = A.length, line = []; let done = 0; const all = () => line.forEach((j, k) => { const u = S.now.block[`k${j}`], x = k * .9 + .1, slide = u.s === 0; S.move(`k${j}`, x, 0, 0); if (slide) u.bob = 1e-6; });
+      const look = i => { paint(S, n, { dim: range(0, i - 3), now: i }); for (const j of line) S.color('a', `k${j}`); S.pin({ i: `h${i}` }); frame(S, Math.max(0, i - 2), i); }, list = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and the ${l.at(-1)}` : `${l[0]}`;
+      S.step(); S.beat(1, 'Start', `The window will have ${b(3)} numbers. Nobody stands in the line of ${c('candidates')} yet.`, null, .6);
+      for (let i = 0; i < n; i++) {
+        const v = A[i], out = []; let k = line.length; while (k && A[line[k - 1]] <= v) out.push(line[--k]);
+        S.step(); S.beat(2, 'Next number', `The ${b(v)} comes in${i > 2 ? ', and the window moves along' : ''}.`, () => look(i));
+        if (out.length) S.beat([3, 4], 'Throw out', `The ${list(out.map(j => A[j]))} at the back ${out.length > 1 ? 'are' : 'is'} smaller and will leave ${b('earlier')}. ${out.length > 1 ? 'They' : 'It'} can never be the largest again.`, out.flatMap(j => [() => S.color('bad', `k${j}`), () => { line.pop(); S.show(`k${j}`, 0); }]));
+        else S.beat(3, 'Compare', line.length ? `The ${A[line.at(-1)]} at the back is larger, so it stays. But it leaves earlier, so the ${v} may ${b('still get its turn')}.` : `The line is empty, so there’s nobody to throw out.`, null, .6);
+        S.beat(5, 'Line up', `The ${v} goes to the ${b('back of the line')}. So the line always goes down, like stairs.`, [() => { S.show(`k${i}`); S.color('now', `k${i}`); }, () => { line.push(i); all(); }]);
+        if (line[0] === i - 3) { const o = line[0]; S.step(); S.beat(6, 'Too old?', `The ${A[o]} in front comes from place ${o}. But the window begins at ${i - 2}, so it’s ${b('too old')}.`, () => S.color('bad', `k${o}`, `h${o}`)); S.beat(7, 'Take it away', `So it leaves at the ${b('front')}. Now the ${A[line[1]]} is the first one.`, [() => { S.show(`k${o}`, 0); S.color('dim', `h${o}`); }, () => { line.shift(); all(); look(i); }]); }
+        if (i > 1) { const f = line[0], d = done++; S.step(); S.beat([8, 9], 'Write it down', `The largest one is always ${b('in front')}: ${b(A[f])}. We don’t have to search.`, [() => { S.color('done', `k${f}`, `h${f}`); S.move(`r${d}`, .1, 0); S.now.block[`r${d}`].z = 0; S.show(`r${d}`); }, () => { S.move(`r${d}`, 3.5 + d * .7, 0); S.hop(`r${d}`); }]); }
+      }
+      S.step(); S.beat(10, 'Return', `Every window has its largest number. And every number went into the line only ${b('once')}. 🎉`, () => { S.hide(); S.show('win', 0); paint(S, n, {}); });
+    } },
+  };
+})();
+if (typeof module !== 'undefined') module.exports = { STORIES };
