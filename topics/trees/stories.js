@@ -124,7 +124,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Binary Tree Level Order Traversal ----------
-  'lc-102': { cam: [-.35, 8.75], high: 2.5, tilt: .05, slim: 1, pad: 58, head: 12, room: 255, pins: { node: up('mid') },
+  'lc-102': { cam: [-.35, 8.85], high: 2.5, tilt: .05, slim: 1, pad: 58, head: 12, room: 255, pins: { node: up('mid') },
     set(S) {
       this.T = grow(S, { x: 1.3, s: 1.9, a: [1.15, .95] }, [3, 9, 20, null, null, 15, 7]); S.shelf('queue', 4.05, 6.75, 1.5); S.shelf('floors', 4.05, 8.5); for (const i of this.T.all) { S.row([`q${i}`], 0, 0, { o: 0, c: 'a', labels: [this.T.v(i)] }); delete S.now.to[`q${i}`]; S.sit(`q${i}`, this.T.at(i)); }
       S.mark('queue', 'queue', 5.4, 1.5); S.mark('floors', 'floors', 6.4);
@@ -145,7 +145,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Binary Tree Right Side View ----------
-  'lc-199': { cam: [.25, 7.7], high: 3.41, tilt: .04, slim: 1, pad: 46, head: 12, room: 285, pins: {},
+  'lc-199': { cam: [.2, 8.15], high: 3.41, tilt: .04, slim: 1, pad: 46, head: 12, room: 285, pins: {},
     set(S) {
       this.T = grow(S, { x: 1.8, s: 2.85, a: [1.15, .85, .85] }, [1, 2, 3, null, 5, null, 4, null, null, 6]); S.shelf('queue', 4.95, 6.95, 2); S.shelf('view', 4.95, 7.9, .3); for (const i of this.T.all) for (const p of 'qw') { S.row([p + i], 0, 0, { o: 0, c: p === 'q' ? 'a' : 'done', labels: [this.T.v(i)] }); delete S.now.to[p + i]; S.sit(p + i, this.T.at(i)); }
       S.mark('queue', 'queue', 5.95, 2); S.mark('view', 'what we see', 6.4, .3);
@@ -194,7 +194,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Kth Smallest Element in a BST ----------
-  'lc-230': { cam: [-1.2, 6.75], high: 3.41, tilt: .04, slim: 1, pad: 50, head: 14, room: 285, pins: { node: up('mid') },
+  'lc-230': { cam: [-1.2, 7.2], high: 3.41, tilt: .04, slim: 1, pad: 50, head: 14, room: 285, pins: { node: up('mid') },
     set(S) { this.T = grow(S, { x: 2.7, s: 2.85, a: [1.25, 1.08, .92] }, [5, 3, 6, 2, 4, null, null, 1]); S.shelf('stack', 5.45, 6.95, .2); for (const i of this.T.all) { S.row([`c${i}`], 0, 0, { o: 0, c: 'a', labels: [this.T.v(i)] }); delete S.now.to[`c${i}`]; S.sit(`c${i}`, this.T.at(i)); } S.mark('stack', 'stack', 6.2, .2); S.tray(`${c('k')} ${b(3)}`); },
     run(S) {
       const T = this.T, pile = [], out = []; let k = 3; const paint = now => { const p = [...pile], o = [...out]; return () => T.paint({ a: p, done: o, ...(now === undefined ? {} : { now }) }); };
@@ -207,7 +207,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Construct Binary Tree from Preorder and Inorder ----------
-  'lc-105': { cam: [-.35, 7.7], high: 2.5, tilt: .05, slim: 1, pad: 58, head: 12, room: 255, phone: { high: 2.8 }, pins: { mid: up('mid') },
+  'lc-105': { cam: [-.6, 7.75], high: 2.5, tilt: .05, slim: 1, pad: 58, head: 12, room: 255, phone: { high: 2.8 }, pins: { mid: up('mid') },
     set(S) {
       const top = S.narrow ? 2.25 : 1.95; this.t = { x: 5.65, s: 1.9, a: [1, .8] }; S.shelf('pre', -.45, 3.55, top); S.shelf('in', -.45, 3.55); S.row(['p0', 'p1', 'p2', 'p3', 'p4'], 0, top, { link: 0, gap: .76, labels: [3, 9, 20, 15, 7] }); S.row(['i0', 'i1', 'i2', 'i3', 'i4'], 0, 0, { link: 0, gap: .76, labels: [9, 3, 15, 20, 7] });
       for (let i = 0; i < 5; i++) S.now.up[`p${i}`] = null; S.mark('pre', 'preorder', 1.5, top); S.mark('in', 'inorder', 1.5);
@@ -243,7 +243,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Serialize and Deserialize Binary Tree ----------
-  'lc-297': { cam: [-.35, 6.95], high: 3.85, tilt: .04, slim: 1, pad: 40, room: 290, pins: {}, ran: { 0: '1,3|' },
+  'lc-297': { cam: [-.55, 7.35], high: 3.85, tilt: .04, slim: 1, pad: 40, room: 290, pins: {}, ran: { 0: '1,3|' },
     set(S) {
       const T = this.T = grow(S, { x: 3.1, s: 3.3, a: [1.6, .9], v: .93 }, [1, 2, 3, null, null, 4, 5]); this.src = [0, 1, 3, 4, 2, 5, 11, 12, 6, 13, 14]; this.word = [1, 2, '#', '#', 3, 4, '#', '#', 5, '#', '#']; this.X = k => k * .66;
       this.from = k => { const i = this.src[k]; if (T.has(i)) return T.at(i); const [x, s] = T.at(T.above(i)); return [x + (i % 2 ? -.34 : .34), s - .48]; }; S.shelf('text', -.45, 7.05);
