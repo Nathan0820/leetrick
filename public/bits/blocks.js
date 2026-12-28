@@ -226,7 +226,7 @@ const board = (svg, story) => {
     frame = requestAnimationFrame(tick);
   }
   // On a phone, the picture is as high as it has to be. On a large screen, it takes the space that's left.
-  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; } } if (last) draw(...last); else draw(now, now, 1); };
+  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; svg.style.clipPath = `inset(${-Math.max(60, m + 6)}px 0)`; } } if (last) draw(...last); else draw(now, now, 1); };
   if (story.room) svg.style.setProperty('--room', story.room + 'px'); size(); return { go, cut, size, calm };
 };
 // ---------- the film: plays the beats of a step ----------

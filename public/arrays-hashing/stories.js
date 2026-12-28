@@ -29,7 +29,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Valid Sudoku ----------
-  'lc-36': { cam: [-.5, 8.62], high: 7.05, back: [.03, -.78], deep: .9, flat: 1, slim: 1, tilt: 0, pad: 22, head: 2, room: 330, pins: {},
+  'lc-36': { cam: [-.5, 8.62], high: 7.05, back: [.03, -.78], deep: .9, flat: 1, slim: 1, tilt: 0, pad: 22, head: 2, room: 320, pins: {},
     set(S) {
       const B = this.B = ['83..7....', '6..195...', '.98....6.', '8...6...3', '4..8.3..1', '7...2...6', '.6....28.', '...419..5', '....8..79']; for (const r of [0, 1, 2]) for (const k of [0, 1, 2]) S.floor(`f${r}${k}`, k * 3 - .54, k * 3 + 2.48, (2 - r) * 3 - .08, (2 - r) * 3 + 2.98);
       B.forEach((l, r) => [...l].forEach((x, k) => S.put(`g${r}${k}`, k, 8 - r, { label: x === '.' ? '' : x, h: x === '.' ? .05 : .2, w: .88 }))); S.tray(`names in ${c('seen')}: ${b(0)}`);
