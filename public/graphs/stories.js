@@ -64,7 +64,7 @@ const STORIES = (() => {
     const plain = () => { T.paint(); S.color('b', ...T.all.map(badge)); };
     return { T, boss, plain, show: () => T.all.forEach(x => S.show(badge(x))),
       who: x => boss[x] === `${x}` ? `The ${b(x)} is its own boss` : `The ${b(x)} has the boss ${b(boss[x])}`,
-      look: i => [() => { const [p, q] = edges[i].map(String); plain(); S.pin({ a: T.id(p), b: T.id(q) }); S.link('now', `e${i}`); T.paint({ now: [p, q] }); }, () => S.color('now', ...edges[i].map(x => badge(x)))],
+      look: i => [() => { const [p, q] = edges[i].map(String); plain(); S.pin({ a: T.id(p), b: T.id(q) }); S.link('now', `e${i}`); T.paint({ now: [p, q] }); }, ...(([p, q]) => S.sum([[badge(p), 'now', boss[p]], boss[p] === boss[q] ? '==' : '≠', [badge(q), 'now', boss[q]]], { first: () => S.color('now', badge(p), badge(q)) }))(edges[i])],
       // The boss of a becomes the boss of the boss of b. So its name flies over.
       join: i => { const [p, q] = edges[i].map(x => boss[x]); boss[q] = p; return [() => { S.sit('seal', side(p)); S.label('seal', p); S.color('now', 'seal'); S.show('seal'); }, () => { S.sit('seal', side(q)); S.hop('seal'); }, () => { S.show('seal', 0); S.label(badge(q), p); S.hide(); plain(); S.link('good', `e${i}`); }]; } };
   };
@@ -109,10 +109,10 @@ const STORIES = (() => {
       S.step(); S.beat([9, 10, 3, 4], 'Land?', `The second cell is land. A ${b('new island')}!`, [on([0, 0]), on([0, 1])]); take([0, 1]);
       S.step(); S.beat([7, 3, 4], 'Go below', `Below it is more land.`, on([1, 1])); take([1, 1]);
       S.step(); S.beat([7, 3, 4], 'Go below', `And below that, too.`, on([2, 1])); take([2, 1]);
-      S.step(); S.beat([8, 3, 4], 'Go left', `Here’s nothing new, so we go back up. On the ${b('left')} is one more.`, [on([1, 1]), on([1, 0])]); take([1, 0]); S.beat([7, 8], 'Add up', `No more land around. All the cells together return 1 + 1 + 1 + 1 = ${b(4)}.`, () => T.paint(), .6);
+      S.step(); S.beat([8, 3, 4], 'Go left', `Here’s nothing new, so we go back up. On the ${b('left')} is one more.`, [on([1, 1]), on([1, 0])]); take([1, 0]); S.beat([7, 8], 'Add up', `No more land around. All the cells together return 1 + 1 + 1 + 1 = ${b(4)}.`, S.sum([['p0', 'b', 1], '+', ['p1', 'b', 1], '+', ['p2', 'b', 1], '+', ['p3', 'b', 1], '=', 4], { first: () => T.paint() }));
       S.step(); S.beat([9, 10, 3, 4], 'Land?', `We go on, row by row. Here’s a ${b('new island')}, so we begin a new pile.`, [[1, 1], [1, 2], [1, 3]].map(on), .5); take([1, 3]);
       S.step(); S.beat([7, 3, 4], 'Go below', `Below it is more land.`, on([2, 3])); take([2, 3]);
-      S.step(); S.beat([9, 10], 'The largest', `4 or 2? The first pile is higher, so the answer is ${b(4)}. 🎉`, () => { T.paint(); S.color('done', 'p0', 'p1', 'p2', 'p3'); });
+      S.step(); S.beat([9, 10], 'The largest', `4 or 2? The first pile is higher, so the answer is ${b(4)}. 🎉`, S.sum([['p3', 'now', 4], '>', ['p5', 'b', 2]], { bad: 1, first: () => T.paint(), then: () => S.color('done', 'p0', 'p1', 'p2', 'p3') }));
     } },
 
   // ---------- Clone Graph ----------
@@ -151,7 +151,7 @@ const STORIES = (() => {
           const v = T.get(p), new_ = D.map(([r, k]) => [p[0] + r, p[1] + k]).filter(n => T.G[n[0]]?.[n[1]] === Infinity), what = v ? `a ${b(v)}` : 'a gate';
           if (!new_.length) { S.beat([6, 7, 8, 9, 10, 11], `Take ${v}`, `${first}We take ${what}. It has no empty room around it.`, take(p)); first = ''; continue; }
           S.beat([6, 7, 8, 9], `Take ${v}`, `${first}We take ${what} from the front of the queue.`, take(p)); first = '';
-          S.beat([10, 11, 12, 13, 14], `Write ${v + 1}`, `${new_.length > 1 ? `${new_.length} empty rooms are` : 'One empty room is'} next to it. ${new_.length > 1 ? 'They get' : 'It gets'} ${v} + 1 = ${b(v + 1)}, and ${new_.length > 1 ? 'join' : 'joins'} the queue at the end.`, new_.flatMap(n => { T.G[n[0]][n[1]] = v + 1; const j = join(n); return [() => { T.set(n, v + 1); j[0](); }, j[1]]; }));
+          S.beat([10, 11, 12, 13, 14], `Write ${v + 1}`, `${new_.length > 1 ? `${new_.length} empty rooms are` : 'One empty room is'} next to it. ${new_.length > 1 ? 'They get' : 'It gets'} ${v} + 1 = ${b(v + 1)}, and ${new_.length > 1 ? 'join' : 'joins'} the queue at the end.`, (js => [...S.sum([[T.id(p), 'now', v], '+', 1, '=', v + 1], { to: new_.map(T.id), then: () => new_.forEach((n, i) => { T.set(n, v + 1); js[i][0](); }) }), ...js.map(j => j[1])])(new_.map(n => { T.G[n[0]][n[1]] = v + 1; return join(n); })));
         }
       };
       wave(`Wave ${b(1)}. `); wave(`Wave ${b(2)}. `); wave(`Wave ${b(3)}. `); wave('');
@@ -187,7 +187,7 @@ const STORIES = (() => {
       // Everything that this ocean has reached. The cell where we stand is yellow, and a little higher.
       const see = (o, now) => { T.paint({ [o]: got[o] }); for (const p of got[o]) S.show(chip(o, p)); for (const q of T.all) S.lift(chip(o, q), 0); if (now) { S.color('now', T.id(now)); S.lift(T.id(now), .1); S.lift(chip(o, now), .1); for (const k of 'ab') if (k !== o) S.lift(chip(k, now), .1); } };
       const clean = () => { for (const p of T.all) for (const k of 'xy') S.lift(`${k}${p.join('')}`, 0); };
-      const from = (o, p, find, why) => S.beat(find ? [5, 6, 7, 8, 12, 13, 15, 16, 17] : [5, 6, 7, 8, 12, 13, 14], `From ${name(p)}`, why, [() => { clean(); see(o, p); }, ...(find ? [() => { got[o].push(find); clean(); see(o, p); S.hop(T.id(find)); S.hop(chip(o, find)); }] : [])]);
+      const from = (o, p, find, why) => S.beat(find ? [5, 6, 7, 8, 12, 13, 15, 16, 17] : [5, 6, 7, 8, 12, 13, 14], `From ${name(p)}`, why, [() => { clean(); see(o, p); }, ...(q => S.sum([[T.id(q), 'now', name(q)], name(q) > name(p) ? '>' : '<', [T.id(p), '', name(p)]], { bad: find ? [] : 0 }))(find || [2, 1]), ...(find ? [() => { got[o].push(find); clean(); see(o, p); S.hop(T.id(find)); S.hop(chip(o, find)); }] : [])]);
       S.step(); S.beat([19, 20], 'Pacific', `Every block is as high as its number, and water flows down. The ${b('Pacific')} (blue) touches the top and the left side.`, () => ['p', 'p0', 'p1', 'p2'].forEach(x => S.hop(x))); S.beat([21, 22], 'Atlantic', `The ${b('Atlantic')} (pink) touches the bottom and the right side.`, () => ['a', 'a0', 'a1', 'a2'].forEach(x => S.hop(x)));
       S.step(); S.beat([23, 3], 'Pacific cells', `We go backward: we begin at the ${b('Pacific')}, and only climb ${b('up')}. It touches 5 cells.`, () => { got.a.push([0, 0], [0, 1], [0, 2], [1, 0], [2, 0]); see('a'); });
       S.step(); from('a', [2, 0], null, `Next to the ${b(7)} is the 6. That would be ${b('downhill')}, so we don’t go there.`); from('a', [1, 0], [1, 1], `From the ${b(8)}, we can climb up to the ${b(9)}.`); from('a', [0, 2], [1, 2], `And from the ${b(3)}, up to the ${b(4)}.`);
@@ -225,7 +225,7 @@ const STORIES = (() => {
     set(S) { this.U = union(S, { 0: [1.75, 2.6], 1: [0, 1.4], 2: [1.75, 1.2], 3: [3.5, 1.4], 4: [0, 0] }, TREE); },
     run(S) {
       const U = this.U, T = U.T;
-      S.step(); S.beat(1, 'Count', `A tree with 5 nodes needs exactly 5 − 1 = ${b('4 lines')}. Count them: 1, 2, 3, 4. That fits, so go on.`, [...TREE.map((_, i) => () => S.link('now', `e${i}`)), () => S.link('soft', 'e0', 'e1', 'e2', 'e3')], .7);
+      S.step(); S.beat(1, 'Count', `A tree with 5 nodes needs exactly 5 − 1 = ${b('4 lines')}. Count them: 1, 2, 3, 4. That fits, so go on.`, [...S.sum([[null, 'dummy', 5], '−', 1, '=', 4]), ...TREE.map((_, i) => () => S.link('now', `e${i}`)), () => S.link('soft', 'e0', 'e1', 'e2', 'e3')], .7);
       S.step(); S.beat(3, 'Bosses', `The small pink block says who’s the ${b('boss')}. At first, everybody is their own boss.`, U.show);
       TREE.forEach(([p, q], i) => {
         const far = U.boss[p] !== `${p}`; S.step(); S.beat(far ? [9, 5, 6, 7] : i ? [9, 5, 7] : [4, 9, 5, 7], `Line ${p}–${q}`, `${U.who(p)}, and the ${b(q)} is its own boss. They’re ${b('different')}, so there’s no ring.`, U.look(i));

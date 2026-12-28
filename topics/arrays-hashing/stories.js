@@ -17,12 +17,12 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Start', `The shelf below is our ${b('memory')}. It will keep every number that we’ve passed, with its place.`);
       A.forEach((x, i) => {
         S.step(); S.beat(2, 'Next', `At place ${i}, there’s the ${b(x)}.`, () => { paint(S, 4, { dim: range(0, i - 1), now: i }); S.pin({ i: `h${i}` }); S.show('need', 0); });
-        S.beat(3, 'Needed', `9 − ${x} = ${b(9 - x)}. That’s the number we need.`, () => { S.label('need', 9 - x); S.show('need'); });
+        S.beat(3, 'Needed', `9 − ${x} = ${b(9 - x)}. That’s the number we need.`, S.sum([[null, 'dummy', 9], '−', [`h${i}`, 'now'], '=', 9 - x], { to: 'need', then: () => { S.label('need', 9 - x); S.show('need'); } }));
         if (i < 3) {
           S.beat(4, 'There?', `${b('No')}, ${i ? `we haven’t passed a ${9 - x} yet` : 'the memory is still empty'}.`, null, .6);
           S.beat(6, 'Remember', `So the ${x} goes into the memory, and its place ${i} goes with it. Maybe a later number needs it.`, () => { S.show(`d${i}`); S.move(`d${i}`, i, 0); S.size(`d${i}`, .8, .84); S.label(`d${i}`, x, `at ${i}`); });
         } else {
-          S.beat(4, 'There?', `${b('Yes!')} We passed the 2 at place 2. No second walk through the list was needed.`, () => { S.color('done', 'd2', 'h2', 'h3', 'need'); S.hop('d2'); });
+          S.beat(4, 'There?', `${b('Yes!')} We passed the 2 at place 2. No second walk through the list was needed.`, [...S.sum([['need', 'now'], '==', ['d2', 'a', 2]]), () => { S.color('done', 'd2', 'h2', 'h3', 'need'); S.hop('d2'); }]);
           S.beat(5, 'Return', `2 + 7 = 9, so the answer is ${b('[2, 3]')}. 🎉`);
         }
       });
@@ -43,8 +43,8 @@ const STORIES = (() => {
       const digits = all.filter(([r, k]) => B[r][k] !== '.').slice(0, 9);
       digits.forEach(([r, k], i) => {
         const x = B[r][k]; S.step(); S.beat([4, 5], 'Next digit', `There’s ${x === '8' ? 'an' : 'a'} ${b(x)}. Its row is blue, its column pink, and its box violet.`, () => { look(r, k); tray(); });
-        if (i < 8) { S.beat([7, 8, 9], 'Three names', `The ${x} is in ${place(r, k)}.`, () => tray(place(r, k)), .7); S.beat(12, 'New?', i === 7 ? `There was a 9 before, but in ${b('another')} row, column and box. So all three names are new.` : `Nobody has these names with ${x === '8' ? 'an' : 'a'} ${x} yet. So write them down.`, () => { if (i === 7) S.color('done', 'g14'); n += 3; tray(place(r, k)); }, .8); }
-        else { S.beat(10, 'New?', `${b('No!')} The box (0, 0) already has an 8, right in its corner.`, () => { tray(place(r, k)); S.color('bad', 'g00', 'g22'); S.lift('g00', .12); }); S.beat(11, 'Return', `So the board ${b('isn’t valid')}. We can stop here. 🎉`); }
+        if (i < 8) { S.beat([7, 8, 9], 'Three names', `The ${x} is in ${place(r, k)}.`, () => tray(place(r, k)), .7); S.beat(12, 'New?', i === 7 ? `There was a 9 before, but in ${b('another')} row, column and box. So all three names are new.` : `Nobody has these names with ${x === '8' ? 'an' : 'a'} ${x} yet. So write them down.`, () => { if (i === 7) S.color('now', 'g14'); n += 3; tray(place(r, k)); }, .8); }
+        else { S.beat(10, 'New?', `${b('No!')} The box (0, 0) already has an 8, right in its corner.`, [...S.sum([['g22', 'now'], '==', ['g00', 'dummy']]), () => { tray(place(r, k)); S.color('bad', 'g00', 'g22'); S.lift('g00', .12); }]); S.beat(11, 'Return', `So the board ${b('isn’t valid')}. We can stop here. 🎉`); }
       });
     } },
 
@@ -64,7 +64,7 @@ const STORIES = (() => {
         const go = () => { S.hide(); S.move(`h${i}`, .75 + j * 2.05, .52 + (n - 1) * .6); S.label(`h${i}`, w); S.size(`h${i}`, 1.06, .58); S.color('done', `h${i}`); S.tray(`<span>groups: ${b(keys.length)}</span>`); };
         S.beat(4, fresh ? 'New group' : 'Join it', fresh ? `There’s ${b('no')} group with this name yet. So it starts one.` : `This group ${b('exists')} already. So ${w} goes on top of it.`, fresh ? [() => { S.show(`k${j}`); S.color('dummy', `k${j}`); }, go] : go);
       });
-      S.step(); S.beat(5, 'Return', `Every word went straight to its group. We never compared two words. 🎉`, () => S.color('', ...W.map((_, i) => `h${i}`)));
+      S.step(); S.beat(5, 'Return', `Every word went straight to its group. We never compared two words. 🎉`, () => S.color('done', ...W.map((_, i) => `h${i}`)));
     } },
 
   // ---------- Longest Consecutive Sequence ----------
@@ -79,7 +79,7 @@ const STORIES = (() => {
       S.step(); S.beat([3, 4], 'A start?', `Is there a ${b(0)}, right before the 1? ${b('No')}. So the 1 starts a chain.`, () => { look({ now: 1 }); S.pin({ num: 's1' }); ask(0); });
       S.step(); S.beat(5, 'Begin', `The chain begins and ends at the 1.`, () => { S.show('ask', 0); look({ done: 1 }); S.pin({ end: 's1' }); }, .7);
       for (const v of [2, 3, 4]) { if (v > 2) S.step(); S.beat([6, 7], 'One more', `Is there a ${b(v)}? ${b('Yes')}, so the chain grows.`, () => { look({ done: range(1, v) }); S.pin({ end: `s${v}` }); S.hop(`s${v}`); }); }
-      S.step(); S.beat(6, 'One more?', `Is there a ${b(5)}? ${b('No')}, so the chain ends here.`, () => ask(5)); S.beat(8, 'Best', `4 − 1 + 1 = ${b(4)} numbers. That’s the best so far.`, () => { S.show('ask', 0); best(4); });
+      S.step(); S.beat(6, 'One more?', `Is there a ${b(5)}? ${b('No')}, so the chain ends here.`, () => ask(5)); S.beat(8, 'Best', `4 − 1 + 1 = ${b(4)} numbers. That’s the best so far.`, S.sum([['s4'], '−', ['s1'], '+', 1, '=', 4], { first: () => S.show('ask', 0), then: () => best(4) }));
       S.step(); S.beat([3, 4], 'Skip them', `The 2, the 3 and the 4 have somebody ${b('right before them')}. They’re no starts, so we don’t count this chain again.`, [2, 3, 4].map(v => () => { look({ dim: range(1, v - 1), now: v }); S.pin({ num: `s${v}`, end: null }); }));
       for (const v of [10, 20]) { S.step(); S.beat([3, 4], 'A start?', `There’s no ${b(v - 1)}. So the ${v} starts a chain.`, () => { look({ dim: v === 10 ? range(1, 4) : [1, 2, 3, 4, 10], now: v }); S.pin({ num: `s${v}`, end: null }); ask(v - 1); }); S.beat([5, 6, 8], 'And it ends', `But there’s no ${b(v + 1)} either. That’s only ${b(1)} number.`, () => { S.pin({ end: `s${v}` }); if (v === 10) ask(11); else S.show('ask', 0); }); }
       S.step(); S.beat(9, 'Return', `The longest chain has ${b(4)} numbers: 1, 2, 3 and 4. 🎉`, () => { S.hide(); S.show('ask', 0); look({ done: range(1, 4) }); });
@@ -94,7 +94,7 @@ const STORIES = (() => {
       A.forEach((x, i) => {
         S.step(); S.beat(2, 'Next', `Here’s ${i === 3 ? 'another' : 'the'} ${b(x)}.`, () => { paint(S, 4, { dim: range(0, i - 1), now: i }); S.pin({ num: `h${i}` }); }, .7);
         if (i < 3) { S.beat(3, 'Seen it?', `${b('No')}, ${i ? `there’s no ${x} in the set` : 'the set is still empty'}.`, null, .6); S.beat(5, 'Remember', `So the ${x} goes into the set.`, () => { S.show(`d${i}`); S.move(`d${i}`, i, 0); }); }
-        else { S.beat(3, 'Seen it?', `${b('Yes!')} The 1 is already in the set.`, () => { S.color('bad', 'd1', 'h3'); S.hop('d1'); }); S.beat(4, 'Return', `So there’s a duplicate, and we can stop. 🎉`); }
+        else { S.beat(3, 'Seen it?', `${b('Yes!')} The 1 is already in the set.`, S.sum([['h3', 'now'], '==', ['d1', 'a']], { then: () => { S.color('bad', 'd1', 'h3'); S.hop('d1'); } })); S.beat(4, 'Return', `So there’s a duplicate, and we can stop. 🎉`); }
       });
     } },
 
@@ -109,12 +109,12 @@ const STORIES = (() => {
       const { A } = this, R = [1, 1, 1, 1]; let l = 1, r = 1; const tray = () => S.tray(`${val('left_product', l)} ${val('right_product', r)}`), look = (i, side, o = []) => { paint(S, 4, { [side]: o, ...(i === undefined ? {} : { now: i }) }); paint(S, 4, {}, 'r'); S.pin({ i: i === undefined ? null : `h${i}` }); };
       S.step(); S.beat([1, 2], 'All ones', `The result starts with ones.`, () => A.forEach((_, i) => S.show(`r${i}`))); S.beat(3, 'Two products', `One product comes from the ${b('left')}, and one from the ${b('right')}. Both start with 1.`, () => S.show('L'));
       A.forEach((x, i) => {
-        S.step(); const old = l; S.beat([4, 5], 'Write', i === 1 ? `The blue block has everything on the ${b('left')} of the 3. That’s only the ${b(2)}. Write it down.` : i ? `The blue block has everything on the ${b('left')} of the ${x}: ${A.slice(0, i).join(' · ')} = ${b(l)}. Write it down.` : `There’s nothing on the left of the 2. So the product is still ${b(1)}.`, [() => look(i, 'a', range(0, i - 1)), () => { R[i] = old; S.show(`k${i}`); S.label(`k${i}`, old); S.move(`k${i}`, i, 0); S.size(`k${i}`, .8, .56); }, () => { S.show(`k${i}`, 0); S.label(`r${i}`, old); S.color('done', `r${i}`); }]); l *= x;
-        S.beat(6, 'Multiply', `Take the ${x} with it: ${old} · ${x} = ${b(l)}.${i < 3 ? ' So it’s ready for the next one.' : ''}`, () => { S.label('L', l); if (i < 3) S.move('L', i + 1, 1.1); tray(); });
+        S.step(); const old = l; S.beat([4, 5], 'Write', i === 1 ? `The blue block has everything on the ${b('left')} of the 3. That’s only the ${b(2)}. Write it down.` : i ? `The blue block has everything on the ${b('left')} of the ${x}: ${A.slice(0, i).join(' · ')} = ${b(l)}. Write it down.` : `There’s nothing on the left of the 2. So the product is still ${b(1)}.`, [() => look(i, 'a', range(0, i - 1)), () => { R[i] = old; S.show(`k${i}`); S.label(`k${i}`, old); S.move(`k${i}`, i, 0); S.size(`k${i}`, .8, .56); }, () => { S.show(`k${i}`, 0); S.label(`r${i}`, old); S.color('now', `r${i}`); }]); l *= x; const L = l;
+        S.beat(6, 'Multiply', `Take the ${x} with it: ${old} · ${x} = ${b(l)}.${i < 3 ? ' So it’s ready for the next one.' : ''}`, [...S.sum([['L', 'a', old], '·', [`h${i}`, 'now'], '=', L], { to: 'L', then: () => { S.label('L', L); tray(); } }), ...(i < 3 ? [() => S.move('L', i + 1, 1.1)] : [])]);
       });
       range(0, 3).reverse().forEach(i => {
-        S.step(); if (i < 3) { const old = r; r *= A[i + 1]; S.beat(9, 'Multiply', `Take the ${A[i + 1]} with it: ${old} · ${A[i + 1]} = ${b(r)}.`, () => { S.label('R', r); S.move('R', i, 1.1); tray(); }); }
-        const was = R[i], now = R[i] = was * r; S.beat([7, 8], i === 3 ? 'Now back' : 'Multiply in', i === 3 ? `Now from the right. There’s nothing on the right of the 5, so ${was} · 1 stays ${b(now)}.` : `The pink block has everything on the ${b('right')} of the ${A[i]}. So ${was} · ${r} = ${b(now)}.`, [() => { look(i, 'b', range(i + 1, 3)); S.show('L', 0); S.show('R'); }, () => { S.show(`k${i}`); S.color('b', `k${i}`); S.label(`k${i}`, r); S.size(`k${i}`, .86, .5); S.move(`k${i}`, i, 1.1); }, () => { S.move(`k${i}`, i, 0); S.size(`k${i}`, .8, .56); }, () => { S.show(`k${i}`, 0); S.label(`r${i}`, now); S.color('done', `r${i}`); }]);
+        S.step(); if (i < 3) { const old = r; r *= A[i + 1]; S.beat(9, 'Multiply', `Take the ${A[i + 1]} with it: ${old} · ${A[i + 1]} = ${b(r)}.`, [...S.sum([['R', 'b', old], '·', [`h${i + 1}`, 'now'], '=', r], { to: 'R', then: () => { S.label('R', r); tray(); } }), () => S.move('R', i, 1.1)]); }
+        const was = R[i], now = R[i] = was * r; S.beat([7, 8], i === 3 ? 'Now back' : 'Multiply in', i === 3 ? `Now from the right. There’s nothing on the right of the 5, so ${was} · 1 stays ${b(now)}.` : `The pink block has everything on the ${b('right')} of the ${A[i]}. So ${was} · ${r} = ${b(now)}.`, [() => { look(i, 'b', range(i + 1, 3)); S.show('L', 0); S.show('R'); }, ...S.sum([[`r${i}`, 'a', was], '·', ['R', 'b', r], '=', now], { to: `r${i}`, then: () => { S.label(`r${i}`, now); S.color('done', `r${i}`); } })]);
       });
       S.step(); S.beat([9, 10], 'Return', `Every place has left times right, and we never divided. 🎉`, () => { r *= 2; tray(); look(); S.show('R', 0); S.color('done', ...range(0, 3).map(i => `r${i}`)); });
     } },

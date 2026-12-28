@@ -82,9 +82,9 @@ const STORIES = (() => {
       S.beat([10, 11], 'Flag?', `The word is used up, and there’s a flag. So ${b('yes')} again.`, () => { W.read(9); S.hide('i'); T.paint({ done: T.way('bad') }); says('b..', 1); });
       S.step(); S.beat([18, 9, 10, 12, 15, 16, 17], 'The dot', `Now “.o.”. Again, the dot fits the ${b('b')} and the ${b('m')}.`, [begin('.o.'), () => T.paint({ now: '', a: ['b', 'm'] })]);
       S.beat(15, 'Try b', `First the ${b('b')}. Now we need an o.`, stand('b'));
-      S.step(); S.beat([10, 12, 13], 'No o', `Below the b, there’s only an a, and ${b('no o')}. So this way says no.`, () => { W.read(1, 'bad'); T.paint({ bad: 'b' }); });
+      S.step(); S.beat([10, 12, 13], 'No o', `Below the b, there’s only an a, and ${b('no o')}. So this way says no.`, S.sum([[T.id('ba'), 'now', 'a'], '≠', [W.id(1), 'a', 'o']], { bad: 0, then: () => { W.read(1, 'bad'); T.paint({ bad: 'b' }); } }));
       S.beat([15, 16, 17], 'Try m', `Go back, and try the next child: the ${b('m')}.`, () => { stand('m')(); S.color('bad', T.id('b')); });
-      S.beat([10, 12, 13], 'No o', `No o here, either. No child is left, so the answer is ${b('False')}. The three answers: True, True and False. 🎉`, () => { W.read(1, 'bad'); T.paint({ bad: ['b', 'm'] }); says('.o.', 0); });
+      S.beat([10, 12, 13], 'No o', `No o here, either. No child is left, so the answer is ${b('False')}. The three answers: True, True and False. 🎉`, S.sum([[T.id('ma'), 'now', 'a'], '≠', [W.id(1), 'a', 'o']], { bad: 0, then: () => { W.read(1, 'bad'); T.paint({ bad: ['b', 'm'] }); says('.o.', 0); } }));
     } },
 
   // ---------- Word Search II: Saw off the empty branch ----------
@@ -119,7 +119,7 @@ const STORIES = (() => {
       S.step(); S.beat([17, 18, 19, ...IN, 11], 'Go to t', `On the right is a ${b('t')}.`, go('g02')); S.beat([14, 15, 16], 'Found it', `And a flag: ${b('rat')}! That’s the third word.`, take());
       S.step(); S.beat([...DOWN, 21, 22, 23], 'Saw off t', `Nothing is left below the t.`, saw()); S.beat([20, 21, 22, 23], 'Saw off a', `Nothing below the a.`, saw()); S.beat([19, 20, 21, 22, 23], 'Saw off r', `And nothing below the r. Only one branch is left.`, saw());
       S.step(); S.beat([26, 27, ...IN], 'Start at s', `The last cell is an ${b('s')}, and the root still has one.`, go('g12')); S.beat([14, 16], 'Cover it', `No flag, so just cover it.`, cover);
-      S.step(); S.beat([...DOWN, ...OUT], 'No e', `The trie wants an ${b('e')} now. But around the s, there’s only a t and an r. So turn around.`, () => { S.color('bad', 'g02', 'g11'); S.color('b', T.id('se')); });
+      S.step(); S.beat([...DOWN, ...OUT], 'No e', `The trie wants an ${b('e')} now. But around the s, there’s only a t and an r. So turn around.`, ['g02', 'g11'].flatMap(g => S.sum([[g, 'now', g === 'g02' ? 't' : 'r'], '≠', [T.id('se'), 'b', 'e']], { quick: 1, bad: 0, first: () => { S.color('b', T.id('se')); S.color('bad', g); } })));
       S.step(); S.beat([21, 22], 'Keep it', `The s still has something below it, so we ${b('keep')} it. And the letter comes back.`, () => { S.label('g12', 's'); path.pop(); word = ''; paint(); });
       S.beat(28, 'Return', `Three words found. Only “sea” is still in the trie, because the grid doesn’t have it. 🎉`, () => S.color('done', ...['cat', 'cars', 'rat'].map(T.flag)));
     } },

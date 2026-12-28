@@ -13,15 +13,15 @@ const STORIES = (() => {
   'lc-125': { cam: [-.45, 6.6], high: 3.05, tilt: .06, slim: 1, pad: 26, head: 10, room: 250, pins: { left: up('lo'), right: up('hi') }, ran: { 2: '7,10|2,3,5' },
     set(S) {
       const word = [...'No, on!'].map(x => x === ' ' ? '␣' : x); this.word = word; S.shelf('s', -.5, 6.6, 1.55); S.shelf('low', 1.9, 4.2); S.row(word.map((_, i) => `h${i}`), 0, 1.55, { link: 0, labels: word }); S.mark('low', 'in lowercase', 3.05);
-      word.forEach((x, i) => S.row([`k${i}`], i, 1.55, { link: 0, o: 0, labels: [x] }));
+      word.forEach((x, i) => S.row([`k${i}`], i, 1.55, { link: 0, o: 0, labels: [x] })); S.put('eq', 3.05, 0, { c: 'sign', o: 0, w: .4, h: .74, label: '=' });
     },
     run(S) {
       const { word } = this, n = word.length, ok = [], bad = []; let l = 0, r = n - 1; const look = o => () => { paint(S, n, { done: ok, dim: bad, ...o }); S.pin({ left: `h${l}`, right: `h${r}` }); };
       const name = i => word[i] === '␣' ? 'the space' : `the ${b(word[i])}`, cap = t => t[0].toUpperCase() + t.slice(1);
       const both = () => {
         const [i, j] = [l, r], low = word[i].toLowerCase(); S.step(); S.beat([2, 3, 5], 'Two letters?', `Yes, ${name(i)} and ${name(j)} are both letters.`, look({ now: [i, j] }));
-        S.beat(7, 'Compare', `In lowercase, that’s ${b(low)} and ${b(word[j].toLowerCase())}. They’re ${b('the same')}.`, [() => { for (const [k, x] of [[i, 2.55], [j, 3.55]]) { S.show(`k${k}`); S.color('now', `k${k}`); } }, () => { for (const [k, x] of [[i, 2.55], [j, 3.55]]) { S.move(`k${k}`, x, 0); S.label(`k${k}`, word[k].toLowerCase()); } }, () => S.color('done', `k${i}`, `k${j}`)]);
-        S.beat(10, 'Move both', `So both pointers go one step ${b('inward')}.`, () => { ok.push(i, j); l++; r--; look()(); S.show(`k${i}`, 0); S.show(`k${j}`, 0); });
+        S.beat(7, 'Compare', `In lowercase, that’s ${b(low)} and ${b(word[j].toLowerCase())}. They’re ${b('the same')}.`, [() => { for (const [k, x] of [[i, 2.55], [j, 3.55]]) { S.show(`k${k}`); S.color('now', `k${k}`); } }, () => { for (const [k, x] of [[i, 2.4], [j, 3.7]]) { S.move(`k${k}`, x, 0); S.label(`k${k}`, word[k].toLowerCase()); } }, () => { S.show('eq'); S.color('done', `k${i}`, `k${j}`); }]);
+        S.beat(10, 'Move both', `So both pointers go one step ${b('inward')}.`, () => { ok.push(i, j); l++; r--; look()(); S.show('eq', 0); S.show(`k${i}`, 0); S.show(`k${j}`, 0); });
       };
       S.step(); S.beat(1, 'Start', `${c('left')} stands at the first sign, and ${c('right')} at the last one.`, look());
       S.step(); S.beat([2, 3], 'Left?', `${cap(name(0))} on the left is a letter. That’s fine.`, look({ now: 0 })); S.beat([5, 6], 'Skip', `But the ${b('!')} on the right isn’t a letter. So ${c('right')} just walks past it.`, [look({ bad: r }), () => { bad.push(r--); look()(); }]);
@@ -39,12 +39,12 @@ const STORIES = (() => {
     run(S) {
       const { N, U } = this, n = N.length, gone = []; let l = 0, r = n - 1; const look = o => () => { paint(S, n, { dim: gone, a: l, b: r, ...o }); S.pin({ left: `h${l}`, right: `h${r}` }); };
       // Copies of the two numbers stand on each other, next to the target.
-      const add = () => { const [i, j] = [l, r]; S.beat([2, 3], 'Add', `Put the ${b(N[i])} on top of the ${b(N[j])}. Together, that’s ${b(N[i] + N[j])}.`, [() => { look()(); for (const k of range(0, n - 1)) { S.show(`k${k}`, 0); S.move(`k${k}`, k, 0); } S.show(`k${i}`); S.show(`k${j}`); S.color('a', `k${i}`); S.color('b', `k${j}`); }, () => { S.move(`k${j}`, 5.7, 0); S.move(`k${i}`, 5.7, N[j] * U); }]); };
+      const add = () => { const [i, j] = [l, r]; S.beat([2, 3], 'Add', `Put the ${b(N[i])} on top of the ${b(N[j])}. Together, that’s ${b(N[i] + N[j])}.`, [() => { look()(); for (const k of range(0, n - 1)) { S.show(`k${k}`, 0); S.move(`k${k}`, k, 0); } S.show(`k${i}`); S.show(`k${j}`); S.color('a', `k${i}`); S.color('b', `k${j}`); }, () => { S.move(`k${j}`, 5.7, 0); S.move(`k${i}`, 5.7, N[j] * U); }, ...S.sum([[`h${i}`, 'a'], '+', [`h${j}`, 'b'], '=', N[i] + N[j]])]); }, vs = (x, then) => S.sum([[null, 'now', N[l] + N[r]], x, ['goal', 'dummy']], { bad: x === '==' ? [] : 0, then });
       const away = () => { for (const k of range(0, n - 1)) S.show(`k${k}`, 0); };
       S.step(); S.beat(1, 'Start', `The numbers are sorted, like stairs. ${c('left')} begins at the smallest one, and ${c('right')} at the largest one.`, look()); 
-      S.step(); add(); S.beat(4, 'Too high', `The tower is ${b('higher')} than the target. We need less, so only the right one can help: on its left are smaller numbers.`, () => S.color('bad', `k${l}`, `k${r}`)); S.beat(5, 'Move right', `Even the smallest number is too much for the 13. So nobody fits, and the 13 is ${b('gone')}.`, () => { away(); gone.push(r--); look()(); });
-      S.step(); add(); S.beat([4, 6], 'Too low', `Now the tower is ${b('too low')}. We need more, and that’s on the right side of ${c('left')}.`, () => S.color('bad', `k${l}`, `k${r}`)); S.beat(7, 'Move left', `The 2 already had the largest number that’s left. So the 2 is ${b('gone')}, too.`, () => { away(); gone.push(l++); look()(); });
-      S.step(); add(); S.beat([4, 6, 9], 'Found', `${b('Exactly')} as high as the target! Counted from 1, these are the numbers ${b(l + 1)} and ${b(r + 1)}. 🎉`, () => { S.color('done', `k${l}`, `k${r}`, `h${l}`, `h${r}`, 'goal'); });
+      S.step(); add(); S.beat(4, 'Too high', `The tower is ${b('higher')} than the target. We need less, so only the right one can help: on its left are smaller numbers.`, vs('>', () => S.color('bad', `k${l}`, `k${r}`))); S.beat(5, 'Move right', `Even the smallest number is too much for the 13. So nobody fits, and the 13 is ${b('gone')}.`, () => { away(); gone.push(r--); look()(); });
+      S.step(); add(); S.beat([4, 6], 'Too low', `Now the tower is ${b('too low')}. We need more, and that’s on the right side of ${c('left')}.`, vs('<', () => S.color('bad', `k${l}`, `k${r}`))); S.beat(7, 'Move left', `The 2 already had the largest number that’s left. So the 2 is ${b('gone')}, too.`, () => { away(); gone.push(l++); look()(); });
+      S.step(); add(); S.beat([4, 6, 9], 'Found', `${b('Exactly')} as high as the target! Counted from 1, these are the numbers ${b(l + 1)} and ${b(r + 1)}. 🎉`, vs('==', () => { S.color('done', `k${l}`, `k${r}`, `h${l}`, `h${r}`, 'goal'); }));
     } },
 
   // ---------- 3Sum ----------
@@ -63,7 +63,7 @@ const STORIES = (() => {
       const empty = () => { for (const k of range(0, n - 1)) { S.show(`k${k}`, 0); S.move(`k${k}`, k, 1.6); } S.show('total', 0); };
       const three = () => [i, l, r].forEach((k, j) => { S.show(`k${k}`); S.move(`k${k}`, slot(j), 0); S.color(['now', 'a', 'b'][j], `k${k}`); }), sum = () => N[i] + N[l] + N[r];
       const total = () => { S.label('total', m(sum())); S.color(sum() ? 'bad' : 'done', 'total'); S.show('total'); }, all = () => [i, l, r].map((k, j) => j ? `${N[k] < 0 ? '−' : '+'} ${Math.abs(N[k])}` : m(N[k])).join(' ');
-      const add = () => S.beat([7, 8], 'Add up', `${all()} = ${b(m(sum()))}. ${sum() ? `That’s ${sum() > 0 ? 'too large' : 'too small'}.` : 'That’s what we want!'}`, [() => { look()(); empty(); for (const k of [i, l, r]) S.show(`k${k}`); }, three, total]);
+      const add = () => S.beat([7, 8], 'Add up', `${all()} = ${b(m(sum()))}. ${sum() ? `That’s ${sum() > 0 ? 'too large' : 'too small'}.` : 'That’s what we want!'}`, [() => { look()(); empty(); for (const k of [i, l, r]) S.show(`k${k}`); }, three, total, ...S.sum([['total', undefined, m(sum())], sum() > 0 ? '>' : sum() ? '<' : '==', 0], { bad: sum() ? 0 : [] })]);
       const hit = more => { const t = found++; S.beat([9, 11, 14, 15], 'A triple', `So the three numbers go into the ${c('result')}.`, [() => { empty(); for (const j of [0, 1, 2]) S.show(`t${t}${j}`); }, () => { for (const j of [0, 1, 2]) S.move(`t${t}${j}`, 4.1 + j * .6, t * .52); }]); S.beat([16, 17, 18], 'Move left', more, () => { l++; look()(); }); };
       S.step(); S.beat(1, 'Sort', `First, sort the numbers. Now equal numbers stand ${b('next to each other')}.`, () => N.forEach((_, k) => { S.move(`h${k}`, k); S.hop(`h${k}`); }), 1.4); S.beat(2, 'Empty list', `The triples will go into the ${c('result')}.`, null, .5);
       const take = more => { S.beat([3, 4], `Take ${m(N[i])}`, `Hold the ${b(m(N[i]))} for now.${more || ''}`, () => { l = r = undefined; empty(); look()(); }); S.beat(6, 'Two pointers', `The other two have to make ${b(m(-N[i]) === '−0' ? '0' : m(-N[i]))}. That’s Two Sum II, on the rest of the row.`, () => { l = i + 1; r = n - 1; look()(); }); };
@@ -91,9 +91,9 @@ const STORIES = (() => {
       S.step(); S.beat([1, 2], 'Start', `We begin with the two ${b('outer walls')}, because they’re the farthest apart.`, look);
       for (let k = 1; k < 6; k++) {
         const area = low() * (r - l), more = area > best; S.step();
-        S.beat([3, 4, 5], 'Fill it', `The water gets as high as the ${b('lower wall')}: ${low()}. The walls are ${r - l} apart, so that’s ${low()} × ${r - l} = ${b(area)}.`, [look, () => { fill(); tray(1); }]);
-        S.beat(6, 'Best?', more ? `That’s ${b('more')} than ${best}, so it’s the new best.` : `The best is still ${b(best)}.`, () => { if (more) best = area; tray(1); }, .6);
-        S.beat([7, 8], 'Move left', k === 1 ? `With the wall ${H[l]}, the water never gets higher than ${H[l]}. And all the other pairs are narrower. So this wall is ${b('done')}.` : k === 5 ? `The ${H[l]} is lower, so it’s done. Now the pointers meet.` : `The ${H[l]} is lower than the ${H[r]}. So it’s done, and ${c('left')} moves.`, () => { S.show('water', 0); dry.push(l++); look(); tray(); });
+        S.beat([3, 4, 5], 'Fill it', `The water gets as high as the ${b('lower wall')}: ${low()}. The walls are ${r - l} apart, so that’s ${low()} × ${r - l} = ${b(area)}.`, [look, () => { fill(); tray(1); }, ...S.sum([[`h${H[l] < H[r] ? l : r}`, 'a'], '×', r - l, '=', area])]);
+        S.beat(6, 'Best?', more ? `That’s ${b('more')} than ${best}, so it’s the new best.` : `The best is still ${b(best)}.`, S.sum([[null, 'now', area], more ? '>' : '<', best], { bad: more ? 1 : 0, then: () => { if (more) best = area; tray(1); } }), .7);
+        S.beat([7, 8], 'Move left', k === 1 ? `With the wall ${H[l]}, the water never gets higher than ${H[l]}. And all the other pairs are narrower. So this wall is ${b('done')}.` : k === 5 ? `The ${H[l]} is lower, so it’s done. Now the pointers meet.` : `The ${H[l]} is lower than the ${H[r]}. So it’s done, and ${c('left')} moves.`, [...S.sum([[`h${l}`, 'a'], '<', [`h${r}`, 'a']], { bad: 0 }), () => { S.show('water', 0); dry.push(l++); look(); tray(); }]);
       }
       S.step(); S.beat(11, 'Return', `The best pair is the 6 and the 7, with ${b(24)}. We only looked at 5 pairs, and not at all 15. 🎉`, () => { S.hide(); l = 1; r = 5; paint(S, n, { done: [1, 5] }); fill(); });
     } },
@@ -111,7 +111,7 @@ const STORIES = (() => {
       while (l <= r) {
         const nl = Math.max(L, H[l]), nr = Math.max(R, H[r]), grew = [nl > L && `${c('left_wall')} grows to ${b(nl)}`, nr > R && `${c('right_wall')} grows to ${b(nr)}`].filter(Boolean); L = nl; R = nr; const isL = L <= R, i = isL ? l : r, wall = isL ? L : R, other = isL ? R : L, d = wall - H[i], side = isL ? 'left' : 'right', last = l === r;
         S.step(); S.beat([3, 4, 5], 'Look', grew.length ? `Look at both bars: ${grew.join(', and ')}.` : `Look at both bars. There’s ${b('no higher wall')}, so both stay as they are.`, () => { look(); gauge('L', L); gauge('R', R); S.pin({ left_wall: 'L', right_wall: 'R' }); });
-        S.beat(isL ? [6, 7] : [6, 10], d ? 'Fill' : 'No water', `The ${side} wall is ${wall === other ? 'not higher' : 'lower'}, so the water here goes up to ${b(wall)}. ${d ? `The bar is ${H[i]}, so ${wall} − ${H[i]} = ${b(d)} stays on it.` : `The bar is ${b('just as high')}, so nothing stays on it.`}`, [() => look(i), ...(d ? [() => { S.size(`w${i}`, .96, d * U - (H[i] ? 0 : .06)); S.label(`w${i}`, d); S.show(`w${i}`); water += d; S.tray(`${c('water')} ${b(water)}`); }] : [])]);
+        S.beat(isL ? [6, 7] : [6, 10], d ? 'Fill' : 'No water', `The ${side} wall is ${wall === other ? 'not higher' : 'lower'}, so the water here goes up to ${b(wall)}. ${d ? `The bar is ${H[i]}, so ${wall} − ${H[i]} = ${b(d)} stays on it.` : `The bar is ${b('just as high')}, so nothing stays on it.`}`, [...S.sum([['L', 'a', L], L < R ? '<' : L > R ? '>' : '==', ['R', 'b', R]], { first: () => look(i) }), ...S.sum([[isL ? 'L' : 'R', isL ? 'a' : 'b', wall], '−', [`h${i}`, 'now', H[i]], '=', d], { quick: d ? 0 : 1, ...(d ? { to: `w${i}` } : {}) }), ...(d ? [() => { S.size(`w${i}`, .96, d * U - (H[i] ? 0 : .06)); S.label(`w${i}`, d); S.show(`w${i}`); water += d; S.tray(`${c('water')} ${b(water)}`); }] : [])]);
         S.beat(isL ? 8 : 11, `Move ${side}`, last ? `${c('left')} walks past ${c('right')}. So every bar is done.` : `This bar is done, so ${c(side)} moves on.`, () => { done.push(i); isL ? l++ : r--; look(); }, .8);
       }
       S.step(); S.beat(12, 'Return', `1 + 3 + 1 + 3 = ${b(8)}. That’s all the water. 🎉`, () => { S.hide(); paint(S, n); });

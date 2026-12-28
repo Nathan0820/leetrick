@@ -28,7 +28,7 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Set tail', `${c('tail')} begins at the dummy ${b('D')}. New nodes always go behind ${c('tail')}.`, () => S.pin({ tail: 'D' }));
       for (const l of ['a', 'b', 'b', 'a', 'a']) {
         const A = lists.a[0], B = lists.b[0], id = lists[l][0], name = l === 'a' ? 'list1' : 'list2', next = lists[l][1], end = next[0] === 'N', from = tail, x = at++;
-        S.step(); S.beat(3, 'Compare', `Which one is smaller, the ${v(A)} or the ${v(B)}? It’s the ${b(v(id))}.`, () => { S.uncolor(...lists.a.concat(lists.b)); S.color('now', id); S.lift(id); });
+        S.step(); S.beat(3, 'Compare', `Which one is smaller, the ${v(A)} or the ${v(B)}? It’s the ${b(v(id))}.`, S.sum([[A, id === A ? 'now' : ''], +v(A) < +v(B) ? '<' : '>', [B, id === B ? 'now' : '']], { first: () => S.uncolor(...lists.a.concat(lists.b)), then: () => { S.color('now', id); S.lift(id); } }));
         S.beat(l === 'a' ? 4 : 7, 'Hang it on', `The arrow of ${from === 'D' ? 'the dummy' : `the ${v(from)}`} points to the ${b(v(id))} now. So it belongs to the result.`, [() => S.to[from] = id, () => { S.move(id, x, 0, 0); S.forget(); }]);
         S.beat(l === 'a' ? 5 : 8, `Move ${name}`, end ? `${c(name)} is ${b('None')} now. This list is empty.` : `${c(name)} steps to the ${b(v(next))}.`, () => S.pin({ [name]: next }));
         S.beat(9, 'Move tail', `${c('tail')} steps to the ${b(v(id))}, the new end of the result.`, () => { S.pin({ tail: id }); S.color('done', id); });
@@ -105,11 +105,11 @@ const STORIES = (() => {
       S.step(); S.beat(1, 'Set tail', `${c('tail')} begins at the dummy ${b('D')}. The last digits stand in front, and that’s where we begin.`, () => S.pin({ tail: 'D' })); S.beat(2, 'Carry 0', `There’s nothing to carry yet.`, () => tray(null));
       for (let i = 0; i < 4; i++) {
         let total = carry; const old = carry, id = R[i], from = tail; S.step(); S.beat(4, 'Carry', `${c('total')} begins with the carry: ${b(old)}.`, () => { S.uncolor(...A, ...B); tray(old); });
-        if (i < 3) for (const [n, L, lines] of [['l1', A, [6, 7]], ['l2', B, [9, 10]]]) { const was = total; total += v(L[i]); const t = total; S.beat(lines, `Add ${n}`, `${was} + ${b(v(L[i]))} = ${t}. ${c(n)} steps to ${L[i + 1][0] === 'N' ? 'None' : `the ${v(L[i + 1])}`}.`, [() => { S.color('now', L[i]); tray(t); }, () => S.pin({ [n]: L[i + 1] })]); }
+        if (i < 3) for (const [n, L, lines] of [['l1', A, [6, 7]], ['l2', B, [9, 10]]]) { const was = total; total += v(L[i]); const t = total; S.beat(lines, `Add ${n}`, `${was} + ${b(v(L[i]))} = ${t}. ${c(n)} steps to ${L[i + 1][0] === 'N' ? 'None' : `the ${v(L[i + 1])}`}.`, [...S.sum([[null, 'a', was], '+', [L[i], 'now'], '=', t], { first: () => S.color('now', L[i]), then: () => tray(t) }), () => S.pin({ [n]: L[i + 1] })]); }
         else S.beat([5, 8], 'No digits', `Both lists are empty, so there’s nothing to add.`);
         carry = Math.floor(total / 10); const digit = total % 10, k = carry, t = total;
-        S.beat(11, 'Split', k ? `${t} is ${b(k)} to carry, and the digit ${b(digit)}.` : `${t} is just the digit ${b(digit)}, so there’s nothing to carry.`, () => tray(t, k));
-        S.beat([12, 13], 'Write', `A new node with the ${b(digit)} goes behind ${c('tail')}.`, [() => { S.show(id); S.color('done', id); S.to[from] = id; }, () => S.pin({ tail: id })]); tail = id;
+        S.beat(11, 'Split', k ? `${t} is ${b(k)} to carry, and the digit ${b(digit)}.` : `${t} is just the digit ${b(digit)}, so there’s nothing to carry.`, S.sum(k ? [[null, 'now', t], '−', 10, '=', digit] : [[null, 'now', t], '<', 10], { then: () => tray(t, k) }));
+        S.beat([12, 13], 'Write', `A new node with the ${b(digit)} goes behind ${c('tail')}.`, [S.land(id, () => { S.show(id); S.color('done', id); S.to[from] = id; }, k ? undefined : 0), () => S.pin({ tail: id })]); tail = id;
       }
       S.step(); S.beat(14, 'Return', `The answer begins behind the dummy. Read it backward: ${b('1207')}.`, () => { S.uncolor(...A, ...B); S.color('done', ...R); S.hide(); S.tray('742 + 465 = <b>1207</b>'); });
     } },
@@ -124,7 +124,7 @@ const STORIES = (() => {
         s = next(s); const mid = next(f), end = f = next(mid), at = s;
         S.step(); S.beat(3, 'Slow +1', `${c('slow')} takes ${b('one')} step, to the ${at}.`, () => S.pin({ slow: n(at) }));
         S.beat(4, 'Fast +2', `${c('fast')} takes ${b('two')} steps: to the ${mid}, and then to the ${end}.`, [() => S.pin({ fast: n(mid) }), () => S.pin({ fast: n(end) })]);
-        S.beat(5, 'Same node?', at === end ? `Yes! Both stand on the ${b(at)}.` : `No, ${at} and ${end} are different. So go on.`, at === end ? () => { S.color('done', n(at)); S.lift(n(at)); } : null, .6);
+        S.beat(5, 'Same node?', at === end ? `Yes! Both stand on the ${b(at)}.` : `No, ${at} and ${end} are different. So go on.`, S.sum([[n(at), 'a'], at === end ? '==' : '≠', [n(end), 'b']], { then: () => { if (at === end) { S.color('done', n(at)); S.lift(n(at)); } } }), .7);
       }
       S.beat(6, 'Return True', `They can only meet because the list goes ${b('around in a loop')}.`, () => S.color('done', 'n2', 'n3', 'n4', 'n5'));
     } },
@@ -140,7 +140,7 @@ const STORIES = (() => {
         s = nums[s]; const mid = nums[f], end = f = nums[mid], at = s;
         S.step(); S.beat(3, 'Slow +1', `${c('slow')} takes ${b('one')} step, to the ${at}.`, () => S.pin({ slow: p(at) }));
         S.beat(4, 'Fast +2', `${c('fast')} takes ${b('two')} steps: to the ${mid}, and then to the ${end}.`, [() => S.pin({ fast: p(mid) }), () => S.pin({ fast: p(end) })]);
-        S.beat(at === end ? [5, 6] : 5, 'Same place?', at === end ? `Yes, both are at the ${b(at)}. They always meet somewhere ${b('inside of the loop')}.` : `No, ${at} and ${end} are different. So go on.`, at === end ? () => S.lift(p(at)) : null, .6);
+        S.beat(at === end ? [5, 6] : 5, 'Same place?', at === end ? `Yes, both are at the ${b(at)}. They always meet somewhere ${b('inside of the loop')}.` : `No, ${at} and ${end} are different. So go on.`, S.sum([[p(at), 'a'], at === end ? '==' : '≠', [p(end), 'b']], { then: () => { if (at === end) S.lift(p(at)); } }), .7);
       }
       S.step(); S.beat(7, 'Slow goes back', `${c('slow')} jumps back to the start, and ${c('fast')} stays. From now on, both take ${b('single')} steps.`, () => { S.lift('p4', 0); S.pin({ slow: 'p0' }); }, 1.4);
       S.step(); S.beat(9, 'Both +1', `${c('slow')} goes to the 1, and ${c('fast')} goes to the 5.`, () => S.pin({ slow: 'p1', fast: 'p5' }));
@@ -177,13 +177,13 @@ const STORIES = (() => {
       const n = v => `n${v}`; let at = .15, tail = null;
       S.step(); S.beat(11, 'Four lists', `Four short lists, and each one is sorted.`); S.beat([14, 15], 'Make pairs', `Merge them in pairs: the two ${b('blue')} ones first, and then the two ${b('pink')} ones.`, () => { S.color('a', 'n1', 'n5', 'n2', 'n6'); S.color('b', 'n3', 'n4', 'n0', 'n7'); });
       // Hangs a block on the end, and moves it to the other shelf.
-      const take = (v, s = 0) => { const from = tail, x = at++; tail = v; return [() => { if (from !== null) S.to[n(from)] = n(v); }, () => { S.move(n(v), x, s, 0); S.pin({ tail: n(v) }); S.color('done', n(v)); S.forget(); }]; };
+      const take = (v, s = 0) => { const from = tail, x = at++; tail = v; return [() => { if (from !== null) S.to[n(from)] = n(v); }, () => { S.move(n(v), x, s, 0); S.pin({ tail: n(v) }); S.color('done', n(v)); S.forget(); }]; }, vs = (x, y, o) => S.sum([[n(x), x < y ? 'now' : ''], x < y ? '<' : '>', [n(y), x < y ? '' : 'now']], o);
       S.step(); S.beat(1, 'Start', `${c('first')} and ${c('second')} stand on the first nodes of the two lists.`, () => { S.cam(-.35, 4.15); for (const x of ['n3', 'n4', 'n0', 'n7']) S.show(x, .25); S.pin({ first: 'n1', second: 'n2' }); });
-      S.beat(4, 'Compare', `Is the 1 greater than the 2? No. So ${c('first')} is already the smaller one.`, null, .6); S.beat([6, 7], 'Take the 1', `The ${b(1)} is the beginning of the merged list. ${c('tail')} stands on it.`, take(1)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(5)}.`, () => S.pin({ first: 'n5' }));
-      S.step(); S.beat([4, 5], 'Swap', `The 5 is greater than the 2. So the two names ${b('swap')}, and ${c('first')} is the smaller one again.`, () => S.pin({ first: 'n2', second: 'n5' })); S.beat([6, 7], 'Take the 2', `The 1 points to the ${b(2)}, and ${c('tail')} steps onto it.`, take(2)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(6)}.`, () => S.pin({ first: 'n6' }));
-      S.step(); S.beat([4, 5], 'Swap', `The 6 is greater than the 5, so they swap again.`, () => S.pin({ first: 'n5', second: 'n6' })); S.beat([6, 7], 'Take the 5', `The 2 points to the ${b(5)}.`, take(5)); S.beat(8, 'Move first', `Behind the 5, there’s nothing. ${c('first')} is ${b('None')}, and the loop ends.`, () => S.hide('first'));
+      S.beat(4, 'Compare', `Is the 1 greater than the 2? No. So ${c('first')} is already the smaller one.`, vs(1, 2), .7); S.beat([6, 7], 'Take the 1', `The ${b(1)} is the beginning of the merged list. ${c('tail')} stands on it.`, take(1)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(5)}.`, () => S.pin({ first: 'n5' }));
+      S.step(); S.beat([4, 5], 'Swap', `The 5 is greater than the 2. So the two names ${b('swap')}, and ${c('first')} is the smaller one again.`, vs(5, 2, { then: () => S.pin({ first: 'n2', second: 'n5' }) })); S.beat([6, 7], 'Take the 2', `The 1 points to the ${b(2)}, and ${c('tail')} steps onto it.`, take(2)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(6)}.`, () => S.pin({ first: 'n6' }));
+      S.step(); S.beat([4, 5], 'Swap', `The 6 is greater than the 5, so they swap again.`, vs(6, 5, { then: () => S.pin({ first: 'n5', second: 'n6' }) })); S.beat([6, 7], 'Take the 5', `The 2 points to the ${b(5)}.`, take(5)); S.beat(8, 'Move first', `Behind the 5, there’s nothing. ${c('first')} is ${b('None')}, and the loop ends.`, () => S.hide('first'));
       S.step(); S.beat(9, 'Hang on the rest', `Only ${c('second')} is left. The 5 points to the ${b(6)}, and that’s the whole rest.`, [() => S.to.n5 = 'n6', () => { S.move('n6', at++, 0, 0); S.color('done', 'n6'); S.forget(); }]); S.beat(10, 'Return', `The first pair is merged: ${b('1, 2, 5, 6')}.`, () => { S.hide(); S.cam(-.35, 8.55); for (const x of ['n3', 'n4', 'n0', 'n7']) S.show(x); });
-      at = 5; tail = null; S.step(); S.beat([6, 7], 'Take 0', `Now the second pair, in the same way. The ${b(0)} is the smallest one.`, take(0)); S.beat([6, 7], 'Take 3', `3 or 7? The ${b(3)}.`, take(3)); S.beat([6, 7], 'Take 4', `4 or 7? The ${b(4)}.`, take(4)); S.beat(9, 'Hang on 7', `The list of the 4 is empty. So hang on the rest, the ${b(7)}.`, take(7));
+      at = 5; tail = null; S.step(); S.beat([6, 7], 'Take 0', `Now the second pair, in the same way. The ${b(0)} is the smallest one.`, [...vs(3, 0), ...take(0)]); S.beat([6, 7], 'Take 3', `3 or 7? The ${b(3)}.`, [...vs(3, 7), ...take(3)]); S.beat([6, 7], 'Take 4', `4 or 7? The ${b(4)}.`, [...vs(4, 7), ...take(4)]); S.beat(9, 'Hang on 7', `The list of the 4 is empty. So hang on the rest, the ${b(7)}.`, take(7));
       S.step(); S.beat(11, 'Two lists left', `Round 1 is over. ${b('Four')} lists have become ${b('two')}.`, () => { S.hide(); S.color('a', 'n1', 'n2', 'n5', 'n6'); S.color('b', 'n0', 'n3', 'n4', 'n7'); }); S.beat([14, 15], 'One pair', `So round 2 has only one pair.`, null, .5);
       at = .6; tail = null; S.step(); const both = (x, y) => [...take(x, 1.9), ...take(y, 1.9)], lines = [4, 5, 6, 7, 8];
       S.beat(lines, '0, 1', `Always take the smaller front: first the ${b(0)}, and then the ${b(1)}.`, both(0, 1), .8); S.beat(lines, '2, 3', `The ${b(2)} and the ${b(3)} come from different lists.`, both(2, 3), .8); S.beat(lines, '4, 5', `The ${b(4)} and the ${b(5)}.`, both(4, 5), .8); S.beat([...lines, 9], '6, 7', `The ${b(6)}, and then the rest: the ${b(7)}.`, both(6, 7), .8);

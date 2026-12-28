@@ -11,6 +11,7 @@ const BLOCKS = (() => {
 //   link: lines between blocks, { name: color, or null }. story.links says which: { name: [block, block, 1 for an arrow] }
 //   to / low: the arrows above and below the blocks, { block: block }
 //   c: 'sign' is a block without a body, only its text: + or < between two others
+//   sum: the line above the picture, like 3 + 4 = 7 or 12 < 16. Copies of the blocks fly up to it, and the result flies back down to its place. It stays until the next beat.
 //   pin: { name: block }, the pointers. story.pins says where they stand: up or down, or at the side of their block     was: old arrows, dotted     tie: dotted lines between two shelves     flag: a sign over a block     tray: a line of text with values
 const spot = (t, i) => { const row = Math.floor(Math.log2(i + 1)), side = k => k % 2 ? -1 : 1, rows = Math.floor(Math.log2(t.n)); return [t.x + (row === 2 ? side((i - 1) >> 1) * t.a + side(i) * t.b : row ? side(i) * t.a : 0), t.s + (rows - row) * t.v]; };
 // The place i of a tree, counted like in a heap: the root is 0, and below i are 2i + 1 and 2i + 2. t: { x, s: where the root is, a: how far each row goes to the sides, v: from row to row }
@@ -18,7 +19,7 @@ const place = (t, i) => { let x = t.x, n = 0; const path = []; for (let j = i; j
 // A short formula stays on one line. A long one may only break before a sign.
 const whole = t => t.replace(/[^\s(]+(?: [·=+−×] [^\s]+)+/g, f => f.replace(/<[^>]+>/g, '').length < 23 ? f.replace(/ /g, '\u00a0') : f.replace(/([·=+−×]) /g, '$1\u00a0'));
 function tell(story, narrow) {
-  let now = { block: {}, to: {}, low: {}, pin: {}, lane: {}, was: {}, tie: {}, shelf: {}, mark: {}, tree: {}, up: {}, link: {}, flag: null, tray: '', cam: null }; const steps = [], copy = x => JSON.parse(JSON.stringify(x));
+  let now = { block: {}, to: {}, low: {}, pin: {}, lane: {}, was: {}, tie: {}, shelf: {}, mark: {}, tree: {}, up: {}, link: {}, flag: null, tray: '', sum: null, cam: null }; let sums = 0; const steps = [], copy = x => JSON.parse(JSON.stringify(x));
   const has = o => Object.keys(o), S = { narrow,
     shelf(id, a, b, s = 0, o = 1) { now.shelf[id] = { a, b, s, o }; },
     // A plate on the ground, from a to b, and from the front to the back. A grid stands on it.
@@ -35,13 +36,15 @@ function tell(story, narrow) {
     pile(id, x, n, s = 0, z = 0) { S.move(id, x, s + n * .58, z); }, label(id, text, sub = '') { Object.assign(now.block[id], { label: `${text}`, sub: `${sub}` }); }, size(id, w, h) { Object.assign(now.block[id], { w, h }); }, mark(id, text, x, s = 0, y) { now.mark[id] = { text, x, s, y, o: 1 }; },
     // A heap, with the smallest key on top. It works like heapq in Python, and every swap is one move.
     // push(id) and pop() change it at once, and give back the moves for a beat, and `met`: the blocks that changed places with this one.
-    heap(name, key) {
+    // With `show`, the two numbers stand side by side before each swap.
+    heap(name, key, show) {
       const t = story.trees[name], all = [];
       const lay = (list, up, down) => () => { now.tree[name] = list.length; list.forEach((id, i) => { const [x, s] = spot(t, i), b = now.block[id]; Object.assign(b, { x, s, z: 0, air: 1 }); if (up === undefined) return; const d = Math.sign(spot(t, down)[0] - spot(t, up)[0]) * b.w * .62; if (i === up) b.swing = d; if (i === down) b.swing = -d; }); };
+      const versus = (out, a, b) => { if (show) out.moves.push(...S.sum([[a, undefined, show(a)], show(a) < show(b) ? '<' : show(a) > show(b) ? '>' : '==', [b, undefined, show(b)]], { quick: 1 })); };
       const swap = (out, i, j) => { [all[i], all[j]] = [all[j], all[i]]; out.moves.push(lay([...all], Math.min(i, j), Math.max(i, j))); };
-      const sink = (out, i) => { for (;;) { let j = 2 * i + 1; if (j >= all.length) return out; if (j + 1 < all.length && key(all[j]) >= key(all[j + 1])) j++; if (key(all[j]) > key(all[i])) return out; out.met.push(all[j]); swap(out, i, j); i = j; } };
+      const sink = (out, i) => { for (;;) { let j = 2 * i + 1; if (j >= all.length) return out; if (j + 1 < all.length && key(all[j]) >= key(all[j + 1])) j++; if (key(all[j]) > key(all[i])) return out; out.met.push(all[j]); versus(out, all[i], all[j]); swap(out, i, j); i = j; } };
       return { all, put(ids) { all.push(...ids); return lay([...all]); }, sink: i => sink({ met: [], moves: [] }, i),
-        push(id) { all.push(id); const out = { met: [], moves: [lay([...all])] }; let i = all.length - 1; while (i && key(id) < key(all[(i - 1) >> 1])) { out.met.push(all[(i - 1) >> 1]); swap(out, i, (i - 1) >> 1); i = (i - 1) >> 1; } return out; },
+        push(id) { all.push(id); const out = { met: [], moves: [lay([...all])] }; let i = all.length - 1; while (i && key(id) < key(all[(i - 1) >> 1])) { out.met.push(all[(i - 1) >> 1]); versus(out, id, all[(i - 1) >> 1]); swap(out, i, (i - 1) >> 1); i = (i - 1) >> 1; } if (i) versus(out, id, all[(i - 1) >> 1]); return out; },
         pop() { const top = all[0], end = all.pop(), out = { top, last: null, met: [], moves: [] }; if (!all.length) { out.moves.push(lay([])); return out; } all[0] = end; out.last = end; out.moves.push(lay([...all])); return sink(out, 0); } };
     },
     // ids: the blocks of a tree, row by row, and null for an empty place.
@@ -55,10 +58,24 @@ function tell(story, narrow) {
     color(c, ...ids) { for (const id of ids) now.block[id].c = c; }, uncolor(...ids) { for (const id of ids.length ? ids : has(now.block)) now.block[id].c = ''; },
     move(id, x, s, z) { const b = now.block[id]; b.x = x; delete b.air; if (s !== undefined) b.s = s; if (z !== undefined) b.z = z; }, lift(id, z = .12) { now.block[id].z = z; }, show(id, o = 1) { now.block[id].o = o; },
     flag(id, text) { now.flag = id ? { id, text } : null; }, tray(t) { now.tray = t; }, cam(a, b) { now.cam = [a, b]; }, forget() { now.was = {}; S.quiet = true; }, hop(...ids) { for (const id of ids) now.block[id].hop = 1; },
+    // The moves of a sum. parts: a sign, a block's id as [id, color, text], or just a number. What comes after = is the result.
+    // bad: which parts lose a comparison, counted from 0 without the signs. to: the result (or the winner) flies to these blocks, and `then` changes them. quick: everything in one move. == is an equal sign that compares.
+    sum(parts, { bad = [], to, then, first, quick } = {}) {
+      const n = ++sums, SIGN = /^([-+−×·/^&|<>≤≥=≠,]|==|or|max|min|and|%|\/\/)$/, lost = [bad].flat(), end = parts.indexOf('='), moves = []; let items;
+      const values = () => items.filter(p => !p.op), red = () => values().forEach((p, i) => { if (lost.includes(i)) p.c = 'bad'; }), set = f => { now.sum = { n, items: copy(items) }; f?.(); };
+      moves.push(() => { first?.(); items = parts.map((p, i) => typeof p === 'string' && SIGN.test(p) ? { op: 1, t: p === '==' ? '=' : p, seen: quick } : Array.isArray(p) ? { from: p[0], c: p[1] ?? now.block[p[0]]?.c, t: `${p[2] ?? now.block[p[0]].label}`, seen: 1 } : { t: `${p}`, c: '', seen: 1 }); if (end > 0) for (const p of items.slice(end)) { p.seen = quick ? 1 : 0; if (!p.op) { p.c ||= 'now'; p.mid = 1; delete p.from; } } if (quick) red(); set(); });
+      if (!quick) moves.push(() => { for (const p of items) p.seen = 1; set(); }); if (!quick && lost.length) moves.push(() => { red(); set(); });
+      if (to || then) moves.push(() => { const v = values(), win = end > 0 ? v.at(-1) : v.find((p, i) => !lost.includes(i)); set(then); if (to) now.sum.fly = { i: items.indexOf(win), to: [to].flat() }; });
+      return moves;
+    },
+    // The first move of a beat: the result of the beat before flies to these blocks.
+    land(to, then, i) { return S.keep(() => { const { n, items } = now.sum; now.sum = { n, items, fly: { i: i ?? items.length - 1, to: [to].flat() } }; then?.(); }); },
+    // The sum of the beat before stays.
+    keep(f = () => {}) { return Object.assign(() => f(), { keep: 1 }); },
     step() { steps.push([]); S.fresh = true; },
     // lines: one line of code or a list, from 0. moves: a function, or a list of them, which run one after the other.
     beat(lines, title, text, moves, slow = 1) {
-      const from = copy(now), scenes = []; if (S.fresh) { now.was = {}; S.fresh = false; }
+      const from = copy(now), scenes = []; if (![moves].flat()[0]?.keep) now.sum = null; if (S.fresh) { now.was = {}; S.fresh = false; }
       for (const f of [moves].flat()) {
         const old = copy(now); for (const id in now.block) { delete now.block[id].hop; delete now.block[id].swing; delete now.block[id].bob; delete now.block[id].from; } S.quiet = false; f?.(S);
         // An arrow that turned leaves a dotted one behind, until the next step.
@@ -75,7 +92,7 @@ function tell(story, narrow) {
   };
   for (const n in story.trees) { const t = story.trees[n], r = (t.w || .62) / 2 + .09; now.tree[n] = 0; for (let i = 0; i < t.n; i++) { const [x, s] = spot(t, i); S.shelf(n + i, x - r, x + r, s); } }
   for (const n in story.links) now.link[n] = null;
-  story.set(S); const start = copy(now); story.run(S); return { ...story, ...(narrow && story.phone), start, steps };
+  story.set(S); const start = copy(now); story.run(S); return { ...story, ...(narrow && story.phone), start, steps, sums };
 }
 
 // ---------- the picture ----------
@@ -106,18 +123,38 @@ const board = (svg, story) => {
 
   // Draws the moment between two scenes: e = 0 is A, and e = 1 is Z.
   // Of the blocks that are drawn, the lower ones come first. So in a pile, every block covers the one below it.
+  // Where a place in the picture is on the screen, and how large a block of size 1 is.
+  const lens = (A, Z, e) => { const [w, h] = box, cam = [0, 1].map(i => mix((A.cam || story.cam)[i], (Z.cam || story.cam)[i], e)), k = Math.min(w / wide(cam), (h - PAD) / units(cam)), whole = w / k > wide(story.cam) ? story.cam : cam, mid = (whole[0] + whole[1]) / 2;
+    const ox = w / 2 - (mid + .1) * k, oy = h / 2 - mid * EX[1] * k + (high + (story.air || 0) - (story.below || 0)) / 2 * k - (PAD - 16) / 2 + (story.head || 0);
+    return [k, (x, y, z) => [ox + (x * EX[0] + y * EY[0]) * k, oy + (x * EX[1] + y * EY[1] - z) * k]]; };
+  // ---------- the sum above the picture ----------
+  const HIGH = 30, chips = [[], []], G5 = el('g'), chip = (pool, i) => pool[i] ||= (g => ({ g, side: el('path', 'side', g), top: el('path', 'top', g), front: el('path', 'front', g), text: label(g, '') }))(el('g', 'block', G5)); let up = 0;
+  const flies = (A, Z) => Z.sum?.fly && !(A.sum?.n === Z.sum.n && A.sum.fly) ? Z.sum.fly : null;
+  // How far the blocks and pointers stay away from the top while there's a sum. If that's not enough, the picture begins lower.
+  const spare = () => { let y = 99; for (const l of story.steps) for (const b of l) for (const s of b.scenes) if (s.sum) { const [k, P] = lens(s, s, 1), pinned = {}; for (const n in pins) if (s.pin[n] && pins[n].up) pinned[s.pin[n]] = Math.max(pinned[s.pin[n]] || 0, Math.max(story.slim ? 32 : 38, k * .4) + 14 + (s.lane[n] || 0) * 30 + (story.rise || 0)); for (const id of ids) { const b = s.block[id]; if (b.o || pinned[id]) y = Math.min(y, P(b.x, (b.y || 0) + (b.d || D), b.s + b.z + b.h)[1] - (pinned[id] || 0)); } } return y; };
+  function sums(A, Z, e, at3, P) {
+    const w = box[0], used = [0, 0], poly = (...p) => 'M' + p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', arc = Math.sin(Math.PI * e), over = id => { const m = at3[id]; return story.flat ? P(m.x, m.y + m.d / 2, m.s + m.z + m.h) : P(m.x, m.y, m.s + m.z + m.h / 2); };
+    for (const s of A.sum && A.sum.n !== Z.sum?.n ? [A.sum, Z.sum] : [Z.sum]) if (s) {
+      const pool = chips[s.n % 2], old = A.sum?.n === s.n ? A.sum.items : [], next = Z.sum?.n === s.n ? s.items : [], size = p => p.op ? p.t.length * 12 + 10 : Math.max(32, p.t.length * 9.8 + 15), all = s.items.reduce((n, p) => n + size(p) + 7, 0), f = Math.min(1, (w - 14) / all); let x = w / 2 - all * f / 2; const y = 26 - up;
+      const slot = s.items.map(p => { const m = x + size(p) * f / 2; x += (size(p) + 7) * f; return [m, y]; }), mid = slot.filter((_, i) => !s.items[i].op && !s.items[i].mid).reduce((n, q, _, l) => n + q[0] / l.length, 0), fly = flies(A, Z);
+      const show = (i, p, [cx, cy], o) => { const c = chip(pool, i), W = p.op ? 0 : (size(p) - 7) * f / 2, H = HIGH / 2, cls = p.op ? 'op' : `block ${p.c && 'is-' + p.c}`; if (c.g.getAttribute('class') !== cls) c.g.setAttribute('class', cls); set(c.g, { opacity: o.toFixed(2) }); if (c.text.textContent !== p.t) c.text.textContent = p.t; set(c.text, { x: cx.toFixed(1), y: (cy + 6).toFixed(1), 'font-size': (p.op ? 20 : 16.5) * Math.max(.8, f) });
+        const d = (...q) => p.op ? '' : poly(...q.map(([a, b]) => [cx + a, cy + b])); set(c.front, { d: d([-W, -H], [W, -H], [W, H], [-W, H]) }); set(c.top, { d: d([-W, -H], [W, -H], [W + 7, -H - 6], [7 - W, -H - 6]) }); set(c.side, { d: d([W, -H], [W + 7, -H - 6], [W + 7, H - 6], [W, H]) }); };
+      s.items.forEach((p, i) => { const a = old[i]?.seen, b = next[i]?.seen; let q = slot[i], o = mix(a ? 1 : 0, b ? 1 : 0, e); if (b && !a && (p.from || p.mid)) { const from = p.mid ? [mid, y] : over(p.from); q = [mix(from[0], q[0], e), mix(from[1], q[1], e) - (p.mid ? 0 : arc * 8)]; o = clamp(e * 6); } show(i, p, q, o); });
+      let n = s.items.length; if (fly && s === Z.sum) for (const id of fly.to) { const [tx, ty] = over(id), q = slot[fly.i]; show(n++, s.items[fly.i], [mix(q[0], tx, e), mix(q[1], ty, e)], e < 1 ? 1 : 0); } used[s.n % 2] = n;
+    }
+    chips.forEach((pool, j) => pool.forEach((c, i) => { if (i >= used[j]) set(c.g, { opacity: 0 }); }));
+  }
+
   let messy = true; const tidy = (some, s) => { for (const id of [...some].sort((a, b) => (s.block[b].y || 0) - (s.block[a].y || 0) || (s.block[a].over || 0) - (s.block[b].over || 0) || s.block[a].s - s.block[b].s || (story.flat ? s.block[a].x - s.block[b].x : 0))) G2.append(blocks[id].g); };
   function draw(A, Z, e) {
     last = [A, Z, e]; const [w, h] = box; if (!w) return; if (messy && A === Z) { messy = false; tidy(ids, Z); }
-    const arc = Math.sin(Math.PI * e), cam = [0, 1].map(i => mix((A.cam || story.cam)[i], (Z.cam || story.cam)[i], e)), k = Math.min(w / wide(cam), (h - PAD) / units(cam)), whole = w / k > wide(story.cam) ? story.cam : cam, mid = (whole[0] + whole[1]) / 2;
-    const ox = w / 2 - (mid + .1) * k, oy = h / 2 - mid * EX[1] * k + (high + (story.air || 0) - (story.below || 0)) / 2 * k - (PAD - 16) / 2 + (story.head || 0);
-    const P = (x, y, z) => [ox + (x * EX[0] + y * EY[0]) * k, oy + (x * EX[1] + y * EY[1] - z) * k], at = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, poly = (...p) => 'M' + p.map(q => at(P(...q))).join('L') + 'Z';
+    const arc = Math.sin(Math.PI * e), [k, P] = lens(A, Z, e), lands = flies(A, Z)?.to || [], at = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, poly = (...p) => 'M' + p.map(q => at(P(...q))).join('L') + 'Z';
     for (const id in shelves) { const p = shelves[id], a = A.shelf[id], b = Z.shelf[id], near = a.f ?? F, back = a.k ?? B, [L, R, s] = ['a', 'b', 's'].map(f => mix(a[f], b[f], e)); set(p.g, { opacity: mix(a.o, b.o, e).toFixed(2) }); set(p.top, { d: poly([L, near, s], [R, near, s], [R, back, s], [L, back, s]) }); set(p.edge, { d: poly([L, near, s], [R, near, s], [R, near, s - T], [L, near, s - T]) }); set(p.side, { d: poly([R, near, s], [R, back, s], [R, back, s - T], [R, near, s - T]) }); }
     for (const id in marks) { const m = first.mark[id], [x, y] = P(mix(A.mark[id].x, Z.mark[id].x, e), m.y ?? F, m.s - T); set(marks[id], { x: x.toFixed(1), y: (y + 16).toFixed(1), opacity: mix(A.mark[id].o, Z.mark[id].o, e).toFixed(2) }); }
     // The branches of a heap stay where they are, pale if nobody is there. Only the blocks change places.
     for (const n in twigs) twigs[n].forEach((e2, j) => { const i = j + 1, t = trees[n], [x, s] = spot(t, i), [u, v] = spot(t, (i - 1) >> 1); const full = mix(i < A.tree[n] ? 1 : 0, i < Z.tree[n] ? 1 : 0, e); set(e2, { d: `M${at(P(u, D / 2, v - T))}L${at(P(x, D / 2, s + (t.h || .56) * full))}`, opacity: (.35 + .65 * full).toFixed(2) }); });
     // Where every block is right now. One that changes shelves, or jumps over others, flies in an arc.
-    const at3 = {}; for (const id of ids) { const b = Z.block[id], a = b.from ? { ...A.block[id], ...b.from } : A.block[id], fresh = !a.o && b.o && !b.from, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && !['glass', 'water', 'window'].includes(b.c) ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: b.from ? clamp(e * 8) : mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; }
+    const at3 = {}; for (const id of ids) { const b = Z.block[id], a = b.from ? { ...A.block[id], ...b.from } : A.block[id], fresh = !a.o && b.o && !b.from, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && !['glass', 'water', 'window'].includes(b.c) ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: b.from ? clamp(e * 8) : mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; if (lands.includes(id)) { at3[id].label = (e < .92 ? a : b).label; if (fresh) Object.assign(at3[id], { o: clamp(e * 9 - 8), z: b.z }); } }
     for (const id in limbs) { const a = A.up[id], b = Z.up[id], p = at3[b || a], q = at3[id]; set(limbs[id], { opacity: p ? (mix(a ? 1 : 0, b ? 1 : 0, e) * Math.min(p.o, q.o)).toFixed(2) : 0 }); if (p) set(limbs[id], { d: `M${at(P(p.x, D / 2, p.s + p.z))}L${at(P(q.x, D / 2, q.s + q.z + q.h))}` }); }
     // A line grows from its first block to the second one. The blocks cover its ends, and the tip of an arrow stops in front of the block.
     for (const n in wires) {
@@ -133,6 +170,7 @@ const board = (svg, story) => {
       set(b.g, { opacity: see.toFixed(2) }); const sign = Z.block[id].c === 'sign', size = sign ? Math.max(20, k * .5) : b.lines ? Math.max(13, Math.min(18, k * .19)) : Math.max(13, k * (story.flat ? Math.min(.36, W * 1.4 / len, -EY[1] * D * .62) : Math.min(.32, W * 1.29 / len, H * (sub ? .36 : .8)))), [px, py] = story.flat ? P(x, Y + D / 2, v + H) : P(x, 0, v + H * (sub ? .7 : .5)), skew = (x, y) => `matrix(1 ${EX[1]} ${story.flat ? (-EY[0] / 2).toFixed(2) : 0} 1 ${x.toFixed(1)} ${(y + size * .35).toFixed(1)})`; if (b.sub) { b.sub.textContent = sub || ''; set(b.sub, { transform: skew(px, P(x, 0, v + H * .28)[1]), 'font-size': size.toFixed(1) }); } if (b.lines) b.text.textContent = k * W < 38 ? '∅' : 'None'; else if (b.text.textContent !== label) b.text.textContent = label; set(b.text, { transform: skew(px, py), 'font-size': size.toFixed(1) });
       const g = .04 + z * .3; set(b.shadow, { d: b.lines ? '' : poly([l - g, Y - g, s], [r + g, Y - g, s], [r + g, Q + g, s], [l - g, Q + g, s]), opacity: (Z.block[id].c === 'sign' || A.block[id].air || Z.block[id].air || move && A.block[id].s !== Z.block[id].s && e < 1 ? 0 : o * (document.documentElement.dataset.theme === 'dark' ? .4 : .13)).toFixed(2) });
     }
+    if (story.sums) sums(A, Z, e, at3, P);
     // An arrow from block f to block t: where it starts, how it bends, and where it ends.
     const bow = (kind, f, t) => {
       const a = at3[f], b = at3[t], dx = b.x - a.x, dir = Math.abs(dx) < .3 ? 0 : Math.sign(dx), far = Math.max(0, Math.abs(dx) - 1), za = a.s + a.z, zb = b.s + b.z;
@@ -188,7 +226,7 @@ const board = (svg, story) => {
     frame = requestAnimationFrame(tick);
   }
   // On a phone, the picture is as high as it has to be. On a large screen, it takes the space that's left.
-  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (last) draw(...last); else draw(now, now, 1); };
+  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; } } if (last) draw(...last); else draw(now, now, 1); };
   if (story.room) svg.style.setProperty('--room', story.room + 'px'); size(); return { go, cut, size, calm };
 };
 // ---------- the film: plays the beats of a step ----------
