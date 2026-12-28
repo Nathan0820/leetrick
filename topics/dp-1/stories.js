@@ -40,11 +40,11 @@ const STORIES = (() => {
       const { A } = this, T = []; let x = 'z0', y = 'z1'; const v = k => +S.now.block[k].label, look = (o = {}) => { S.color('dummy', 'z0', 'z1', 'top'); paint(S, 5); paint(S, 5, {}, 'r'); for (const k in o) S.color(k, ...[o[k]].flat()); };
       S.step(); S.beat(1, 'Start', `You pay the price of every stair that you step on. Before the first stair, you’ve paid ${b(0)}.`, () => S.pin({ two_back: x, one_back: y }));
       A.forEach((p, i) => {
-        const from = Math.min(v(x), v(y)), cheap = v(x) <= v(y) ? x : y; T[i] = p + from; S.step(); S.beat([2, 3], 'The cheaper way', i ? `You come from one or two stairs below: ${b(v(x))} or ${b(v(y))}. ${i === 1 ? 'You may also begin here, for 0.' : `${b(from)} is cheaper.`}` : `You may begin here. So before it, you’ve paid ${b(0)}.`, [() => look({ now: `h${i}`, a: [x, y] }), ...(v(x) === v(y) ? [] : S.sum([[x, 'a'], v(x) < v(y) ? '<' : '>', [y, 'a']], { bad: cheap === x ? 1 : 0 }))]);
-        S.beat(3, 'Pay', `Then you pay the ${b(p)} of this stair: ${from} + ${p} = ${b(T[i])}.`, S.sum([[cheap, 'a'], '+', [`h${i}`, 'now'], '=', T[i]], { to: `r${i}`, then: () => { S.show(`r${i}`); S.label(`r${i}`, T[i]); S.color('now', `r${i}`); } }));
+        const from = Math.min(v(x), v(y)), cheap = v(x) <= v(y) ? x : y; T[i] = p + from; S.step(); S.beat([2, 3], 'The cheaper way', i ? `You come from one or two stairs below: ${b(v(x))} or ${b(v(y))}. ${i === 1 ? 'You may also begin here, for 0.' : `${b(from)} is cheaper.`}` : `You may begin here. So before it, you’ve paid ${b(0)}.`, [() => look({ now: `h${i}`, a: x, b: y }), ...(v(x) === v(y) ? [] : S.sum([[x, 'a'], v(x) < v(y) ? '<' : '>', [y, 'b']], { bad: cheap === x ? 1 : 0 }))]);
+        S.beat(3, 'Pay', `Then you pay the ${b(p)} of this stair: ${from} + ${p} = ${b(T[i])}.`, S.sum([[cheap, cheap === x ? 'a' : 'b'], '+', [`h${i}`, 'now'], '=', T[i]], { to: `r${i}`, then: () => { S.show(`r${i}`); S.label(`r${i}`, T[i]); S.color('now', `r${i}`); } }));
         S.beat(4, 'Step on', `Now the last two totals are ${b(v(y))} and ${b(T[i])}.`, () => { x = y; y = `r${i}`; S.pin({ two_back: x, one_back: y }); look({ now: `r${i}` }); }, .7);
       });
-      S.step(); S.beat(5, 'Return', `To the top, you come from one of the last two stairs. The cheaper one costs ${b(20)}. 🎉`, S.sum([[x, 'a'], v(x) < v(y) ? '<' : '>', [y, 'a']], { first: () => look({ a: [x, y] }), bad: v(x) < v(y) ? 1 : 0, then: () => look({ done: [v(x) < v(y) ? x : y, 'top'] }) }));
+      S.step(); S.beat(5, 'Return', `To the top, you come from one of the last two stairs. The cheaper one costs ${b(20)}. 🎉`, S.sum([[x, 'a'], v(x) < v(y) ? '<' : '>', [y, 'b']], { first: () => look({ a: x, b: y }), bad: v(x) < v(y) ? 1 : 0, then: () => look({ done: [v(x) < v(y) ? x : y, 'top'] }) }));
     } },
 
   // ---------- House Robber ----------
@@ -102,7 +102,7 @@ const STORIES = (() => {
       S.step(); S.beat([3, 4], 'Middle', `The middle can also be a ${b('gap')}. The gaps before this one had two different letters. Here, there are two b’s.`, () => { look(); pins(2, 3); S.show('win', 0); }); S.beat([5, 6, 7, 8], 'The same?', `${b('Yes!')} So “bb” is a palindrome, and we can grow.`, [...S.sum([['h2'], '==', ['h3']], { then: () => { look({ done: [2, 3] }); around(S, 2, 3); } }), () => pins(1, 4)]);
       S.step(); S.beat([5, 6], 'The same?', `${b('Yes')}, there’s an a on both sides.`, S.sum([['h1'], '==', ['h4']], { then: () => look({ done: range(1, 4) }) })); S.beat([7, 8], 'Grow', `So now it’s “abba”. Go one step further on both sides.`, () => { around(S, 1, 4); pins(0, 5); });
       S.step(); S.beat([5, 6], 'The same?', `${b('No')}, c and d are different. So it stops growing.`, S.sum([['h0'], '≠', ['h5']], { bad: [0, 1], then: () => look({ done: range(1, 4), bad: [0, 5] }) }));
-      S.step(); S.beat([9, 10], 'Best so far', `“${b('abba')}” has 4 letters, more than “c”. So it’s the new best.`, S.sum([['h2', 'now', 'abba'], '>', 'c'], { first: () => look({ done: range(1, 4) }), bad: 1, then: () => S.tray(val('best', 'abba')) }));
+      S.step(); S.beat([9, 10], 'Best so far', `“${b('abba')}” has 4 letters, more than “c”. So it’s the new best.`, S.sum([[null, 'now', 4], '>', 1], { first: () => look({ done: range(1, 4) }), bad: 1, then: () => S.tray(val('best', 'abba')) }));
       S.step(); single(3, `The b and the a are ${b('different')}. Stop.`); S.step(); single(4, `The b and the d are ${b('different')}. Stop.`); S.step(); single(5, `On the right, the text ends. So it can’t grow.`);
       S.step(); S.beat(11, 'Return', `The longest one is ${b('“abba”')}. 🎉`, () => { S.hide(); look({ done: range(1, 4) }); around(S, 1, 4); });
     } },

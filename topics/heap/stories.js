@@ -51,7 +51,7 @@ const STORIES = (() => {
         const id = `p${i}`, r = H.push(id); S.step(); S.beat(2, 'Next', `The next point is ${b(name(i))}.`, () => { S.uncolor(); S.pin({ 'x, y': id }); S.color('now', id); });
         S.beat(3, 'Distance', `${sq(x)} + ${sq(y)} = ${b(D[i])}.${i ? '' : ' The real distance would be the root of that, but we only compare, so we don’t need it.'}`, S.sum([[id, 'now', x * x], '+', [id, 'now', y * y], '=', D[i]], { to: id, then: () => S.label(id, `${m(x)}, ${m(y)}`, D[i]) }));
         S.beat(4, 'Push', `It goes in at the end. ${r.met.length ? `${D[i]} is farther than ${list(r.met.map(d))}, so it ${b('climbs up')}.` : H.all.length > 1 ? `The one above it is farther away, so it stays there.` : 'It’s the only one.'}`, pinned(S, 'x, y', id, H, r.moves));
-        if (H.all.length < 3) { S.beat(5, 'Too many?', `No, there are only ${b(H.all.length)}.`, null, .5); return; }
+        if (H.all.length < 3) { S.beat(5, 'Too many?', `No, ${H.all.length > 1 ? 'there are' : 'there’s'} only ${b(H.all.length)}.`, S.sum([[null, 'now', H.all.length], '≤', 2], { quick: 1 }), .6); return; }
         S.beat(5, 'Too many?', `Yes, now there are ${b(3)}. One has to go.`, S.sum([[null, 'now', 3], '>', 2], { then: () => S.color('bad', H.all[0]) }), .7);
         const o = H.pop(); S.beat(6, 'Pop', `The farthest one is on top: ${b(name(+o.top[1]))} with ${D[o.top[1]]}. It goes, and ${name(+o.last[1])} fills the gap${o.met.length ? ' and sinks' : ''}.`, [() => { S.hide(); S.move(o.top, 6.55, 1.25, .7); S.show(o.top, 0); }, ...o.moves]);
       });

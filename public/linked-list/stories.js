@@ -164,7 +164,7 @@ const STORIES = (() => {
         S.beat([7, 8], 'Take it out', `Its two neighbors now point ${b('to each other')}. The list closes behind it.`, () => remove(id), 1.2);
         S.beat([10, 11, 12, 13], 'Add it again', `It was just used, so it’s the ${b('newest')} one now. The answer is ${b(ab[id])}.${bye}`, () => { add(id); out.push(ab[id]); tray(); }, 1.3); };
       putting('k1', 1); putting('k2', 2); getting('k1', 1); putting('k3', 3);
-      S.step(); S.beat(26, 'Too many?', `There are 3 entries, but only room for ${b(2)}.`); S.beat(27, 'Find the oldest', `The oldest one always stands right behind ${b('old')}. So it’s entry ${b(2)}.`, () => { S.uncolor('k3'); S.pin({ oldest: 'k2' }); S.color('bad', 'k2'); });
+      S.step(); S.beat(26, 'Too many?', `There are 3 entries, but only room for ${b(2)}.`, S.sum([[null, 'now', 3], '>', 2], { bad: 0 }), .7); S.beat(27, 'Find the oldest', `The oldest one always stands right behind ${b('old')}. So it’s entry ${b(2)}.`, () => { S.uncolor('k3'); S.pin({ oldest: 'k2' }); S.color('bad', 'k2'); });
       S.step(); S.beat(28, 'Take it out', `Its two neighbors point ${b('to each other')}.`, () => { S.hide(); remove('k2'); }, 1.2); S.beat(29, 'Forget it', `Delete it from the dictionary, too. Now there are 2 entries again.`, () => { S.hide(); S.show('k2', 0); keys = [1, 3]; tray(); tidy(); S.forget(); });
       S.step(); S.beat(15, 'Look it up', `${b('get 2')}: the dictionary doesn’t know it anymore.`); S.beat(16, 'Return −1', `So the answer is ${b('−1')}.`, () => { out.push('−1'); tray(); });
       getting('k3', 3, ' 🎉');

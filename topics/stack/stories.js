@@ -52,8 +52,8 @@ const STORIES = (() => {
         const id = `t${i}`; S.step(); S.beat(2, 'Next', `${c('token')} is the ${b(t)}.`, () => { S.hide(); S.pin({ token: id }); S.uncolor(); S.color('now', id); pile.forEach(([x]) => S.color('a', x)); });
         if (/\d/.test(t)) { const n = pile.length; S.beat([3, 4], 'Push', `It’s a number, so it goes ${b('on top')} and waits.`, () => { S.pile(id, P, n); S.color('a', id); }); pile.push([id, +t]); return; }
         const [y, second] = pile.pop(), [x, first] = pile.pop(), r = `r${done++}`, v = t === '+' ? first + second : t === '−' ? first - second : first * second;
-        S.beat(6, 'Pop two', `The top one comes off first, but it’s the ${b('second')} number. The one below it is the ${b('first')} one.`, [() => { S.move(y, 5.4, 0, 0); S.pin({ second: y }); }, () => { S.move(x, 3, 0, 0); S.pin({ first: x }); }, () => { S.hide('token'); S.move(id, 4.2, 0, 0); }]);
-        S.beat([7, 8, 9, 10], 'Calculate', `${first} ${t} ${second} = ${b(v)}.${t === '−' ? ' The order matters here: 9 − 14 would be wrong.' : ''}`, [() => { S.hide(); S.move(x, 4.2); S.move(y, 4.2); for (const q of [x, y, id]) S.show(q, 0); S.show(r); S.color('now', r); }]);
+        S.beat(6, 'Pop two', `The top one comes off first, but it’s the ${b('second')} number. The one below it is the ${b('first')} one.`, [() => { S.move(y, 5.4, 0, 0); S.pin({ second: y }); S.color('b', y); }, () => { S.move(x, 3, 0, 0); S.pin({ first: x }); }, () => { S.hide('token'); S.move(id, 4.2, 0, 0); }]);
+        S.beat([7, 8, 9, 10], 'Calculate', `${first} ${t} ${second} = ${b(v)}.${t === '−' ? ' The order matters here: 9 − 14 would be wrong.' : ''}`, S.sum([[x, 'a', first], t, [y, 'b', second], '=', v], { to: r, then: () => { S.hide(); for (const q of [x, y, id]) S.show(q, 0); S.show(r); S.color('now', r); } }));
         S.beat([7, 8, 9, 10], 'Push it back', `The result goes on the stack, like any other number.`, () => S.pile(r, P, pile.length)); pile.push([r, v]);
       });
       S.step(); S.beat(11, 'Return', `One number is left, and that’s the answer: ${b(5)}. 🎉`, () => { S.uncolor(); S.color('done', 'r2'); S.flag('r2', 'the answer'); });

@@ -28,7 +28,7 @@ const STORIES = (() => {
       for (const n of ['01', '12', '63', '33', '84', '64']) loose(S, `h${n}`, ...pos[n[1]], { w: .95, h: .8, label: n[0] }); S.mark('heap', 'heap', 5.95);
     },
     run(S) {
-      const T = this.T, H = S.heap('heap', id => +id.slice(1), id => +id[1]), t = id => id[1], n = id => id[2], known = [], gone = [];
+      const T = this.T, H = S.heap('heap', id => +id.slice(1)), t = id => id[1], n = id => id[2], known = [], gone = [];
       const see = now => { T.paint({ done: known, ...(now ? { now } : {}) }); S.color('', ...H.all); for (const [x, y] of ROADS) S.link(gone.includes(`${x}`) ? 'soft' : '', road(x, y)); };
       // The last one fills the gap in the heap, and sinks.
       const pop = (text, lines) => { const r = H.pop(); S.beat(lines, 'Pop', text(r.top), () => { see(); S.color('now', r.top); }); return r; };

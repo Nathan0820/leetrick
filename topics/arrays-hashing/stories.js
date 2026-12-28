@@ -10,17 +10,17 @@ const STORIES = (() => {
   'lc-1': { cam: [-.5, 5.35], high: 2.75, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
     set(S) {
       const A = this.A = [3, 8, 2, 7]; S.shelf('nums', -.55, 3.65, 1.6); S.shelf('dict', -.55, 3.05); S.shelf('need', 3.95, 5.35); S.row(range(0, 3).map(i => `h${i}`), 0, 1.6, { link: 0, w: .8, h: .62, labels: A }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.6));
-      A.slice(0, 3).forEach((x, i) => { S.row([`d${i}`], i, 1.6, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 4.65, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', 1); S.mark('need', 'needed', 4.65); S.tray(`${c('target')} ${b(9)}`);
+      A.slice(0, 3).forEach((x, i) => { S.row([`d${i}`], i, 1.6, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 4.65, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', 1); S.mark('need', 'needed', 4.65); S.tray(`${c('target')} ${b(9)}`);
     },
     run(S) {
       const { A } = this;
       S.step(); S.beat(1, 'Start', `The shelf below is our ${b('memory')}. It will keep every number that we’ve passed, with its place.`);
       A.forEach((x, i) => {
         S.step(); S.beat(2, 'Next', `At place ${i}, there’s the ${b(x)}.`, () => { paint(S, 4, { dim: range(0, i - 1), now: i }); S.pin({ i: `h${i}` }); S.show('need', 0); });
-        S.beat(3, 'Needed', `9 − ${x} = ${b(9 - x)}. That’s the number we need.`, S.sum([[null, 'dummy', 9], '−', [`h${i}`, 'now'], '=', 9 - x], { to: 'need', then: () => { S.label('need', 9 - x); S.show('need'); } }));
+        S.beat(3, 'Needed', `9 − ${x} = ${b(9 - x)}. That’s the number we need.`, S.sum([[null, 'dummy', 9], '−', [`h${i}`, 'now'], '=', 9 - x], { to: 'need', then: () => { S.color('glass', 'need'); S.label('need', 9 - x); S.show('need'); } }));
         if (i < 3) {
-          S.beat(4, 'There?', `${b('No')}, ${i ? `we haven’t passed a ${9 - x} yet` : 'the memory is still empty'}.`, null, .6);
-          S.beat(6, 'Remember', `So the ${x} goes into the memory, and its place ${i} goes with it. Maybe a later number needs it.`, () => { S.show(`d${i}`); S.move(`d${i}`, i, 0); S.size(`d${i}`, .8, .84); S.label(`d${i}`, x, `at ${i}`); });
+          S.beat(4, 'There?', `${b('No')}, ${i ? `we haven’t passed a ${9 - x} yet` : 'the memory is still empty'}.`, [() => { S.move('ask', 4.65, 0, 0); S.label('ask', `${9 - x}?`); }, () => { S.show('ask'); S.move('ask', i, 0); }, () => S.color('bad', 'need')]);
+          S.beat(6, 'Remember', `So the ${x} goes into the memory, and its place ${i} goes with it. Maybe a later number needs it.`, () => { S.show('ask', 0); S.show(`d${i}`); S.move(`d${i}`, i, 0); S.size(`d${i}`, .8, .84); S.label(`d${i}`, x, `at ${i}`); });
         } else {
           S.beat(4, 'There?', `${b('Yes!')} We passed the 2 at place 2. No second walk through the list was needed.`, [...S.sum([['need', 'now'], '==', ['d2', 'a', 2]]), () => { S.color('done', 'd2', 'h2', 'h3', 'need'); S.hop('d2'); }]);
           S.beat(5, 'Return', `2 + 7 = 9, so the answer is ${b('[2, 3]')}. 🎉`);
@@ -87,13 +87,13 @@ const STORIES = (() => {
 
   // ---------- Contains Duplicate ----------
   'lc-217': { cam: [-.5, 3.65], high: 2.45, tilt: .06, slim: 1, pad: 60, head: 24, room: 270, pins: { num: up('mid') },
-    set(S) { const A = this.A = [4, 1, 7, 1]; S.shelf('nums', -.6, 3.65, 1.5); S.shelf('seen', -.6, 3.65); S.row(range(0, 3).map(i => `h${i}`), 0, 1.5, { link: 0, w: .8, h: .62, labels: A }); S.row(range(0, 3).map(i => `d${i}`), 0, 1.5, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: A }); S.mark('seen', 'seen', 1.5); },
+    set(S) { const A = this.A = [4, 1, 7, 1]; S.shelf('nums', -.6, 3.65, 1.5); S.shelf('seen', -.6, 3.65); S.row(range(0, 3).map(i => `h${i}`), 0, 1.5, { link: 0, w: .8, h: .62, labels: A }); S.row(range(0, 3).map(i => `d${i}`), 0, 1.5, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: A }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .62, c: 'glass', labels: [''] }); S.mark('seen', 'seen', 1.5); },
     run(S) {
       const { A } = this;
       S.step(); S.beat(1, 'Start', `The shelf below is a ${b('set')}. It remembers every number that we’ve seen.`);
       A.forEach((x, i) => {
         S.step(); S.beat(2, 'Next', `Here’s ${i === 3 ? 'another' : 'the'} ${b(x)}.`, () => { paint(S, 4, { dim: range(0, i - 1), now: i }); S.pin({ num: `h${i}` }); }, .7);
-        if (i < 3) { S.beat(3, 'Seen it?', `${b('No')}, ${i ? `there’s no ${x} in the set` : 'the set is still empty'}.`, null, .6); S.beat(5, 'Remember', `So the ${x} goes into the set.`, () => { S.show(`d${i}`); S.move(`d${i}`, i, 0); }); }
+        if (i < 3) { S.beat(3, 'Seen it?', `${b('No')}, ${i ? `there’s no ${x} in the set` : 'the set is still empty'}.`, [() => { S.move('ask', i, 1.5, 0); S.label('ask', `${x}?`); }, () => { S.show('ask'); S.move('ask', i, 0); }]); S.beat(5, 'Remember', `So the ${x} goes into the set.`, () => { S.show('ask', 0); S.show(`d${i}`); S.move(`d${i}`, i, 0); }); }
         else { S.beat(3, 'Seen it?', `${b('Yes!')} The 1 is already in the set.`, S.sum([['h3', 'now'], '==', ['d1', 'a']], { then: () => { S.color('bad', 'd1', 'h3'); S.hop('d1'); } })); S.beat(4, 'Return', `So there’s a duplicate, and we can stop. 🎉`); }
       });
     } },
@@ -127,7 +127,7 @@ const STORIES = (() => {
     },
     run(S) {
       const { s, t, X } = this, n = {}, tray = () => S.tray(`counts: ${Object.keys(n).map(x => `<span>${x} ${b(n[x])}</span>`).join(' ')}`);
-      S.step(); S.beat(1, 'Same length?', `${b('Yes')}, both words have three letters.`, null, .6); S.beat(3, 'Start', `Below, every letter has its own place. The height of its pile is its ${b('count')}.`);
+      S.step(); S.beat(1, 'Same length?', `${b('Yes')}, both words have three letters.`, S.sum([[null, '', 3], '==', [null, '', 3]], { quick: 1 }), .6); S.beat(3, 'Start', `Below, every letter has its own place. The height of its pile is its ${b('count')}.`);
       s.forEach((x, i) => { S.step(); S.beat([4, 5], 'Count up', `The first word has ${x === 't' ? 'a' : 'an'} ${b(x)}. It lands on its place, so its count goes up to 1.`, [() => { S.pin({ letter: `h${i}` }); S.color('now', `h${i}`); if (i) S.color('a', `h${i - 1}`); }, () => { S.hide(); S.move(`h${i}`, X[x], 0); n[x] = 1; tray(); }]); });
       t.forEach((x, i) => { const j = s.indexOf(x); S.step(); S.beat([6, 7], 'Count down', `The second word has ${x === 't' ? 'a' : 'an'} ${b(x)}. It meets its partner, and ${b('both are gone')}. The count goes down to 0.`, [() => { S.color('a', ...s.map((_, q) => `h${q}`)); S.pin({ letter: `t${i}` }); S.color('now', `t${i}`); }, () => { S.hide(); S.move(`t${i}`, X[x], .62); }, () => { S.color('done', `t${i}`, `h${j}`); n[x] = 0; tray(); }, () => { for (const q of [`t${i}`, `h${j}`]) S.show(q, 0); }]); });
       S.step(); S.beat(8, 'All zero?', `${b('Yes')}, the shelf is empty. Every letter found its partner, so it’s an anagram. 🎉`);
@@ -155,15 +155,15 @@ const STORIES = (() => {
   // ---------- Top K Frequent Elements ----------
   'lc-347': { cam: [-.55, 6.55], high: 3.45, tilt: .04, slim: 1, pad: 40, head: 8, room: 300, pins: {},
     set(S) {
-      const A = this.A = [5, 5, 5, 2, 2, 9]; S.shelf('nums', -.6, 6.6, 1.55); S.shelf('buckets', -.6, 6.6); S.row(range(0, 5).map(i => `h${i}`), .5, 1.55, { link: 0, w: .8, h: .54, labels: A }); range(0, 6).forEach(i => S.mark(`m${i}`, `${i}`, i)); [5, 2, 9].forEach((v, j) => S.row([`k${v}`], 1 + j * 2, 1.55, { link: 0, o: 0, w: .8, h: .54, c: 'a', labels: [v] })); S.mark('count', 'count', -.25, 1.55); S.tray(val('k', 2));
+      const A = this.A = [5, 5, 5, 2, 2, 9]; S.shelf('nums', -.6, 6.6, 1.55); S.shelf('buckets', -.6, 6.6); S.row(range(0, 5).map(i => `h${i}`), .5, 1.55, { link: 0, w: .8, h: .54, labels: A }); range(0, 6).forEach(i => S.mark(`m${i}`, `${i}`, i)); [5, 2, 9].forEach((v, j) => S.row([`k${v}`], 1 + j * 2, 1.55, { link: 0, o: 0, w: .8, h: .54, c: 'a', labels: [v] })); S.row(['ask'], 6, 0, { link: 0, o: 0, w: .8, h: .54, c: 'glass', labels: ['–'] }); S.mark('count', 'count', -.25, 1.55); S.tray(val('k', 2));
     },
     run(S) {
       const N = [[5, 3, 0], [2, 2, 3], [9, 1, 5]], best = [], tray = () => S.tray(`${val('k', 2)} <span>best: ${best.length ? best.map(b).join(', ') : 'nobody yet'}</span>`);
       S.step(); S.beat(1, 'Count', `Equal numbers go on one pile. The ${b('height')} of a pile is its count.`, () => { N.forEach(([, n, at], j) => range(0, n - 1).forEach(q => S.move(`h${at + q}`, 1 + j * 2, 1.55 + q * .58))); tray(); }, 1.3);
       S.step(); S.beat(2, 'Buckets', `Below, there’s a bucket for ${b('every possible count')}: from 0 to 6, because there are six numbers.`);
       N.forEach(([v, n, at], j) => { S.step(); S.beat([3, 4], 'Into its bucket', `The ${b(v)} has a pile of ${n}. So it goes into bucket ${b(n)}.`, [() => { S.uncolor(); [5, 2, 9].forEach(q => S.color('a', `k${q}`)); S.color('now', ...range(at, at + n - 1).map(q => `h${q}`)); }, () => { S.show(`k${v}`); S.move(`k${v}`, n, 0); }]); });
-      S.step(); S.beat([5, 6], 'From the top', `Now we read the buckets from the ${b('highest count')} down.`, () => { S.color('', ...range(0, 5).map(q => `h${q}`)); }, .6); S.beat([7, 8], 'Empty ones', `Nobody has the count 6, 5 or 4.`, null, .6);
-      for (const [v, n] of N.slice(0, 2)) { S.step(); S.beat([6, 7], 'Take it', `Bucket ${n} has the ${b(v)}. Take it.`, () => { best.push(v); S.color('done', `k${v}`); S.hop(`k${v}`); tray(); }); if (best.length < 2) S.beat(8, 'Enough?', `One number is ${b('not enough')} yet, because ${c('k')} is 2.`, null, .5); else { S.beat(8, 'Enough?', `${b('Yes')}, now we have two.`, null, .5); S.beat(9, 'Return', `The two most frequent ones are ${b('5 and 2')}. We never sorted anything. 🎉`); } }
+      S.step(); S.beat([5, 6], 'From the top', `Now we read the buckets from the ${b('highest count')} down.`, () => { S.color('', ...range(0, 5).map(q => `h${q}`)); }, .6); S.beat([7, 8], 'Empty ones', `Nobody has the count 6, 5 or 4.`, [6, 5, 4].map(q => () => { S.color('glass', 'ask'); S.show('ask'); S.move('ask', q, 0); }), .7);
+      for (const [v, n] of N.slice(0, 2)) { S.step(); S.beat([6, 7], 'Take it', `Bucket ${n} has the ${b(v)}. Take it.`, () => { S.show('ask', 0); best.push(v); S.color('done', `k${v}`); S.hop(`k${v}`); tray(); }); if (best.length < 2) S.beat(8, 'Enough?', `One number is ${b('not enough')} yet, because ${c('k')} is 2.`, S.sum([[null, 'now', 1], '<', 2], { quick: 1 }), .6); else { S.beat(8, 'Enough?', `${b('Yes')}, now we have two.`, S.sum([[null, 'now', 2], '==', 2], { quick: 1 }), .6); S.beat(9, 'Return', `The two most frequent ones are ${b('5 and 2')}. We never sorted anything. 🎉`); } }
     } },
   };
 })();

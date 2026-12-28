@@ -85,15 +85,15 @@ const STORIES = (() => {
     said: { 2: [['left', '1', '2'], ['best', '5', '24'], ['water_level', '1', '6'], ['width', '5', '4']], 3: [['left', '2', '3'], ['water_level', '6', '2'], ['width', '4', '3']] },
     set(S) { this.H = [1, 6, 2, 5, 4, 7]; S.shelf('height', -.5, 5.6); bars(S, this.H, .3, { w: .4 }); S.row(['water'], 2.5, 0, { link: 0, o: 0, w: 4.6, h: .3, c: 'water', labels: [''] }); S.now.block.h5.over = 1; S.tray(`${c('best')} ${b(0)}`); },
     run(S) {
-      const { H } = this, n = H.length, dry = []; let l = 0, r = n - 1, best = 0; const low = () => Math.min(H[l], H[r]), look = () => { paint(S, n, { dim: dry, a: [l, r] }); S.pin({ left: `h${l}`, right: `h${r}` }); };
+      const { H } = this, n = H.length, dry = []; let l = 0, r = n - 1, best = 0; const low = () => Math.min(H[l], H[r]), look = () => { paint(S, n, { dim: dry, a: l, b: r }); S.pin({ left: `h${l}`, right: `h${r}` }); };
       // The water goes from wall to wall, as high as the lower one.
       const fill = () => { S.move('water', (l + r) / 2, 0); S.size('water', r - l - .4, low() * .3); S.show('water'); }, tray = more => S.tray(`${more ? `<span>${low()} × ${r - l} = ${b(low() * (r - l))}</span> ` : ''}<span>${c('best')} ${b(best)}</span>`);
       S.step(); S.beat([1, 2], 'Start', `We begin with the two ${b('outer walls')}, because they’re the farthest apart.`, look);
       for (let k = 1; k < 6; k++) {
         const area = low() * (r - l), more = area > best; S.step();
-        S.beat([3, 4, 5], 'Fill it', `The water gets as high as the ${b('lower wall')}: ${low()}. The walls are ${r - l} apart, so that’s ${low()} × ${r - l} = ${b(area)}.`, [look, () => { fill(); tray(1); }, ...S.sum([[`h${H[l] < H[r] ? l : r}`, 'a'], '×', r - l, '=', area])]);
+        S.beat([3, 4, 5], 'Fill it', `The water gets as high as the ${b('lower wall')}: ${low()}. The walls are ${r - l} apart, so that’s ${low()} × ${r - l} = ${b(area)}.`, [look, () => { fill(); tray(1); }, ...S.sum([[`h${H[l] < H[r] ? l : r}`, H[l] < H[r] ? 'a' : 'b'], '×', r - l, '=', area])]);
         S.beat(6, 'Best?', more ? `That’s ${b('more')} than ${best}, so it’s the new best.` : `The best is still ${b(best)}.`, S.sum([[null, 'now', area], more ? '>' : '<', best], { bad: more ? 1 : 0, then: () => { if (more) best = area; tray(1); } }), .7);
-        S.beat([7, 8], 'Move left', k === 1 ? `With the wall ${H[l]}, the water never gets higher than ${H[l]}. And all the other pairs are narrower. So this wall is ${b('done')}.` : k === 5 ? `The ${H[l]} is lower, so it’s done. Now the pointers meet.` : `The ${H[l]} is lower than the ${H[r]}. So it’s done, and ${c('left')} moves.`, [...S.sum([[`h${l}`, 'a'], '<', [`h${r}`, 'a']], { bad: 0 }), () => { S.show('water', 0); dry.push(l++); look(); tray(); }]);
+        S.beat([7, 8], 'Move left', k === 1 ? `With the wall ${H[l]}, the water never gets higher than ${H[l]}. And all the other pairs are narrower. So this wall is ${b('done')}.` : k === 5 ? `The ${H[l]} is lower, so it’s done. Now the pointers meet.` : `The ${H[l]} is lower than the ${H[r]}. So it’s done, and ${c('left')} moves.`, [...S.sum([[`h${l}`, 'a'], '<', [`h${r}`, 'b']], { bad: 0 }), () => { S.show('water', 0); dry.push(l++); look(); tray(); }]);
       }
       S.step(); S.beat(11, 'Return', `The best pair is the 6 and the 7, with ${b(24)}. We only looked at 5 pairs, and not at all 15. 🎉`, () => { S.hide(); l = 1; r = 5; paint(S, n, { done: [1, 5] }); fill(); });
     } },
@@ -114,7 +114,7 @@ const STORIES = (() => {
         S.beat(isL ? [6, 7] : [6, 10], d ? 'Fill' : 'No water', `The ${side} wall is ${wall === other ? 'not higher' : 'lower'}, so the water here goes up to ${b(wall)}. ${d ? `The bar is ${H[i]}, so ${wall} − ${H[i]} = ${b(d)} stays on it.` : `The bar is ${b('just as high')}, so nothing stays on it.`}`, [...S.sum([['L', 'a', L], L < R ? '<' : L > R ? '>' : '==', ['R', 'b', R]], { first: () => look(i) }), ...S.sum([[isL ? 'L' : 'R', isL ? 'a' : 'b', wall], '−', [`h${i}`, 'now', H[i]], '=', d], { quick: d ? 0 : 1, ...(d ? { to: `w${i}` } : {}) }), ...(d ? [() => { S.size(`w${i}`, .96, d * U - (H[i] ? 0 : .06)); S.label(`w${i}`, d); S.show(`w${i}`); water += d; S.tray(`${c('water')} ${b(water)}`); }] : [])]);
         S.beat(isL ? 8 : 11, `Move ${side}`, last ? `${c('left')} walks past ${c('right')}. So every bar is done.` : `This bar is done, so ${c(side)} moves on.`, () => { done.push(i); isL ? l++ : r--; look(); }, .8);
       }
-      S.step(); S.beat(12, 'Return', `1 + 3 + 1 + 3 = ${b(8)}. That’s all the water. 🎉`, () => { S.hide(); paint(S, n); });
+      S.step(); S.beat(12, 'Return', `1 + 3 + 1 + 3 = ${b(8)}. That’s all the water. 🎉`, S.sum([['w5', 'a'], '+', ['w1', 'a'], '+', ['w2', 'a'], '+', ['w3', 'a'], '=', [null, 'done', 8]], { first: () => { S.hide(); paint(S, n); } }));
     } },
   };
 })();

@@ -106,7 +106,7 @@ const STORIES = (() => {
         if (fresh.length) S.beat([4, 5, 6, 7, 8], 'Into the heap', `${b(fresh.map(i => name(A[i])).join(' and '))} ${fresh.length > 1 ? 'have' : 'has'} begun by now. So they go into the heap, with their ${b('length')} and their end.`, fresh.map(i => () => { S.color('a', `n${i}`); H.push(i); lay(); S.show(`k${i}`); }));
         else S.beat([4, 5], 'Into the heap?', `All the bars are already in. ${b('No new one')}.`, null, .5);
         const over = H.filter(i => A[i][1] < q); if (over.length) { S.step(); S.beat([9, 10], 'It’s over', `In front, there are three bars that end at 4. That’s ${b('before the 5')}. So throw them out.`, over.flatMap(i => [...S.sum([[`k${i}`, 'a', A[i][1]], '<', [null, 'now', q]], { bad: 0, quick: 1 }), () => { S.color('dim', `n${i}`); H = H.filter(j => j !== i); S.show(`k${i}`, 0); lay(); }]), .9); }
-        S.step(); S.beat([9, 11], 'The shortest', `In front is the bar ${b(name(A[H.sort((p, r) => len(p) - len(r) || A[p][1] - A[r][1])[0]]))}, and it isn’t over yet. So the answer is ${b(len(H[0]))}.`, () => { const top = H[0]; S.color('done', `k${top}`); got.push(`${q} → ${len(top)}`); tray(q); }); void steps;
+        S.step(); S.beat([9, 11], 'The shortest', `In front is the bar ${b(name(A[H.sort((p, r) => len(p) - len(r) || A[p][1] - A[r][1])[0]]))}, and it isn’t over yet. So the answer is ${b(len(H[0]))}.`, [...S.sum([[`k${H[0]}`, 'a', A[H[0]][1]], '≥', [null, 'now', q]], { quick: 1 }), () => { const top = H[0]; S.color('done', `k${top}`); got.push(`${q} → ${len(top)}`); tray(q); }]); void steps;
       }
       S.step(); S.beat(12, 'Return', `At the end, give the answers in the old order 5, 2, 4: ${b('4, 3, 1')}. 🎉`, () => { S.show('line', 0); });
     } },

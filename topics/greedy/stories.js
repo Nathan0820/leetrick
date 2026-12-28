@@ -76,7 +76,7 @@ const STORIES = (() => {
       s.forEach((x, i) => {
         const a = x === '(' ? lo + 1 : lo - 1, z = x === ')' ? hi - 1 : hi + 1, low = Math.max(0, a); lo = low; hi = z; S.step(); const now = low === z ? `exactly ${b(z)}` : `${b(`${low} to ${z}`)}`;
         S.beat([2, 3, 4], x === '*' ? 'Wider' : x === '(' ? 'One more' : 'One less', x === '(' ? `A ${b('(')}: one more is open for sure. So both ends go up: ${now}.` : x === ')' ? `A ${b(')')} closes one. So both ends go down.` : `A ${b('star')}: maybe one more, maybe one less. So the range grows at both ends${a < 0 ? '' : `: ${now}`}.`, () => { paint(S, 6, { now: i, dim: range(0, i - 1) }); look(a, z); });
-        if (a < 0) S.beat([5, 7], 'Not below 0', `But fewer than 0 can’t be open. So the range is ${now}.`, () => look(low, z), .8); else S.beat([5, 7], 'Still possible?', `The top end isn’t below 0. So ${b('it can still work')}.`, null, .5);
+        if (a < 0) S.beat([5, 7], 'Not below 0', `But fewer than 0 can’t be open. So the range is ${now}.`, () => look(low, z), .8); else S.beat([5, 7], 'Still possible?', `The top end isn’t below 0. So ${b('it can still work')}.`, S.sum([[`o${z}`, 'a'], '≥', 0], { quick: 1 }), .6);
       });
       S.step(); S.beat(8, 'Return', `At the end, ${b(0)} open ones are possible. So the answer is ${b('True')}. 🎉`, () => { S.hide(); paint(S, 6); paint(S, 7, { dim: range(1, 6), done: 0 }, 'o'); });
     } },
