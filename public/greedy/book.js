@@ -226,7 +226,7 @@ function lesson(L, k) {
 // What the running code did in each step. A page with a story can say it better for some steps (stories.js).
 // A story can correct what was recorded: `said` has the values of a step, and `ran` its lines.
 const linesOf = id => { const own = typeof STORIES === 'undefined' ? null : STORIES[id]?.ran; return own ? RAN[id].map((l, i) => own[i] ?? l) : RAN[id]; };
-const recorded = id => { const own = typeof STORIES === 'undefined' ? null : STORIES[id]?.said, all = INSIDE[id]; return own ? { ...all, said: all.said.map((s, i) => own[i] || s) } : all; };
+const recorded = id => { const { said: own, list } = typeof STORIES !== 'undefined' && STORIES[id] || {}, all = INSIDE[id]; return own || list ? { ...all, said: all.said.map((s, i) => own?.[i] || s), list: list || all.list } : all; };
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps); SHAPES.dress(steps, recorded(c.href));
