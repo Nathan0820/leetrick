@@ -224,6 +224,8 @@ function lesson(L, k) {
   play({ id: L.id, ran: RAN[L.id], quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
 }
 // What the running code did in each step. A page with a story can say it better for some steps (stories.js).
+// A story can correct what was recorded: `said` has the values of a step, and `ran` its lines.
+const linesOf = id => { const own = typeof STORIES === 'undefined' ? null : STORIES[id]?.ran; return own ? RAN[id].map((l, i) => own[i] ?? l) : RAN[id]; };
 const recorded = id => { const own = typeof STORIES === 'undefined' ? null : STORIES[id]?.said, all = INSIDE[id]; return own ? { ...all, said: all.said.map((s, i) => own[i] || s) } : all; };
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
@@ -231,7 +233,7 @@ function classic(c) {
   page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
     learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
-  play({ id: c.href, ran: RAN[c.href], nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
+  play({ id: c.href, ran: linesOf(c.href), nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
 
 // The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
