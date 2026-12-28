@@ -99,7 +99,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Product of Array Except Self ----------
-  'lc-238': { ran: { 9: '9,10|7' }, cam: [-.6, 4.75], high: 3.05, tilt: .05, slim: 1, pad: 58, head: 22, room: 290, pins: { i: up('mid') },
+  'lc-238': { ran: { 9: '9,10|7' }, said: { 8: [['result[0]', '1', '60'], ['right_product', '20', '60']], 9: [['right_product', '60', '120'], ['productExceptSelf', '↩', '[60, 40, 30, 24]']] }, cam: [-.6, 4.75], high: 3.05, tilt: .05, slim: 1, pad: 58, head: 22, room: 290, pins: { i: up('mid') },
     set(S) {
       const A = this.A = [2, 3, 4, 5]; S.shelf('nums', -.6, 3.65, 2.2); S.shelf('mid', -.6, 3.65, 1.1); S.shelf('result', -.6, 3.65); S.row(range(0, 3).map(i => `h${i}`), 0, 2.2, { link: 0, w: .8, h: .56, labels: A }); S.row(range(0, 3).map(i => `r${i}`), 0, 0, { link: 0, o: 0, w: .8, h: .56, labels: [1, 1, 1, 1] });
       S.row(['L'], 0, 1.1, { link: 0, o: 0, w: .86, h: .5, c: 'a', labels: [1] }); S.row(['R'], 3, 1.1, { link: 0, o: 0, w: .86, h: .5, c: 'b', labels: [1] }); range(0, 3).forEach(i => S.row([`k${i}`], i, 1.1, { link: 0, o: 0, w: .86, h: .5, c: 'a', labels: [''] }));
