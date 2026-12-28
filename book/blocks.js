@@ -6,6 +6,7 @@ const BLOCKS = (() => {
 //   block: { x: place, s: height of the shelf or of the pile below, z: how high it floats, o: 1 if you see it, c: color, label, sub: a second line, w: width, h: height }     mark: small words at the edge of a shelf
 //   tree: how many places of a heap are taken, { heap: number }. story.trees says where it stands: { heap: { x: middle, s: the lowest row, n: most blocks, a / b: how far the 2nd / 3rd row goes to the sides, v: from row to row, w / h: size of a block } }. Every place is a small shelf of its own.
 //   up: the branches of a tree, { block: the block above it }. They stay with their blocks.
+//   over: a block with a larger number is drawn over the others, for example a wall in front of the water (c: 'water')
 //   y: how far to the back a block stands, and d: how deep it is. A grid has rows behind each other. story.back: where one step to the back goes, story.deep: how deep the blocks are, story.flat: 1 if their text is on top
 //   link: lines between blocks, { name: color, or null }. story.links says which: { name: [block, block, 1 for an arrow] }
 //   to / low: the arrows above and below the blocks, { block: block }
@@ -100,7 +101,7 @@ const board = (svg, story) => {
 
   // Draws the moment between two scenes: e = 0 is A, and e = 1 is Z.
   // Of the blocks that are drawn, the lower ones come first. So in a pile, every block covers the one below it.
-  let messy = true; const tidy = (some, s) => { for (const id of [...some].sort((a, b) => (s.block[b].y || 0) - (s.block[a].y || 0) || s.block[a].s - s.block[b].s || (story.flat ? s.block[a].x - s.block[b].x : 0))) G2.append(blocks[id].g); };
+  let messy = true; const tidy = (some, s) => { for (const id of [...some].sort((a, b) => (s.block[b].y || 0) - (s.block[a].y || 0) || (s.block[a].over || 0) - (s.block[b].over || 0) || s.block[a].s - s.block[b].s || (story.flat ? s.block[a].x - s.block[b].x : 0))) G2.append(blocks[id].g); };
   function draw(A, Z, e) {
     last = [A, Z, e]; const [w, h] = box; if (!w) return; if (messy && A === Z) { messy = false; tidy(ids, Z); }
     const arc = Math.sin(Math.PI * e), cam = [0, 1].map(i => mix((A.cam || story.cam)[i], (Z.cam || story.cam)[i], e)), k = Math.min(w / wide(cam), (h - PAD) / units(cam)), whole = w / k > wide(story.cam) ? story.cam : cam, mid = (whole[0] + whole[1]) / 2;
@@ -111,7 +112,7 @@ const board = (svg, story) => {
     // The branches of a heap stay where they are, pale if nobody is there. Only the blocks change places.
     for (const n in twigs) twigs[n].forEach((e2, j) => { const i = j + 1, t = trees[n], [x, s] = spot(t, i), [u, v] = spot(t, (i - 1) >> 1); const full = mix(i < A.tree[n] ? 1 : 0, i < Z.tree[n] ? 1 : 0, e); set(e2, { d: `M${at(P(u, D / 2, v - T))}L${at(P(x, D / 2, s + (t.h || .56) * full))}`, opacity: (.35 + .65 * full).toFixed(2) }); });
     // Where every block is right now. One that changes shelves, or jumps over others, flies in an arc.
-    const at3 = {}; for (const id of ids) { const a = A.block[id], b = Z.block[id], fresh = !a.o && b.o, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && b.c !== 'glass' ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; }
+    const at3 = {}; for (const id of ids) { const a = A.block[id], b = Z.block[id], fresh = !a.o && b.o, fly = !fresh && b.o && b.swing === undefined && !b.bob && (a.s !== b.s || Math.hypot(a.x - b.x, (a.y || 0) - (b.y || 0)) > 1.4 || b.hop) ? .55 : 0; at3[id] = { y: fresh ? b.y || 0 : mix(a.y || 0, b.y || 0, e), d: b.d || D, x: (fresh ? b.x : mix(a.x, b.x, e)) + (b.swing || 0) * arc, s: fresh ? b.s : mix(a.s, b.s, e), z: (fresh && b.c !== 'glass' && b.c !== 'water' ? mix(b.z + (b.w < .5 ? .25 : .7), b.z, e) : mix(a.z, b.z, e)) + (fly + (b.bob || 0)) * arc, w: fresh ? b.w : mix(a.w, b.w, e), h: fresh ? b.h : mix(a.h, b.h, e), label: (e < .5 && !fresh ? a : b).label, sub: (e < .5 && !fresh ? a : b).sub, o: mix(a.o, b.o, e), move: a.s !== b.s || a.x !== b.x, away: b.away, gap: b.gap }; }
     for (const id in limbs) { const a = A.up[id], b = Z.up[id], p = at3[b || a], q = at3[id]; set(limbs[id], { opacity: p ? (mix(a ? 1 : 0, b ? 1 : 0, e) * Math.min(p.o, q.o)).toFixed(2) : 0 }); if (p) set(limbs[id], { d: `M${at(P(p.x, D / 2, p.s + p.z))}L${at(P(q.x, D / 2, q.s + q.z + q.h))}` }); }
     // A line grows from its first block to the second one. The blocks cover its ends, and the tip of an arrow stops in front of the block.
     for (const n in wires) {
@@ -163,14 +164,15 @@ const board = (svg, story) => {
 
   // ---------- moving ----------
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-  const paint = (s, hot) => { for (const id of ids) { const b = s.block[id]; if (!b.none) blocks[id].g.setAttribute('class', `block ${b.c && 'is-' + b.c}`); } for (const a of arrows) a.g.setAttribute('class', `arrow ${a.kind} ${hot?.[a.kind].includes(a.id) ? 'hot' : ''}`); for (const n in wires) if (s.link[n] !== null) wires[n].g.setAttribute('class', `wire ${s.link[n] && 'is-' + s.link[n]}`); for (const n in pins) pins[n].g.setAttribute('class', `pin ${n} ${hot?.pin.includes(n) ? 'hot' : ''}`); };
+  // A pointer that stands farther away is drawn first, so its line never crosses the words of another one.
+  const paint = (s, hot) => { for (const id of ids) { const b = s.block[id]; if (!b.none) blocks[id].g.setAttribute('class', `block ${b.c && 'is-' + b.c}`); } for (const a of arrows) a.g.setAttribute('class', `arrow ${a.kind} ${hot?.[a.kind].includes(a.id) ? 'hot' : ''}`); for (const n in wires) if (s.link[n] !== null) wires[n].g.setAttribute('class', `wire ${s.link[n] && 'is-' + s.link[n]}`); for (const n of Object.keys(pins).sort((a, b) => (s.lane[b] || 0) - (s.lane[a] || 0))) G4.insertBefore(pins[n].g, flag); for (const n in pins) pins[n].g.setAttribute('class', `pin ${n} ${hot?.pin.includes(n) ? 'hot' : ''}`); };
   const cut = () => { cancelAnimationFrame(frame); frame = 0; };
   // Glides through the scenes, each in ms. With 0, the last one is there at once. `then` runs when it has arrived.
   function go(scenes, hot, ms, then) {
     cut(); if (!ms || calm.matches) { now = scenes.at(-1); messy = true; paint(now, hot); draw(now, now, 1); then?.(); return; }
     const from = now, [to, ...more] = scenes, began = performance.now(); paint(to, hot);
     // What moves is drawn over the rest, until it has landed.
-    messy = true; tidy(ids.filter(id => from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y), to);
+    messy = true; tidy(ids.filter(id => to.block[id].c !== 'water' && (from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y)), to);
     const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); more.length ? go(more, hot, ms, then) : then?.(); };
     frame = requestAnimationFrame(tick);
   }
