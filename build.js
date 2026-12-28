@@ -78,7 +78,7 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js'] : [])]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js', 'stories.js'] : [])]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
   const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
