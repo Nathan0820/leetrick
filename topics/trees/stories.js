@@ -23,6 +23,9 @@ const STORIES = (() => {
   // The longest arm below a block, as a list of places.
   const arm = (T, i, len) => { if (!T.has(i)) return []; const [l, r] = T.kids(i).map(k => arm(T, k, len)); return [i, ...(len(l) >= len(r) ? l : r)]; };
 
+  // A sign between two blocks: +, < or =.
+  const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
+
   return {
   // ---------- Invert Binary Tree ----------
   'lc-226': { cam: [-2.85, 2.85], high: 2.46, tilt: .05, slim: 1, pad: 54, head: 14, room: 245, pins: { root: up('mid') }, ran: { 1: '2|1', 2: '2,3|1' },
@@ -226,20 +229,34 @@ const STORIES = (() => {
     } },
 
   // ---------- Binary Tree Maximum Path Sum ----------
-  'lc-124': { cam: [-2.3, 3.05], high: 2.5, tilt: .05, slim: 1, pad: 54, head: 14, room: 250, pins: { node: up('mid') },
-    set(S) { this.T = grow(S, { x: 0, s: 1.9, a: [1.3, .95] }, [-10, 9, 20, null, null, 15, 7]); this.A = answers(S, this.T); S.tray(`${c('best')} ${b('−∞')}`); },
+  'lc-124': { cam: [-3.65, 3.65], high: 2.7, tilt: .05, slim: 1, pad: 54, head: 14, room: 260, pins: { node: up('mid') },
+    set(S) {
+      const T = this.T = grow(S, { x: 0, s: 1.9, a: [1.3, .95] }, [-10, 9, 20, null, null, 15, 7]), A = this.A = answers(S, T); for (const i of [0, ...T.all.flatMap(T.kids)]) if (S.now.block[A.r(i)]) S.color('a', A.r(i));
+      // On the bench, the numbers of one path come together. The best one so far has its own shelf.
+      S.shelf('bench', -3.65, -1.08); S.shelf('best', 2, 3.65, 1.95); S.row(['q0', 'q1', 'q2'], 0, 0, { link: 0, o: 0, w: .44, h: .5 }); S.row(['top'], 3.24, 1.95, { link: 0, w: .44, h: .5, c: 'dummy', labels: ['−∞'] }); signs(S, ['s0', 's1', 'vs'], [-2.78, -1.86, 2.86], 0); S.now.block.vs.s = 1.95; for (const q of ['q0', 'q1', 'q2', 'top']) S.now.block[q].d = .28; S.mark('best', 'best', 2.85, 1.95); S.mark('bench', 'one path', -2.38);
+    },
     run(S) {
-      const { T, A } = this, worth = {}, done = []; let best = -Infinity, line = [];
-      S.step(); S.beat([1, 2, 10], 'Start', `Every node tells its parent only one number: how much its ${b('better arm')} is worth. The best path so far goes into ${c('best')}.`);
+      const { T, A } = this, worth = {}, done = [], X = [-3.3, -2.38, -1.46], Q = ['q0', 'q1', 'q2'], small = { w: .44, h: .5 }; let best = -Infinity, line = [];
+      // Green is only the best path so far. Yellow is the node we’re at, and the other finished ones are beige.
+      const look = now => { const g = [...line], d = done.filter(i => !g.includes(i)); return () => T.paint({ dim: d, done: g, ...(now === undefined ? {} : { now }) }); }, plus = (...ids) => ids.forEach(id => { S.label(id, '+'); S.show(id); });
+      const melt = (id, others, v) => () => { for (const k of others) { S.move(k, S.now.block[id].x, 0, 0); S.show(k, 0); } S.show('s0', 0); S.show('s1', 0); S.label(id, m(v)); };
+      S.step(); S.beat([1, 2, 10], 'Start', `Every node tells its parent only one number: how much its ${b('better arm')} is worth. The best path so far stands on its own shelf.`);
       for (const { i, way } of order(T)) {
-        const [l, r] = T.kids(i).map(k => worth[k] || 0), v = T.n(i), sum = v + l + r, out = worth[i] = v + Math.max(l, r), more = sum > best; S.step(); const old = [...line];
-        if (T.leaf(i)) S.beat([6, 7, 4, 5], 'Both arms', `${way.length > 1 ? `Then the right side: we go down to the ${b(T.v(i))}. ` : `${done.length ? 'Next' : 'First'} comes the ${b(T.v(i))}. `}Nothing is below it, so both arms are worth ${b(0)}.`, [...walk(S, T, 'node', way), () => { T.paint({ now: i, a: done, done: old }); A.empty(i)(); }]);
-        else S.beat([6, 7], 'Both arms', `The ${b(T.v(i))} knows both arms: ${b(l)} on the left, and ${b(r)} on the right. An arm below 0 would count as 0.`, () => { S.pin({ node: T.id(i) }); T.paint({ now: i, a: done, done: old }); });
-        if (more) { best = sum; line = T.leaf(i) ? [i] : [i, ...T.kids(i)]; } const n = best, on = [...line];
-        S.beat(8, 'Join them', `The path through here is worth ${T.v(i)} + ${l} + ${r} = ${b(m(sum))}. ${more ? 'That’s the best one so far.' : `The ${n} is still better.`}`, () => { if (more) { S.tray(`${c('best')} ${b(n)}`); T.paint({ a: done, done: on }); } });
-        S.beat(9, 'Return', `A parent can use only ${b('one')} arm. So it returns ${T.v(i)} + ${Math.max(l, r)} = ${b(m(out))}.`, A.give(i, out)); done.push(i);
+        const K = T.kids(i), [l, r] = K.map(k => worth[k] || 0), v = T.n(i), sum = v + l + r, out = worth[i] = v + Math.max(l, r), more = sum > best, was = best, leaf = T.leaf(i), here = look(i); S.step();
+        if (leaf) S.beat([6, 7, 4, 5], 'Arms', `${!done.length ? `First the left side: we go down to the ${b(T.v(i))}. ` : way.length > 1 ? `Then the right side: we go down to the ${b(T.v(i))}. ` : `Next comes the ${b(T.v(i))}. `}Nothing is below it, so both arms are worth ${b(0)}.`, [...walk(S, T, 'node', way), () => { here(); A.empty(i)(); }]);
+        else S.beat([6, 7], 'Arms', `The ${b(T.v(i))} knows both arms: ${b(l)} on the left, and ${b(r)} on the right. An arm below 0 would count as 0.`, () => { S.pin({ node: T.id(i) }); here(); });
+        S.beat(8, 'Join', `Left arm, node and right arm make one path: ${l} + ${v < 0 ? `(${m(v)})` : v} + ${r} = ${b(sum)}.`, [() => { S.copy('q0', A.r(K[0]), X[0], 0, { c: 'a', ...small }); S.copy('q1', T.id(i), X[1], 0, { c: 'now', ...small }); S.copy('q2', A.r(K[1]), X[2], 0, { c: 'a', ...small }); }, () => plus('s0', 's1'), melt('q1', ['q0', 'q2'], sum)]);
+        if (more) { best = sum; line = leaf ? [i] : [i, ...K]; } const after = look(more ? undefined : i);
+        S.beat(8, 'Better?', more ? `${was < 0 ? `It’s the first path, so it’s the ${b('best')} one` : `${sum} > ${was}, so it’s the ${b('new best')} one`}. This path turns green.` : `No, ${sum} < ${was}. So the ${b(was)} stays the best one.`, [() => { S.move('q1', 2.38, 1.95, 0); }, () => { S.label('vs', more ? '>' : '<'); S.show('vs'); }, () => S.color('bad', more ? 'top' : 'q1'), () => { S.show('vs', 0); S.show('q1', 0); if (more) { S.copy('top', 'q1', 3.24, 1.95, { c: 'done', ...small }); after(); } else S.color('done', 'top'); }], .9);
+        const spot = [S.now.block[A.r(i)].x, S.now.block[A.r(i)].s], give = from => () => { S.hide(); S.copy(A.r(i), from, ...spot, { c: 'a', w: .42, h: .36, label: m(out) }); S.now.block[A.r(i)].air = 1; for (const k of K) S.show(A.r(k), 0); for (const q of Q) S.show(q, 0); }, end = () => { done.push(i); look()(); done.pop(); };
+        if (leaf) S.beat(9, 'Return', `A parent can use only ${b('one')} arm. Here, both are 0, so the ${T.v(i)} just returns ${b(out)}.`, [give(T.id(i)), end]);
+        else {
+          const w = l > r ? 0 : 2, o = 2 - w; S.beat(9, 'One arm', `A path can’t split. So the parent can use only ${b('one')} arm, the better one: ${b(Math.max(l, r))}.`, [() => { S.copy('q0', A.r(K[0]), X[0], 0, { c: 'a', ...small }); S.copy('q2', A.r(K[1]), X[1], 0, { c: 'a', ...small }); }, () => { S.label('s0', l > r ? '>' : '<'); S.show('s0'); }, () => S.color('bad', Q[o]), () => { S.show(Q[o], 0); S.show('s0', 0); }]);
+          S.beat(9, 'Return', `So the ${T.v(i)} returns ${T.v(i)} + ${Math.max(l, r)} = ${b(m(out))}.`, [() => { S.move(Q[w], X[0], 0, 0); S.copy('q1', T.id(i), X[1], 0, { c: 'now', ...small }); plus('s0'); }, melt('q1', [Q[w]], out), give('q1'), end]);
+        }
+        done.push(i);
       }
-      S.step(); S.beat(11, 'The best path', `It’s 15 → 20 → 7, with ${b(42)}. The −10 stays out. 🎉`, () => { S.show('r0', 0); T.paint({ done: line }); });
+      S.step(); S.beat(11, 'The best path', `It’s 15 → 20 → 7, with ${b(42)}. The −10 stays out. 🎉`, () => { S.show('r0', 0); look()(); });
     } },
 
   // ---------- Serialize and Deserialize Binary Tree ----------

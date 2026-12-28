@@ -16,6 +16,9 @@ const STORIES = (() => {
   const letters = (S, s) => { S.shelf('s', -.55, s.length - .4); S.row(s.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .8, h: .72, labels: s }); s.forEach((_, i) => S.mark(`m${i}`, `${i}`, i)); S.put('win', 0, -.12, { h: .92, o: 0, w: .9, d: .8, c: 'window' }); };
   const around = (S, l, r) => { S.show('win'); Object.assign(S.now.block.win, { x: (l + r) / 2, w: r - l + .92 }); };
 
+  // A sign between two blocks: +, < or =.
+  const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
+
   return {
   // ---------- Climbing Stairs ----------
   'lc-70': { cam: [-.5, 6.6], high: 2.5, tilt: .02, slim: 1, pad: 100, head: 12, room: 290, pins: { before: down('lo'), now: down('mid') },
@@ -45,15 +48,23 @@ const STORIES = (() => {
     } },
 
   // ---------- House Robber ----------
-  'lc-198': { cam: [-2.5, 4.7], high: 2.4, tilt: .03, slim: 1, pad: 100, head: 4, room: 290, pins: { before: down('lo'), best: down('hi') },
-    set(S) { street(S, this.A = [2, 7, 9, 3, 1]); S.tray(`${c('take')} ${b('–')}`); },
+  'lc-198': { cam: [-2.6, 4.75], high: 3.3, tilt: .03, slim: 1, pad: 76, head: 2, room: 310, pins: { before: down('lo'), best: down('hi') },
+    set(S) {
+      street(S, this.A = [2, 7, 9, 3, 1]); delete S.now.mark.houses; S.shelf('duel', -2.62, -.74, 1.5); S.mark('take', 'take', -2.25, 1.5); S.mark('skip', 'skip', -1.05, 1.5);
+      // Two towers. How high they are shows how much money it is.
+      S.row(['ta', 'tb', 'sk'], 0, 1.5, { link: 0, o: 0, w: .5 }); signs(S, ['sg'], [-1.58], 1.6); for (const k of ['ta', 'tb', 'sk']) S.now.block[k].d = .36; S.tray(`${c('take')} ${b('–')}`);
+    },
     run(S) {
-      const { A } = this, P = plan(A, 0, 4); let x = 'z0', y = 'z1'; const v = k => +S.now.block[k].label, show = l => paint(S, 5, { done: l });
+      const { A } = this, P = plan(A, 0, 4), TAKE = -2.25, SKIP = -1.05, low = 1.5, tall = n => Math.max(.05, n * .13); let x = 'z0', y = 'z1'; const v = k => +S.now.block[k].label, show = l => paint(S, 5, { done: l });
       S.step(); S.beat(1, 'Start', `You mustn’t take from ${b('two neighbors')}. Below, we write the best sum up to every house.`, () => S.pin({ before: x, best: y }));
       A.forEach((money, i) => {
-        const take = v(x) + money, skip = v(y), ok = take > skip, old = i > 1 ? P[i - 2][1] : [], was = i ? P[i - 1][1] : []; S.step();
-        S.beat([2, 3], 'Take it?', `Take the ${b(money)}. Then the house before it is out, so add ${c('before')}: ${v(x)} + ${money} = ${b(take)}.`, () => { paint(S, 5, { done: old, now: i, ...(i ? { dim: i - 1 } : {}) }); S.color('dummy', 'z0', 'z1'); S.color('a', x); S.tray(val('take', take)); });
-        S.beat(4, ok ? 'Take' : 'Skip', ok ? `Skipping it would leave ${b(skip)}. So ${b('taking it')} is better.` : `Skipping it leaves ${b(skip)}, and that’s ${b('more')}. So skip it.`, [() => { S.color('b', y); }, () => { S.show(`r${i}`); S.label(`r${i}`, Math.max(take, skip)); S.color('now', `r${i}`); S.color(x[0] === 'z' ? 'dummy' : '', x); S.color(y[0] === 'z' ? 'dummy' : '', y); show(P[i][1]); if (!ok) S.color('dim', `h${i}`); x = y; y = `r${i}`; S.pin({ before: x, best: y }); }]); void was;
+        const was = v(x), take = was + money, skip = v(y), ok = take > skip, old = i > 1 ? P[i - 2][1] : [], X = x, Y = y; S.step();
+        S.beat([2, 3], 'Take it?', `Take the ${b(money)}. The house before it is out then, so put the ${money} on top of ${c('before')}: ${was} + ${money} = ${b(take)}.`, [() => { paint(S, 5, { done: old, now: i, ...(i ? { dim: i - 1 } : {}) }); S.color('dummy', 'z0', 'z1'); S.color('a', X); }, () => S.copy('ta', X, TAKE, low, { c: 'a', h: tall(was), w: .5, label: was || '' }), () => { S.copy('tb', `h${i}`, TAKE, low + tall(was), { c: 'now', h: tall(money), w: .5 }); S.tray(val('take', take)); }]);
+        S.beat(4, 'Skip it?', `Skip it. Then we just keep ${c('best')}: ${b(skip)}.`, () => { S.color('b', Y); S.copy('sk', Y, SKIP, low, { c: 'b', h: tall(skip), w: .5, label: skip || '' }); });
+        S.beat(4, 'The higher one', ok ? `The tower of ${b('take')} is higher: ${take} > ${skip}. So take it, and write down the ${b(take)}.` : `The tower of ${b('skip')} is higher: ${take} < ${skip}. So skip it, and write down the ${b(skip)}.`, [() => { S.label('ta', take); S.size('ta', .5, tall(take)); S.color('now', 'ta'); S.show('tb', 0); S.label('sg', ok ? '>' : '<'); S.show('sg'); }, () => S.color('bad', ok ? 'sk' : 'ta'), () => {
+          S.copy(`r${i}`, ok ? 'ta' : 'sk', i, 0, { c: 'now', h: .56, w: .8, label: Math.max(take, skip) }); for (const k of ['ta', 'sk', 'sg']) S.show(k, 0);
+          S.color(X[0] === 'z' ? 'dummy' : '', X); S.color(Y[0] === 'z' ? 'dummy' : '', Y); show(P[i][1]); if (!ok) S.color('dim', `h${i}`); x = y; y = `r${i}`;
+        }, () => S.pin({ before: x, best: y })]);
       });
       S.step(); S.beat(5, 'Return', `The best is ${b(12)}: 2 + 9 + 1. 🎉`, () => { S.hide(); paint(S, 5, {}, 'r'); S.color('done', 'r4'); show(P[4][1]); });
     } },

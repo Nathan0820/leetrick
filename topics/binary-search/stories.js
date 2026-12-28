@@ -11,23 +11,29 @@ const STORIES = (() => {
   const bars = (S, A, tall, p = 'h') => { S.row(A.map((_, i) => p + i), 0, 0, { link: 0, w: .76, labels: A }); A.forEach((v, i) => S.size(p + i, .76, tall(v))); };
   const possible = n => `<span>still possible: ${b(n)}</span>`, middle = (l, r) => `(${l} + ${r}) // 2 = ${b((l + r) >> 1)}`;
 
+  // A sign between two blocks: +, < or =.
+  const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
+
   return {
   // ---------- Binary Search ----------
-  'lc-704': { cam: [-.5, 8.85], high: 2.35, tilt: .03, slim: 1, pad: 64, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') }, ran: { 1: '4,6|2,3', 2: '7|', 3: '4,6|2,3', 4: '9|' },
+  'lc-704': { cam: [-.5, 9.5], high: 2.35, tilt: .03, slim: 1, pad: 64, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') }, ran: { 1: '4,6|2,3', 2: '7|', 3: '4,6|2,3', 4: '9|' },
     said: { 1: [['mid', '', '3']], 2: [['low', '0', '4']], 3: [['mid', '3', '5']], 4: [['high', '6', '4']] },
     set(S) {
-      const A = this.A = [2, 5, 8, 12, 16, 23, 38], tall = this.tall = v => .3 + v * .036; S.shelf('nums', -.55, 6.65); S.shelf('side', 7, 8.85); bars(S, A, tall); bars(S, A, tall, 'k'); A.forEach((_, i) => { S.show(`k${i}`, 0); S.mark(`m${i}`, `${i}`, i); }); pane(S, 0, 1.78);
-      S.row(['goal'], 8.35, 0, { link: 0, w: .7, h: tall(16), c: 'dummy', labels: ['16'] }); S.mark('goal', 'target', 8.35); S.mark('mid', 'mid', 7.45); S.tray(possible(7));
+      const A = this.A = [2, 5, 8, 12, 16, 23, 38], tall = this.tall = v => .3 + v * .036; S.shelf('nums', -.55, 6.65); S.shelf('side', 6.95, 9.5); bars(S, A, tall); bars(S, A, tall, 'k'); A.forEach((_, i) => { S.show(`k${i}`, 0); S.size(`k${i}`, .7, tall(A[i])); S.mark(`m${i}`, `${i}`, i); }); pane(S, 0, 1.78);
+      S.row(['goal'], 9.02, 0, { link: 0, w: .7, h: tall(16), c: 'dummy', labels: ['16'] }); signs(S, ['sg'], [8.36], .12); S.mark('goal', 'target', 9.02); S.mark('mid', 'mid', 7.45); S.tray(possible(7));
     },
     run(S) {
       const { A } = this, n = A.length; let l = 0, r = n - 1; const look = (o = {}, mid) => { paint(S, n, { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); frame(S, l, r); };
-      const mid = () => { const i = (l + r) >> 1; S.beat([2, 3], 'Middle', `${middle(l, r)}. So look at the ${b(A[i])}.`, [() => { look({ now: i }, i); range(0, n - 1).forEach(j => { S.show(`k${j}`, 0); S.move(`k${j}`, j, 0); }); }, () => { S.show(`k${i}`); S.color('now', `k${i}`); S.move(`k${i}`, 7.45, 0); }]); return i; };
+      const mid = () => { const i = (l + r) >> 1; S.beat([2, 3], 'Middle', `${middle(l, r)}. So look at the ${b(A[i])}, and put it next to the ${b(16)}.`, [() => look({ now: i }, i), () => S.copy(`k${i}`, `h${i}`, 7.45, 0, { c: 'now', w: .7 })]); return i; }, says = t => () => { S.label('sg', t); S.show('sg'); };
+      // The color runs from the middle to the end, one block after the other. Then these stairs fall flat.
+      const spread = (from, to) => { const d = Math.sign(to - from) || 1, out = []; for (let j = from; j !== to + d; j += d) { const seen = range(Math.min(from, j), Math.max(from, j)); out.push(() => look({ now: [], bad: seen }, from)); } return out; };
+      const flat = (a, z) => () => { range(a, z).forEach(j => { S.size(`h${j}`, .76, .3); S.color('dim', `h${j}`); }); S.hide('mid'); }, away = i => { S.show(`k${i}`, 0); S.show('sg', 0); };
       S.step(); S.beat(1, 'Start', `The numbers are sorted, like stairs. The ${b('16')} could be anywhere, so all 7 places are possible.`, () => look());
-      S.step(); let i = mid(); S.beat(4, 'Equal?', `No, 12 isn’t 16.`, null, .5); S.beat(6, 'Too small?', `${b('Yes')}, 12 is lower than 16. And everything on its left is even lower!`, () => look({ bad: range(l, i) }, i));
-      S.step(); S.beat(7, 'Move low', `So ${b('4 numbers')} are out at once. ${c('low')} goes to the place after the middle.`, () => { l = i + 1; look(); S.show(`k${i}`, 0); S.tray(possible(3)); });
-      S.step(); i = mid(); S.beat(4, 'Equal?', `No, 23 isn’t 16.`, null, .5); S.beat(6, 'Too small?', `${b('No')}, it’s too large. And everything on its right is even larger!`, () => look({ bad: range(i, r) }, i));
-      S.step(); S.beat(9, 'Move high', `So these two are out. ${c('high')} goes to the place before the middle, and only ${b('one')} is left.`, () => { r = i - 1; look(); S.show(`k${i}`, 0); S.tray(possible(1)); });
-      S.step(); i = mid(); S.beat(4, 'Equal?', `${b('Yes!')} Both are 16.`, () => { look({ done: i }, i); S.color('done', `k${i}`, 'goal'); }); S.beat(5, 'Return', `It’s at place ${b(4)}. We only looked at 3 of the 7 numbers. 🎉`);
+      S.step(); let i = mid(); S.beat(4, 'Equal?', `No, 12 isn’t 16.`, says('≠'), .7); S.beat(6, 'Too small?', `${b('Yes')}, 12 < 16. And everything on its left is even lower!`, [says('<'), ...spread(i, l)], .7);
+      S.step(); S.beat(7, 'Move low', `So ${b('4 numbers')} are out at once. ${c('low')} goes to the place after the middle.`, [flat(l, i), () => { away(i); l = i + 1; look(); S.tray(possible(3)); }]);
+      S.step(); i = mid(); S.beat(4, 'Equal?', `No, 23 isn’t 16.`, says('≠'), .7); S.beat(6, 'Too small?', `${b('No')}, 23 > 16. And everything on its right is even higher!`, [says('>'), ...spread(i, r)], .7);
+      S.step(); S.beat(9, 'Move high', `So these two are out. ${c('high')} goes to the place before the middle, and only ${b('one')} is left.`, [flat(i, r), () => { away(i); r = i - 1; look(); S.tray(possible(1)); }]);
+      S.step(); i = mid(); S.beat(4, 'Equal?', `${b('Yes!')} 16 = 16.`, [says('='), () => { look({ done: i }, i); S.color('done', `k${i}`, 'goal'); }]); S.beat(5, 'Return', `It’s at place ${b(4)}. We only looked at 3 of the 7 numbers. 🎉`);
     } },
 
   // ---------- Search a 2D Matrix ----------
