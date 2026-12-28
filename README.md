@@ -125,7 +125,7 @@ and go to http://localhost:8000.
 
 Each step of a lesson is only a picture, written as HTML. `motion.js` compares it with the picture before, and glides everything that moved to its new place. So a new lesson is animated without any extra work.
 
-A page can also have a picture made of blocks, which moves line by line: first the arrow turns, then the pointers step forward. The running line lights up with each move, and you can play every move again. `topics/*/stories.js` has the moves of these pages. So far, it's all arrays & hashing, backtracking, 1-D DP, intervals, greedy, 2-D DP, advanced graphs, two pointers, sliding window, binary search, linked list, stack, heap, tree, graph and trie problems from the NeetCode 150.
+A page can also have a picture made of blocks, which moves line by line: first the arrow turns, then the pointers step forward. The running line lights up with each move, and you can play every move again. `topics/*/stories.js` has the moves of these pages. All the problems from the NeetCode 150 have one.
 
 Every step shows what changed. The variables come from the running code: `steps.py` writes down what each step did to them, and the line “What changed” in the step's text sums it up, like `best 3 → 5`. In the picture, `book/shapes.js` marks the same changes: ＋ for something new, a crossed-out one for something that left, and the old value next to the new one. It compares each picture with the one before, so a new lesson gets these marks without any extra work. A step ends together with its round of a loop, so the next `i` belongs to the next step. If that isn't enough, `calls.txt` can say where a step ends (`4 to 9 3`: after line 9 ran the third time) and which variables would only be noise (`hide place`).
 
