@@ -183,7 +183,7 @@ const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" title="Open
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
 // Which lines light up: RAN is recorded from the running code (practice/steps.py). "5,6|3": 5 and 6 run in this step, and 3 ran on the way there.
 const RUNS = '<span><i></i>runs now</span><span><i class="by"></i>ran on the way</span>';
-function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, eg, egNote, ways = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
+function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, eg, egNote, ways = '', whatif = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
   put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>${example(eg, egNote)}
     <div class="panel stage"><div class="tools${eg && !egNote && /^<code>\w+\([^]*<\/code>$/.test(fig) ? ' call' : ''}"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
@@ -191,7 +191,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
   <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
-    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p><div id="quiz" aria-live="polite"></div></div>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]);
@@ -201,13 +201,13 @@ const asks = t => md(t.replace(/ Here: (.+)\.$/, (all, x) => /\d\)/.test(x) || x
 const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
 const toPattern = id => { const p = HUB && PATTERN_OF[id], nc = id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id); return p ? (nc ? jumpto(`${HUB}practice/#code/${site.slug}/${id}`, '⌨️', 'Write the code yourself', 'In three levels, with tests') : '') + jumpto(`${HUB}practice/#patterns/${p[0]}`, p[1], p[2], 'The pattern: when it fits, and when it breaks') : ''; };
-const codeRows = (lines, keyLine) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces(i >= from && i <= to ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
+const codeRows = (lines, keyLine, one) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : one ? [keyLine, keyLine] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces(i >= from && i <= to ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 // A NeetCode problem begins with the simple way: how it works, what it costs, and what it wastes. simple.txt has the texts.
 const pace = cost => cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[0]}</b><span>${cost[1].replace(/((?:[a-z], )*[a-z]) ≤ ([\d,]*\d)/g, '<span class="nb">$&</span>')} <b>${cost[2]}</b></span></p>` : '';
 // The switch between the slow way and the better way. SLOW_WAYS has the numbers of the problems with a slow way.
-const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Two ways to solve it">${[['/slow', '🐢 Slow way'], ['', '🐇 Better way'], ...RACES[n] ? [['/race', '🏁 Race']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
+const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Ways to solve it">${[['/slow', '🐢 Slow way'], ['', '🐇 Better way'], ...typeof WRONG !== 'undefined' && WRONG[n] ? [['/wrong', '💥 Wrong way']] : [], ...RACES[n] ? [['/race', '🏁 Race']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}><i aria-hidden="true">${t.split(' ')[0]}</i> ${t.slice(t.indexOf(' ') + 1)}</a>`).join('')}</nav>` : '';
 function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
@@ -228,12 +228,12 @@ function lesson(L, k) {
 const linesOf = id => { const own = typeof STORIES === 'undefined' ? null : STORIES[id]?.ran; return own ? RAN[id].map((l, i) => own[i] ?? l) : RAN[id]; };
 const recorded = id => { const { said: own, list } = typeof STORIES !== 'undefined' && STORIES[id] || {}, all = INSIDE[id]; return own || list ? { ...all, said: all.said.map((s, i) => own?.[i] || s), list: list || all.list } : all; };
 function classic(c) {
-  const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under);
+  const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under), W = typeof WRONG !== 'undefined' && WRONG[c.p[0]];
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps); SHAPES.dress(steps, recorded(c.href));
-  page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href),
+  page({ id: c.href, steps, title: c.p[1], kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, NeetCode problem ${k + 1} of ${pages.length}`, pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href), whatif: W && jumpto(`#${c.href}/wrong`, '💥', W.ask, W.small),
     learn: ['💡 The idea', `${simple(c.p[0], `<div class="idea">${X.idea.map(p => `<p>${md(p)}</p>`).join('')}</div>`, c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}`] });
-  play({ id: c.href, ran: linesOf(c.href), nc: 1, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
+  play({ id: c.href, ran: linesOf(c.href), nc: 1, whatif: W && W.at, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
 
 // The slow way of a NeetCode problem. slow.js has the steps, recorded while the code was running. It's only loaded when someone looks.
@@ -259,6 +259,16 @@ function slowly(c) {
       more: ['🐇 Better?', `<h2>What’s wrong with it?</h2><p>${md(waste)}</p>${SIMPLE[n][3] ? `<h2>Is there a better way?</h2><p>Yes! ${SIMPLE[n][3]}</p>` : ''}${better}${RACES[n] ? jumpto(`#${c.href}/race`, '🏁', 'Let them race', 'Both ways, the same input, and a counter for each') : ''}`] });
     play({ id, nc: 1, slow: 1, quiz: [], last: 'What’s wrong with it?', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, X.code);
   }).catch(e => { if (e) throw e; const p = $('main .lead'); if (p) p.innerHTML = `This page didn’t load. <a href="#${c.href}">Go to the better way</a>, or try again later.`; });
+}
+
+// The wrong way of a NeetCode problem: a mistake that sounds right. wrong.js has the texts, the code and the story.
+function wrongly(c) {
+  const n = c.p[0], W = WRONG[n], id = `${c.href}/wrong`, name = c.p[1], X = CLASSIC_PAGES[n], good = X.code.split('\n').map(l => l.split('¤')[0]), lines = W.code.split('\n').map(l => [l, '']);
+  const steps = W.steps.map(([head, note]) => ({ tag: '', head, note, view: '' })); SHAPES.dress(steps, { said: W.said }); W.ran.forEach((r, i) => { if (r === '|') steps[i].delta = '<b>Looking back</b><span>No code runs here. We only look at the walls again.</span>'; });
+  page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, a wrong way`, pills: problem(c.p), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: `<code>${safe(X.test)}</code>`, code: codeRows(lines, W.bug, 1), tip: md(W.tip), jump: 'To the end ⏭', ways: ways(n, c.href, '/wrong'), remember: '💡 <b>Ask yourself:</b>', keynote: `${RUNS}<span><u>the mistake</u></span>`,
+    learn: ['💥 Mistake', `<h2>It sounds right, but it isn’t</h2>${W.idea.map(p => `<p>${md(p)}</p>`).join('')}<div class="twolines"><p><b>💥 Wrong</b><code>${paintCode(lines[W.bug][0].trim())}</code></p><p><b>🐇 Right</b><code>${paintCode(good[W.bug].trim())}</code></p></div>`],
+    more: ['💡 Why?', `<h2>Which wall may go?</h2>${W.why.map(p => `<p>${md(p)}</p>`).join('')}<h2>How do you notice it yourself?</h2><p>${md(W.tip)}</p><p>${md(W.spot)}</p>${jumpto(`#${c.href}`, '🐇', 'Now watch the better way', 'The same walls, but the shorter one moves')}`] });
+  $('.codebox').classList.add('oops'); play({ id, ran: W.ran, bug: W.bug, nc: 1, slow: 1, quiz: [], last: 'Why is it wrong? 💡', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, lines);
 }
 
 // ---------- the race: both ways get the same input. races.py counted the steps while the code was running ----------
@@ -299,7 +309,7 @@ function race(c) {
 function play(L, steps, lines, glow) {
   let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   // Some pages have a picture made of blocks, which moves line by line (blocks.js).
-  const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); };
+  const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); if (on.has(L.bug) && pre.scrollHeight > pre.clientHeight + 2) pre.scrollTo({ top: rows[L.bug].offsetTop - pre.clientHeight / 2 + 10, behavior: 'smooth' }); };
   const film = typeof BLOCKS === 'undefined' ? null : BLOCKS.film(L.id, view, ran, light, () => 1.75 / (1 + speed * .15));
   const memOf = i => L.nc || film ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
@@ -331,6 +341,7 @@ function play(L, steps, lines, glow) {
     const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
+    if ($('#whatif')) $('#whatif').hidden = at !== L.whatif;
     $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
     if (at === end) { stop(); if (L.nc && !L.slow && !L.base && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
     for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
@@ -399,8 +410,9 @@ function route() {
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));
   const w = NC.find(c => `${c.href}/slow` === location.hash.slice(1) && SLOW_WAYS.includes(c.p[0]));
+  const oops = typeof WRONG !== 'undefined' && NC.find(c => `${c.href}/wrong` === location.hash.slice(1) && WRONG[c.p[0]]);
   const both = NC.find(c => `${c.href}/race` === location.hash.slice(1) && RACES[c.p[0]]);
-  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : both ? race(both) : location.hash === '#basics' ? basics() : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
+  k >= 0 ? lesson(LESSONS[k], k) : w ? slowly(w) : oops ? wrongly(oops) : both ? race(both) : location.hash === '#basics' ? basics() : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); wire(HUB);
 function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }

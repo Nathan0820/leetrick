@@ -78,9 +78,12 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js', 'stories.js'] : [])]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js', 'stories.js'] : []), ...(fs.existsSync(path.join(from, 'wrong.js')) ? ['wrong.js'] : [])]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
   const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
+  // The wrong ways: the same code as the better way, except for the line with the mistake (and comments), and one text for every step of the story.
+  if (fs.existsSync(path.join(from, 'wrong.js'))) { const [WRONG, tell] = new Function(`${fs.readFileSync(book('blocks.js'), 'utf8')}\nconst STORIES = {};\n${read('wrong.js')}\nreturn [WRONG, BLOCKS.tell]`)(), bare = c => c.split('\n').map(l => l.split('¤')[0].replace(/\s+#.*$/, '').trimEnd());
+    for (const n in WRONG) { const W = WRONG[n], good = bare(PAGES[n].code), off = bare(W.code).flatMap((l, i) => l === good[i] ? [] : [i]), T = tell(W.story, false).steps.length; if (off.join() !== `${W.bug}` || [W.ran, W.said, W.steps].some(l => l.length !== T)) throw Error(`${s.slug}/wrong.js: ${n} doesn’t fit its better way (lines ${off}, ${T} steps)`); } }
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
   { const B = basics(s.slug, KIT), said = md => (md.match(/`/g) || []).length % 2 || (md.match(/\*\*/g) || []).length % 2; B.run((tag, head, note) => { if (!head || !note || said(note)) throw Error(`${s.slug}/basics.js: ${head || note}`); });
