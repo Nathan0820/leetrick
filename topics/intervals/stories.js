@@ -28,6 +28,22 @@ const STORIES = (() => {
       });
       S.step(); S.beat(7, 'Return', `Two bars are left: ${b('1–6')} and ${b('8–13')}. 🎉`);
     } },
+  'lc-56/wrong': { ...LINE, cam: [.3, 9.7], high: 5.2, room: 285,
+    set(S) { const A = this.A = [[2, 4], [1, 9], [6, 8]]; S.shelf('result', .4, 9.6); hours(S, 1, 9, 0); bar(S, 'lost', [4, 9], 0, { o: 0, c: 'glass' }); S.label('lost', 'lost'); A.forEach((p, i) => bar(S, `n${i}`, p, lane(i, 3))); S.tray('one bar for every interval'); },
+    run(S) {
+      const { A } = this, order = [1, 0, 2], mid = p => (p[0] + p[1]) / 2, tray = p => S.tray(`${val('start', p[0])} ${val('end', p[1])}`), next = (i, d) => () => { S.color('now', `n${i}`); S.color(d, 'n1'); tray(A[i]); }, over = i => () => S.move(`n${i}`, mid(A[i]), 0, H);
+      S.step(); S.beat([1, 2], 'Sort', `Sort them by their ${b('start')}, just like in the better way.`, () => order.forEach((i, r) => S.move(`n${i}`, mid(A[i]), lane(r, 3))));
+      S.step(); S.beat(3, 'Overlap?', `The first one is ${b('1–9')}. The result is still ${b('empty')}, so there’s nothing to overlap.`, () => { S.color('now', 'n1'); tray(A[1]); }); S.beat(6, 'New bar', 'So put it into the result.', () => { S.move('n1', 5, 0); S.color('done', 'n1'); });
+      S.step(); S.beat([2, 3], 'Overlap?', `The next one begins at ${b(2)}, and the last bar ends at ${b(9)}. So ${b('they overlap')}.`, [next(0, 'a'), ...S.sum([['n0', 'now', 2], '<', ['n1', 'a', 9]]), over(0)]);
+      S.beat(4, 'Melt', `Here’s the mistake: the code takes the ${b('new end')}, the 4. So the bar shrinks from 9 to 4!`, [() => S.color('bad', 'n1'), () => { S.show('n0', 0); reach(S, 'n1', [1, 4]); S.show('lost'); }]);
+      S.step(); S.beat([2, 3], 'Overlap?', `The next one begins at ${b(6)}, but the bar ends at ${b(4)} now. So the code thinks there’s ${b('no overlap')}.`, [() => { S.show('lost', 0); }, next(2, 'a'), ...S.sum([['n2', 'now', 6], '>', ['n1', 'a', 4]])]);
+      S.beat(6, 'New bar', `So the 6–8 becomes a ${b('new bar')}. But it was ${b('inside')} the big one!`, () => { S.move('n2', 7, 0); S.color('bad', 'n2', 'n1'); });
+      S.step(); S.beat(7, 'Return', `The code returns ${b('1–4')} and ${b('6–8')}. But the right answer is one bar, ${b('1–9')}. There was no error. 💥`, S.sum([[null, 'bad', '2 bars'], '≠', [null, 'done', '1 bar']], { first: () => S.tray(`<span>returned ${b('1–4, 6–8')}</span> <span>right answer ${b('1–9')}</span>`) }));
+      S.step(); S.beat([], 'Rewind', `Let’s go back. The big bar still ends at ${b(9)}, and the 2–4 comes.`, () => { reach(S, 'n1', A[1]); S.color('a', 'n1'); S.show('n0'); S.move('n0', 3, 0, H); S.color('now', 'n0'); S.move('n2', 7, lane(2, 3)); S.color('', 'n2'); tray(A[0]); });
+      S.beat([], 'Later end', `Which end is ${b('later')}: 9 or 4? The 9. So the bar stays as long as it is.`, [...S.sum([['n1', 'a', 9], '>', ['n0', 'now', 4]], { bad: 1 }), () => { S.show('n0', 0); S.color('done', 'n1'); }]);
+      S.step(); S.beat([], 'Overlap?', `The 6–8 begins at ${b(6)}, and the bar ends at ${b(9)}. Now the code sees that ${b('they overlap')}.`, [next(2, 'a'), ...S.sum([['n2', 'now', 6], '<', ['n1', 'a', 9]]), over(2)]);
+      S.beat([], 'Later end', `The 9 is later than the 8 too. So only ${b('one bar')} is left: ${b('1–9')}. 🎉`, [...S.sum([['n1', 'a', 9], '>', ['n2', 'now', 8]], { bad: 1 }), () => { S.show('n2', 0); S.color('done', 'n1'); }]);
+    } },
 
   // ---------- Insert Interval ----------
   'lc-57': { ...LINE, cam: [.3, 14.7], high: 4.6, room: 260,
@@ -87,6 +103,21 @@ const STORIES = (() => {
         else { removed++; const k = removed; S.beat(7, 'Remove it', `One of the two has to go. This one ends ${b('later')}, so it’s the worse one.`, () => { S.color('bad', id); S.tray(`${val('removed', k)} ${val('last_end', was)}`); }); }
       });
       S.step(); S.beat(8, 'Return', `We remove ${b(2)} and keep 3. Now nothing overlaps anymore. 🎉`, () => { S.show('line', 0); S.show('n0', 0); S.show('n3', 0); });
+    } },
+  'lc-435/wrong': { ...LINE, cam: [.3, 9.7], high: 5.5, room: 320,
+    set(S) { const A = this.A = [[2, 4], [1, 9], [6, 8], [4, 6]]; S.shelf('keep', .4, 9.6); hours(S, 1, 9, 0); A.forEach((p, i) => S.row([`n${i}`], (p[0] + p[1]) / 2, 1.6 + (3 - i) * .84, { link: 0, w: p[1] - p[0] - .06, h: .72, labels: [name(p)] })); S.put('line', 1, 0, { w: .1, h: 4.9, d: .2, o: 0, c: 'window' }); S.tray(`${val('removed', 0)} ${val('last_end', '-∞')}`); },
+    run(S) {
+      const { A } = this, mid = p => (p[0] + p[1]) / 2, sort = order => order.forEach((i, r) => { S.move(`n${i}`, mid(A[i]), 1.6 + (3 - r) * .84); S.color('', `n${i}`); }), tray = (k, e) => S.tray(`${val('removed', k)} ${val('last_end', e)}`);
+      const keep = (i, k) => [() => { S.move(`n${i}`, mid(A[i]), 0); S.color('done', `n${i}`); }, () => { S.show('line'); S.now.block.line.x = A[i][1]; tray(k, A[i][1]); }], ask = (i, last, ok) => S.sum([[`n${i}`, 'now', A[i][0]], ok ? (A[i][0] === A[last][1] ? '==' : '>') : '<', [`n${last}`, 'a', A[last][1]]], { bad: ok ? [] : 0, first: () => S.color('now', `n${i}`) });
+      S.step(); S.beat(1, 'Sort', `Here’s the mistake: this code sorts by the ${b('start')}. So the long 1–9 comes first.`, () => sort([1, 0, 3, 2])); S.beat(2, 'Start', 'Nothing is removed yet, and nothing is kept.', null, .5);
+      S.step(); S.beat([3, 4], 'Does it fit?', `${b('1–9')} is the first one. There’s nothing before it.`, () => S.color('now', 'n1')); S.beat(5, 'Keep it', `So we ${b('keep')} it. From now on, the next one mustn’t begin before ${b(9)}.`, keep(1, 0));
+      S.step(); S.beat([3, 4], 'Does it fit?', `${b('2–4')} begins at 2, but the 1–9 ends at 9. ${b('They overlap.')}`, ask(0, 1)); S.beat(7, 'Remove it', `So the 2–4 has to go, although it’s ${b('short')}.`, () => { S.color('bad', 'n0'); tray(1, 9); });
+      S.step(); S.beat([3, 4, 7], 'Remove 4–6', `${b('4–6')} begins at 4. That’s before 9 too, so it has to go.`, [...ask(3, 1), () => { S.color('bad', 'n3'); tray(2, 9); }]); S.beat([3, 4, 7], 'Remove 6–8', `${b('6–8')} begins at 6. That’s before 9 again, so it has to go as well.`, [...ask(2, 1), () => { S.color('bad', 'n2'); tray(3, 9); }]);
+      S.step(); S.beat(8, 'Return', `The code removes ${b(3)}, and only the 1–9 is left. But it’s enough to remove ${b(1)}. There was no error. 💥`, S.sum([[null, 'bad', 3], '≠', [null, 'done', 1]], { first: () => S.tray(`<span>returned ${b(3)}</span> <span>right answer ${b(1)}</span>`) }));
+      S.step(); S.beat([], 'Rewind', `Let’s begin again, and sort by the ${b('end')}. Now the long one comes last.`, () => { S.show('line', 0); sort([0, 3, 2, 1]); tray(0, '-∞'); });
+      S.step(); S.beat([], 'Keep 2–4', `${b('2–4')} ends first. So it leaves the ${b('most room')} for the others.`, [() => S.color('now', 'n0'), ...keep(0, 0)]);
+      S.beat([], 'Two more fit', `${b('4–6')} begins when the 2–4 is over, and ${b('6–8')} begins when the 4–6 is over. So both stay.`, [...ask(3, 0, 1), ...keep(3, 0), ...ask(2, 3, 1), ...keep(2, 0)]);
+      S.beat([], 'Remove one', `Only the long ${b('1–9')} doesn’t fit. We remove ${b(1)} and keep 3. 🎉`, [...ask(1, 2), () => { S.color('bad', 'n1'); tray(1, 8); }]);
     } },
 
   // ---------- Minimum Interval to Include Each Query ----------

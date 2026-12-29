@@ -201,7 +201,7 @@ const asks = t => md(t.replace(/ Here: (.+)\.$/, (all, x) => /\d\)/.test(x) || x
 const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
 const toPattern = id => { const p = HUB && PATTERN_OF[id], nc = id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id); return p ? (nc ? jumpto(`${HUB}practice/#code/${site.slug}/${id}`, '⌨️', 'Write the code yourself', 'In three levels, with tests') : '') + jumpto(`${HUB}practice/#patterns/${p[0]}`, p[1], p[2], 'The pattern: when it fits, and when it breaks') : ''; };
-const codeRows = (lines, keyLine, one) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : one ? [keyLine, keyLine] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces(i >= from && i <= to ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
+const codeRows = (lines, keyLine, bugs) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces((bugs ? bugs.includes(i) : i >= from && i <= to) ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
 // Every step has a short headline. heads.txt picks it by the step's tag, and by words in its text.
 const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replace(/\*\*|`/g, ''); s.head = HEADS[id].find(([tag, , words]) => tag === s.tag && (!words || text.includes(words)))[1]; });
 // A NeetCode problem begins with the simple way: how it works, what it costs, and what it wastes. simple.txt has the texts.
@@ -263,12 +263,13 @@ function slowly(c) {
 
 // The wrong way of a NeetCode problem: a mistake that sounds right. wrong.js has the texts, the code and the story.
 function wrongly(c) {
-  const n = c.p[0], W = WRONG[n], id = `${c.href}/wrong`, name = c.p[1], X = CLASSIC_PAGES[n], good = X.code.split('\n').map(l => l.split('¤')[0]), lines = W.code.split('\n').map(l => [l, '']);
-  const steps = W.steps.map(([head, note]) => ({ tag: '', head, note, view: '' })); SHAPES.dress(steps, { said: W.said }); W.ran.forEach((r, i) => { if (r === '|') steps[i].delta = '<b>Looking back</b><span>No code runs here. We only look at the walls again.</span>'; });
-  page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, a wrong way`, pills: problem(c.p), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: `<code>${safe(X.test)}</code>`, code: codeRows(lines, W.bug, 1), tip: md(W.tip), jump: 'To the end ⏭', ways: ways(n, c.href, '/wrong'), remember: '💡 <b>Ask yourself:</b>', keynote: `${RUNS}<span><u>the mistake</u></span>`,
-    learn: ['💥 Mistake', `<h2>It sounds right, but it isn’t</h2>${W.idea.map(p => `<p>${md(p)}</p>`).join('')}<div class="twolines"><p><b>💥 Wrong</b><code>${paintCode(lines[W.bug][0].trim())}</code></p><p><b>🐇 Right</b><code>${paintCode(good[W.bug].trim())}</code></p></div>`],
-    more: ['💡 Why?', `<h2>Which wall may go?</h2>${W.why.map(p => `<p>${md(p)}</p>`).join('')}<h2>How do you notice it yourself?</h2><p>${md(W.tip)}</p><p>${md(W.spot)}</p>${jumpto(`#${c.href}`, '🐇', 'Now watch the better way', 'The same walls, but the shorter one moves')}`] });
-  $('.codebox').classList.add('oops'); play({ id, ran: W.ran, bug: W.bug, nc: 1, slow: 1, quiz: [], last: 'Why is it wrong? 💡', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, lines);
+  const n = c.p[0], W = WRONG[n], id = `${c.href}/wrong`, name = c.p[1], X = CLASSIC_PAGES[n], good = X.code.split('\n').map(l => l.split('¤')[0]), lines = W.code.split('\n').map(l => [l, '']), bugs = [W.bug].flat();
+  const [off, fine] = (W.two || [lines.map(l => l[0]), good].map(c => bugs.map(i => c[i].trim().replace(/\s+#.*$/, '')).join('\n'))).map(t => t.split('\n').map(l => `<code>${paintCode(l)}</code>`).join(''));
+  const steps = W.steps.map(([head, note]) => ({ tag: '', head, note, view: '' })); SHAPES.dress(steps, { said: W.said }); W.ran.forEach((r, i) => { if (r === '|') steps[i].delta = '<b>Looking back</b><span>No code runs here. We go back and look again.</span>'; });
+  page({ id, steps, title: name, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, a wrong way`, pills: problem(c.p), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: W.eg || EXAMPLES[c.href], fig: `<code>${safe(W.test)}</code>`, code: codeRows(lines, -1, bugs), tip: md(W.tip), jump: 'To the end ⏭', ways: ways(n, c.href, '/wrong'), remember: '💡 <b>Ask yourself:</b>', keynote: `${RUNS}<span><u>the mistake</u></span>`,
+    learn: ['💥 Mistake', `<h2>It sounds right, but it isn’t</h2>${W.idea.map(p => `<p>${md(p)}</p>`).join('')}<div class="twolines"><p><b>💥 Wrong</b>${off}</p><p><b>🐇 Right</b>${fine}</p></div>${W.easy ? `<h2>Why it’s easy to miss</h2><p class="easy">LeetCode’s own example works: <code>${safe(W.easy[0])}</code> gives <code>${safe(W.easy[1])}</code>, and that’s right. So we need a better test. Watch what happens with this one!</p>` : ''}`],
+    more: ['💡 Why?', `<h2>${W.head}</h2>${W.why.map(p => `<p>${md(p)}</p>`).join('')}<h2>How do you notice it yourself?</h2><p>${md(W.tip)}</p><p>${md(W.spot)}</p>${jumpto(`#${c.href}`, '🐇', 'Now watch the better way', W.better)}`] });
+  $('.codebox').classList.add('oops'); play({ id, ran: W.ran, bugs, nc: 1, slow: 1, quiz: [], last: 'Why is it wrong? 💡', next: [`#${c.href}`, 'Now the better way 🐇'] }, steps, lines);
 }
 
 // ---------- the race: both ways get the same input. races.py counted the steps while the code was running ----------
@@ -309,7 +310,12 @@ function race(c) {
 function play(L, steps, lines, glow) {
   let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   // Some pages have a picture made of blocks, which moves line by line (blocks.js).
-  const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); if (on.has(L.bug) && pre.scrollHeight > pre.clientHeight + 2) pre.scrollTo({ top: rows[L.bug].offsetTop - pre.clientHeight / 2 + 10, behavior: 'smooth' }); };
+  const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); follow([...on]); };
+  // A small code box follows the lines that run now. If they don’t all fit, the first one counts, or the one with the mistake.
+  const follow = on => {
+    if (!on.length || pre.scrollHeight <= pre.clientHeight + 2) return; const bug = L.bugs?.find(j => on.includes(j)), H = pre.clientHeight, a = rows[Math.min(...on)], z = rows[Math.max(...on)], from = a.offsetTop - 6, to = z.offsetTop + z.offsetHeight + 6, y = pre.scrollTop;
+    const top = bug !== undefined ? rows[bug].offsetTop - H / 2 + 10 : to - from > H ? from : from < y ? from : to > y + H ? to - H : y; if (Math.abs(top - y) > 1) pre.scrollTo({ top, behavior: 'smooth' });
+  };
   const film = typeof BLOCKS === 'undefined' ? null : BLOCKS.film(L.id, view, ran, light, () => 1.75 / (1 + speed * .15));
   const memOf = i => L.nc || film ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
@@ -338,7 +344,7 @@ function play(L, steps, lines, glow) {
     if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
     if (film) film.show(at, still); else light(ran ? ran[at][0] : new Set(lines.flatMap((l, j) => s.tag && l[1] === s.tag ? [j] : [])), ran ? ran[at][1] : new Set());
-    const on = pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
+    const on = !film && pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
     if ($('#whatif')) $('#whatif').hidden = at !== L.whatif;

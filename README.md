@@ -102,7 +102,7 @@ After a change to a `slow.txt`, run `python3 practice/slowways.py` first (or onl
 
 The race (`#lc-1/race`) shows how many steps the slow way and the better way need for the same input. After a change to a solution or to a `slow.txt`, run `python3 practice/races.py` (after `slowways.py`). It runs both codes on inputs in up to three sizes, checks that they give the same answer, counts the steps, and writes `races.json`. `build.js` stops if the numbers don't belong to the code. One line of code is one step, and a line that reads a whole list counts one step for each element. The 5 slow ways that are wrong, never stop, or only work for one size don't race.
 
-The wrong way (`#lc-11/wrong`) shows a mistake that sounds right: the same code with one wrong line, the wrong answer, and the move that lost the right one. `topics/*/wrong.js` has these pages. `build.js` stops if more than this one line is different, or if a step has no text.
+The wrong way (`#lc-11/wrong`) shows a mistake that sounds right: the same code with one wrong line, the wrong answer, and the move that lost the right one. `topics/*/wrong.js` has the texts, and `stories.js` the pictures. `build.js` stops if any other line is different, or if a step has no text. After a change, run `python3 practice/wrongways.py`: it runs both codes, and checks the answers, the lines and the values of every step.
 
 Then open `public/index.html` through any local web server, for example:
 

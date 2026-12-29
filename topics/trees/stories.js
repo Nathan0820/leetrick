@@ -197,6 +197,22 @@ const STORIES = (() => {
       S.step(); S.beat([6, 2, 3, 7], 'Go right', `Everything on the right must be ${b('larger than 5')}. So the 5 is the new lower limit.`, enter(2, [0, 1])); fits(2, [0, 1]);
       S.step(); S.beat(6, 'Go left', `The upper limit is the 8 now, and the ${b('5 still counts')}.`, enter(5, [0, 1, 2])); S.beat([2, 4], 'Between?', `Is ${b(4)} between 5 and 8? ${b('No!')} It fits its parent, but not the 5 above.`, [...S.sum([['n5', 'now'], '<', ['n2', 'a']]), ...S.sum([['n5', 'now'], '<', ['n0', 'a']], { bad: 0, then: () => T.paint({ done: [1, 2], a: 0, bad: 5 }) })]); S.beat(5, 'Return False', `So it’s ${b('not a valid')} search tree. 🎉`, S.keep(), .5);
     } },
+  'lc-98/wrong': { cam: [-2.15, 3.5], high: 3.25, tilt: .05, slim: 1, pad: 48, head: 14, room: 285, subs: 1, pins: { node: up('mid') },
+    set(S) { this.T = grow(S, { x: 0, s: 2.45, a: [1.5, 1.35], v: 1.22 }, [5, 2, 8, null, null, 4, 9], 'n', { w: 1.2, h: .8 }); },
+    run(S) {
+      const T = this.T, lim = { 0: ['−∞', '∞'], 1: ['−∞', 5], 2: [5, '∞'], 5: ['−∞', 8], 6: [8, '∞'] }, from = { 1: 'n0', 2: 'n0', 5: 'n2', 6: 'n2' }, sub = i => () => S.label(T.id(i), T.v(i), `${lim[i][0]}…${lim[i][1]}`), enter = (i, done) => [() => { S.pin({ node: T.id(i) }); T.paint({ done, now: i }); }, sub(i)];
+      const fits = (i, done) => S.sum([typeof lim[i][0] === 'number' ? [from[i], 'a'] : lim[i][0], '<', [T.id(i), 'now'], '<', typeof lim[i][1] === 'number' ? [from[i], 'a'] : lim[i][1]], { then: () => T.paint({ done: [...done, i] }) });
+      S.step(); S.beat([8, 1], 'Start', `The root may be anything. So its limits are ${b('−∞')} and ${b('∞')}. They stand below its value.`, enter(0, []));
+      S.step(); S.beat([2, 4], 'The 5', `Is ${b(5)} between −∞ and ∞? Yes.`, fits(0, [])); S.beat([6, 1, 2, 4], 'The 2', `Go left. The 2 must be ${b('smaller than 5')}, and it is.`, [...enter(1, [0]), ...fits(1, [0])]); S.beat([7, 1, 2, 4], 'The 8', `Go right. The 8 must be ${b('larger than 5')}, and it is.`, [...enter(2, [0, 1]), ...fits(2, [0, 1])]);
+      S.step(); S.beat([6, 1], 'Go left', `Here’s the mistake: only the ${b('parent')}, the 8, sets a limit. The lower limit is −∞ again, so the 5 is ${b('forgotten')}.`, enter(5, [0, 1, 2]));
+      S.beat([2, 4], 'Between?', `Is ${b(4)} between −∞ and 8? “Yes”, says the code.`, fits(5, [0, 1, 2]));
+      S.step(); S.beat([7, 1], 'Go right', `The 9 only has to be larger than its parent, the ${b(8)}.`, enter(6, [0, 1, 2, 5])); S.beat([2, 4], 'Between?', `Is ${b(9)} between 8 and ∞? Yes.`, fits(6, [0, 1, 2, 5]));
+      S.step(); S.beat([6, 7], 'Return', `Every node fits its parent, so the code returns ${b('True')}. But the right answer is ${b('False')}. There was no error. 💥`, S.sum([[null, 'bad', 'True'], '≠', [null, 'done', 'False']], { first: () => S.hide() }));
+      S.step(); S.beat([], 'The way', `Let’s go back to the 4. How did we get there? At the 5, we went ${b('right')}.`, [() => { T.paint({}); S.pin({ node: 'n0' }); S.color('a', 'n0'); }, () => S.pin({ node: 'n2' }), () => { S.pin({ node: 'n5' }); S.color('now', 'n5'); }]);
+      S.beat([], 'Larger?', `Everything on this side must be ${b('larger than 5')}. But the 4 is smaller!`, S.sum([['n5', 'now'], '<', ['n0', 'a']], { bad: 0, then: () => S.color('bad', 'n5') }));
+      S.step(); S.beat([], 'Both limits', `At the 8, the limits are ${b('5 and ∞')}. Going left, only the upper one changes. So for the 4, they’re ${b('5 and 8')}.`, [() => { T.paint({ a: [0, 2] }); S.pin({ node: 'n2' }); }, () => { S.pin({ node: 'n5' }); S.color('now', 'n5'); S.label('n5', 4, '5…8'); }]);
+      S.beat([], 'Between?', `Is 4 between 5 and 8? ${b('No!')} So the right answer is ${b('False')}. 🎉`, S.sum([['n0', 'a'], '<', ['n5', 'now'], '<', ['n2', 'a']], { bad: 1, then: () => S.color('bad', 'n5') }));
+    } },
 
   // ---------- Kth Smallest Element in a BST ----------
   'lc-230': { cam: [-1.2, 7.2], high: 3.41, tilt: .04, slim: 1, pad: 50, head: 14, room: 285, pins: { node: up('mid') },

@@ -54,6 +54,33 @@ const STORIES = (() => {
       for (let r = 0; r < n; r++) { let again = false; S.step(); next(r); while (T.slice(l, r).includes(T[r])) { drop(r, again); again = true; S.step(); } add(r, again); }
       S.step(); S.beat(8, 'Return', `The longest piece is “cbade”, with ${b(5)} letters. 🎉`, () => { S.hide(); paint(S, n, { done: range(l, 6), dim: range(0, l - 1) }); S.color('done', ...range(l, 6).map(i => `k${i}`)); });
     } },
+  'lc-3/wrong': { cam: [-.55, 5.05], high: 3, tilt: .05, slim: 1, pad: 40, head: 12, room: 265, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const T = this.T = [...'abcbd']; S.shelf('s', -.55, 4.65, 1.5); S.shelf('inside', 1, 5); S.row(T.map((_, i) => `h${i}`), 0, 1.5, { link: 0, labels: T }); S.row(T.map((_, i) => `k${i}`), 0, 1.5, { link: 0, o: 0, w: .56, h: .5, labels: T }); pane(S, 1.5);
+      [...'abcd'].forEach((x, i) => S.mark(`m${x}`, x, 1.45 + i)); S.mark('inside', 'inside', .3, .3); S.tray(`${c('best')} ${b(0)}`);
+    },
+    run(S) {
+      const { T } = this, at = x => 1.45 + 'abcd'.indexOf(x); let l = 0, best = 0, end = -1, twice = false;
+      const look = r => { paint(S, 5, { dim: range(0, l - 1), ...(r === undefined ? {} : { now: r }), ...(twice ? { bad: [1, 3] } : {}) }); for (let i = 0; i < 5; i++) S.color(twice && i === 1 ? 'bad' : 'a', `k${i}`); S.pin({ left: `h${l}`, right: r === undefined ? null : `h${r}` }); frame(S, l, end); };
+      const add = r => [() => { look(r); S.show(`k${r}`); S.color('now', `k${r}`); }, () => { S.move(`k${r}`, at(T[r]), 0); end = r; look(r); }], out = r => [() => S.show(`k${l}`, 0), () => { l++; look(r); }];
+      const count = (size, more) => S.sum([[null, 'now', size], more ? '>' : '==', best], { bad: more ? 1 : [], then: () => { if (more) best = size; S.tray(`${c('best')} ${b(best)}`); } });
+      S.step(); S.beat(1, 'Start', `The window is empty. Below, every letter has its ${b('own place')}.`, () => look());
+      S.step(); for (const r of [0, 1, 2]) S.beat([2, 3, 6, 7], `Add ${T[r]}`, `The ${b(T[r])} is new, so it goes in. The window has ${b(r + 1)} ${r ? 'letters' : 'letter'} now.`, [...add(r), () => { best = r + 1; S.tray(`${c('best')} ${b(best)}`); }]);
+      S.step(); S.beat(2, 'Next', `The ${b('second b')} comes.`, () => look(3));
+      S.beat(3, 'Inside?', `${b('Yes')}, the place of the b is taken. Two of them aren’t allowed.`, S.sum([['h3', 'now'], '==', ['k1', 'a']], { bad: 1, then: () => S.color('bad', 'k1', 'h1') }));
+      S.beat([4, 5], 'Shrink', `Here’s the mistake: only ${b('one letter')} goes out, and that’s the a. The b is still inside!`, [...out(3), () => S.color('bad', 'k1', 'h1')]);
+      S.beat(6, 'Add', `The code doesn’t ask again. In the set, the place is taken, so ${b('nothing changes')} there. But the window stretches.`, [() => { S.show('k3'); S.color('now', 'k3'); }, () => S.move('k3', at('b'), .62), () => { S.show('k3', 0); end = 3; twice = true; look(3); }]);
+      S.beat(7, 'Best?', `The code counts “bcb” as ${b(3)} letters. The best is 3 too, so nobody notices.`, count(3));
+      S.step(); S.beat([2, 3, 6], 'Add d', `The ${b('d')} is new, so it goes in.`, add(4));
+      S.beat(7, 'Best?', `The code counts ${b(4)} letters, a new best. But look at the window: “bcbd” has ${b('two b’s')}!`, count(4, 1));
+      S.step(); S.beat(8, 'Return', `The code returns ${b(4)}. But the longest piece without a repeat has ${b(3)} letters. There was no error. 💥`, S.sum([[null, 'bad', 4], '≠', [null, 'done', 3]], { first: () => { S.hide(); S.tray(`<span>returned ${b(4)}</span> <span>right answer ${b(3)}</span>`); } }));
+      S.step(); S.beat([], 'Rewind', `Let’s go back to the ${b('second b')}. The window is “abc”, and the b is already inside.`, () => { l = 0; end = 2; twice = false; S.show('k0'); S.show('k4', 0); S.move('k3', 3, 1.5); S.move('k4', 4, 1.5); look(3); S.color('bad', 'k1', 'h1'); S.tray(`${c('best')} ${b(3)}`); });
+      S.beat([], 'Shrink', `The a goes out, like before.`, [...out(3), () => S.color('bad', 'k1', 'h1')]);
+      S.beat([], 'Ask again', `Now ${c('while')} asks again: is the b still inside? ${b('Yes!')}`, S.sum([['h3', 'now'], '==', ['k1', 'a']], { bad: 1 }));
+      S.beat([], 'Shrink again', `So the first b goes out too. Now its place is ${b('free')}.`, out(3));
+      S.step(); S.beat([], 'Add b', `The second b goes in. The window is “cb”, and every letter is there ${b('once')}.`, add(3));
+      S.beat([], 'Add d', `With the d, it’s “cbd”: ${b('3 letters')}, and 3 places are taken. So the right answer is ${b(3)}. 🎉`, [...add(4), () => { S.color('done', 'h2', 'h3', 'h4', 'k2', 'k3', 'k4'); }]);
+    } },
 
   // ---------- Longest Repeating Character Replacement ----------
   'lc-424': { phone: { air: .55 }, cam: [-.55, 6.6], high: 3.2, tilt: .05, slim: 1, pad: 40, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') }, ran: { 1: '4,5|3,6', 6: '7,8|6', 7: '4,5|3,6', 8: '7,8|6', 9: '4,5|3,6', 10: '7,8|6' },
