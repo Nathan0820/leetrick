@@ -158,7 +158,7 @@ init: One change is allowed
 grow ~ too many: Too many changes
 grow: Stretch to the right
 shrink: Push the window along
-done: Its size is the answer
+done: The longest one wins
 #lc-567
 init: Fill the first window
 test: The counts match

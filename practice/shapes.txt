@@ -65,7 +65,7 @@ two-queues | deque smallest | nums[x], f'at {x}' | the smallest first |
 negatives | deque starts | f'prefix {prefix[x]}', f'at {x}' | possible starts | 🌊
 feed-a-dp | deque candidates | f'score {score[x]}', f'at {x}' | places to jump from, the best first | 🦘
 lc-3 | set inside | | |
-lc-424 | dict count | | letters in the window | Counts in the window
+lc-424 | dict window | | letters in the window | Counts in the window
 lc-567 | dict window | | letters in the window | ~In the window
 lc-76 | dict need | | letters that we still need | ~Still needed
 lc-239 | deque candidates | nums[x], f'at {x}' | the largest one in front | The line of candidates

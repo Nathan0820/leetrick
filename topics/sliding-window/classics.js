@@ -28,19 +28,21 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
     T.forEach((c, r) => { while (T.slice(l, r).includes(c)) { l++; s('shrink', `**${c}** is already inside. Throw out the **${T[l - 1]}** on the left.`, ...v(r, { bad: l - 1, now: r })); } const up = r - l + 1 > best; best = Math.max(best, r - l + 1); s('grow', `Now **${c}** fits in. The window is “${T.slice(l, r + 1).join('')}”${up ? ', a new best' : ''}.`, ...v(r, { now: r })); }); s('done', `The longest piece has **${best}** letters. 🎉`, ...v(6)); return best; } },
 424: { under: 'never-shrink', emoji: '🎭', test: 'characterReplacement("ABAABBB", 1)', cost: 'O(n) time. The table has at most 26 letters.',
   ask: 'You may change k letters into any others. How long can a piece with only **one kind** of letter get?',
-  idea: ['When can you turn a window into one single letter? Keep the most common one, and change **all the others**. So the window is fine if its length minus the most common count is at most k.', 'Stretch it to the right, and if there’s too much to change, push the left edge by one. And here’s a nice detail: the best count never has to go down again, because only a **higher one** could give a longer window.'],
+  idea: ['When can you turn a window into one single letter? Keep the most common one, and change **all the others**. So the window is fine if its length minus the most common count is at most k.', 'Stretch it to the right, and move the left edge while there’s too much to change. Then the window is fine, so compare its length with the best one so far.', 'And here’s a nice detail: `most` never has to go down again, because only a **higher count** could give a longer window.'],
+  trap: 'An `if` would do the same as this `while`. One new letter is at most one letter too many, so the loop never runs twice in a row.',
   code: `def characterReplacement(s, k):
-    count = defaultdict(int)¤init
-    left = most = 0¤init
-    for right, letter in enumerate(s):
-        count[letter] += 1¤grow
-        most = max(most, count[letter])¤grow
-        if right - left + 1 - most > k:¤shrink!
-            count[s[left]] -= 1¤shrink
-            left += 1¤shrink
-    return len(s) - left¤done`,
-  run(s) { const T = [...'ABAABBB'], C = {}; let l = 0, m = 0; const v = (r, is = {}) => [row(T, { ptr: { L: l, R: r }, frame: [l, r], is: { ...is, hit: i => i >= l && i <= r, dim: i => i < l } }), chips('Counts in the window', Object.entries(C)), facts({ Window: r - l + 1, 'Most so far': m, 'To change': Math.max(0, r - l + 1 - m) })]; s('init', 'We may change **one** letter.', ...v(-1));
-    T.forEach((c, r) => { C[c] = (C[c] || 0) + 1; m = Math.max(m, C[c]); const n = r - l + 1 - m; if (n > 1) { s('grow', `**${c}** comes in. Now we’d have to change ${n} letters, and that’s too many.`, ...v(r, { now: r })); C[T[l]]--; l++; s('shrink', `So the window doesn’t grow, but moves: the **${T[l - 1]}** on the left goes.${r === 4 ? ' “Most so far” stays at 3, although only two A’s are left. That’s fine: only an even higher number makes the window grow.' : ''}`, ...v(r, { now: r })); } else s('grow', `**${c}** comes in. ${n > 0 ? `We’d have to change one letter, and that’s allowed.` : 'Nothing to change.'} The window has ${r - l + 1}.`, ...v(r, { now: r })); }); s('done', `The window never got smaller, so its size is the answer: **${7 - l}**. 🎉`, ...v(6)); return 7 - l; } },
+    window = {}¤init
+    l = res = most = 0¤init
+    for r, c in enumerate(s):
+        window[c] = window.get(c, 0) + 1¤grow
+        most = max(most, window[c])¤grow
+        while (r - l + 1) - most > k:¤shrink!
+            window[s[l]] -= 1¤shrink
+            l += 1¤shrink
+        res = max(res, r - l + 1)¤best
+    return res¤done`,
+  run(s) { const T = [...'ABAABBB'], C = {}; let l = 0, m = 0, best = 0; const v = (r, is = {}) => [row(T, { ptr: { l, r }, frame: [l, r], is: { ...is, hit: i => i >= l && i <= r, dim: i => i < l } }), chips('Counts in the window', Object.entries(C)), facts({ Window: r - l + 1, 'Most so far': m, 'To change': Math.max(0, r - l + 1 - m), 'Best so far': best })]; s('init', 'We may change **one** letter.', ...v(-1));
+    T.forEach((c, r) => { C[c] = (C[c] || 0) + 1; m = Math.max(m, C[c]); const n = r - l + 1 - m; if (n > 1) { s('grow', `**${c}** comes in. Now we’d have to change ${n} letters, and that’s too many.`, ...v(r, { now: r })); C[T[l]]--; l++; s('shrink', `So the **${T[l - 1]}** on the left goes. The window has ${r - l + 1} letters again, and that’s no new best.${r === 4 ? ' “Most so far” stays at 3, although only two A’s are left. That’s fine: only an even higher number gives a longer window.' : ''}`, ...v(r, { now: r })); } else { best = Math.max(best, r - l + 1); s('grow', `**${c}** comes in. ${n > 0 ? `We’d have to change one letter, and that’s allowed.` : 'Nothing to change.'} The window has ${r - l + 1}, a **new best**.`, ...v(r, { now: r })); } }); s('done', `The longest window that was fine has **${best}** letters. 🎉`, ...v(6)); return best; } },
 567: { under: 'one-in-one-out', emoji: '🔀', test: 'checkInclusion("ab", "cbdbaa")', cost: 'O(n) time, with at most 26 letters per check.',
   ask: 'Does the long text contain a piece that’s a **shuffled version** of the short one?',
   idea: ['A shuffled version has the same length and the same letters. So the window has a **fixed size**, and only the letter counts matter.', 'In each step, one letter comes in on the right, and one goes out on the left. You only change **two counts**, instead of counting everything again.'],

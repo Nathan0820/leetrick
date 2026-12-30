@@ -23,7 +23,7 @@
 84 | heights[stack[-1]] <= height): ‖ heights[stack[0]] >= height): ‖ heights[stack[-1]] == height):
 121 | cheapest = max(cheapest, price) ‖ cheapest = price ‖ cheapest = min(best, price)
 3 | if letter in inside: ‖ while len(inside) > 1: ‖ if s[left] == letter:
-424 | if right - left + 1 - most >= k: ‖ if right - left + 1 > k: ‖ if most > k:
+424 | while (r - l + 1) - most >= k: ‖ while (r - l + 1) > k: ‖ while (r - l) - most > k:
 567 | if window.keys() == need.keys(): ‖ if len(window) == len(need): ‖ if window != need:
 76 | if missing == 0: ‖ while missing > 0: ‖ if missing == 0 and not best:
 239 | if candidates and nums[candidates[-1]] <= num: ‖ while candidates and nums[candidates[-1]] >= num: ‖ while candidates and nums[candidates[0]] <= num:
