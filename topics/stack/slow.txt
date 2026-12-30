@@ -66,26 +66,6 @@ look ?line[i] in ('+', '-', '*', '/')? An operator | Here’s the first “{T(li
 look Only a number | {line[i]} isn’t an operator. Go on.
 !put Calculate it | {first} {line[i].replace('-', '−').replace('*', '·')} {second} = **{T(value)}**. This result takes the place of all three. Then you begin again at the front. @@ row(line, hit=i, a=[i - 2, i - 1]) && facts({'Looks': N.look})
 end Only the result is left | {N.look} looks for {len(tokens)} parts, because you always started at the front. @@ row(line, hit=0) && facts({'Looks': N.look})
-## 22
-from itertools import product
-
-def generateParenthesis(n):
-    found = []
-    for text in product('()', repeat=2 * n):
-        depth = lowest = 0
-        for char in text:
-            depth += 1 if char == '(' else -1
-            lowest = min(lowest, depth)
-        if depth == 0 and lowest == 0:¤check!
-            found.append(''.join(text))
-    return found
----
-@ row(text, bad=next((i for i in range(len(text)) if text[:i + 1].count(')') > text[:i + 1].count('(')), None)) && facts({'Texts': N.check}) && chips('Found', found)
-!check ?depth == 0 and lowest == 0? A valid one | Every bracket has its partner. Write it down. @@ row(text, hit=range(len(text))) && facts({'Texts': N.check}) && chips('Found', [*found, ''.join(text)])
-check ?text[0] == ')'? Wrong from the start | It begins with “)”, so nothing can save it. But you wrote it to the end, and checked it.
-check ?lowest < 0? Closed too early | At the red place, there’s a “)” without a partner.
-check Not all are closed | {text.count('(')} open, and {text.count(')')} closed. That doesn’t fit.
-end All the texts are checked | You checked {N.check} texts, and only {len(found)} of them are valid. @@ chips('Found', found, hit=range(len(found))) && facts({'Texts': N.check})
 ## 739
 def dailyTemperatures(temperatures):
     wait = [0] * len(temperatures)

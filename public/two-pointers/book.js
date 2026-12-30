@@ -12,6 +12,12 @@ const FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, safe = s => String(
 // The example of a question: input, output, and why.
 const example = (e, note) => e ? `<dl class="eg"><div><dt>Input</dt><dd>${e[0].map(([k, v]) => `<code>${k ? `<b>${k}</b> = ` : ''}${safe(v)}</code>`).join(' ')}</dd></div><div><dt>Output</dt><dd><code>${safe(e[1])}</code></dd></div><div class="ex"><dt>Explanation:</dt><dd>${safe(e[2])}</dd></div>${note ? `<div class="ex"><dd>${note}</dd></div>` : ''}</dl>` : '';
 const stored = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+// A problem that has moved to another chapter: [from, to, page]. What you've saved comes along, and an old address leads to the new one.
+const MOVED = [['stack', 'backtracking', 'lc-22']];
+try { for (const [from, to, id] of MOVED) { const old = new RegExp(`\\b${from}/${id}\\b`, 'g'), key = s => CHAPTERS.find(c => c[0] === s)[4], a = stored(key(from)), now = `${to}/${id}`;
+  if (a[id]) { localStorage.setItem(key(to), JSON.stringify({ ...stored(key(to)), [id]: a[id] })); delete a[id]; localStorage.setItem(key(from), JSON.stringify(a)); }
+  for (const k of Object.keys(localStorage)) if (k.startsWith('leetrick-') && localStorage[k].search(old) >= 0) localStorage[k] = localStorage[k].replace(old, now);
+  if (location.hash.search(old) >= 0) history.replaceState(null, '', location.href.replace(old, now)); } } catch {}
 const dayNo = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 // Finished tricks come back on the practice page: ['heap/let-it-sink', …]. The first time after 3 days, and at once if nobody wrote down the day.
 function dueTricks() {
@@ -438,6 +444,7 @@ let width = innerWidth, height = innerHeight, wait;
 addEventListener('resize', () => { if (innerWidth === width && (innerWidth < 900 || innerHeight === height)) return; width = innerWidth; height = innerHeight; clearTimeout(wait); wait = setTimeout(() => sizer?.(), 60); });
 addEventListener('keydown', e => keys?.(e));
 function route() {
+  const gone = HUB && MOVED.find(([from, , id]) => from === site.slug && location.hash.slice(1).split('/')[0] === id); if (gone) return location.replace(`${HUB}${gone[1]}/${location.search}${location.hash}`);
   clearInterval(timer); timer = keys = sizer = here = null; solved = stored(KEY);
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
   const c = NC.find(c => !c.own && c.href === location.hash.slice(1));

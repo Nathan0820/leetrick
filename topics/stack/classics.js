@@ -50,26 +50,6 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
                          int(first / second))¤op
     return stack[0]¤done`,
   run(s) { const T = ['4', '3', '+', '2', '*', '9', '-'], S = [], F = { '+': (a, b) => a + b, '*': (a, b) => a * b, '-': (a, b) => a - b }, W = { '+': '+', '*': '·', '-': '−' }; const v = i => [row(T.map(t => W[t] || t), { is: { now: i, dim: j => j < i } }), chips('Stack, the top is on the right', S, { is: { now: S.length - 1 } })]; s('init', 'The stack is empty.', ...v(-1)); T.forEach((t, i) => { if (F[t]) { const b = S.pop(), a = S.pop(); S.push(F[t](a, b)); s('op', `**${W[t]}** takes the last two numbers: ${a} ${W[t]} ${b} = **${S.at(-1)}**.`, ...v(i)); } else { S.push(+t); s('push', `**${t}** is a number. It waits on the stack.`, ...v(i)); } }); s('done', `One number is left: **${S[0]}**. 🎉`, ...v(9)); return S[0]; } },
-22: { under: 'store-positions', emoji: '🌿', test: 'generateParenthesis(3)', cost: 'About 4ⁿ / √n results, with n steps each.',
-  ask: 'Write down all the valid ways to arrange n pairs of brackets.',
-  idea: ['Build the text letter by letter. You could try both brackets at each place, and throw away the bad ones at the end. But it’s better **not to go wrong at all**.', 'Two rules are enough: an open bracket is allowed if you have one left. A closing one is allowed if there’s an **open one to close**. Every path that follows these rules ends in a valid text.'],
-  code: `def generateParenthesis(n):
-    result, text = [], []¤init
-    def build(opened, closed):
-        if len(text) == 2 * n:¤full
-            result.append(''.join(text))¤full
-            return¤full
-        if opened < n:¤open
-            text.append('(')¤open
-            build(opened + 1, closed)¤open
-            text.pop()¤back
-        if closed < opened:¤close!
-            text.append(')')¤close
-            build(opened, closed + 1)¤close
-            text.pop()¤back
-    build(0, 0)
-    return result¤done`,
-  run(s) { const R = [], P = []; const v = is => [row([...P, ...Array(6 - P.length).fill('')], { is: is || { now: P.length - 1, ghost: i => i >= P.length } }), chips('Finished', R, { none: 'None yet' })]; s('init', 'Three pairs, so six places.', ...v()); let back = 0; const go = (o, c) => { if (P.length === 6) { R.push(P.join('')); s('full', `Full: **${P.join('')}** is valid. Write it down.`, ...v({ hit: () => 1 })); back = 1; return; } const say = (t, n) => { if (back) { s('back', `Go back, and take the other way at place ${P.length}: **${n}**.`, ...v()); back = 0; } else if (!R.length) s(t, n === '(' ? 'We still have open brackets, so take one.' : `${o} opened, ${c} closed: we may close one.`, ...v()); }; if (o < 3) { P.push('('); say('open', '('); go(o + 1, c); P.pop(); } if (c < o) { P.push(')'); say('close', ')'); go(o, c + 1); P.pop(); } }; go(0, 0); s('done', `There are **${R.length}** ways. 🎉`, ...v()); return R; } },
 739: { under: 'jump-to-the-smaller', emoji: '🌡️', test: 'dailyTemperatures([73, 74, 71, 69, 72, 76])', cost: 'O(n), because each day goes in once and out once.',
   ask: 'For each day, how many days do you have to wait until it gets warmer? If it never does, the answer is 0.',
   idea: ['Don’t search forward from each day. Let the days **wait** instead, until a warmer one arrives and answers them.', 'The waiting days always get colder from bottom to top. Otherwise, someone would already have their answer. So a new day only has to look at the **top of the stack**: it answers the colder ones, and then waits itself.'],

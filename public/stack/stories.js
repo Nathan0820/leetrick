@@ -59,26 +59,6 @@ const STORIES = (() => {
       S.step(); S.beat(11, 'Return', `One number is left, and that’s the answer: ${b(5)}. 🎉`, () => { S.uncolor(); S.color('done', 'r2'); S.flag('r2', 'the answer'); });
     } },
 
-  // ---------- Generate Parentheses ----------
-  'lc-22': { cam: [-.35, 7.85], high: 2.6, tilt: .08, slim: 1, pad: 40, pins: {},
-    set(S) {
-      S.shelf('text', -.5, 5.65); S.shelf('result', 6.2, 8.3); for (let i = 0; i < 6; i++) { S.row([`o${i}`], i, 0, { o: 0, c: 'a', labels: ['('] }); S.row([`z${i}`], i, 0, { o: 0, c: 'b', labels: [')'] }); }
-      S.row(['r0', 'r1', 'r2', 'r3', 'r4'], 7.15, 0, { link: 0, o: 0, w: 1.6, h: .5, c: 'done', labels: ['((()))', '(()())', '(())()', '()(())', '()()()'] }); for (let i = 0; i < 5; i++) S.move(`r${i}`, 7.15, i * .5);
-      S.mark('text', 'text', 2.5); S.mark('result', 'result', 7.2); S.tray(`${c('opened')} ${b(0)} ${c('closed')} ${b(0)}`);
-    },
-    run(S) {
-      let text = '', found = 0; const words = ['((()))', '(()())', '(())()', '()(())', '()()()'], count = x => [...text].filter(y => y === x).length, id = (x, i) => (x === '(' ? 'o' : 'z') + i, tray = () => S.tray(`${c('opened')} ${b(count('('))} ${c('closed')} ${b(count(')'))}`);
-      const put = x => () => { S.show(id(x, text.length)); S.lift(id(x, text.length), 0); text += x; tray(); }, off = () => { const i = text.length - 1; S.show(id(text[i], i), 0); S.lift(id(text[i], i), .6); text = text.slice(0, -1); tray(); };
-      const open = () => { S.step(); S.beat([6, 7, 8], 'Put “(”', `${count('(')} of 3 are open, so we may still open one. Put it ${b('at the end')}.`, S.sum([[null, 'a', count('(')], '<', 3], { then: put('(') })); };
-      const close = () => { S.step(); S.beat([10, 11, 12], 'Put “)”', `No open ones are left to take. ${count('(')} are open and ${count(')')} ${count(')') === 1 ? 'is' : 'are'} closed, so we may ${b('close one')}.`, S.sum([[null, 'b', count(')')], '<', [null, 'a', count('(')]], { then: put(')') })); };
-      const full = () => { const r = `r${found}`, w = words[found++]; S.beat([3, 4, 5], 'Write it down', `All 6 places are full: ${b(w)}. That’s way number ${found}.`, () => { S.show(r); }); };
-      const back = k => { const next = words[found], n = text.length - k; S.step(); S.beat([9, 13], 'Go back', `That way is finished. Take off the last ${b(n)}, always from the end, until there’s another choice.`, Array(n).fill(off), .7); S.beat([10, 11], 'Put “)”', `At place ${k + 1}, we already tried “(”. So now it’s ${b('“)”')}.`, put(')'));
-        S.step(); S.beat([6, 7, 8, 10, 11, 12], 'Fill it up', `Go on like before: open while we can, and then close.`, [...next.slice(k + 1)].map(put), .8); full(); };
-      S.step(); S.beat(1, 'Start', `Three pairs, so six places. ${c('text')} works like a stack that lies on its side: only the ${b('last')} one can go.`); S.beat([2, 14], 'Build', `Nothing is open, and nothing is closed yet.`, null, .5);
-      open(); open(); open(); close(); close(); close(); S.step(); full(); back(2); back(3); back(1); back(3);
-      S.step(); S.beat([9, 13], 'Go back', `Take everything off. At the first place, “)” isn’t allowed, because nothing is open.`, Array(6).fill(off), .6); S.beat(15, 'Return', `Every way was tried once. There are ${b(5)}. 🎉`);
-    } },
-
   // ---------- Daily Temperatures ----------
   'lc-739': { cam: [-.35, 7.35], high: 2.5, tilt: .08, slim: 1, pad: 62, head: 12, pins: { day: up('mid') },
     set(S) {

@@ -881,7 +881,6 @@ const CLASSICS = [
   [[20, 'Valid Parentheses', 'valid-parentheses', 'Easy'], 'Push open brackets. Every closing one must match the top.'],
   [[155, 'Min Stack', 'min-stack', 'Medium'], 'Store the minimum so far with every item.'],
   [[150, 'Evaluate Reverse Polish Notation', 'evaluate-reverse-polish-notation', 'Medium'], 'Push numbers. An operator pops two and pushes the result.'],
-  [[22, 'Generate Parentheses', 'generate-parentheses', 'Medium'], 'Add an open bracket while you have some left, and a closing one only if it has a partner.'],
   [[739, 'Daily Temperatures', 'daily-temperatures', 'Medium'], 'Colder days wait on the stack until a warmer one arrives.'],
   [[853, 'Car Fleet', 'car-fleet', 'Medium'], 'Go from the front car back. Whoever arrives later than the fleet ahead starts a new one.'],
   [[84, 'Largest Rectangle in Histogram', 'largest-rectangle-in-histogram', 'Hard'], 'A bar is finished when a lower one arrives. Its width is the gap between the two lower neighbors.'],

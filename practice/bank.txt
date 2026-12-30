@@ -54,7 +54,6 @@ fold-in-half fast win twostr heap | the same from both ends
 20 stack ends hash ivdp | closed by the right one, in the right order
 155 stack heap bs monoq | smallest value at any time, in O(1)
 150 stack ivdp ends lanes | comes after its two numbers
-22 back stack greedy bfs | all the valid ways
 739 mono win kad bs | until it gets warmer
 853 mono heap win bsa | Nobody can overtake
 84 mono ends win kad | largest rectangle that fits inside
@@ -215,6 +214,7 @@ draw-the-skyline heap mono win prefix | where the outline changes
 40 back ends win greedy | Find all the combinations
 46 back topo greedy win | Write down all the possible orders
 90 back knap win ends | No subset may appear twice
+22 back stack greedy bfs | all the valid ways
 79 back bfs grid trie | You can’t use a cell twice
 131 back ivdp greedy win | Find all the ways
 17 back trie topo win | Which texts can a row of digits mean

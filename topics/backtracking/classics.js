@@ -94,6 +94,27 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
     build(0)
     return result¤done`,
   run(s) { const A = [1, 2, 2], R = [], P = []; const v = is => [row(A, { is: { ...is, hit: P } }), chips('Finished', R.map(r => r.length ? r.join(' ') : '–'), { none: 'None yet' })]; s('init', 'Sorted, so the two 2s stand side by side.', ...v({})); const go = st => { R.push(P.map(i => A[i])); s('add', P.length ? `Our choice is **[${R.at(-1).join(', ')}]**. Write it down.` : 'We begin with the empty subset.', ...v({ now: P.at(-1) })); for (let i = st; i < 3; i++) { if (i > st && A[i] === A[i - 1]) { s('twin', `The second 2 at the same place would give [${[...P.map(k => A[k]), 2].join(', ')}] **again**. Skip it.`, ...v({ bad: i })); continue; } P.push(i); go(i + 1); P.pop(); } }; go(0); s('done', `**${R.length}** subsets instead of 8. 🎉`, ...v({})); return R; } },
+22: { under: 'leave-no-trace', emoji: '🌿', test: 'generateParenthesis(3)', cost: 'About 4ⁿ / √n results, with n steps each.',
+  ask: 'Write down all the valid ways to arrange n pairs of brackets.',
+  idea: ['Build the text letter by letter. You could try both brackets at each place, and throw away the bad ones at the end. But it’s better **not to go wrong at all**.', 'Two rules are enough: an open bracket is allowed if you have one left. A closing one is allowed if there’s an **open one to close**. Every path that follows these rules ends in a valid text.'],
+  trap: 'Brackets make you think of a stack. But a stack **checks** a text that’s already there. Here you write down **all** the ways, so you choose, go on, and undo.',
+  code: `def generateParenthesis(n):
+    result, text = [], []¤init
+    def build(opened, closed):
+        if len(text) == 2 * n:¤full
+            result.append(''.join(text))¤full
+            return¤full
+        if opened < n:¤open
+            text.append('(')¤open
+            build(opened + 1, closed)¤open
+            text.pop()¤back
+        if closed < opened:¤close!
+            text.append(')')¤close
+            build(opened, closed + 1)¤close
+            text.pop()¤back
+    build(0, 0)
+    return result¤done`,
+  run(s) { const R = [], P = []; const v = is => [row([...P, ...Array(6 - P.length).fill('')], { is: is || { now: P.length - 1, ghost: i => i >= P.length } }), chips('Finished', R, { none: 'None yet' })]; s('init', 'Three pairs, so six places.', ...v()); let back = 0; const go = (o, c) => { if (P.length === 6) { R.push(P.join('')); s('full', `Full: **${P.join('')}** is valid. Write it down.`, ...v({ hit: () => 1 })); back = 1; return; } const say = (t, n) => { if (back) { s('back', `Go back, and take the other way at place ${P.length}: **${n}**.`, ...v()); back = 0; } else if (!R.length) s(t, n === '(' ? 'We still have open brackets, so take one.' : `${o} opened, ${c} closed: we may close one.`, ...v()); }; if (o < 3) { P.push('('); say('open', '('); go(o + 1, c); P.pop(); } if (c < o) { P.push(')'); say('close', ')'); go(o, c + 1); P.pop(); } }; go(0, 0); s('done', `There are **${R.length}** ways. 🎉`, ...v()); return R; } },
 79: { under: 'leave-no-trace', emoji: '🐾', test: 'exist([["X", "C", "A", "T"], ["O", "A", "E", "S"], ["D", "O", "G", "E"]], "CATS")', cost: 'O(m · n · 3ᴸ) for a word with L letters.',
   ask: 'Can you find the word in the grid by walking from letter to letter, up, down, left or right? You can’t use a cell twice.',
   idea: ['Begin at each cell with the right first letter. From there, look at the four neighbors: does the **next letter** fit?', 'So that you don’t use a cell twice, mark it while you’re on it. If the path turns out to be a dead end, go back and **remove the mark**, because another path may need this cell.'],

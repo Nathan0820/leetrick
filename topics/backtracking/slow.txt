@@ -58,6 +58,26 @@ make Write down a subset | For each number, there’s a yes or a no. This time, 
 look ?part in found? A double | You already have {T(part)}, so throw this one out. @@ chips('All the subsets', [T(p) for p in every], bad=N.look - 1) && chips('Without doubles', [T(p) for p in found])
 look Keep it | {T(part)} is new. @@ chips('All the subsets', [T(p) for p in every], now=N.look - 1) && chips('Without doubles', [T(p) for p in [*found, part]], hit=len(found))
 end Without the doubles | You wrote down {len(every)} subsets, and kept {len(found)}. With many equal numbers, almost all the work is for nothing. @@ chips('Without doubles', [T(p) for p in found], hit=range(len(found)))
+## 22
+from itertools import product
+
+def generateParenthesis(n):
+    found = []
+    for text in product('()', repeat=2 * n):
+        depth = lowest = 0
+        for char in text:
+            depth += 1 if char == '(' else -1
+            lowest = min(lowest, depth)
+        if depth == 0 and lowest == 0:¤check!
+            found.append(''.join(text))
+    return found
+---
+@ row(text, bad=next((i for i in range(len(text)) if text[:i + 1].count(')') > text[:i + 1].count('(')), None)) && facts({'Texts': N.check}) && chips('Found', found)
+!check ?depth == 0 and lowest == 0? A valid one | Every bracket has its partner. Write it down. @@ row(text, hit=range(len(text))) && facts({'Texts': N.check}) && chips('Found', [*found, ''.join(text)])
+check ?text[0] == ')'? Wrong from the start | It begins with “)”, so nothing can save it. But you wrote it to the end, and checked it.
+check ?lowest < 0? Closed too early | At the red place, there’s a “)” without a partner.
+check Not all are closed | {text.count('(')} open, and {text.count(')')} closed. That doesn’t fit.
+end All the texts are checked | You checked {N.check} texts, and only {len(found)} of them are valid. @@ chips('Found', found, hit=range(len(found))) && facts({'Texts': N.check})
 ## 79
 def exist(board, word):
     letter = {(row, col): value for row, line in enumerate(board)

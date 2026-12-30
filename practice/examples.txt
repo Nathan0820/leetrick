@@ -103,7 +103,6 @@ lc-20 | Each bracket is closed by its own partner, from the inside to the outsid
 lc-155 | With 5, 2 and 7 on the stack, the smallest is 2. After two pops, only the 5 is left.
   in: MinStack(), push(5), push(2), push(7), getMin(), pop(), pop(), getMin()
 lc-150 | 4 + 3 = 7, then 7 · 2 = 14, then 14 − 9 = 5.
-lc-22 | These are all the ways to arrange three pairs, so that no ) comes before its (.
 lc-739 | After the 74, the first warmer day is the 76, four days later. The 76 at the end never gets a warmer day, so it’s 0.
 lc-853 | The cars at 10 and 8 both arrive after 1 hour, so they’re one group. The car at 3 catches the slow one at 5. The car at 0 arrives alone.
 lc-84 | The bars 5 and 6 stand side by side. A rectangle of height 5 and width 2 fits inside them: 5 · 2 = 10.
@@ -328,6 +327,7 @@ lc-39 | 2 + 2 + 3 = 7, and the 7 alone.
 lc-40 | 1 + 2 + 2 = 5, and the 5 alone. The 2 is there three times, but the combination counts only once.
 lc-46 | Three numbers can come first, then two are left, and then one: 3 · 2 · 1 = 6.
 lc-90 | The two 2s look the same, so [2] and [1, 2] are in the answer only once.
+lc-22 | These are all the ways to arrange three pairs, so that no ) comes before its (.
 lc-79 | Start at the C in the first row. Go right to the A and the T, and then down to the S.
 lc-131 | Both “aa” and “bb” can stay together or be cut. That’s 2 · 2 = 4 ways.
 lc-17 | The 2 stands for a, b, c, and the 3 for d, e, f. That’s 3 · 3 = 9 texts.

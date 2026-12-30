@@ -151,13 +151,6 @@ init: Nobody is waiting
 op: Work on the last two
 push: A number waits
 done: One number is left
-#lc-22
-init: Six empty places
-full: A valid one
-back: Go back, try the other way
-open: Open a bracket
-close: Close a bracket
-done: All the ways
 #lc-739
 init: Nobody is waiting
 pop: It got warmer

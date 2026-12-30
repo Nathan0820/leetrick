@@ -131,6 +131,13 @@ init: Sort first
 add: Write down our choice
 twin: A twin, so skip it
 done: None came twice
+#lc-22
+init: Six empty places
+full: A valid one
+back: Go back, try the other way
+open: Open a bracket
+close: Close a bracket
+done: All the ways
 #lc-79
 init: Find the first letter
 step ~ Here’s: The first letter

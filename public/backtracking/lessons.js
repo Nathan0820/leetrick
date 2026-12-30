@@ -1123,6 +1123,7 @@ const CLASSICS = [
   [[40, 'Combination Sum II', 'combination-sum-ii', 'Medium'], 'Sort, and skip an equal number on the same floor: `i > start`.'],
   [[46, 'Permutations', 'permutations', 'Medium'], 'For every place, try all numbers that aren’t used yet.'],
   [[90, 'Subsets II', 'subsets-ii', 'Medium'], 'Subsets with twins. The same skip as in Combination Sum II.'],
+  [[22, 'Generate Parentheses', 'generate-parentheses', 'Medium'], 'Add an open bracket while you have some left, and a closing one only if it has a partner.'],
   [[79, 'Word Search', 'word-search', 'Medium'], 'Mark the cell, look at four neighbors, and unmark it.'],
   [[131, 'Palindrome Partitioning', 'palindrome-partitioning', 'Medium'], 'Cut off a piece that’s a palindrome, and go on with the rest.'],
   [[17, 'Letter Combinations of a Phone Number', 'letter-combinations-of-a-phone-number', 'Medium'], 'One floor for each digit, and one branch for each letter.'],
