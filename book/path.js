@@ -97,3 +97,6 @@ const RARE = {
 // Which stop of the path is it? -1 if it isn't one.
 const stopOf = (site, id) => STOPS.findIndex(s => s.id === id && s.site === site);
 const isRare = (site, id) => RARE[site].split(' ').includes(id);
+
+// Blind 75: the well-known short list of interview questions. All of them are in the NeetCode 150, too. These are the LeetCode numbers.
+const BLIND = new Set([1, 3, 5, 11, 15, 19, 20, 21, 23, 33, 39, 48, 49, 53, 54, 55, 56, 57, 62, 70, 73, 76, 79, 91, 98, 100, 102, 104, 105, 121, 124, 125, 128, 133, 139, 141, 143, 152, 153, 190, 191, 198, 200, 206, 207, 208, 211, 212, 213, 217, 226, 230, 235, 238, 242, 252, 253, 261, 268, 269, 271, 295, 297, 300, 322, 323, 338, 347, 371, 417, 424, 435, 572, 647, 1143]);

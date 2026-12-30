@@ -102,9 +102,9 @@ for (const s of SITES) {
 { const [STOPS, RARE] = new Function(fs.readFileSync(book('path.js'), 'utf8') + '\nreturn [STOPS, RARE]')(), all = [...STOPS.map(s => `${s.site}/${s.id}`), ...Object.entries(RARE).flatMap(([s, ids]) => ids.split(' ').map(id => `${s}/${id}`))];
   const wrong = all.filter((x, i) => !tricks.some(t => `${t.site}/${t.id}` === x) || all.indexOf(x) !== i); if (wrong.length || STOPS.length !== 60 || Object.keys(RARE).length !== SITES.length) throw Error(`path.js: ${STOPS.length} stops, and check ${wrong.join(', ')}`);
   console.log(`path: ${STOPS.length} must-know, ${tricks.length - all.length} good to know, ${all.length - STOPS.length} rare`);
-  // The chapters only know their own tricks, so the names of all the stops come along.
+  // The chapters only know their own tricks, so the names of all the stops come along, and the NeetCode 150 in the order of the list.
   const names = STOPS.map(s => { const t = tricks.find(t => t.site === s.site && t.id === s.id); return `${t.emoji} ${t.name}`; });
-  for (const dir of [out, ...SITES.flatMap(s => [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)])]) fs.appendFileSync(path.join(dir, 'path.js'), `// Added by build.js.\nconst STOP_NAMES = ${JSON.stringify(names)};\n`); }
+  for (const dir of [out, ...SITES.flatMap(s => [path.join(__dirname, 'topics', s.slug), path.join(out, s.slug)])]) fs.appendFileSync(path.join(dir, 'path.js'), `// Added by build.js.\nconst STOP_NAMES = ${JSON.stringify(names)};\nconst PROBLEMS = ${JSON.stringify(classics.map(c => [c.site, c.id, c.name, c.lc[0]]))};\n`); }
 fs.writeFileSync(path.join(out, 'tricks.js'), `// Made by build.js from the chapters.\nconst INDEX = ${JSON.stringify({ tricks, classics })};\n`);
 // The practice page asks for the pattern of a problem. bank.txt has the answers, the texts come from the chapters.
 const from = path.join(__dirname, 'practice'), to = path.join(out, 'practice'), { PATTERNS, PAIRS } = new Function(['patterns', 'pairs'].map(f => fs.readFileSync(path.join(from, f + '.js'), 'utf8')).join('\n') + '\nreturn { PATTERNS, PAIRS }')();
