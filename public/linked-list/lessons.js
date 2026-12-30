@@ -1019,7 +1019,7 @@ const CLASSICS = [
   [[141, 'Linked List Cycle', 'linked-list-cycle', 'Easy'], 'Slow and fast. If they ever meet, there’s a loop.'],
   [[287, 'Find the Duplicate Number', 'find-the-duplicate-number', 'Medium'], 'Read index → value as an arrow. The duplicate is where the loop starts.'],
   [[146, 'LRU Cache', 'lru-cache', 'Medium'], 'A hash map to find a node, and a doubly linked list to move it, both in O(1).'],
-  [[23, 'Merge k Sorted Lists', 'merge-k-sorted-lists', 'Hard'], 'Merge in pairs, round by round, or keep all the fronts in a heap.'],
-  [[25, 'Reverse Nodes in k-Group', 'reverse-nodes-in-k-group', 'Hard'], 'Check that k nodes are left, reverse them, and tie both ends back on.'],
+  [[23, 'Merge k Sorted Lists', 'merge-k-sorted-lists', 'Hard'], 'Keep the front of each list in a heap. The smallest one is always on top.'],
+  [[25, 'Reverse Nodes in k-Group', 'reverse-nodes-in-k-group', 'Hard'], 'Check that k nodes are left, solve the rest first, and then turn your own group around.'],
 ];
 if (typeof module !== 'undefined') module.exports = { LESSONS, CLASSICS };

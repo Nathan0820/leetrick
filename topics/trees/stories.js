@@ -75,18 +75,18 @@ const STORIES = (() => {
 
   // ---------- Balanced Binary Tree ----------
   'lc-110': { cam: [-4.2, 2.4], high: 3.45, tilt: .04, slim: 1, pad: 50, head: 14, room: 285, pins: { node: up('mid') },
-    set(S) { this.T = grow(S, { x: 0, s: 2.85, a: [1.4, 1, .85] }, [1, 2, 2, 3, null, null, null, 4]); this.A = answers(S, this.T); },
+    set(S) { this.T = grow(S, { x: 0, s: 2.85, a: [1.4, 1, .85] }, [1, 2, 2, 3, null, null, null, 4]); this.A = answers(S, this.T); S.tray(`${c('balanced')} ${b('True')}`); },
     run(S) {
-      const { T, A } = this, h = {}, done = [], bad = []; S.step(); S.beat([10, 1], 'The plan', `Every node measures both sides, and tells its parent its height. A ${b('−1')} means: something here isn’t balanced.`);
+      const { T, A } = this, h = {}, done = [], bad = []; S.step(); S.beat([1, 11], 'Start', `So far, nothing is wrong: ${c('balanced')} is ${b('True')}. Every node will measure both sides, and tell its parent its height.`);
       for (const { i, way } of order(T)) {
-        const [l, r] = T.kids(i).map(k => h[k] || 0), warn = l < 0 || r < 0 || Math.abs(l - r) > 1, v = h[i] = warn ? -1 : 1 + Math.max(l, r), name = i === 1 ? 'left 2' : i === 2 ? 'right 2' : T.v(i); S.step();
+        const [l, r] = T.kids(i).map(k => h[k] || 0), d = Math.abs(l - r), warn = d > 1, v = h[i] = 1 + Math.max(l, r), name = i === 1 ? 'left 2' : i === 2 ? 'right 2' : T.v(i); S.step();
         const see = () => { S.pin({ node: T.id(i) }); T.paint({ now: i, dim: done, bad }); A.empty(i)(); };
-        if (l < 0) S.beat(6, 'Both sides', `The ${b('1')} hears ${b('−1')} from the left. That’s a warning!`, see);
-        else S.beat(T.leaf(i) ? [4, 5, 2, 3] : [5, 2, 3], 'Both sides', T.leaf(i) ? `${way.length > 1 ? 'We go down first. ' : ''}Nothing is below the ${b(name)}. So both sides have the height ${b(0)}.` : `The ${b(name)} hears ${b(l)} from the left. Its right side is empty, so that’s ${b(r)}.`, T.leaf(i) ? [...walk(S, T, 'node', way), see] : see);
-        if (l >= 0) S.beat([6, 7], 'Balanced?', warn ? `${l} and ${r} differ by ${b(Math.abs(l - r))}. More than 1 isn’t allowed!` : `${l} and ${r} differ by ${Math.abs(l - r)}. That’s fine.`, (() => { const d = Math.abs(l - r), [x, y] = T.kids(i).map(A.r); return [...S.sum([[l >= r ? x : y, 'a'], '−', [l >= r ? y : x, 'a'], '=', d]), ...S.sum([[null, 'now', d], warn ? '>' : '≤', 1], { quick: 1, bad: warn ? 0 : [], first: () => { if (warn) T.paint({ dim: done, bad: [...bad, i] }); } })]; })());
-        S.beat(warn ? 8 : 9, warn ? 'Warning' : 'Height', warn ? `So the ${name} returns ${b('−1')}${i ? ', instead of a height' : ', too. The warning goes all the way up'}.` : `It returns 1 + ${Math.max(l, r)} = ${b(v)}.`, warn ? [() => T.paint({ dim: done, bad: [...bad, i] }), ...A.give(i, v, 'bad')] : A.up(i, v, l, r)); (warn ? bad : done).push(i);
+        S.beat(T.leaf(i) ? [6, 7, 4, 5] : T.kids(i).every(T.has) ? [6, 7] : [6, 7, 4, 5], 'Both sides', T.leaf(i) ? `${way.length > 1 && !done.length ? 'We go down first. ' : ''}Nothing is below the ${b(name)}. So both sides have the height ${b(0)}.` : `The ${b(name)} hears ${b(l)} from the left${T.has(T.kids(i)[1]) ? `, and ${b(r)} from the right.` : `. Its right side is empty, so that’s ${b(r)}.`}`, T.leaf(i) ? [...walk(S, T, 'node', way), see] : see);
+        S.beat(8, 'Balanced?', warn ? `${l} and ${r} differ by ${b(d)}. More than 1 isn’t allowed!` : `${l} and ${r} differ by ${d}. That’s fine.`, (() => { const [x, y] = T.kids(i).map(A.r); return [...S.sum([[l >= r ? x : y, 'a'], '−', [l >= r ? y : x, 'a'], '=', d]), ...S.sum([[null, 'now', d], warn ? '>' : '≤', 1], { quick: 1, bad: warn ? 0 : [], first: () => { if (warn) T.paint({ dim: done, bad: [...bad, i] }); } })]; })());
+        if (warn) S.beat(9, 'Note it', bad.length ? `${c('balanced')} is ${b('False')} already, and it stays like that.` : `${c('balanced')} becomes ${b('False')}. It never goes back to True.`, () => S.tray(`${c('balanced')} ${b('False')}`), bad.length ? .5 : 1);
+        S.beat(10, 'Height', `It ${warn ? 'still ' : ''}returns 1 + ${Math.max(l, r)} = ${b(v)}${warn && i ? ', because its parent needs the height' : ''}.`, A.up(i, v, l, r)); (warn ? bad : done).push(i);
       }
-      S.step(); S.beat(10, 'Return', `The root says −1. So the tree ${b('isn’t balanced')}. 🎉`);
+      S.step(); S.beat(12, 'Return', `The walk is over, and ${c('balanced')} is ${b('False')}. So the tree ${b('isn’t balanced')}. 🎉`, () => S.hide());
     } },
 
   // ---------- Same Tree ----------

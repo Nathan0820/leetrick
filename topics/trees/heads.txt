@@ -160,11 +160,11 @@ init: Report the longer arm
 go: Join both arms, report one
 done: The longest path
 #lc-110
-go ~ bottom up: Ask the leaves first
+init: Nothing is wrong yet
 go: The sides are close enough
-bad ~ passes: Pass the warning on
-bad: Too different, so warn
-done: The warning reached the root
+bad ~ becomes: Too different, so remember it
+bad ~ stays: It stays False
+done: The answer was remembered
 #lc-100
 go ~ stand at: Walk both trees together
 go ~ different: Different, so stop

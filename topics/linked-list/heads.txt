@@ -198,22 +198,24 @@ back: Send slow back to the start
 walk: One step each
 done: The entrance is the duplicate
 #lc-146
-init: Old on the left, new on the right
+init: Oldest on the left, newest on the right
 miss: Not in there anymore
 get: Used, so move it right
 put: Add it on the right
 out ~ too many: One too many
 out: The oldest is gone
 #lc-23
-round ~ Four: Pair up the lists
-round: The next round
-pair ~ so take it: Take the smaller front
-pair ~ Hang on: Hang on the rest
-pair: Merge a pair
-done: Few rounds for many lists
+init: Three sorted lists
+fill: The fronts go into the heap
+take ~ empty: The last one of its list
+take: Take the smallest front
+done: The heap is empty
 #lc-25
-init: Put a dummy in front
-check ~ Only: Too few, so they stay
-check: Is the group complete?
-turn: Turn the arrow around
-tie: Tie both ends on
+count ~ full: Count the group
+count: Count the last group
+rest: The rest comes first
+turn ~ finished rest: Turn the first one
+turn: Turn the second one
+back ~ Too few: Too few, so they stay
+back ~ whole: The whole list is done
+back: Give this part back

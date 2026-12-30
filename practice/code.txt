@@ -41,13 +41,13 @@
 2 | carry, digit = total % 10, total // 10 ‖ carry, digit = 0, total % 10 ‖ carry, digit = divmod(total, 9)
 141 | if slow.val == fast.val: ‖ if slow is head: ‖ if fast is head:
 287 | slow = nums[slow] ‖ slow = nums[0] ‖ slow = 1
-146 | self._add(node) ‖ self._remove(self.oldest.next) ‖ self._remove(self.newest.prev)
-23 | while len(lists) > 2: ‖ if len(lists) > 1: ‖ while not lists:
-25 | for _ in range(k - 1): ‖ while node: ‖ for _ in range(k + 1):
+146 | self.insert(node) ‖ self.remove(self.left.next) ‖ self.remove(self.right.prev)
+23 | val, idx = heap[0] ‖ idx, val = heapq.heappop(heap) ‖ val, idx = heap.pop()
+25 | head.next = temp ‖ cur.next = head ‖ head.next = None
 226 | root.left = root.right ‖ root.left, root.right = root.left, root.right ‖ root.left.val, root.right.val = root.right.val, root.left.val
 104 | return 1 + min(left, right) ‖ return max(left, right) ‖ return 1 + left + right
 543 | best = max(best, left, right) ‖ best = max(best, left + right + 1) ‖ best = left + right
-110 | or abs(left - right) >= 1): ‖ or left != right): ‖ or left - right > 1):
+110 | if abs(leftHeight - rightHeight) >= 1: ‖ if leftHeight != rightHeight: ‖ if leftHeight - rightHeight > 1:
 100 | return (p == q ‖ return (p.val != q.val ‖ return (True
 572 | return (same(root, sub.left) ‖ return (root.val == sub.val ‖ return (False
 235 @ if p.val < node.val and q.val < node.val: | if p.val < node.val or q.val < node.val: ‖ if p.val <= node.val and q.val <= node.val: ‖ if p.val < node.val < q.val:
@@ -148,5 +148,5 @@
 50 | result += x ‖ result *= n ‖ result = x
 43 | total += int(num1[i]) + int(num2[j]) ‖ total = int(num1[i]) * int(num2[j]) ‖ total += int(num1[i]) * int(num2[i])
 2013 | if dx == dy: ‖ if dx != 0 and dy != 0: ‖ if corner_x - x == corner_y - y != 0:
-4 | if A[cut_a] > B[half - cut_a - 1]: ‖ if A[cut_a] < B[cut_a]: ‖ if A[cut_a] < B[half - cut_a]:
+4 | if leftA <= rightA and leftB <= rightB: ‖ if leftA <= rightB or leftB <= rightA: ‖ if leftA >= rightB and leftB >= rightA:
 212 @ found.append(child.pop('#')) | return found.append(child.pop('#')) ‖ found.append(child['#']) ‖ found.append(node.pop('#'))

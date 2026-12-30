@@ -38,19 +38,22 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
   run(s) { const T = tree([1, 2, 3, 4, 5, null, null, 6]), D = {}; let best = 0, at; s('init', 'Each node will tell its parent how long its longer arm is.', T.draw({ sub: D }), facts({ Best: 0 })); const go = i => { if (i < 0) return 0; const l = go(T.n[i].l), r = go(T.n[i].r); D[i] = 1 + Math.max(l, r); if (l + r > best) { best = l + r; at = i; } s('go', `**${T.n[i].v}**: the arms are ${l} and ${r}, so the path through here has ${l + r}. It returns 1 + ${Math.max(l, r)} = **${D[i]}**.`, T.draw({ is: { now: i, a: j => D[j] }, sub: { ...D } }), facts({ Best: best })); return D[i]; }; go(0); s('done', `The longest path is 6 → 4 → 2 → 1 → 3, with **${best}** lines. 🎉`, T.draw({ is: { hit: [5, 3, 1, 0, 2] }, line: i => [5, 3, 1, 2].includes(i) ? 'hot' : '' })); return best; } },
 110: { under: 'return-two-answers', emoji: '⚖️', test: 'isBalanced([1, 2, 2, 3, null, null, null, 4])', cost: 'O(n) time, and O(h) memory.',
   ask: 'Is the tree balanced? That means: at every node, the heights of the two sides differ by at most 1.',
-  idea: ['If you measure the height again at each node, you visit the lower nodes many times. But one walk **from the bottom up** is enough: each node gets the heights of its children anyway.', 'Just pass up a **warning** as well. If something is out of balance, return −1 instead of a height. Whoever hears −1 only passes it on.'],
+  idea: ['If you measure the height again at each node, you visit the lower nodes many times. But one walk **from the bottom up** is enough: each node gets the heights of its children anyway.', 'There are two different answers here. What a node **returns** is its height, because its parent needs that. What you **want to know** is whether something is out of balance, so that goes into a variable outside of the walk: `balanced`.'],
+  trap: 'In a class, don’t call the variable `self.isBalanced` if the method has the same name. It works once, but then `True` or `False` has taken the place of the method, and a second call on the same object crashes.',
   code: `def isBalanced(root):
-    def height(node):
+    balanced = True¤init
+    def dfs(node):
+        nonlocal balanced
         if not node:
             return 0
-        left = height(node.left)¤go
-        right = height(node.right)¤go
-        if (-1 in (left, right)¤bad
-                or abs(left - right) > 1):¤bad!
-            return -1  # the warning¤bad
-        return 1 + max(left, right)¤go
-    return height(root) != -1¤done`,
-  run(s) { const T = tree([1, 2, 2, 3, null, null, null, 4]), D = {}; s('go', 'We measure from the bottom up.', T.draw({ sub: D })); const go = i => { if (i < 0) return 0; const l = go(T.n[i].l), r = go(T.n[i].r), b = l < 0 || r < 0 || Math.abs(l - r) > 1; D[i] = b ? -1 : 1 + Math.max(l, r); s(b ? 'bad' : 'go', b ? l < 0 || r < 0 ? `The root hears **−1**, so it passes the warning on.` : `This **${T.n[i].v}** hears ${l} and ${r}. That’s a difference of ${Math.abs(l - r)}. **Warning: −1!**` : `**${T.n[i].v}** hears ${l} and ${r}. That’s fine, so its height is ${D[i]}.`, T.draw({ is: { bad: j => D[j] < 0, now: i, a: j => D[j] }, sub: { ...D } })); return D[i]; }; go(0); s('done', 'The root returns −1, so the tree **isn’t balanced**. 🎉', T.draw({ is: { bad: j => D[j] < 0 }, sub: D })); return false; } },
+        leftHeight = dfs(node.left)¤go
+        rightHeight = dfs(node.right)¤go
+        if abs(leftHeight - rightHeight) > 1:¤go!
+            balanced = False¤bad
+        return 1 + max(leftHeight, rightHeight)¤go
+    dfs(root)
+    return balanced¤done`,
+  run(s) { const T = tree([1, 2, 2, 3, null, null, null, 4]), D = {}, B = {}; let ok = 'True'; const v = is => [T.draw({ is: { bad: j => B[j], a: j => D[j], ...is }, sub: { ...D } }), facts({ balanced: ok })]; s('init', 'So far, nothing is wrong. We measure from the bottom up.', ...v()); const go = i => { if (i < 0) return 0; const l = go(T.n[i].l), r = go(T.n[i].r), d = Math.abs(l - r), first = ok === 'True'; D[i] = 1 + Math.max(l, r); if (d > 1) { B[i] = 1; ok = 'False'; } s(d > 1 ? 'bad' : 'go', d > 1 ? `**${T.n[i].v}** hears ${l} and ${r}. That’s a difference of ${d}, so \`balanced\` ${first ? 'becomes' : 'stays'} **False**. It still returns its height, ${D[i]}.` : `**${T.n[i].v}** hears ${l} and ${r}. That’s fine, so it returns its height, ${D[i]}.`, ...v(d > 1 ? {} : { now: i })); return D[i]; }; go(0); s('done', '`balanced` is False, so the tree **isn’t balanced**. 🎉', ...v()); return false; } },
 100: { under: 'name-every-subtree', emoji: '👯', test: 'isSameTree([1, 2, 3], [1, 2, 4])', cost: 'O(n) time, and O(h) memory.',
   ask: 'Do two trees have the same shape and the same values?',
   idea: ['Walk through **both trees at once**, always at the same place. Three questions are enough: are both empty? Then that’s fine. Is only one empty? Then they’re different.', 'Otherwise, compare the two values, and let the function check the left sides and the right sides. As soon as something differs, `and` stops everything.'],

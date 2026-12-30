@@ -1012,7 +1012,7 @@ const CLASSICS = [
   [[226, 'Invert Binary Tree', 'invert-binary-tree', 'Easy'], 'Swap the two children, then do the same in both.'],
   [[104, 'Maximum Depth of Binary Tree', 'maximum-depth-of-binary-tree', 'Easy'], 'One more than the deeper of the two sides.'],
   [[543, 'Diameter of Binary Tree', 'diameter-of-binary-tree', 'Easy'], 'Return the longer arm, but measure both arms together at every node.'],
-  [[110, 'Balanced Binary Tree', 'balanced-binary-tree', 'Easy'], 'Return the height, and −1 as soon as something isn’t balanced.'],
+  [[110, 'Balanced Binary Tree', 'balanced-binary-tree', 'Easy'], 'Return the height, and write down outside if two sides differ by more than 1.'],
   [[100, 'Same Tree', 'same-tree', 'Easy'], 'Walk through both at once. Both empty is fine, one empty is not.'],
   [[572, 'Subtree of Another Tree', 'subtree-of-another-tree', 'Easy'], 'Ask “same tree?” at every node.'],
   [[235, 'Lowest Common Ancestor of a Binary Search Tree', 'lowest-common-ancestor-of-a-binary-search-tree', 'Medium'], 'Go down until the two values part ways.'],

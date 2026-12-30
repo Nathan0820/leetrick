@@ -132,84 +132,99 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
     s('done', `They meet at **${a}**. That’s where the loop begins, so ${a} is the duplicate. 🎉`, ...v({ hit: a })); return a; } },
 146: { under: 'list-for-every-count', emoji: '🗄️', test: 'run(2, "put 1 A", "put 2 B", "get 1", "put 3 C", "get 2", "get 3")', cost: 'O(1) for get and for put.',
   ask: 'Build a memory with a fixed size. When it’s full, it throws out whatever hasn’t been used for the **longest time**. Both `get` and `put` must take O(1).',
-  idea: ['You need two things at once. **Finding** a key in O(1): that’s a dictionary. And knowing the **order** of use: that’s a list, with the oldest one in front and the newest one at the back.', 'To move an entry from the middle to the back, a **doubly linked list** is perfect: each node knows both neighbors, so you can take it out in O(1). The dictionary leads you directly to the node.'],
-  code: `class LRUCache:
+  idea: ['You need two things at once. **Finding** a key in O(1): that’s a dictionary. And knowing the **order** of use: that’s a list, with the oldest one on the left and the newest one on the right.', 'To move an entry from the middle to the right, a **doubly linked list** is perfect: each node knows both neighbors, so you can take it out in O(1). The dictionary leads you directly to the node.', 'Two dummies stand at the ends, `left` and `right`. So every real node always has two neighbors, and `remove` and `insert` don’t need any `if`.'],
+  trap: 'Each node must know its own **key**, and not only its value. When the oldest node goes, that’s how you find it in the dictionary: `del self.cache[lru.key]`.',
+  code: `class Node:
+    def __init__(self, key, val):
+        self.key = key
+        self.val = val
+        self.next = None
+        self.prev = None
+class LRUCache:
     def __init__(self, capacity):
-        self.size, self.nodes = capacity, {}¤init
-        self.oldest, self.newest = Node(), Node()  # ends¤init
-        self.oldest.next = self.newest¤init
-        self.newest.prev = self.oldest¤init
-    def _remove(self, node):¤get
-        node.prev.next = node.next¤get
-        node.next.prev = node.prev¤get
-    def _add(self, node):  # just before the end¤get
-        last = self.newest.prev¤get
-        last.next = self.newest.prev = node¤get
-        node.prev = last¤get
-        node.next = self.newest¤get
+        self.cap = capacity¤init
+        self.cache = {}¤init
+        self.left, self.right = Node(0, 0), Node(0, 0)¤init
+        self.left.next = self.right¤init
+        self.right.prev = self.left¤init
+    def remove(self, node):¤get
+        prev, next = node.prev, node.next¤get
+        prev.next, next.prev = next, prev¤get
+    def insert(self, node):  # just before the right end¤get
+        prev, cur = self.right.prev, self.right¤get
+        node.prev, node.next = prev, cur¤get
+        prev.next = cur.prev = node¤get
     def get(self, key):
-        if key not in self.nodes:¤miss
+        if key not in self.cache:¤miss
             return -1¤miss
-        node = self.nodes[key]¤get
-        self._remove(node)¤get!
-        self._add(node)  # now the newest¤get
+        node = self.cache[key]¤get
+        self.remove(node)¤get!
+        self.insert(node)  # now the newest¤get
         return node.val¤get
     def put(self, key, value):
-        if key in self.nodes:¤put
-            self._remove(self.nodes[key])¤put
-        node = self.nodes[key] = Node(key, value)¤put
-        self._add(node)¤put
-        if len(self.nodes) > self.size:¤out
-            oldest = self.oldest.next¤out
-            self._remove(oldest)¤out
-            del self.nodes[oldest.key]¤out`,
-  run(s) { let L = []; const O = []; const v = is => [chain(['old', ...L.map(x => x.join(' ')), 'new'], { max: 52, links: '='.repeat(L.length + 1) + ' ', is: { ...is, ghost: i => i === 0 || i === L.length + 1 } }), chips('The dictionary knows', L.map(x => x[0]).sort()), chips('Answers', O, { none: 'None yet' })]; s('init', 'There’s room for **2** entries. The oldest one is on the left, and the newest one on the right.', ...v()); for (const c of ['p1A', 'p2B', 'g1', 'p3C', 'g2', 'g3']) { const k = c[1], i = L.findIndex(x => x[0] === k); if (c[0] === 'g') { if (i < 0) { O.push(-1); s('miss', `**get ${k}**: it isn’t in the dictionary anymore. The answer is −1.`, ...v()); } else { const x = L.splice(i, 1)[0]; L.push(x); O.push(x[1]); s('get', `**get ${k}**: that’s **${x[1]}**. It was just used, so it moves to the right.${k === '3' ? ' 🎉' : ''}`, ...v({ hit: L.length })); } } else { L.push([k, c[2]]); s('put', `**put ${k}**: the new entry goes to the right.`, ...v({ now: L.length })); if (L.length > 2) { const x = L[0]; s('out', `That’s one too many. The oldest one is on the left: **${x[0]}**.`, ...v({ bad: 1 })); L.shift(); s('out', `Entry ${x[0]} is gone, from the list and from the dictionary.`, ...v()); } } } return O; } },
-23: { under: 'cut-and-merge', emoji: '🏟️', test: 'mergeKLists([[1, 5], [2, 6], [3, 4], [0, 7]])', cost: 'O(n log k) for n nodes in k lists.',
+        if key in self.cache:¤put
+            self.remove(self.cache[key])¤put
+        self.cache[key] = Node(key, value)¤put
+        self.insert(self.cache[key])¤put
+        if len(self.cache) > self.cap:¤out
+            lru = self.left.next¤out
+            self.remove(lru)¤out
+            del self.cache[lru.key]¤out`,
+  run(s) { let L = []; const O = []; const v = is => [chain(['left', ...L.map(x => x.join(' ')), 'right'], { max: 52, links: '='.repeat(L.length + 1) + ' ', is: { ...is, ghost: i => i === 0 || i === L.length + 1 } }), chips('The dictionary knows', L.map(x => x[0]).sort()), chips('Answers', O, { none: 'None yet' })]; s('init', 'There’s room for **2** entries. The oldest one is next to `left`, and the newest one next to `right`.', ...v()); for (const c of ['p1A', 'p2B', 'g1', 'p3C', 'g2', 'g3']) { const k = c[1], i = L.findIndex(x => x[0] === k); if (c[0] === 'g') { if (i < 0) { O.push(-1); s('miss', `**get ${k}**: it isn’t in the dictionary anymore. The answer is −1.`, ...v()); } else { const x = L.splice(i, 1)[0]; L.push(x); O.push(x[1]); s('get', `**get ${k}**: that’s **${x[1]}**. It was just used, so it moves to the right.${k === '3' ? ' 🎉' : ''}`, ...v({ hit: L.length })); } } else { L.push([k, c[2]]); s('put', `**put ${k}**: the new entry goes to the right.`, ...v({ now: L.length })); if (L.length > 2) { const x = L[0]; s('out', `That’s one too many. The oldest one is on the left: **${x[0]}**.`, ...v({ bad: 1 })); L.shift(); s('out', `Entry ${x[0]} is gone, from the list and from the dictionary.`, ...v()); } } } return O; } },
+23: { under: 'cut-and-merge', emoji: '🏟️', test: 'mergeKLists([[1, 4], [1, 3], [2]])', cost: 'O(n log k) for n nodes in k lists. The heap has at most k entries.',
   ask: 'Merge k sorted lists into one sorted list.',
-  idea: ['You already know how to merge **two** lists. If you do that one after the other, the first nodes are touched again and again: that’s n · k steps.', 'Do it like a **tournament** instead: merge in pairs, then the results in pairs, and so on. In each round, half of the lists disappear. So there are only log k rounds, and each node is touched once per round.'],
+  idea: ['Each list is sorted. So the smallest number of all must be at the **front** of one of the lists. You never have to look further back.', 'Keep all the fronts in a **heap**, and it tells you the smallest one in O(log k). Take it out, and put the next number of the **same list** in. So the heap needs to know which list a number came from.', 'There’s another way that’s just as fast: merge the lists in pairs, like in “Cut in half, merge back”, until one is left.'],
+  trap: 'Put `(value, index)` into the heap, and not the node. With two equal values, Python compares what comes next. It can compare two indexes, but not two nodes.',
   code: `def mergeKLists(lists):
-    def merge(first, second):¤pair
-        tail = dummy = ListNode()¤pair
-        while first and second:¤pair
-            if first.val > second.val:¤pair
-                first, second = second, first¤pair
-            tail.next = first¤pair
-            tail = first¤pair
-            first = first.next¤pair
-        tail.next = first or second¤pair
-        return dummy.next¤pair
-    while len(lists) > 1:¤round!
-        if len(lists) % 2:¤round
-            lists.append(None)¤round
-        lists = [merge(lists[i], lists[i + 1])¤round
-                 for i in range(0, len(lists), 2)]¤round
-    return lists[0] if lists else None¤done`,
+    if not lists:¤init
+        return None
+    heap = []¤init
+    dummy = cur = ListNode()¤init
+    for i, head in enumerate(lists):¤fill
+        if head:¤fill
+            heapq.heappush(heap, (head.val, i))¤fill
+    while heap:
+        val, idx = heapq.heappop(heap)¤take!
+        cur.next = ListNode(val)¤take
+        cur = cur.next¤take
+        lists[idx] = lists[idx].next¤take
+        if lists[idx]:¤take
+            heapq.heappush(heap, (lists[idx].val, idx))¤take
+    return dummy.next¤done`,
   run(s) {
-    let L = [[1, 5], [2, 6], [3, 4], [0, 7]]; const v = is => L.map((l, i) => chain(l, { max: 34, is: { [is && is(i) || 'x']: () => 1 } })); const m = (a, b) => [...a, ...b].sort((x, y) => x - y);
-    s('round', 'Four lists. The first round has two pairs.', ...v(i => i < 2 ? 'a' : 'nb'));
-    const Z = [], w = (i, j) => [chain(L[0], { max: 34, label: 'First', is: { dim: k => k < i } }), chain(L[1], { max: 34, label: 'Second', is: { dim: k => k < j } }), chain(Z, { max: 34, label: 'Merged', links: '>'.repeat(Z.length - 1) + ' ', is: { hit: Z.length - 1 } })];
-    Z.push(1); s('pair', 'The first pair. Compare the two fronts: **1** is smaller than 2, so take it.', ...w(1, 0)); Z.push(2); s('pair', 'Now the fronts are 5 and 2: **2** is smaller, so take it.', ...w(1, 1)); Z.push(5); s('pair', '5 or 6? The **5** is smaller, so take it.', ...w(2, 1)); Z.push(6); s('pair', 'The first list is empty. **Hang on** the rest of the second one.', ...w(2, 2));
-    L.splice(0, 2, m(L[0], L[1])); L.splice(1, 2, m(L[1], L[2])); s('pair', 'Merge the second pair in the same way: 3 → 4 and 0 → 7.', ...v(i => i ? 'hit' : '')); s('round', 'Round 2: only one pair is left.', ...v(i => i ? 'nb' : 'a')); L = [m(L[0], L[1])]; s('pair', 'Merge them, too.', ...v(() => 'hit'));
-    s('done', 'Two rounds for four lists. For 1,000 lists, it would be ten. 🎉', ...v()); return L[0]; } },
-25: { under: 'count-then-flip', emoji: '🔁', test: 'reverseKGroup([1, 2, 3, 4, 5], 2)', cost: 'O(n) time and O(1) memory.',
+    const L = [[1, 4], [1, 3], [2]], at = [0, 0, 0], Z = []; let H = []; const order = () => H.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const v = i => [...L.map((l, k) => chain(l, { max: 34, label: `List ${k}`, is: { dim: x => x < at[k], [k === i ? 'now' : 'a']: x => x === at[k] } })), chips('The heap: the front of each list', H.map(([x, k]) => [`list ${k}`, x]), { none: 'Empty' }), Z.length ? chain(Z, { max: 34, label: 'The new list', is: { hit: Z.length - 1 } }) : ''];
+    s('init', 'Three sorted lists. The new list begins with a dummy, and the heap is empty.', ...v());
+    H = L.map((l, k) => [l[0], k]); order(); s('fill', 'Put the **front** of each list into the heap: the value, and the number of its list.', ...v());
+    while (H.length) { const [x, k] = H.shift(); Z.push(x); at[k]++; const y = L[k][at[k]]; if (y !== undefined) { H.push([y, k]); order(); } s('take', `The smallest one is the **${x}** from list ${k}. It goes to the end of the new list. ${y === undefined ? `List ${k} is **empty** now, so nothing new goes into the heap.` : `Behind it comes the **${y}**, so that goes into the heap.`}`, ...v(y === undefined ? undefined : k)); }
+    s('done', 'The heap is empty, so all the lists are. You never compared more than three fronts. 🎉', ...v()); return Z; } },
+25: { under: 'count-then-flip', emoji: '🔁', test: 'reverseKGroup([1, 2, 3, 4, 5], 2)', cost: 'O(n) time. One call per group waits, so that’s O(n / k) memory.',
   ask: 'Turn the list around in groups of k nodes. If fewer than k are left at the end, they stay as they are.',
-  idea: ['For each group, do three things. **Check** that k nodes are really there. **Turn** the arrows inside of the group around. And **tie both ends** back on.', 'The third part is the tricky one. Before the group, there’s a node that must now point to the group’s **last** node. And the first one becomes the last one, so it’s the anchor for the next group.'],
+  idea: ['First **count**: are there k nodes? If not, this part stays as it is, and you’re done.', 'If there are, let the function solve **the rest** first, everything behind this group. You get back the front of a list that’s already finished.', 'Now turn the arrows of your own group around. The first node points to the finished rest, the second one to the first one, and so on. So there are **no loose ends** to tie together.'],
+  trap: 'Each group is one more call that waits. With 5,000 nodes and k = 1, that’s too deep for Python’s normal limit of 1,000 calls. In an interview, say that a loop with a dummy node would need only O(1) memory.',
   code: `def reverseKGroup(head, k):
-    before = dummy = ListNode(0, head)¤init
-    while True:
-        last = before¤check
-        for _ in range(k):¤check
-            last = last.next¤check
-            if not last:¤check
-                return dummy.next¤check
-        first, prev = before.next, last.next¤turn
-        node = first
-        for _ in range(k):¤turn!
-            rest = node.next¤turn
-            node.next = prev¤turn
-            prev = node¤turn
-            node = rest¤turn
-        before.next = last¤tie
-        before = first¤tie`,
-  run(s) { let A = ['D', 1, 2, 3, 4, 5]; const v = (p, is, links) => chain(A, { max: 36, ptr: p, is: { ...is, ghost: 0 }, links }); s('init', 'Groups of **2**. The dummy D stands in front.', v({ before: 0 }, {})); for (const b of [0, 2]) { s('check', `Are there two nodes behind “before”? Yes, ${A[b + 1]} and ${A[b + 2]}.`, v({ before: b }, { a: [b + 1, b + 2] })); s('turn', 'Turn the arrow between them around.', v({ before: b, first: b + 1, last: b + 2 }, { now: [b + 1, b + 2] }, [0, 1, 2, 3, 4, 5].map(i => i === b + 1 ? '<' : i === b || i === b + 2 ? ' ' : i === 5 ? '0' : '>').join(''))); [A[b + 1], A[b + 2]] = [A[b + 2], A[b + 1]]; s('tie', `Tie both ends on: ${b ? `the ${A[b]}` : 'the dummy'} now points to ${A[b + 1]}, and ${A[b + 2]} points to ${A[b + 3]}. The **${A[b + 2]}** is the next anchor.`, v({ before: b + 2 }, { hit: [b + 1, b + 2] })); } s('check', 'Only the 5 is left, and that’s not a full group. It stays. 🎉', v({ before: 4 }, { dim: 5 })); return A.slice(1); } },
+    cur = head¤count
+    grp = 0¤count
+    while cur and grp < k:¤count
+        cur = cur.next¤count
+        grp += 1¤count
+    if grp == k:¤rest
+        cur = reverseKGroup(cur, k)  # the rest first¤rest
+        while grp > 0:¤turn
+            temp = head.next¤turn
+            head.next = cur¤turn!
+            cur = head¤turn
+            head = temp¤turn
+            grp -= 1¤turn
+        head = cur¤back
+    return head¤back`,
+  run(s) {
+    const to = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 0 }; let A = [1, 2, 3, 4, 5], wait = []; const at = x => A.indexOf(x);
+    const v = (p = {}, is = {}) => { const ptr = {}, look = {}; for (const k in p) if (p[k]) ptr[k] = at(p[k]); for (const k in is) look[k] = is[k].map(at); return [chain(A, { max: 36, ptr, is: look, links: A.map((x, i) => to[x] && to[x] === A[i + 1] ? '>' : A[i + 1] && to[A[i + 1]] === x ? '<' : i === 4 && !to[x] ? '0' : ' ').join('') }), chips('Groups that wait', wait, { none: 'None' })]; };
+    const count = (x, y, z) => { s('count', `Count the group from ${x} on: ${x} and ${y}. That’s **2**, so it’s full.`, ...v({ head: x, cur: z }, { a: [x, y] })); wait.push(`${x}, ${y}`); s('rest', `This group has to **wait**. First, the function calls itself for the rest, from ${z} on.`, ...v({}, { dim: A.filter(q => q < z) })); };
+    const turn = (x, cur, next, words) => { to[x] = cur; s('turn', `The **${x}** points to the ${cur} now${words}`, ...v({ cur: x, head: next }, { now: [x] })); };
+    count(1, 2, 3); count(3, 4, 5);
+    s('count', 'Count the group from 5 on. Only the 5 is there, and that’s **1**.', ...v({ head: 5 }, { a: [5] })); s('back', 'Too few, so the 5 stays as it is. Give it back.', ...v({ head: 5 }, { hit: [5] }));
+    wait.pop(); turn(3, 5, 4, ', the front of the finished rest.'); turn(4, 3, 5, '. The group is turned around.'); A = [1, 2, 4, 3, 5]; s('back', 'The **4** is the new front. Give 4 → 3 → 5 back.', ...v({ head: 4 }, { hit: [4, 3, 5] }));
+    wait.pop(); turn(1, 4, 2, ', the front of the finished rest.'); turn(2, 1, 3, '. The group is turned around.'); A = [2, 1, 4, 3, 5]; s('back', 'The **2** is the new front of the whole list. 🎉', ...v({ head: 2 }, { hit: A })); return A; } },
 }))(KIT);

@@ -15,8 +15,8 @@
 875 | low, high = 1, max(piles) => low, high = min(piles), max(piles) | [10, 10], 10 | [3, 6, 7, 11], 8 | [5], 1 | There’s so much time that the answer is smaller than every pile.
 33 | if nums[low] <= nums[mid]:  # left is sorted => if nums[low] < nums[mid]: | [3, 1], 1 | [1, 3], 3 | [4, 5, 6, 7, 0, 1, 2], 0 | With two numbers left, `low` and `mid` are the same place. That’s why it must be `<=`.
 141 | while fast and fast.next: => while fast.next: | [1, 2], None | [1, 2, 3], None | [1, 2], 0 | Without a loop and with an even number of nodes, `fast` itself lands on None.
-146 | self._remove(self.nodes[key]) => pass | 2, "put 1 A", "put 2 B", "put 1 C", "put 3 D", "get 1" | 2, "put 1 A", "put 2 B", "put 3 C", "get 1" | 2, "put 1 A", "put 1 B", "get 1" | An old key gets a new value, and then the cache is full. Its old node is still in the list, and takes the key with it.
-23 | lists.append(None) => lists.pop() | [[1, 4], [2], [3]] | [[1, 4], [2, 3]] | [[], [5]] | With an odd number of lists, one of them has no partner. It mustn’t get lost.
+146 | self.remove(self.cache[key]) => pass | 2, "put 1 A", "put 2 B", "put 1 C", "put 3 D", "get 1" | 2, "put 1 A", "put 2 B", "put 3 C", "get 1" | 2, "put 1 A", "put 1 B", "get 1" | An old key gets a new value, and then the cache is full. Its old node is still in the list, and takes the key with it.
+23 | if head: => if True: | [[], [5]] | [[1, 4], [2, 3]] | [[1], [2], [3]] | One of the lists can be empty. It has no front, so nothing may go into the heap.
 543 | best = max(best, left + right)  # score both => best = left + right | [1, 2, None, 3, 4, 5, None, None, 6] | [1, 2, 3, 4, 5] | [1, 2] | The longest path doesn’t go through the root here.
 98 | if not low < node.val < high: => if node.left and node.left.val >= node.val or node.right and node.right.val <= node.val: | [5, 1, 7, None, None, 4, 8] | [2, 2, 3] | [5, 1, 4] | The 4 is fine for its parent, the 7. But it’s on the right side of the 5, so it’s too small.
 102 | floors, queue = [], deque([root] if root else []) => floors, queue = [], deque([root]) | [] | [1] | [1, None, 2] | An empty tree has no root, so there’s nothing to look at.
@@ -74,10 +74,10 @@
 138 | copy[node].random = copy[node.random] => copy[node].random = node.random | [[7, 1], [3, 0]] | [[1, null]] | [[1, null], [2, null]] | The arrow points into the old list. If no node has a second arrow, nobody notices.
 2 | while l1 or l2 or carry: => while l1 or l2: | [5], [5] | [2, 4], [5, 3] | [1], [2, 3] | 5 + 5 needs a digit more. If nothing is carried at the end, the bug stays hidden.
 287 | slow = 0  # back to the start => slow = nums[0] | [1, 3, 4, 2, 2] | [1, 1] | [1, 2, 2] | One of them begins a step too early, so they run after each other forever. In a circle with a single place, they meet anyway.
-25 | before = first => before = last | [1, 2, 3, 4], 2 | [1, 2], 2 | [1, 2, 3], 3 | You need at least two groups. The bug is in the way from one group to the next.
+25 | if grp == k: => if grp: | [1, 2, 3, 4, 5], 3 | [1, 2, 3, 4], 2 | [1, 2, 3], 3 | The last group has only two nodes, so it has to stay as it is. Always test a list that doesn’t divide evenly.
 226 | invertTree(root.right) => pass | [1, 2, 3, 4] | [1, 2, 3] | [1, 2, 3, null, null, 4] | One side is never mirrored below. So put a node only on that side.
 104 | return 1 + max(left, right) => return 1 + left | [1, null, 2] | [1, 2] | [1, 2, 3] | The tree must be deeper on the right. Many people only test trees that lean to the left.
-110 | or abs(left - right) > 1): => or left - right > 1): | [1, null, 2, null, 3] | [1, 2, null, 3] | [1, 2, 3] | This code only sees it if the left side is too deep. So test a tree that leans to the right.
+110 | if abs(leftHeight - rightHeight) > 1: => if leftHeight - rightHeight > 1: | [1, null, 2, null, 3] | [1, 2, null, 3] | [1, 2, 3] | This code only sees it if the left side is too deep. So test a tree that leans to the right.
 100 | if not p and not q: => if not p or not q: | [1, 2], [1] | [1, 2], [1, 2] | [1], [2] | One tree has a node more. All the values that you can compare are equal, and only the shape is different.
 572 | return p is q => return q is None | [3, 4, 5, 1, 2, null, null, 0], [4, 1, 2] | [3, 4, 5, 1, 2], [4, 1, 2] | [1, 2], [3] | The first tree goes on below, and the second one has ended already. “With everything below” forbids that.
 199 | queue.append(node.left) => pass | [1, 2, 3, 4] | [1, null, 3] | [1, 2, 3] | The deepest node is on the left. If nothing is in front of it, you see it from the right, too.

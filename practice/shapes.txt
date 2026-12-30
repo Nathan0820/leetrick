@@ -76,7 +76,8 @@ build-from-the-back | stack digits1 | | | ~🥞
 build-from-the-back | stack digits2 | | |
 same-total | dict last_node | k, 'D' if v is dummy else f'the {v.val}' | running total → the last node with it | 🧮
 list-without-nodes | heap heap | x[0], f'at {x[1]}' | the sum of a pair, and its left index | ⛰️
-lc-146 | dict self.nodes | | key → node | The dictionary knows
+lc-146 | dict self.cache | k, v.val | key → node | ~The dictionary knows
+lc-23 | heap heap | x[0], f'list {x[1]}' | the front of each list | ~The heap
 
 ## trees
 undo-on-the-way-out | dict seen | | total → how often it’s on the path | ~🧭

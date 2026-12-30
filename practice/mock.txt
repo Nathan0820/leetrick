@@ -1002,11 +1002,11 @@ s n² | n | log n
 x Compare only the heights of the two sides of the root ~ Further down, there can still be a node that isn’t balanced.
 x Compare the number of nodes on both sides ~ It’s about the heights. Two sides can have a different number of nodes and the same height.
 t O(n) | O(n²) | O(log n) | O(n log n)
-> Your function returns −1 sometimes. Why?
-+ It’s a warning: below here, something isn’t balanced, so stop calculating
-- It’s the height of an empty tree
-- The right side is one floor deeper
-= A height is never negative, so −1 is free. Like this, one number carries two messages.
+> Your inner function finds a problem, but it still returns a height. Why?
++ The parent needs the height, and the problem is already written down outside
+- The height tells the parent that something is wrong
+- Python functions must return a number
+= The function has two jobs. It returns what the parent needs, and it writes down what the question asks for.
 100
 ? Are two empty trees the same? ~ Yes, they are.
 - Are they search trees? ~ No, any binary trees.

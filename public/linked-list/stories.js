@@ -149,65 +149,75 @@ const STORIES = (() => {
     } },
 
   // ---------- LRU Cache ----------
-  'lc-146': { cam: [-.35, 4.35], tilt: .14, lows: 1, below: .4, air: .5, pad: 40, head: 20, pins: { oldest: up('f') },
-    set(S) { S.shelf('list', -.55, 4.55); S.row(['old'], 0, 0, { c: 'dummy', o: 0 }); S.row(['k1', 'k2', 'k3'], 1, 0, { link: 0, o: 0, labels: ['1 A', '2 B', '3 C'] }); S.row(['new'], 1, 0, { c: 'dummy', o: 0 }); S.tray(`${c('nodes')} ${b('empty')}`); },
+  'lc-146': { cam: [-.35, 4.35], tilt: .14, lows: 1, below: .4, air: .5, pad: 40, head: 20, pins: { lru: up('f') },
+    set(S) { S.shelf('list', -.55, 4.55); S.row(['left'], 0, 0, { c: 'dummy', o: 0, w: .7 }); S.row(['k1', 'k2', 'k3'], 1, 0, { link: 0, o: 0, labels: ['1 A', '2 B', '3 C'] }); S.row(['right'], 1, 0, { c: 'dummy', o: 0, w: .7 }); S.tray(`${c('cache')} ${b('empty')}`); },
     run(S) {
-      let keys = [], out = []; const order = [], tray = () => S.tray(`${c('nodes')} ${keys.length ? keys.map(b).join(' ') : b('empty')}${out.length ? ` · answers ${out.map(b).join(' ')}` : ''}`), ab = { k1: 'A', k2: 'B', k3: 'C' };
-      // Puts every block at its place, and sets the arrows of the ones named.
-      const tidy = () => ['old', ...order, 'new'].forEach((id, x) => S.move(id, x, 0, 0)), tie = (x, y) => { S.to[x] = y; S.low[y] = x; }, last = () => order.at(-1) || 'old';
-      const add = id => { tie(last(), id); tie(id, 'new'); order.push(id); tidy(); S.forget(); }, remove = id => { const i = order.indexOf(id), x = order[i - 1] || 'old', y = order[i + 1] || 'new'; tie(x, y); order.splice(i, 1); S.lift(id, .95); };
-      S.step(); S.beat([2, 3], 'Two ends', `The dictionary ${c('nodes')} is empty. The list has two dummies: ${b('old')} on the left, and ${b('new')} on the right.`, () => { S.show('old'); S.show('new'); });
-      S.beat([4, 5], 'Tie them', `Every node has ${b('two arrows')}: ${c('next')} above, and ${c('prev')} below in red.`, () => tie('old', 'new'));
-      const putting = (id, n) => { S.step(); S.beat(24, 'Make a node', `${b(put(n))}: make a node for ${ab[id]}, and write it into the dictionary.`, () => { S.uncolor('k1', 'k2', 'k3'); S.move('new', order.length + 2); S.move(id, order.length + 1, 0, .95); S.show(id); S.color('now', id); keys.push(n); tray(); });
-        S.beat(25, 'Add it', `It’s the newest one, so it goes ${b('just before “new”')}. Four arrows change.`, () => add(id), 1.2); };
-      const getting = (id, n, bye = '') => { S.step(); S.beat(17, 'Look it up', `${b(`get ${n}`)}: the dictionary leads straight to ${b(ab[id])}. No searching!`, () => { S.uncolor('k1', 'k2', 'k3'); S.color('done', id); S.lift(id); });
-        S.beat([7, 8], 'Take it out', `Its two neighbors now point ${b('to each other')}. The list closes behind it.`, () => remove(id), 1.2);
-        S.beat([10, 11, 12, 13], 'Add it again', `It was just used, so it’s the ${b('newest')} one now. The answer is ${b(ab[id])}.${bye}`, () => { add(id); out.push(ab[id]); tray(); }, 1.3); };
+      let keys = [], out = []; const order = [], tray = () => S.tray(`${c('cache')} ${keys.length ? keys.map(b).join(' ') : b('empty')}${out.length ? ` · answers ${out.map(b).join(' ')}` : ''}`), ab = { k1: 'A', k2: 'B', k3: 'C' };
+      // Puts every block at its place. up: this one still floats above its place.
+      const tidy = up => ['left', ...order, 'right'].forEach((id, x) => S.move(id, x, 0, id === up ? .95 : 0)), name = id => ab[id] ? `the ${ab[id]}` : c(id);
+      const remove = id => { const i = order.indexOf(id), x = order[i - 1] || 'left', y = order[i + 1] || 'right'; S.to[x] = y; S.low[y] = x; order.splice(i, 1); S.lift(id, .95); };
+      const insert = (call, id) => { const last = order.at(-1) || 'left';
+        S.beat([call, 17, 18], 'Arrows', `It’s the newest one, so it goes between ${name(last)} and ${c('right')}. First, its ${b('own two arrows')}.`, [() => { order.push(id); tidy(id); }, () => { S.to[id] = 'right'; S.low[id] = last; S.forget(); }]);
+        S.beat(19, 'Tie in', `Now ${name(last)} and ${c('right')} point ${b('to it')}. The list is closed again.`, () => { S.to[last] = id; S.low.right = id; tidy(); S.forget(); }); };
+      S.step(); S.beat([8, 9, 10], 'Two ends', `The dictionary ${c('cache')} is empty. The list has two dummies: ${c('left')} for the oldest side, and ${c('right')} for the newest.`, () => { S.show('left'); S.show('right'); });
+      S.beat([11, 12], 'Tie them', `Every node has ${b('two arrows')}: ${c('next')} above, and ${c('prev')} below in red.`, () => { S.to.left = 'right'; S.low.right = 'left'; });
+      const putting = (id, n) => { S.step(); S.beat([28, 30], 'New node', `${b(put(n))}: make a node for ${ab[id]}, and write it into the dictionary.`, () => { S.uncolor('k1', 'k2', 'k3'); S.move('right', order.length + 2); S.move(id, order.length + 1, 0, .95); S.show(id); S.color('now', id); keys.push(n); tray(); }); insert(31, id); };
+      const getting = (id, n, bye = '') => { S.step(); S.beat([21, 23], 'Look up', `${b(`get ${n}`)}: the dictionary leads straight to ${b(ab[id])}. No searching!`, () => { S.uncolor('k1', 'k2', 'k3'); S.color('done', id); S.lift(id); });
+        S.beat([24, 14, 15], 'Remove', `Its two neighbors now point ${b('to each other')}. The list closes behind it.`, () => remove(id), 1.2); insert(25, id);
+        S.beat(26, 'Return', `The answer is ${b(ab[id])}. And because it was just used, it’s the ${b('newest')} one now.${bye}`, () => { out.push(ab[id]); tray(); }); };
       putting('k1', 1); putting('k2', 2); getting('k1', 1); putting('k3', 3);
-      S.step(); S.beat(26, 'Too many?', `There are 3 entries, but only room for ${b(2)}.`, S.sum([[null, 'now', 3], '>', 2], { bad: 0 }), .7); S.beat(27, 'Find the oldest', `The oldest one always stands right behind ${b('old')}. So it’s entry ${b(2)}.`, () => { S.uncolor('k3'); S.pin({ oldest: 'k2' }); S.color('bad', 'k2'); });
-      S.step(); S.beat(28, 'Take it out', `Its two neighbors point ${b('to each other')}.`, () => { S.hide(); remove('k2'); }, 1.2); S.beat(29, 'Forget it', `Delete it from the dictionary, too. Now there are 2 entries again.`, () => { S.hide(); S.show('k2', 0); keys = [1, 3]; tray(); tidy(); S.forget(); });
-      S.step(); S.beat(15, 'Look it up', `${b('get 2')}: the dictionary doesn’t know it anymore.`); S.beat(16, 'Return −1', `So the answer is ${b('−1')}.`, () => { out.push('−1'); tray(); });
+      S.step(); S.beat(32, 'Too many?', `There are 3 entries, but only room for ${b(2)}.`, S.sum([[null, 'now', 3], '>', 2], { bad: 0 }), .7); S.beat(33, 'Find the oldest', `The oldest one always stands right behind ${c('left')}. So it’s entry ${b(2)}.`, () => { S.uncolor('k3'); S.pin({ lru: 'k2' }); S.color('bad', 'k2'); });
+      S.step(); S.beat([34, 14, 15], 'Remove', `Its two neighbors point ${b('to each other')}.`, () => remove('k2'), 1.2); S.beat(35, 'Forget it', `The node knows its ${b('key')}, so we can delete it from the dictionary, too. Now there are 2 entries again.`, () => { S.hide(); S.show('k2', 0); keys = [1, 3]; tray(); tidy(); S.forget(); });
+      S.step(); S.beat(21, 'Look up', `${b('get 2')}: the dictionary doesn’t know it anymore.`); S.beat(22, 'Return −1', `So the answer is ${b('−1')}.`, () => { out.push('−1'); tray(); });
       getting('k3', 3, ' 🎉');
     } },
 
   // ---------- Merge k Sorted Lists ----------
-  'lc-23': { phone: { head: 24, pins: { first: down('lo'), second: up('hi'), tail: down('vi') } }, cam: [-.35, 8.55], tilt: .08, slim: 1, pad: 84, head: 16, pins: { first: down('lo'), second: down('hi'), tail: down('vi') },
-    set(S) { S.shelf('up', -.5, 8.75, 1.9); S.shelf('low', -.5, 8.75); [['n1', 'n5'], ['n2', 'n6'], ['n3', 'n4'], ['n0', 'n7']].forEach((l, i) => S.row(l, [0, 2.3, 4.9, 7.2][i], 1.9)); },
+  'lc-23': { cam: [-.45, 7.65], high: 3.4, tilt: .07, slim: 1, pad: 50, head: 12, room: 275, subs: 1, pins: { cur: up('lo') }, trees: { heap: { x: .95, s: 0, n: 3, a: .74, b: 0, v: 1.1, w: 1.18, h: .8 } },
+    set(S) {
+      S.shelf('l0', -.5, 1.55, 2.75); S.shelf('l1', 2.45, 4.5, 2.75); S.shelf('l2', 5.4, 6.45, 2.75); S.shelf('new', 2.75, 7.85); S.row(['a0', 'a1'], 0, 2.75, { labels: [1, 4] }); S.row(['b0', 'b1'], 2.95, 2.75, { labels: [1, 3] }); S.row(['c0'], 5.9, 2.75, { labels: [2] }); S.row(['D'], 3.1, 0, { c: 'dummy', o: 0 });
+      for (const [x, k, v] of [['a0', 0, 1], ['a1', 0, 4], ['b0', 1, 1], ['b1', 1, 3], ['c0', 2, 2]]) { S.row([`h${x}`], 0, 0, { o: 0, h: .8, w: 1.14 }); S.label(`h${x}`, v, `list ${k}`); }
+      [.5, 3.45, 5.9].forEach((x, k) => S.mark(`l${k}`, `list ${k}`, x, 2.75)); S.mark('heap', 'heap', .95); S.mark('new', 'the new list', 5.3);
+    },
     run(S) {
-      const n = v => `n${v}`; let at = .15, tail = null;
-      S.step(); S.beat(11, 'Four lists', `Four short lists, and each one is sorted.`); S.beat([14, 15], 'Make pairs', `Merge them in pairs: the two ${b('blue')} ones first, and then the two ${b('pink')} ones.`, () => { S.color('a', 'n1', 'n5', 'n2', 'n6'); S.color('b', 'n3', 'n4', 'n0', 'n7'); });
-      // Hangs a block on the end, and moves it to the other shelf.
-      const take = (v, s = 0) => { const from = tail, x = at++; tail = v; return [() => { if (from !== null) S.to[n(from)] = n(v); }, () => { S.move(n(v), x, s, 0); S.pin({ tail: n(v) }); S.color('done', n(v)); S.forget(); }]; }, vs = (x, y, o) => S.sum([[n(x), x < y ? 'now' : ''], x < y ? '<' : '>', [n(y), x < y ? '' : 'now']], o);
-      S.step(); S.beat(1, 'Start', `${c('first')} and ${c('second')} stand on the first nodes of the two lists.`, () => { S.cam(-.35, 4.15); for (const x of ['n3', 'n4', 'n0', 'n7']) S.show(x, .25); S.pin({ first: 'n1', second: 'n2' }); });
-      S.beat(4, 'Compare', `Is the 1 greater than the 2? No. So ${c('first')} is already the smaller one.`, vs(1, 2), .7); S.beat([6, 7], 'Take the 1', `The ${b(1)} is the beginning of the merged list. ${c('tail')} stands on it.`, take(1)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(5)}.`, () => S.pin({ first: 'n5' }));
-      S.step(); S.beat([4, 5], 'Swap', `The 5 is greater than the 2. So the two names ${b('swap')}, and ${c('first')} is the smaller one again.`, vs(5, 2, { then: () => S.pin({ first: 'n2', second: 'n5' }) })); S.beat([6, 7], 'Take the 2', `The 1 points to the ${b(2)}, and ${c('tail')} steps onto it.`, take(2)); S.beat(8, 'Move first', `${c('first')} steps to the ${b(6)}.`, () => S.pin({ first: 'n6' }));
-      S.step(); S.beat([4, 5], 'Swap', `The 6 is greater than the 5, so they swap again.`, vs(6, 5, { then: () => S.pin({ first: 'n5', second: 'n6' }) })); S.beat([6, 7], 'Take the 5', `The 2 points to the ${b(5)}.`, take(5)); S.beat(8, 'Move first', `Behind the 5, there’s nothing. ${c('first')} is ${b('None')}, and the loop ends.`, () => S.hide('first'));
-      S.step(); S.beat(9, 'Hang on the rest', `Only ${c('second')} is left. The 5 points to the ${b(6)}, and that’s the whole rest.`, [() => S.to.n5 = 'n6', () => { S.move('n6', at++, 0, 0); S.color('done', 'n6'); S.forget(); }]); S.beat(10, 'Return', `The first pair is merged: ${b('1, 2, 5, 6')}.`, () => { S.hide(); S.cam(-.35, 8.55); for (const x of ['n3', 'n4', 'n0', 'n7']) S.show(x); });
-      at = 5; tail = null; S.step(); S.beat([6, 7], 'Take 0', `Now the second pair, in the same way. The ${b(0)} is the smallest one.`, [...vs(3, 0), ...take(0)]); S.beat([6, 7], 'Take 3', `3 or 7? The ${b(3)}.`, [...vs(3, 7), ...take(3)]); S.beat([6, 7], 'Take 4', `4 or 7? The ${b(4)}.`, [...vs(4, 7), ...take(4)]); S.beat(9, 'Hang on 7', `The list of the 4 is empty. So hang on the rest, the ${b(7)}.`, take(7));
-      S.step(); S.beat(11, 'Two lists left', `Round 1 is over. ${b('Four')} lists have become ${b('two')}.`, () => { S.hide(); S.color('a', 'n1', 'n2', 'n5', 'n6'); S.color('b', 'n0', 'n3', 'n4', 'n7'); }); S.beat([14, 15], 'One pair', `So round 2 has only one pair.`, null, .5);
-      at = .6; tail = null; S.step(); const both = (x, y) => [...take(x, 1.9), ...take(y, 1.9)], lines = [4, 5, 6, 7, 8];
-      S.beat(lines, '0, 1', `Always take the smaller front: first the ${b(0)}, and then the ${b(1)}.`, both(0, 1), .8); S.beat(lines, '2, 3', `The ${b(2)} and the ${b(3)} come from different lists.`, both(2, 3), .8); S.beat(lines, '4, 5', `The ${b(4)} and the ${b(5)}.`, both(4, 5), .8); S.beat([...lines, 9], '6, 7', `The ${b(6)}, and then the rest: the ${b(7)}.`, both(6, 7), .8);
-      S.step(); S.beat(16, 'Return', `One sorted list. Two rounds were enough for four lists.`, () => { S.hide(); S.flag('n0', 'the answer'); });
+      const L = { a: ['a0', 'a1'], b: ['b0', 'b1'], c: ['c0'] }, V = { a0: 1, a1: 4, b0: 1, b1: 3, c0: 2 }, K = { a: 0, b: 1, c: 2 }, list = x => K[x[0]], H = S.heap('heap', id => V[id.slice(1)] * 10 + K[id[1]]); let end = 'D', at = 3.95;
+      // The front of a list flies into the heap, as a copy.
+      const push = x => { const r = H.push(`h${x}`), a = S.now.block[x]; return [() => { S.move(`h${x}`, a.x, a.s, 0); S.show(`h${x}`); S.color('now', `h${x}`); }, ...r.moves, () => S.color('a', `h${x}`)]; };
+      S.step(); S.beat([1, 3], 'Empty heap', `The smallest number of all is at the ${b('front')} of one of these lists. The ${c('heap')} will hold the fronts.`); S.beat(4, 'Dummy', `The new list begins with a dummy ${b('D')}. ${c('cur')} always stands at its end.`, () => { S.show('D'); S.pin({ cur: 'D' }); });
+      S.step(); for (const l of 'abc') { const x = L[l][0]; S.beat([5, 6, 7], `List ${K[l]}`, l === 'b' ? `Its front is a 1, too. With equal values, the ${b('number of the list')} decides, so list 0 stays on top.` : `Its front is the ${b(V[x])}. It goes into the heap, together with the number of its list.`, [() => S.color('a', x), ...push(x)]); }
+      while (H.all.length) {
+        const r = H.pop(), top = r.top, x = top.slice(1), l = x[0], k = K[l], before = end, X = at; at += .86; end = top; S.step();
+        S.beat(9, 'Pop', `The smallest one is on top: the ${b(V[x])} from ${b(`list ${k}`)}.`, [() => { S.label(top, V[x]); S.size(top, .62, .56); S.move(top, X, 0, .75); S.color('now', top); }, ...r.moves]);
+        S.beat([10, 11], 'New node', `Hang a new node with ${b(V[x])} on the end. Then ${c('cur')} steps onto it.`, [() => S.move(top, X, 0, 0), () => S.to[before] = top, () => { S.pin({ cur: top }); S.color('done', top); }]);
+        L[l].shift(); const y = L[l][0]; S.beat(12, 'Move on', y ? `List ${k} moves on. Its front is the ${b(V[y])} now.` : `List ${k} moves on, and now it’s ${b('empty')}.`, () => { S.color('dim', x); if (y) S.color('a', y); });
+        if (y) S.beat([13, 14], 'Push', `So the ${b(V[y])} takes its place in the heap.`, push(y)); else S.beat(13, 'Anything left?', `No, so nothing new goes into the heap.`, null, .5);
+      }
+      S.step(); S.beat([8, 15], 'Return', `The heap is empty, so we’re done. The answer begins behind the dummy, at the first ${b(1)}. 🎉`, () => { S.hide(); S.flag('ha0', 'the answer'); });
     } },
 
   // ---------- Reverse Nodes in k-Group ----------
-  'lc-25': { phone: { pad: 100, head: 34 }, said: { 2: [['1.next', '2', '3'], ['2.next', '3', '1'], ['first', '', '1'], ['prev', '', '2'], ['node', '', '3']], 3: [['0.next', '1', '2'], ['before', '0', '1']], 5: [['3.next', '4', '5'], ['4.next', '5', '3'], ['first', '1', '3'], ['prev', '2', '4'], ['node', '3', '5']], 6: [['1.next', '3', '4'], ['before', '1', '3']] },
-    cam: [-.35, 5.35], tilt: .16, pad: 62, rise: 26, air: .2, pins: { before: down('lo'), last: up('vi'), first: up('t'), prev: down('mid'), node: down('hi') },
-    set(S) { S.shelf('list', -.52, 5.52); S.row(['D', 'n1', 'n2', 'n3', 'n4', 'n5'], 0); S.color('dummy', 'D'); },
+  'lc-25': { said: { 0: [['cur', '', '3'], ['grp', '', '2']], 1: [['head', '1', '3']], 2: [['cur', '', '5'], ['grp', '', '2']], 3: [['head', '3', '5']] }, cam: [-2.75, 4.85], high: 1.9, tilt: .1, pad: 74, head: 6, room: 285, air: .1, pins: { temp: up('vi'), head: down('hi'), cur: down('lo') },
+    set(S) { S.shelf('wait', -2.45, -1.05); S.shelf('list', -.52, 4.7); S.row(['n1', 'n2', 'n3', 'n4', 'n5'], 0, 0, { gap: .95 }); S.row(['w1', 'w3'], -1.75, 0, { link: 0, o: 0, w: 1.02, h: .5, c: 'b', labels: ['1, 2', '3, 4'] }); S.mark('wait', 'waiting', -1.75); S.tray(`${c('k')} ${b(2)}`); },
     run(S) {
-      const n = v => v ? `n${v}` : 'D';
-      S.step(); S.beat(1, 'Set before', `${c('before')} always stands in front of the next group. It begins at the dummy ${b('D')}.`, () => S.pin({ before: 'D' }));
-      const group = (x, y, z, B, a) => {
-        S.step(); S.beat([4, 5], 'Count 2', `${c('last')} walks 2 steps from ${c('before')}. It stands on the ${b(y)}, so the group is ${b('full')}.`, [() => S.pin({ last: B }), () => S.pin({ last: n(x) }), () => { S.pin({ last: n(y) }); S.uncolor('n1', 'n2', 'n3', 'n4', 'n5'); S.color('a', n(x), n(y)); }]);
-        S.step(); S.beat(8, 'Set up', `${c('first')} is the ${b(x)}. ${c('prev')} is already the ${b(z)}, the one ${b('behind')} the group.`, () => { S.pin({ first: n(x), prev: n(z), node: n(x) }); S.color('now', n(x), n(y)); });
-        S.beat(12, `Turn the ${x}`, `The ${b(x)} points to ${c('prev')}. So its end is already tied to the ${b(z)}.`, () => S.to[n(x)] = n(z), 1.2); S.beat([13, 14], 'Step', `${c('prev')} and ${c('node')} step forward.`, () => S.pin({ prev: n(x), node: n(y) }));
-        S.beat(12, `Turn the ${y}`, `The ${b(y)} points back to the ${b(x)}.`, () => S.to[n(y)] = n(x), 1.2); S.beat([13, 14], 'Step', `Both nodes of the group are done.`, () => S.pin({ prev: n(y), node: n(z) }));
-        S.step(); S.beat(15, 'Tie the front', `${B === 'D' ? 'The dummy' : `The ${B.slice(1)}`} points to the ${b(y)}, the new front. Now put the blocks in the order of the arrows.`, [() => { S.hide('prev', 'node'); S.to[B] = n(y); }, () => { S.forget(); S.hop(n(x)); S.move(n(y), a); S.move(n(x), a + 1); S.color('done', n(x), n(y)); }], 1.2);
-        S.beat(16, 'Move before', `The ${b(x)} is at the end of its group now. So ${c('before')} steps onto it.`, () => { S.hide('last', 'first'); S.pin({ before: n(x) }); });
+      const n = v => `n${v}`, X = i => i * .95, pile = [], tray = g => S.tray(`${c('grp')} ${b(g)} <span>${c('k')} ${b(2)}</span>`);
+      const count = (x, y, z) => {
+        S.step(); S.beat([1, 2], 'Start', `${c('head')} is the ${b(x)}. ${c('cur')} begins there, too, and nobody is counted yet.`, () => { S.pin({ head: n(x), cur: n(x) }); tray(0); });
+        S.beat([3, 4, 5], 'Count', z ? `${c('cur')} takes two steps, so it has counted the ${b(x)} and the ${b(y)}.` : `${c('cur')} takes one step. Then it’s ${b('None')}, because the list is over.`, z ? [() => { S.pin({ cur: n(y) }); S.color('a', n(x)); tray(1); }, () => { S.pin({ cur: n(z) }); S.color('a', n(y)); tray(2); }] : [() => { S.hide('cur'); S.color('a', n(x)); tray(1); }]);
+        S.step(); if (!z) { S.beat(6, 'Full group?', `${b('No')}, 1 isn’t 2.`, S.sum([[null, 'now', 1], '<', 2], { bad: 0 }), .7); S.beat(15, 'Return', `So the ${b(x)} stays as it is. This call gives it back.`, () => { S.color('done', n(x)); }); return; }
+        S.beat(6, 'Full group?', `${b('Yes')}, there are 2 nodes.`, S.sum([[null, 'now', 2], '==', 2]), .7);
+        S.beat(7, 'The rest first', `This group ${b('waits')}. The function calls itself for the rest, from the ${b(z)} on.`, () => { const w = `w${x}`; S.pile(w, -1.75, pile.length); S.show(w); pile.push(w); S.hide(); S.color('b', n(x), n(y)); });
       };
-      group(1, 2, 3, 'D', 1); group(3, 4, 5, 'n1', 3);
-      S.step(); S.beat([4, 5], 'Count 2', `${c('last')} takes one step to the ${b(5)}. Then the list is over.`, [() => S.pin({ last: 'n3' }), () => S.pin({ last: 'n5' }), () => S.hide('last')]);
-      S.beat([6, 7], 'Return', `That isn’t a full group, so the 5 stays as it is. The answer begins behind the dummy, at the ${b(2)}.`, () => { S.hide(); S.flag('n2', 'the answer'); });
+      const turn = (x, cur, next, first) => {
+        S.step(); if (first) S.beat(7, 'Back again', `The rest is finished, and ${c('cur')} is its front: the ${b(cur)}. Now it’s the turn of the group ${b(`${x}, ${next}`)}.`, () => { S.hide(); S.show(pile.at(-1), 0); S.lift(pile.pop(), .6); S.pin({ head: n(x), cur: n(cur) }); S.color('now', n(x), n(next)); tray(2); });
+        S.beat([8, 9], 'Save', `${c('temp')} remembers the ${b(next)}, so we can’t lose it.`, () => S.pin({ temp: n(next) }));
+        S.beat(10, `Turn the ${x}`, first ? `The ${b(x)} points to the ${b(cur)}. So it’s already tied to the finished rest.` : `The ${b(x)} points back to the ${b(cur)}.`, () => S.to[n(x)] = n(cur), 1.2);
+        S.beat([11, 12, 13], 'Step', `${c('cur')} steps to the ${b(x)}, and ${c('head')} to the ${b(next)}. ${first ? 'One node is left in this group.' : 'The group is done.'}`, () => { S.hide('temp'); S.pin({ cur: n(x), head: n(next) }); tray(first ? 1 : 0); });
+      };
+      const back = (x, y, i, all) => {
+        S.step(); S.beat(14, 'Set head', `${c('cur')} stands on the ${b(y)}, the new front of this group. So ${c('head')} goes there, too.`, () => S.pin({ head: n(y) }));
+        S.beat(15, 'Return', all ? `Put the blocks in the order of the arrows: ${b('2, 1, 4, 3, 5')}. 🎉` : `Put the blocks in the order of the arrows. This call gives the ${b(y)} back.`, () => { S.hide(); S.forget(); S.hop(n(x)); S.move(n(y), X(i)); S.move(n(x), X(i + 1)); S.color('done', n(x), n(y)); if (all) { S.tray(''); S.flag(n(y), 'the answer'); } }, 1.2);
+      };
+      count(1, 2, 3); count(3, 4, 5); count(5); turn(3, 5, 4, 1); turn(4, 3, 5); back(3, 4, 2); turn(1, 4, 2, 1); turn(2, 1, 3); back(1, 2, 0, 1);
     } },
   };
 })();

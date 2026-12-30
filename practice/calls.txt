@@ -99,7 +99,7 @@ slope | findPeakElement([1, 3, 5, 4, 2, 6, 8, 7])
 parity | singleNonDuplicate([1, 1, 2, 3, 3, 4, 4, 8, 8])
 duplicates | findMin([2, 2, 2, 0, 1, 2])
 window | findClosestElements([1, 3, 4, 7, 8, 9, 12, 15], 3, 8)
-partition | findMedianSortedArrays([1, 3, 8, 9, 15], [7, 11, 18, 19, 21, 25])
+partition | findMedianSortedArrays([1, 3, 8, 15, 18], [7, 9, 12, 19, 21, 25])
 prefix | dice('randint', [12]) or do(Solution([3,1,4,2,5,1,3]), ['pickIndex'])[0] | 0 to 8 7; hide weight
 patience | lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])
 dp-lookup | jobScheduling([1,2,4,6,3], [3,5,6,9,10], [20,20,70,60,100])
@@ -286,7 +286,6 @@ sweep-the-plane | rectangleArea([[0,0,3,2],[1,1,4,4],[2,3,6,5]])
 corners-cancel | isRectangleCover([[1,1,3,3],[3,1,4,2],[3,2,4,4],[1,3,2,4],[2,3,3,4]]) | 1 to 4 1; 2 to 4 2; 3 to 4 3; 4 to 4 4; 5 to 4 5
 
 ## linked-list
-lc-23 | | 1 to 8 1; 2 to 8 2; 3 to 8 3; 4 to 10 1; 5 to 10 2; 7 to 10 3
 lc-138 | | 1 to 4 1; 2 to 4 2; 3 to 4 3; 4 to 9 1; 5 to 9 2; 6 to 9 3
 dummy-in-front | deleteDuplicates(L([1, 1, 2, 3, 3, 4]))
 pull-to-the-front | reverseBetween(L([1,2,3,4,5]), 2, 4)
@@ -488,6 +487,8 @@ lc-56 | | quiet 0
 ## linked-list
 lc-141 | hasCycle(looped([1, 2, 3, 4, 5], 1))
 lc-146 | | old
+lc-25 | | split turn
+lc-23 | | 1 to 8 1; 2 to 8 2; 3 to 8 3; 4 to 8 4; 5 to 8 5; 6 to 8 6
 
 ## math
 basics | gcd(48, 18) | quiet 0
