@@ -125,22 +125,35 @@ const STORIES = (() => {
     } },
 
   // ---------- Median of Two Sorted Arrays ----------
-  partition: { cam: [-.95, 8.85], high: 3.05, tilt: .025, slim: 1, pad: 100, head: 4, room: 300, pins: { low: down('lo'), cut_a: down('mid'), high: down('hi') },
+  partition: { cam: [-.95, 8.85], high: 3.05, tilt: .025, slim: 1, pad: 100, head: 4, room: 300, pins: { l: down('lo'), i: down('mid'), r: down('hi') },
     set(S) {
-      const A = this.A = [1, 3, 8, 9, 15], B = this.B = [7, 11, 18, 19, 21, 25], C = this.C = 3.95; S.shelf('A', -.5, 8.75, 2.35); S.shelf('B', -.5, 8.75, 1.4); S.shelf('line', 1.25, 6.65); S.row(A.map((_, i) => `a${i}`), C - 2, 2.35, { link: 0, w: .8, h: .5, labels: A }); S.row(B.map((_, i) => `b${i}`), C - 2.5, 1.4, { link: 0, w: .8, h: .5, labels: B });
+      const A = this.A = [1, 3, 8, 15, 18], B = this.B = [7, 9, 12, 19, 21, 25], C = this.C = 3.95; S.shelf('A', -.5, 8.75, 2.35); S.shelf('B', -.5, 8.75, 1.4); S.shelf('line', 1.25, 6.65); S.row(A.map((_, i) => `a${i}`), C - 2, 2.35, { link: 0, w: .8, h: .5, labels: A }); S.row(B.map((_, i) => `b${i}`), C - 2.5, 1.4, { link: 0, w: .8, h: .5, labels: B });
       // The knife stands still, and the rows slide. So both cuts are always in the middle.
       S.put('knife', C, -.14, { s: 1.28, h: 1.88, w: .05, d: .84, c: 'now', o: 0 }); S.row(range(0, 5).map(i => `h${i}`), 1.7, 0, { link: 0, w: .7, h: .42, gap: .9, labels: range(0, 5) }); pane(S, 0, .5, 1); S.mark('A', 'A', -.85, 2.7); S.mark('B', 'B', -.85, 1.75); S.mark('left', 'left side', .45, 1.4); S.mark('right', 'right side', 7.75, 1.4); S.now.mark.left.o = S.now.mark.right.o = 0; S.tray(`${b(11)} numbers`);
     },
     run(S) {
-      const { A, B, C } = this, half = 6; let l = 0, r = 5; const look = cut => { paint(S, 6, { dim: [...range(0, l - 1), ...range(r + 1, 5)], ...(cut === undefined ? {} : { now: cut }) }); S.pin({ low: `h${l}`, high: `h${r}`, cut_a: cut === undefined ? null : `h${cut}` }); frame(S, l, r, { x: 1.7, gap: .9, w: .78 }); };
+      const { A, B, C } = this, half = 6; let l = 0, r = 5, first = 1; const look = cut => { paint(S, 6, { dim: [...range(0, l - 1), ...range(r + 1, 5)], ...(cut === undefined ? {} : { now: cut }) }); S.pin({ l: `h${l}`, r: `h${r}`, i: cut === undefined ? null : `h${cut}` }); frame(S, l, r, { x: 1.7, gap: .9, w: .78 }); };
       const sides = i => { A.forEach((_, k) => S.color(k < i ? 'a' : '', `a${k}`)); B.forEach((_, k) => S.color(k < half - i ? 'a' : '', `b${k}`)); };
       const slide = i => { A.forEach((_, k) => S.move(`a${k}`, C + (k - i) * .92 + (k < i ? .32 : .68), 2.35)); B.forEach((_, k) => S.move(`b${k}`, C + (k - half + i) * .92 + (k < half - i ? .32 : .68), 1.4)); for (const id of [...A.map((_, k) => `a${k}`), ...B.map((_, k) => `b${k}`)]) S.now.block[id].bob = 1e-6; S.show('knife'); S.now.mark.left.o = S.now.mark.right.o = 1; sides(i); S.tray(`<span>left side: ${i} + ${half - i} = ${b(half)}</span>`); };
-      const mid = first => { const i = (l + r) >> 1; if (first) S.beat(5, 'Start', `How many come from A? ${b('0 to 5')} are possible.`, () => look()); S.beat([6, 7], 'Try a cut', `${middle(l, r)}. We take ${b(i)} from A. Then B has to give ${half} − ${i} = ${b(half - i)}.`, [() => look(i), ...S.sum([half, '−', [`h${i}`, 'now'], '=', half - i]), () => slide(i)]); return i; };
-      const test = i => { const x = A[i], y = B[half - i - 1], less = x < y; S.step(); S.beat(8, 'Right order?', less ? `${b('No')}: the ${x} is on the right side, but it’s ${b('smaller')} than the ${y} on the left side. A has to give more.` : `${b('Yes')}: the ${x} on the right isn’t smaller than the ${y} on the left. So A gives enough, or maybe too many.`, S.sum([[`a${i}`, 'now'], less ? '<' : '>', [`b${half - i - 1}`, 'a']], { bad: less ? [0, 1] : [], then: () => { S.color(less ? 'bad' : 'now', `a${i}`); if (less) S.color('bad', `b${half - i - 1}`); else S.hop(`b${half - i - 1}`); } })); return less; };
       S.step(); S.beat([1, 3], 'Count', `${b('A')} is shorter, so we search there. Together, there are ${b(11)} numbers.`, null, .6); S.beat(4, 'Half', `The left side gets ${b('6')} of them, always the smaller ones. Then the ${b('largest on the left')} is the median.`, () => S.tray(`left side: ${b(half)}`), .6);
-      let i, first = 1; while (l < r) { S.step(); i = mid(first); first = 0; const less = test(i), j = i; S.step(); if (less) S.beat(9, 'Move low', `So we need ${b(`at least ${j + 1}`)} from A.`, () => { l = j + 1; sides(j); look(); }); else S.beat(11, 'Move high', `${b(j)} is enough. But fewer might be, too.`, () => { r = j; sides(j); look(); }); }
-      S.step(); S.beat(6, 'They meet', `Only ${b(l)} is left.`, () => look(), .5); S.beat(12, 'The cut', `So ${b(4)} come from A, and ${b(2)} from B. Now nothing on the left is larger than anything on the right.`, () => { slide(l); });
-      S.step(); S.beat([13, 14], 'Largest left', `At the cut stand the 9 and the 11. The ${b(11)} is larger.`, S.sum([['a3', 'now'], '<', ['b1', 'now']], { bad: 0, first: () => S.color('now', 'a3', 'b1'), then: () => S.color('a', 'a3') })); S.beat(15, 'Odd?', `Yes, 11 numbers have ${b('one')} in the middle.`, null, .5); S.beat(16, 'Return', `So the median is ${b(11)}. We never had to merge the lists. 🎉`, () => { S.color('a', 'a3'); S.color('done', 'b1'); S.hide(); });
+      for (;;) {
+        const i = (l + r) >> 1, j = half - i, [la, ra, lb, rb] = [A[i - 1], A[i], B[j - 1], B[j]], [LA, RA, LB, RB] = [`a${i - 1}`, `a${i}`, `b${j - 1}`, `b${j}`], many = la > rb, few = !many && lb > ra;
+        S.step(); if (first) S.beat(5, 'Start', `How many come from A? ${b('0 to 5')} are possible.`, () => look()); first = 0;
+        S.beat([6, 7, 8], 'Try a cut', `${middle(l, r)}. We take ${b(i)} from A. Then B has to give ${half} − ${i} = ${b(j)}.`, [() => look(i), ...S.sum([half, '−', [`h${i}`, 'now'], '=', j]), () => slide(i)]);
+        S.step(); S.beat([9, 10, 11, 12], 'Neighbors', `Four numbers stand at the cut: ${b(la)} and ${b(ra)} in A, ${b(lb)} and ${b(rb)} in B. We compare them ${b('across')}.`, () => S.color('now', LA, RA, LB, RB));
+        // One comparison across the cut. The color says how it went.
+        const across = (name, x, X, y, Y, yes, no) => S.beat(13, name, x <= y ? yes : no, S.sum([[X, 'now', x], x <= y ? '≤' : '>', [Y, 'now', y]], { bad: x <= y ? [] : [0, 1], then: () => S.color(x <= y ? 'done' : 'bad', X, Y) }));
+        across('leftA fits?', la, LA, rb, RB, `${b('Yes')}. The ${la} on the left isn’t larger than the ${rb} on the right.`, `${b('No')}. The ${la} is on the left, but it’s ${b('larger')} than the ${rb} on the right.`);
+        if (!many) across('leftB fits?', lb, LB, ra, RA, `${b('Yes')}. The ${lb} isn’t larger than the ${ra}. So nothing on the left is larger than anything on the right.`, `${b('No')}. The ${lb} is on the left, but it’s ${b('larger')} than the ${ra} on the right.`);
+        S.step();
+        if (many) S.beat([17, 18], 'Move r', `${c('leftA')} is too large, so ${b(i)} from A are ${b('too many')}. ${c('r')} goes to ${b(i - 1)}.`, () => { r = i - 1; sides(i); look(); });
+        else if (few) S.beat([17, 20], 'Move l', `${c('leftA')} was fine, so ${b(i)} from A are ${b('too few')}. ${c('l')} goes to ${b(i + 1)}.`, () => { l = i + 1; sides(i); look(); });
+        else {
+          S.beat(14, 'Odd?', `Yes, 11 numbers have ${b('one')} in the middle. It’s the largest one on the left.`, () => { sides(i); S.hide(); }, .7);
+          S.beat(15, 'Largest left', `On the left, A ends with the ${la}, and B ends with the ${lb}. The ${b(Math.max(la, lb))} is larger.`, S.sum([[LA, 'now', la], '<', [LB, 'now', lb]], { bad: 0, first: () => S.color('now', LA, LB), then: () => S.color('a', LA) }));
+          S.beat(15, 'Return', `So the median is ${b(Math.max(la, lb))}. We never had to merge the lists. 🎉`, () => S.color('done', LB)); return;
+        }
+      }
     } },
   };
 })();

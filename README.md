@@ -27,6 +27,8 @@
 
 Every trick has a short explanation, a LeetCode problem you can step through next to its Python code, a quiz, and more problems to practice. Every NeetCode 150 problem is listed under the trick that’s closest to it, with the simple way first and what it costs, then the better idea, an animation and Python code. In the pictures made of blocks, one tap plays one move, and the site remembers your speed. The simple way of 142 problems has its own page 🐢 with real code and an animation, too. For the other 8, the simplest idea is already the right one. The [NeetCode 150](https://leetrick.vercel.app/neetcode/) page has the list of all 150. The chapters follow NeetCode’s public list, except for Generate Parentheses: there it’s under Stack, but it’s solved with backtracking, so that’s where it is here. You get 👀 for watching an animation to the end, and 💪 for recognizing the problem in practice. Each chapter also has a small game. Your progress is saved in your browser. There’s a light and a dark mode. The site follows your device, until you choose one with the button at the top.
 
+On a large screen, drag the gap between two parts of a lesson to change their sizes. A double-click resets it.
+
 ## Four places
 
 | Place | What it's for |

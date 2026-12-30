@@ -83,11 +83,11 @@ done: The closest window
 #partition
 half: How many go to the left?
 mid: Try a cut
-q ~ wrong order: Too few from A
-q: The order is fine
+q ~ too many: Too many from A
+q ~ too few: Too few from A
+q: Both sides fit
 lo: Take more from A
-hi: Try fewer from A
-cut: The cut is settled
+hi: Take fewer from A
 done: Read the median at the cut
 #prefix
 build: Lay the weights in a line

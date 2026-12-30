@@ -53,6 +53,30 @@ const night = () => matchMedia('(prefers-color-scheme:dark)'), themeNow = () => 
 const ICONS = { learn: 'M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zm0 0v13', practice: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-4 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', nc: 'M3.5 6 5 7.5 8 4.5M3.5 12.5 5 14l3-3M3.5 19 5 20.5l3-3M12 6h8.5M12 12.5h8.5M12 19h8.5',
   patterns: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM20 16.75a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0z', close: 'M6 6l12 12M18 6 6 18', fold: 'M9 5l7 7-7 7', menu: 'M4 7h16M4 12h16M4 17h16', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', search: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zm-2 4.5 5 5' };
 const icon = k => `<svg class="ico i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+// ---------- sizes: drag the gap between two parts of the page ----------
+// KEPT keeps the pixels: left is the chapter list, right the words and the code, card the text of a step. The limits of book.css are the same as in `room`.
+const KEPT = stored('leetrick-sizes'), partOf = q => document.querySelector(q), GRIPS = {
+  left: { say: 'Width of the list', now: () => partOf('#side').offsetWidth, room: () => [190, Math.min(380, innerWidth - 800)], way: 1 },
+  right: { say: 'Width of the code', now: () => partOf('.lright').offsetWidth, room: () => [370, partOf('.lesson').clientWidth - 394], way: -1 },
+  card: { say: 'Height of the text', now: () => partOf('.stepcard').offsetHeight, room: () => [130, partOf('#steps').clientHeight - 182], way: 1, down: 1 },
+};
+const grip = k => `<div class="grip" data-grip="${k}" role="separator" tabindex="0" aria-orientation="${GRIPS[k].down ? 'horizontal' : 'vertical'}" aria-label="${GRIPS[k].say}" aria-valuenow="50" title="Drag to change the size, double-click to reset"></div>`;
+const fit = () => { const html = document.documentElement, all = Object.keys(GRIPS).filter(k => KEPT[k] > 0); html.dataset.sizes = all.join(' '); for (const k in GRIPS) KEPT[k] > 0 ? html.style.setProperty(`--${k}`, KEPT[k] + 'px') : html.style.removeProperty(`--${k}`); };
+if (typeof document !== 'undefined') fit(); // build.js reads this file, too
+function grips() {
+  const of = e => e.target.closest?.('.grip'), percent = g => { const { now, room } = GRIPS[g.dataset.grip], [a, z] = room(); g.setAttribute('aria-valuenow', Math.round(100 * Math.max(0, Math.min(1, (now() - a) / Math.max(1, z - a))))); };
+  const set = (k, px) => { const [a, z] = GRIPS[k].room(); if (px === null) delete KEPT[k]; else KEPT[k] = Math.round(Math.max(a, Math.min(z, px))); fit(); };
+  const keep = g => { try { localStorage.setItem('leetrick-sizes', JSON.stringify(KEPT)); } catch {} percent(g); dispatchEvent(new Event('sizes')); };
+  let drag = null, frame = 0, tapped = 0;
+  const move = () => { frame = 0; if (drag) set(drag.k, drag.old + (drag.at - drag.from) * GRIPS[drag.k].way); };
+  document.addEventListener('pointerdown', e => { const g = of(e); if (!g || e.button || drag) return; const k = g.dataset.grip, at = GRIPS[k].down ? e.clientY : e.clientX; e.preventDefault(); g.setPointerCapture(e.pointerId); drag = { g, k, id: e.pointerId, from: at, at, old: GRIPS[k].now() }; g.classList.add('held'); document.body.classList.add('sizing'); });
+  document.addEventListener('pointermove', e => { if (e.pointerId !== drag?.id) return; drag.at = GRIPS[drag.k].down ? e.clientY : e.clientX; if (!drag.far && Math.abs(drag.at - drag.from) < 3) return; drag.far = 1; frame ||= requestAnimationFrame(move); });
+  // Two quick taps bring back the size from before. A finger has no dblclick here, so both are counted by hand.
+  const end = e => { if (e.pointerId !== drag?.id) return; const { g, k, far } = drag; if (far) { cancelAnimationFrame(frame); move(); } frame = 0; drag = null; g.classList.remove('held'); document.body.classList.remove('sizing'); if (far) return keep(g); if (e.timeStamp - tapped < 400) { tapped = 0; set(k, null); keep(g); } else tapped = e.timeStamp; };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); document.addEventListener('focusin', e => of(e) && percent(of(e)));
+  document.addEventListener('keydown', e => { const g = of(e), k = g?.dataset.grip; if (!g || e.altKey || e.ctrlKey || e.metaKey) return; const by = (GRIPS[k].down ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 })[e.key]; if (e.key.startsWith('Arrow')) e.stopPropagation(); if (by) set(k, GRIPS[k].now() + by * 20 * GRIPS[k].way); else if (e.key === 'Enter') set(k, null); else return; e.preventDefault(); keep(g); });
+}
+
 // hub: the way to the home page. tab: which tab of the top bar is open. me: the open chapter, inside: its lessons.
 const daysLeft = () => { const n = stored('leetrick-plan').date - dayNo(); return n > 1 ? `${n} days` : n === 1 ? 'tomorrow' : n === 0 ? 'today' : ''; }; // until your interview
 function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
@@ -61,7 +85,7 @@ function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
   const back = tab === 'nc' ? [`${hub}neetcode/`, following() === '?blind' ? 'Blind 75' : 'NeetCode 150'] : [hub, 'All chapters'];
   return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><button class="look" id="find" aria-label="Search" aria-expanded="false">${icon('search')}${icon('close')}</button>`}${themeButton()}</header>
   <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>${inside ? `<a class="all" href="${back[0]}"><span aria-hidden="true">←</span>${back[1]}</a>` : ''}`}${alone || inside ? '' : `<a class="${me === 'path' ? 'me' : ''}" href="${hub}path/"${me === 'path' ? ' aria-current="page"' : ''}><span aria-hidden="true">⭐</span>Must-know path<small>${pathDone()}/${STOPS.length}</small></a><a class="${me === 'plan' ? 'me' : ''}" href="${hub}plan/"${me === 'plan' ? ' aria-current="page"' : ''}><span aria-hidden="true">📅</span>Interview plan<small>${daysLeft()}</small></a>`}${CHAPTERS.filter(c => !(alone || inside) || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
-    return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on && inside ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav><button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
+    return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on && inside ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav>${alone ? '' : grip('left')}<button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
 }
 const menu = open => { document.body.classList.toggle('menu', open); document.getElementById('menu')?.setAttribute('aria-expanded', open); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
 
@@ -85,6 +109,7 @@ function search(text) {
 }
 // The frame's own buttons. hub: the way to the home page.
 function wire(hub) {
+  grips();
   night().addEventListener('change', themeNow); addEventListener('storage', e => { if (e.key === THEME) themeNow(); }); addEventListener('pageshow', e => { if (e.persisted) themeNow(); });
   document.addEventListener('click', e => { if (!e.target.closest?.('#theme')) return; const dark = !isDark(); try { dark === night().matches ? localStorage.removeItem(THEME) : localStorage.setItem(THEME, dark ? 'dark' : 'light'); } catch {} setTheme(dark); });
   const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; }, TRY = '<p>Try a clue, like “exactly k” or “palindrome”, or a LeetCode number.</p>';
@@ -217,9 +242,9 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
     <div class="panel stage"><div class="tools${eg && !egNote && /^<code>\w+\([^]*<\/code>$/.test(fig) ? ' call' : ''}"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
     <div class="panel track"><div><button id="play">▶ Play</button><output id="count" class="sr" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
-  <div class="lright"><div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
+  <div class="lright">${grip('right')}<div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
-    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>
+    <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>${grip('card')}
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="skip" hidden></button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]);
@@ -371,7 +396,7 @@ function play(L, steps, lines, glow) {
     at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
-    head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
+    head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`; $('.stepcard').scrollTop = 0;
     if ($('#whatif')) $('#whatif').hidden = at !== L.whatif; // first, because it takes room from the code box
     if (film) film.show(at, still); else light(ran ? ran[at][0] : new Set(lines.flatMap((l, j) => s.tag && l[1] === s.tag ? [j] : [])), ran ? ran[at][1] : new Set());
     const on = !film && pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
@@ -396,8 +421,9 @@ function play(L, steps, lines, glow) {
     if (view.offsetParent && (!sized || t === 'steps' && sized < 2)) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
     if (innerWidth < 900 && quiet !== 2) scrollTo({ top: t === 'learn' ? 0 : $('.tabs').offsetTop - $('#bar').offsetHeight - 6, behavior: 'instant' });
     // On a large screen, the picture moves up if it sticks out at the bottom.
-    if (innerWidth >= 900 && t === 'steps' && quiet !== 2) { const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); }
+    if (quiet !== 2) rise();
   }
+  const rise = () => { if (innerWidth < 900 || tab !== 'steps') return; const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); };
   // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
   function size() {
     if (!view.offsetParent) { sized = 0; return; } sized = note.offsetParent ? 2 : 1; // the text next to the picture can only be measured while it's open
@@ -438,10 +464,11 @@ function play(L, steps, lines, glow) {
     });
   });
   if (resume?.id === L.id) at = resume.at; const first = resume?.id === L.id && resume.tab || 'learn'; resume = null;
-  open(first, 2); if (!sized) show(at, true); sizer = size; document.fonts?.ready.then(() => { if (pre.isConnected) size(); });
+  open(first, 2); if (!sized) show(at, true); sizer = () => { size(); rise(); }; document.fonts?.ready.then(() => { if (pre.isConnected) size(); });
 }
 let width = innerWidth, height = innerHeight, wait;
 addEventListener('resize', () => { if (innerWidth === width && (innerWidth < 900 || innerHeight === height)) return; width = innerWidth; height = innerHeight; clearTimeout(wait); wait = setTimeout(() => sizer?.(), 60); });
+addEventListener('sizes', () => sizer?.());
 addEventListener('keydown', e => keys?.(e));
 function route() {
   const gone = HUB && MOVED.find(([from, , id]) => from === site.slug && location.hash.slice(1).split('/')[0] === id); if (gone) return location.replace(`${HUB}${gone[1]}/${location.search}${location.hash}`);

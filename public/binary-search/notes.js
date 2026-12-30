@@ -8,7 +8,7 @@ const NOTES = {
   'parity': [6, 'The pairs, and the one without a partner', 'pairs start even until the loner comes', '👯', 'One sandal is missing. After it, no pair matches.'],
   'duplicates': [9, 'The rotated array, with its twins', 'can’t tell? drop just one', '🌀', 'The twins at the gate look the same. I send one home.'],
   'window': [4, 'The block of k neighbors', 'search for the left edge, not the element', '🪟', 'I don’t need the closest friend. I need the closest k.'],
-  'partition': [8, 'Two arrays and one cut', 'choose cut_a, and cut_b comes for free', '✂️', 'One cut through two loaves. Nobody got less.'],
+  'partition': [13, 'Two arrays and one cut', 'choose i, and j comes for free', '✂️', 'One cut through two loaves. Nobody got less.'],
   'prefix': [15, 'The planks, and the dart', 'running totals are a free sorted array', '🎯', 'Aimed at the small plank. Hit the big one, as predicted.'],
   'patience': [13, 'The smallest tails so far', 'a smaller tail is always better', '🃏', 'Patience, they said. I had only thirteen piles.'],
   'dp-lookup': [13, 'The jobs, sorted by when they end', 'skip it, or take it + the best before it', '🗓️', 'Two weddings and one bell. Binary search the calendar.'],

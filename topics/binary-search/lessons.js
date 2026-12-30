@@ -435,53 +435,51 @@ const LESSONS = [
   id: 'partition', emoji: '✂️', name: 'Search for a cut', group: 'Clever search spaces',
   signal: 'Median or k-th of two sorted arrays, no merging',
   lc: [4, 'Median of Two Sorted Arrays', 'median-of-two-sorted-arrays', 'Hard'],
-  idea: ['You may know this one from NeetCode 150, but here it becomes a plain **first true** search with no special cases in the loop.',
-    'Cut both arrays so the left sides together hold half of all elements. If you take `cut_a` from A, you must take `cut_b = half − cut_a` from B, so there is only **one** thing to search.',
-    'A cut is right when everything on the left is ≤ everything on the right. If `A[cut_a] < B[cut_b−1]`, you left a small number of A on the right side, so take more from A.'],
+  idea: ['Cut both lists so that the left sides together hold **half of all the numbers**. If you take `i` numbers from the shorter list A, you must take `j = half − i` from the longer list B. So there’s only **one** thing to search.',
+    'Four numbers stand at the cut: `leftA` and `rightA`, `leftB` and `rightB`. Both lists are sorted, so you only have to compare **across**: `leftA <= rightB` and `leftB <= rightA`. If both are true, everything on the left is ≤ everything on the right.',
+    'If `leftA` is too large, you took too many from A, so `r` moves. If not, `leftB` is too large. Then you took too few from A, so `l` moves.'],
   cost: 'O(log(min(m, n))), because you only search the shorter array.',
-  space: '`cut_a`, how many elements to take from the shorter array: 0 to `len(A)`.', ask: '`A[cut_a] >= B[half − cut_a − 1]`: have we taken enough from A?', why: 'As `cut_a` grows, `A[cut_a]` goes up and `B[half−cut_a−1]` goes down. Once true, it stays true.',
-  problem: 'Return the median of two sorted arrays in logarithmic time. Here: `A = [1,3,8,9,15]`, `B = [7,11,18,19,21,25]`.',
-  trap: 'Always search the shorter array. Otherwise `cut_b` can go negative.',
-  code: `def findMedianSortedArrays(A, B):
-    if len(A) > len(B):
-        A, B = B, A
-    total = len(A) + len(B)
+  space: '`i`, how many numbers to take from the shorter array: 0 to `len(nums1)`.', ask: '`leftA <= rightB and leftB <= rightA`: is this the right cut?', why: 'If `leftA > rightB`, a larger `i` only makes it worse. If `leftB > rightA`, a smaller `i` does. So after each try, you know the direction.',
+  problem: 'Return the median of two sorted arrays in logarithmic time. Here: `nums1 = [1,3,8,15,18]`, `nums2 = [7,9,12,19,21,25]`.',
+  trap: 'Always search the shorter array. Otherwise `j` can go below 0. And if a side is empty, there’s no neighbor: −∞ on the left and ∞ on the right never get in the way.',
+  code: `def findMedianSortedArrays(nums1, nums2):
+    if len(nums1) > len(nums2):
+        nums1, nums2 = nums2, nums1
+    total = len(nums1) + len(nums2)
     half = (total + 1) // 2¤half
-    low, high = 0, len(A)¤init
-    while low < high:
-        cut_a = (low + high) // 2¤mid
-        if A[cut_a] < B[half - cut_a - 1]:¤q
-            low = cut_a + 1¤lo
+    l, r = 0, len(nums1)¤init
+    while l <= r:
+        i = (l + r) // 2¤mid
+        j = half - i¤mid
+        leftA = nums1[i - 1] if i > 0 else float('-inf')¤q
+        rightA = nums1[i] if i < len(nums1) else float('inf')¤q
+        leftB = nums2[j - 1] if j > 0 else float('-inf')¤q
+        rightB = nums2[j] if j < len(nums2) else float('inf')¤q
+        if leftA <= rightB and leftB <= rightA:¤q
+            if total % 2:¤done
+                return max(leftA, leftB)¤done
+            return (max(leftA, leftB) + min(rightA, rightB)) / 2
+        elif leftA > rightB:
+            r = i - 1¤hi
         else:
-            high = cut_a¤hi
-    cut_a, cut_b = low, half - low¤cut
-    left = max(A[cut_a-1] if cut_a else float('-inf'),¤left
-               B[cut_b-1] if cut_b else float('-inf'))
-    if total % 2:
-        return left¤done
-    right = min(A[cut_a] if cut_a < len(A) else float('inf'),
-                B[cut_b] if cut_b < len(B) else float('inf'))
-    return (left + right) / 2`,
+            l = i + 1¤lo`,
   run(add) {
-    const A = [1, 3, 8, 9, 15], B = [7, 11, 18, 19, 21, 25], half = 6; let lo = 0, hi = 5;
-    const S = Strip(range(0, 5), 'first', 'Take `cut_a` from A: is that enough?'), sn = m => S.snap(lo, hi, m);
-    const cut = (arr, c, hot, name, win) => `<div class="cutrow"><b>${name}</b>${arr.map((v, i) => `${i === c ? '<span class="cut">✂️</span>' : ''}<div class="cell ${win !== undefined && v === win ? 'win' : i === hot ? 'now' : ''} ${c === undefined ? '' : i < c ? 'yes' : 'no'}">${v}</div>`).join('')}${c === arr.length ? '<span class="cut">✂️</span>' : ''}</div>`;
-    const view = (i, hot, win) => cut(A, i, hot ? i : -1, 'A', win) + cut(B, i === undefined ? i : half - i, hot ? half - i - 1 : -1, 'B', win) + (i === undefined ? '' : facts({ 'Left side': `${i} from A + ${half - i} from B`, 'Needs': half }));
-    add('half', '11 elements in total, so the left side needs 6 of them. The median will be the biggest one on the left.', view(), sn());
-    while (lo < hi) {
-      const i = lo + hi >> 1, j = half - i;
-      add('mid', `Take **${i}** from A, which forces **${j}** from B.`, view(i), sn(i), { g: 1 });
-      const less = A[i] < B[j - 1]; S.hit(i, !less);
-      add('q', `Compare the first A on the right (${A[i]}) with the last B on the left (${B[j - 1]}). ${less ? `${A[i]} < ${B[j - 1]}: **wrong order**, so A needs more on the left.` : `${A[i]} ≥ ${B[j - 1]}: **enough** from A, maybe too many.`}`, view(i, 1), sn(i));
-      if (less) { lo = i + 1; add('lo', `Take at least one more from A: \`low = ${lo}\`.`, view(i), sn()); } else { hi = i; add('hi', `${i} from A works, but fewer might too: \`high = ${hi}\`.`, view(i), sn()); }
+    const A = [1, 3, 8, 15, 18], B = [7, 9, 12, 19, 21, 25], half = 6; let l = 0, r = 5;
+    const cut = (arr, c, hot, name, win) => `<div class="cutrow"><b>${name}</b>${arr.map((v, i) => `${i === c ? '<span class="cut">✂️</span>' : ''}<div class="cell ${win !== undefined && v === win ? 'win' : hot && (i === c || i === c - 1) ? 'now' : ''} ${c === undefined ? '' : i < c ? 'yes' : 'no'}">${v}</div>`).join('')}${c === arr.length ? '<span class="cut">✂️</span>' : ''}</div>`;
+    const view = (i, hot, win) => cut(A, i, hot, 'A', win) + cut(B, i === undefined ? i : half - i, hot, 'B', win) + (i === undefined ? '' : facts({ 'Left side': `${i} from A + ${half - i} from B`, 'Needs': half }));
+    add('half', '11 numbers in total, so the left side needs 6 of them. The median will be the largest one on the left.', view());
+    while (l <= r) {
+      const i = l + r >> 1, j = half - i, [la, ra, lb, rb] = [A[i - 1], A[i], B[j - 1], B[j]];
+      add('mid', `Take **${i}** from A, which forces **${j}** from B.`, view(i), undefined, { g: 1 });
+      const many = la > rb, few = !many && lb > ra;
+      add('q', `At the cut stand ${la} and ${ra} in A, and ${lb} and ${rb} in B. ${many ? `${la} > ${rb}: that’s **too many** from A.` : few ? `${la} ≤ ${rb} is fine, but ${lb} > ${ra}: that’s **too few** from A.` : `${la} ≤ ${rb} and ${lb} ≤ ${ra}: **both are fine**, so this is the cut.`}`, view(i, 1));
+      if (many) { r = i - 1; add('hi', `The ${la} doesn’t belong on the left. Take fewer from A: \`r = ${r}\`.`, view(i)); }
+      else if (few) { l = i + 1; add('lo', `The ${ra} belongs on the left, too. Take more from A: \`l = ${l}\`.`, view(i)); }
+      else { const med = Math.max(la, lb); add('done', `11 is odd, so the median is the largest number on the left: max(${la}, ${lb}) = **${med}**. 🎉`, view(i, 0, med), undefined, { win: 1 }); return med; }
     }
-    S.done(lo); add('cut', `The cut is settled: ${lo} from A and ${half - lo} from B. Everything on the left is ≤ everything on the right.`, view(lo), sn());
-    const med = Math.max(A[lo - 1], B[half - lo - 1]);
-    add('done', `The biggest value on the left is max(${A[lo - 1]}, ${B[half - lo - 1]}) = **${med}**. That’s the median. 🎉`, view(lo, 0, med), sn(), { win: 1 });
-    return med;
-  }, expect: 11,
-  quiz: [['Why is there only one variable to search, though there are two cuts?', ['Both arrays have the same length', 'The second cut is always in the middle', 'The left side has a fixed size'], 2, 'Once you pick `cut_a`, `cut_b` follows from it. Look for this whenever two choices are tied together by a fixed sum.'],
-    ['How do you turn this into “k-th smallest of two sorted arrays”?', ['Replace `half` with `k`', 'Run the whole search k times', 'Take element k of the longer array'], 0, 'The largest value on a left side of size k is the k-th smallest. Clamp `cut_a` so that `cut_b` stays within B.']],
+  }, expect: 12,
+  quiz: [['Why is there only one variable to search, though there are two cuts?', ['Both arrays have the same length', 'The second cut is always in the middle', 'The left side has a fixed size'], 2, 'Once you pick `i`, `j` follows from it. Look for this whenever two choices are tied together by a fixed sum.'],
+    ['How do you turn this into “k-th smallest of two sorted arrays”?', ['Replace `half` with `k`', 'Run the whole search k times', 'Take element k of the longer array'], 0, 'The largest value on a left side of size k is the k-th smallest. Keep `i` in a range where `j` stays between 0 and `len(nums2)`.']],
   practice: [[2035, 'Partition Array Into Two Arrays to Minimize Sum Difference', 'partition-array-into-two-arrays-to-minimize-sum-difference', 'Hard'], [2040, 'Kth Smallest Product of Two Sorted Arrays', 'kth-smallest-product-of-two-sorted-arrays', 'Hard'], [3134, 'Find the Median of the Uniqueness Array', 'find-the-median-of-the-uniqueness-array', 'Hard']],
 },
 // ------------------------------------------------------------------ 10
