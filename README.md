@@ -42,7 +42,7 @@ Each chapter begins with a page for beginners: what is it, what can you do with 
 
 ## The must-know path ⭐
 
-Not all of the tricks matter equally. [The path](https://leetrick.vercel.app/path/) has the 60 that help the most in interviews, in 8 stages, and says why each one is there. If you follow it, “Next” leads from stop to stop, across the chapters. The NeetCode page works the same way: open a problem there (`?nc` in the address, or `?blind` for the Blind 75), and “Next” goes on to the next problem of that list. All the other tricks are marked as good to know 👍 or rare 🦄. This is a judgment and not a statistic. The list is in `book/path.js`, and you can move anything there.
+Not all of the tricks matter equally. [The path](https://leetrick.vercel.app/path/) has the 60 that help the most in interviews, in 8 stages, and says why each one is there. If you follow it, “Next” leads from stop to stop, across the chapters. The NeetCode page works the same way: open a problem there (`?nc` in the address, or `?blind` for the Blind 75), and “Next” goes on to the next problem of that list. “Skip this problem” goes there at once, and the NeetCode page marks the problem with ⏭ and doesn’t suggest it first. All the other tricks are marked as good to know 👍 or rare 🦄. This is a judgment and not a statistic. The list is in `book/path.js`, and you can move anything there.
 
 ## The interview plan 📅
 
