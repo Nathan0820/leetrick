@@ -222,8 +222,7 @@ const board = (svg, story) => {
     const from = now, [to, ...more] = scenes, began = performance.now(); paint(to, hot);
     // What moves is drawn over the rest, until it has landed.
     messy = true; tidy(ids.filter(id => to.block[id].c !== 'water' && (to.block[id].from || from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y)), to);
-    const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); if (!more.length) return then?.();
-      const rest = t => { frame = 0; if (t - began > ms * 1.35) go(more, hot, ms, then); else frame = svg.isConnected && requestAnimationFrame(rest); }; frame = requestAnimationFrame(rest); }; // a short breath after each part
+    const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); more.length ? go(more, hot, ms, then) : then?.(); };
     frame = requestAnimationFrame(tick);
   }
   // On a phone, the picture is as high as it has to be. On a large screen, it takes the space that's left.
@@ -250,7 +249,7 @@ function film(id, view, ran, light, pace) {
   // Plays beat b of step i. With all, the rest of the step follows. It stays busy until you've had the time to read the text.
   function run(i, b, all) {
     const x = steps[i][b]; busy = true; mark(i, b, true);
-    pic.go(x.scenes, x.hot, 950 * pace() * x.slow * (x.scenes.length > 1 ? .85 : 1), () => { mark(i, b, false); wait(() => { if (all && b < steps[i].length - 1) run(i, b + 1, all); else busy = false; }, (700 + 26 * saying.textContent.length) * pace()); });
+    pic.go(x.scenes, x.hot, 620 * pace() * x.slow * (x.scenes.length > 1 ? .85 : 1), () => { mark(i, b, false); wait(() => { if (all && b < steps[i].length - 1) run(i, b + 1, all); else busy = false; }, (700 + 26 * saying.textContent.length) * pace()); });
   }
   const jump = x => { clearTimeout(timer); pic.go(x.scenes, x.hot, 0); };
   beats.onclick = e => { const b = e.target.closest('button'); if (!b) return; me.touched?.(); const j = b.dataset.b; jump(before(at, +j || 0)); run(at, +j || 0, !j); };
