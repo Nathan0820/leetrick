@@ -222,42 +222,51 @@ const board = (svg, story) => {
     const from = now, [to, ...more] = scenes, began = performance.now(); paint(to, hot);
     // What moves is drawn over the rest, until it has landed.
     messy = true; tidy(ids.filter(id => to.block[id].c !== 'water' && (to.block[id].from || from.block[id].x !== to.block[id].x || from.block[id].s !== to.block[id].s || from.block[id].y !== to.block[id].y)), to);
-    const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); more.length ? go(more, hot, ms, then) : then?.(); };
+    const tick = t => { const p = clamp((t - began) / ms); draw(from, to, ease(p)); if (p < 1) { frame = svg.isConnected && requestAnimationFrame(tick); return; } frame = 0; now = to; draw(now, now, 1); if (!more.length) return then?.();
+      const rest = t => { frame = 0; if (t - began > ms * 1.35) go(more, hot, ms, then); else frame = svg.isConnected && requestAnimationFrame(rest); }; frame = requestAnimationFrame(rest); }; // a short breath after each part
     frame = requestAnimationFrame(tick);
   }
   // On a phone, the picture is as high as it has to be. On a large screen, it takes the space that's left.
   const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; svg.style.clipPath = `inset(${-Math.max(60, m + 6)}px 0)`; } } if (last) draw(...last); else draw(now, now, 1); };
   if (story.room) svg.style.setProperty('--room', story.room + 'px'); size(); return { go, cut, size, calm };
 };
-// ---------- the film: plays the beats of a step ----------
+// ---------- the film: plays a step, one beat at a time. Then it waits for the next tap ----------
 // view: where the picture goes. ran[i][1]: the lines that ran on the way to step i. light(on, by): marks the lines of code. pace(): how long everything takes, 1 is normal.
 function film(id, view, ran, light, pace) {
   if (!STORIES[id]) return null;
-  const story = tell(STORIES[id], innerWidth < 900), { steps } = story, start = { scenes: [story.start] }; let at = -1, timer = 0, busy = false;
+  const story = tell(STORIES[id], innerWidth < 900), { steps } = story, start = { scenes: [story.start] }; let at = -1, beat = 0, timer = 0, busy = false;
   view.classList.add('film'); if (story.slim || story.start.tray) view.classList.add('tight'); view.innerHTML = `<p class="saying" aria-live="polite"></p>${story.start.tray ? '<p class="tray"></p>' : ''}<svg class="blocks${story.flat ? ' flat' : ''}" role="img" aria-label="A picture made of blocks. The text above says what moves."></svg><div class="beats" role="group" aria-label="The moves of this step. Tap one to see it again."></div>`;
   const [saying, tray, svg, beats] = ['.saying', '.tray', 'svg', '.beats'].map(q => view.querySelector(q)), pic = board(svg, story), wait = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => svg.isConnected && f(), ms); };
   const before = (i, b) => b ? steps[i][b - 1] : i ? steps[i - 1].at(-1) : start;
   function mark(i, b, moving) {
-    const l = steps[i], did = j => j < b || j === b && !moving; saying.innerHTML = l[b].text; if (tray) tray.innerHTML = l[b].scenes.at(-1).tray; light(new Set(l[b].lines), new Set([...ran?.[i][1] || [], ...l.slice(0, b).flatMap(x => x.lines)].filter(x => !l[b].lines.includes(x))));
+    beat = b; const l = steps[i], did = j => j < b || j === b && !moving; saying.innerHTML = l[b].text; if (tray) tray.innerHTML = l[b].scenes.at(-1).tray; light(new Set(l[b].lines), new Set([...ran?.[i][1] || [], ...l.slice(0, b).flatMap(x => x.lines)].filter(x => !l[b].lines.includes(x))));
     const held = beats.contains(document.activeElement) && document.activeElement.dataset.b;
     beats.innerHTML = l.map((x, j) => `<button data-b="${j}" class="${did(j) ? 'did' : j === b ? 'does' : ''}"${j === b ? ' aria-current="step"' : ''}><i>${did(j) ? '✓' : j + 1}</i>${x.title}</button>`).join('') + '<button class="redo" aria-label="Play this step again" title="Play this step again">↻</button>';
     // Many moves: without their numbers, they fit into one line.
     beats.classList.remove('many'); if (beats.lastChild.offsetTop > beats.firstChild.offsetTop) beats.classList.add('many');
     if (held !== false) (held === undefined ? beats.lastChild : beats.querySelector(`[data-b="${held}"]`) || beats.lastChild).focus({ preventScroll: true });
+    me.changed?.();
   }
-  // Plays step i from beat b on. With only, it plays just this one.
-  function run(i, b, only) {
-    const x = steps[i][b], last = only || b === steps[i].length - 1; busy = true; mark(i, b, true);
-    pic.go(x.scenes, x.hot, 620 * pace() * x.slow * (x.scenes.length > 1 ? .85 : 1), () => { mark(i, b, false); wait(() => { if (last) busy = false; else run(i, b + 1); }, (last ? 900 : pic.calm.matches ? 0 : 520) * pace()); });
+  // Plays beat b of step i. With all, the rest of the step follows. It stays busy until you've had the time to read the text.
+  function run(i, b, all) {
+    const x = steps[i][b]; busy = true; mark(i, b, true);
+    pic.go(x.scenes, x.hot, 950 * pace() * x.slow * (x.scenes.length > 1 ? .85 : 1), () => { mark(i, b, false); wait(() => { if (all && b < steps[i].length - 1) run(i, b + 1, all); else busy = false; }, (700 + 26 * saying.textContent.length) * pace()); });
   }
   const jump = x => { clearTimeout(timer); pic.go(x.scenes, x.hot, 0); };
-  beats.onclick = e => { const b = e.target.closest('button'); if (!b) return; me.touched?.(); const j = b.dataset.b; jump(before(at, +j || 0)); run(at, +j || 0, !!j); };
+  beats.onclick = e => { const b = e.target.closest('button'); if (!b) return; me.touched?.(); const j = b.dataset.b; jump(before(at, +j || 0)); run(at, +j || 0, !j); };
   // The text always has the room of the longest one, so the picture never jumps.
   let width = 0; const roomy = () => { if (!saying.offsetWidth || saying.offsetWidth === width) return; width = saying.offsetWidth; const old = saying.innerHTML; saying.style.minHeight = ''; let most = 0; for (const x of steps.flat()) { saying.innerHTML = x.text; most = Math.max(most, saying.offsetHeight); } saying.innerHTML = old; saying.style.minHeight = most + 'px'; };
   const sized = new ResizeObserver(() => { roomy(); pic.size(); }); sized.observe(svg); document.fonts?.ready.then(() => { width = 0; if (svg.isConnected) { roomy(); pic.size(); } });
+  const stay = b => { clearTimeout(timer); pic.cut(); busy = false; jump(steps[at][b]); mark(at, b, false); };
   const me = {
-    // Goes to step i. If it's the next one, it moves. Otherwise, or with still, it shows the end of this step at once.
-    show(i, still) { const next = i === at + 1; clearTimeout(timer); pic.cut(); if (busy && next) jump(steps[at].at(-1)); at = i; if (still || !next) { const l = steps[i]; busy = false; jump(l.at(-1)); mark(i, l.length - 1, false); } else run(i, 0); },
+    // Goes to step i. If it's the next one, its first beat moves. Otherwise, or with still, it shows the end of this step at once.
+    // The page begins with the first beat of the first step, and a step that's already open stays at its beat.
+    show(i, still) { const next = i === at + 1, b = i === at ? beat : at < 0 ? 0 : steps[i].length - 1; clearTimeout(timer); pic.cut(); if (busy && next) jump(steps[at].at(-1)); at = i; if (still || !next) stay(b); else run(i, 0); },
+    more: () => at >= 0 && beat < steps[at].length - 1,
+    next() { clearTimeout(timer); pic.cut(); jump(steps[at][beat]); run(at, beat + 1); },
+    // One beat back. At the first one, it's the page's turn: it goes to the step before.
+    back() { if (!beat) return false; stay(beat - 1); return true; },
+    rewind() { jump(start); at = -1; },
     busy: () => busy, steps: steps.length,
   };
   return me;

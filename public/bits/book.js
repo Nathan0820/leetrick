@@ -126,7 +126,7 @@ const isDone = L => L.quiz.every((_, i) => solved[L.id + i]);
 const NC = CLASSICS.map(([p, tip]) => { const X = CLASSIC_PAGES[p[0]], own = typeof X === 'string'; return { p, tip, own, X, under: own ? X : X.under, href: own ? X : `lc-${p[0]}`, done: () => own ? isDone(LESSONS.find(L => L.id === X)) : solved[`lc-${p[0]}`] }; });
 let mine = {}; const strong = href => !!mine[`${site.slug}/${href}`], tickOf = c => (c.done() ? WATCHED : '') + (strong(c.href) ? KNOWN : '');
 let guess = false; try { guess = !!localStorage.getItem('leetrick-guess'); } catch {}
-let timer = null, keys = null, sizer = null, speed = 5;
+let timer = null, keys = null, sizer = null, speed = 5; try { speed = +localStorage.getItem('leetrick-speed') || 5; } catch {}
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
 const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
 
@@ -339,7 +339,7 @@ function play(L, steps, lines, glow) {
     if (!on.length || pre.scrollHeight <= pre.clientHeight + 2) return; const bug = L.bugs?.find(j => on.includes(j)), H = pre.clientHeight, a = rows[Math.min(...on)], z = rows[Math.max(...on)], from = a.offsetTop - 6, to = z.offsetTop + z.offsetHeight + 6, y = pre.scrollTop;
     const top = bug !== undefined ? rows[bug].offsetTop - H / 2 + 10 : to - from > H ? from : from < y ? from : to > y + H ? to - H : y; if (Math.abs(top - y) > 1) pre.scrollTo({ top, behavior: 'smooth' });
   };
-  const film = typeof BLOCKS === 'undefined' ? null : BLOCKS.film(L.id, view, ran, light, () => 1.75 / (1 + speed * .15));
+  const film = typeof BLOCKS === 'undefined' ? null : BLOCKS.film(L.id, view, ran, light, () => 2 ** ((5 - speed) / 4)); // from half as fast to more than twice as fast
   const memOf = i => L.nc || film ? '' : (site.mem ? site.mem(steps[i], i, steps) : steps[i].mem) || '';
   // Guess mode: wherever this line was followed by different lines, ask which one comes next.
   const lineOf = t => lines.filter(l => t && l[1] === t).slice(0, 2).map(l => l[0].trim()).join('\n'), after = {};
@@ -358,7 +358,7 @@ function play(L, steps, lines, glow) {
     const r = $('#quiz').getBoundingClientRect(); if (innerWidth < 900 && r.bottom > innerHeight - 90) $('#quiz').scrollIntoView({ block: 'end' });
     return true;
   }
-  const ahead = () => { if (!quiz()) show(at + 1); };
+  const ahead = () => { if (film?.more()) film.next(); else if (!quiz()) show(at + 1); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
   const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = film ? setInterval(() => film.busy() || ahead(), 150) : setInterval(ahead, 3600 / (1 + speed * .5)); };
   function show(i, still) {
@@ -366,11 +366,11 @@ function play(L, steps, lines, glow) {
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`;
+    if ($('#whatif')) $('#whatif').hidden = at !== L.whatif; // first, because it takes room from the code box
     if (film) film.show(at, still); else light(ran ? ran[at][0] : new Set(lines.flatMap((l, j) => s.tag && l[1] === s.tag ? [j] : [])), ran ? ran[at][1] : new Set());
     const on = !film && pre.querySelector('.on'); if (on && pre.scrollHeight > pre.clientHeight + 2) { const y = on.offsetTop - pre.clientHeight / 2 + 10; still ? pre.scrollTop = y : pre.scrollTo({ top: y, behavior: 'smooth' }); }
     dots.forEach((d, j) => { const n = d.tagName === 'I' ? j / 2 : (j - 1) / 2; d.className = d.tagName === 'I' ? n < at ? 'past' : n === at ? 'now' : '' : n < at ? 'past' : ''; });
     $('#scrub').value = at; $('#scrub').setAttribute('aria-valuetext', `Step ${at + 1} of ${steps.length}: ${s.head}`); $('#count').textContent = `${at + 1} of ${steps.length}`;
-    if ($('#whatif')) $('#whatif').hidden = at !== L.whatif;
     $('#jump').disabled = !steps.some((x, j) => j > at && (x.g || x.win));
     if (at === end) { stop(); if (L.nc && !L.slow && !L.base && tab === 'steps' && !solved[L.id]) { solved[L.id] = 1; save(); ticked(); } }
     for (const e of glow?.at === at ? glow.on.map(n => stage.querySelectorAll(glow.in)[n]) : at === end ? answer() : []) e?.classList.add('glow');
@@ -380,7 +380,7 @@ function play(L, steps, lines, glow) {
   const answer = () => { const b = [...stage.querySelectorAll('.facts b,.big b')].at(-1); if (b) return [b.closest('.facts') ? b.parentElement : b];
     const cells = [...stage.querySelectorAll('#view :is(.hit,.win):not(path,circle)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
   function buttons() {
-    const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? at < end ? 'Next step' : L.last : L.next[1];
+    const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? film?.more() ? 'Next move' : at < end ? 'Next step' : L.last : L.next[1];
     f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = !skipTo || tab === 'more';
   }
   function open(t, quiet) {
@@ -407,16 +407,16 @@ function play(L, steps, lines, glow) {
     if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
     view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
   }
-  const go = i => { stop(); show(i); }; if (film) film.touched = stop;
-  $('#back').onclick = () => { if (tab === 'more') return open('steps'); if (!at) return open('learn'); go(at - 1); };
+  const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
+  $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
   // In the NeetCode list, you can skip a problem that you already know. The NeetCode page marks it, and doesn't suggest it again.
   if (skipTo) { const b = $('#skip'), id = L.id.split('/')[0]; b.innerHTML = '<span>Skip<span class="far"> this problem</span></span>'; b.title = skipTo[1].replace(/^Next: /, 'Skip to ');
     b.onclick = () => { if (!NC.find(c => c.href === id).done()) try { localStorage.setItem('leetrick-skip', JSON.stringify({ ...stored('leetrick-skip'), [`${site.slug}/${id}`]: 1 })); } catch {} visit(skipTo[0]); }; }
-  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); stop(); at === end ? open('more') : ahead(); }; label();
+  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); stop(); at === end && !film?.more() ? open('more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
-  $('#play').onclick = () => { if (timer) { stop(); if (film?.busy()) show(at, true); return; } if (tab !== 'steps') open('steps', 1); if (at === end) show(0); start(); };
-  $('#speed').oninput = e => { speed = +e.target.value; if (timer) start(); };
+  $('#play').onclick = () => { if (timer) return stop(); if (tab !== 'steps') open('steps', 1); if (at === end && !film?.more()) { film?.rewind(); show(0); } start(); };
+  $('#speed').oninput = e => { speed = +e.target.value; try { localStorage.setItem('leetrick-speed', speed); } catch {} if (timer) start(); };
   $('#scrub').oninput = e => { if (tab !== 'steps') open('steps', 1); go(+e.target.value); };
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
   $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.tab); };
