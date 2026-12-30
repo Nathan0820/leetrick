@@ -49,6 +49,7 @@ lc-20 | stack stack | | | Stack
 lc-155 | stack self.stack | | the value, and the smallest so far | Stack
 lc-150 | stack stack | | | Stack
 lc-739 | stack stack | x, f"{temps[x]}°" | days that wait for a warmer one | Waiting days
+lc-853 | stack stack | f'{x:g} h' | hours of each group, in order | ~Hours of each group
 lc-84 | stack stack | heights[x] if x >= 0 else 'wall', f'at {x}' | bars that wait for a lower one | ~Waiting bars
 
 ## sliding-window

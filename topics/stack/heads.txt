@@ -160,8 +160,8 @@ done: The rest keep their 0
 init: Begin near the goal
 go ~ new group: Too slow, so a new group
 go ~ first group: The first group
-go: It catches up
-done: Count the groups
+go: It catches up, so pop it
+done: One time for each group
 #lc-84
 init: A 0 at the end stops everyone
 pop: This bar ends, so measure it

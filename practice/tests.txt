@@ -58,7 +58,7 @@
 155 | smallest = min(val, self.getMin()) => smallest = min(val, self.top()) | "push 1", "push 5", "push 3", "getMin" | "push 5", "push 2", "getMin" | "push 1", "push 5", "getMin" | This code only looks at its neighbor on the stack. The smallest number must lie deeper than that.
 150 | int(first / second)) => first // second) | ["-7", "2", "/"] | ["7", "2", "/"] | ["-6", "2", "/"] | In Python, // rounds down, so −3.5 becomes −4. You only see it with a negative result that isn’t a whole number.
 22 | if closed < opened: => if opened == closed + 1 or opened == n: | 3 | 1 | 2 | This code never writes (()()). With one or two pairs, nothing is missing, so test at least three.
-853 | if time > slowest:  # never catches up => if time >= slowest: | 12, [10, 8], [2, 4] | 12, [6], [2] | 12, [10, 0], [2, 1] | Both cars arrive after exactly 1 hour. Catching up right at the goal still makes one group.
+853 | if len(stack) > 1 and stack[-2] >= stack[-1]:  # catches up => if len(stack) > 1 and stack[-2] > stack[-1]: | 12, [10, 8], [2, 4] | 12, [6], [2] | 12, [10, 0], [2, 1] | Both cars arrive after exactly 1 hour. Catching up right at the goal still makes one group.
 121 | best = max(best, price - cheapest) => best = price - cheapest | [1, 5, 2] | [1, 2, 5] | [3] | The best day to sell isn’t the last one here. If it is, the bug stays hidden.
 424 | if right - left + 1 - most > k: => if right - left + 1 - most >= k: | "ABAB", 2 | "AAAA", 2 | "AB", 2 | You need exactly k changes here. That’s the border between > and >=.
 567 | for right in range(size, len(s2) + 1): => for right in range(size, len(s2)): | "ab", "xxba" | "ab", "xbax" | "ab", "xxx" | The last window is never checked. So the piece must stand at the very end.

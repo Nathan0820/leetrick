@@ -63,27 +63,28 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
         stack.append(day)¤push
     return wait¤done`,
   run(s) { const A = [73, 74, 71, 69, 72, 76], S = [], W = Array(6).fill(0); const v = (i, is = {}) => [row(A, { names: true, is: { ...is, now: i, a: S } }), row(W, { label: 'Days to wait', is: { hit: is.hit ?? -1 } }), chips('Waiting days', S.map(d => [d, A[d] + '°']))]; s('init', 'Nobody is waiting yet.', ...v(-1)); A.forEach((t, i) => { while (S.length && A[S.at(-1)] < t) { const o = S.pop(); W[o] = i - o; s('pop', `${t}° is warmer than day ${o} with ${A[o]}°. So day ${o} waited **${s1(i - o, 'day')}**.`, ...v(i, { hit: o })); } S.push(i); s('push', `Day ${i} with **${t}°** waits for something warmer.`, ...v(i)); }); s('done', 'Whoever is still waiting keeps the 0. 🎉', ...v(-1)); return W; } },
-853: { under: 'swallow-the-smaller', emoji: '🚗', test: 'carFleet(12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3])', cost: 'O(n log n), for sorting.',
+853: { under: 'swallow-the-smaller', emoji: '🚗', test: 'carFleet(12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3])', cost: 'O(n log n), for sorting. The stack needs O(n) memory.',
   ask: 'Cars drive to the same goal on a narrow road, each with its own position and speed. Nobody can overtake: a faster car catches up, and then drives behind. How many groups arrive?',
-  idea: ['Calculate for each car **when it would arrive** if the road were empty: distance divided by speed. Now look at the cars from the front to the back.', 'If a car would arrive **earlier** than the group in front of it, it catches up and joins. If it would arrive later, it never reaches them, and starts a **new group**.'],
+  idea: ['Calculate for each car **when it would arrive** if the road were empty: distance divided by speed. Now look at the cars from the front to the back.', 'Push each time on a **stack**. The one below it belongs to the group in front. Does the new car need **no more time** than that? Then it catches up, and drives with that group. So pop it again.', 'If it needs more time, it never catches up, and its time stays: a **new group**. At the end, the stack has one time for each group.'],
+  trap: 'Use `>=`, and not `>`. Two cars that reach the goal at the same moment are one group.',
   code: `def carFleet(target, position, speed):
-    cars = sorted(zip(position, speed), reverse=True)¤init
-    fleets, slowest = 0, 0¤init
-    for start, pace in cars:
-        time = (target - start) / pace¤go
-        if time > slowest:  # never catches up¤go!
-            fleets += 1¤go
-            slowest = time¤go
-    return fleets¤done`,
+    stack = []¤init
+    pairs = sorted(zip(position, speed), reverse=True)¤init
+    for p, s in pairs:
+        time = (target - p) / s¤go
+        stack.append(time)¤go
+        if len(stack) > 1 and stack[-2] >= stack[-1]:  # catches up¤go!
+            stack.pop()¤go
+    return len(stack)¤done`,
   run(s) {
-    const C = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], X = []; let f = 0, m = 0;
+    const C = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], S = [];
     const road = (at, label, is = {}) => row(range(0, 12).map(p => { const n = at.filter(x => x === p).length; return n > 1 ? `${n}🚗` : n ? '🚗' : p === 12 ? '🏁' : ''; }), { label, max: 26, names: true, is });
     const pos = t => { let front = 99; return C.map(([p, w]) => front = Math.min(front, 12, p + w * t)); }; const start = C.map(c => c[0]);
-    const v = (i, t, note) => { const a = t === undefined ? null : pos(t); return [road(start, 'At the start', { now: i === undefined ? -1 : C[i][0], a: p => start.indexOf(p) > -1 && start.indexOf(p) < i }), a ? road(a, note, { now: a[i], a: p => a.indexOf(p) > -1 && a.indexOf(p) < i }) : '', chips('Hours to the goal, if the road were empty', X, { is: { now: X.length - 1 } }), facts({ Groups: f })]; };
+    const v = (i, t, note) => { const a = t === undefined ? null : pos(t); return [road(start, 'At the start', { now: i === undefined ? -1 : C[i][0], a: p => start.indexOf(p) > -1 && start.indexOf(p) < i }), a ? road(a, note, { now: a[i], a: p => a.indexOf(p) > -1 && a.indexOf(p) < i }) : '', chips('Hours of each group, the top is on the right', S, { is: { now: S.length - 1 } })]; };
     s('init', 'Five cars drive to 12. We begin with the one that’s closest to the goal.', ...v());
-    const say = ['Nobody is in front of it, so it’s the **first group**.', 'That’s no later than the car in front. So it **catches up** before the goal, and joins the group.', 'The group in front needs only 1 hour. So this car never sees them again: a **new group**.', 'It would be faster than the group in front, but it can’t overtake. It **catches up** at 6, and joins them.', 'Everybody else is there before. It drives alone: a **new group**.'], when = [1, 1, 1, 1, 7];
-    C.forEach(([p, w], i) => { const t = (12 - p) / w; X.push([`from ${p}`, t]); if (t > m) { f++; m = t; } s('go', `From ${p} with speed ${w}: (12 − ${p}) / ${w} = **${t}** ${t === 1 ? 'hour' : 'hours'}. ${say[i]}`, ...v(i, when[i], `After ${when[i]} ${when[i] === 1 ? 'hour' : 'hours'}`)); });
-    s('done', `**${f}** groups arrive. 🎉`, ...v()); return f; } },
+    const say = ['Nobody is in front of it, so it’s the **first group**.', 'The group in front needs 1 hour, too. So it **catches up** right at the goal: pop it.', 'The group in front needs only 1 hour. So this car never catches up: a **new group**.', 'The group in front needs 7. So it **catches up** at 6, and drives behind: pop it.', 'The group in front needs only 7. So it drives alone: a **new group**.'], when = [1, 1, 1, 1, 7];
+    C.forEach(([p, w], i) => { const t = (12 - p) / w; S.push(t); if (S.length > 1 && S.at(-2) >= t) S.pop(); s('go', `From ${p} with speed ${w}: (12 − ${p}) / ${w} = **${t}** ${t === 1 ? 'hour' : 'hours'}. ${say[i]}`, ...v(i, when[i], `After ${when[i]} ${when[i] === 1 ? 'hour' : 'hours'}`)); });
+    s('done', `**${S.length}** times are left on the stack, so three groups arrive. 🎉`, ...v()); return S.length; } },
 84: { under: 'count-the-kingdom', emoji: '📊', test: 'largestRectangleArea([2, 1, 5, 6, 2, 3])', cost: 'O(n), because each bar goes in once and out once.',
   ask: 'The bars stand side by side, each one with width 1. What’s the area of the largest rectangle that fits inside them?',
   idea: ['The best rectangle is as high as one of its bars. So for each bar, you need to know how far it can reach to the left and to the right, until a **lower one** stops it.', 'Let the bars wait on a stack that always gets higher. When a lower bar arrives, the higher ones are **finished**: the new one is their right border, and the one below them on the stack is their left border.'],

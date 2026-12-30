@@ -882,7 +882,7 @@ const CLASSICS = [
   [[155, 'Min Stack', 'min-stack', 'Medium'], 'Store the minimum so far with every item.'],
   [[150, 'Evaluate Reverse Polish Notation', 'evaluate-reverse-polish-notation', 'Medium'], 'Push numbers. An operator pops two and pushes the result.'],
   [[739, 'Daily Temperatures', 'daily-temperatures', 'Medium'], 'Colder days wait on the stack until a warmer one arrives.'],
-  [[853, 'Car Fleet', 'car-fleet', 'Medium'], 'Go from the front car back. Whoever arrives later than the fleet ahead starts a new one.'],
+  [[853, 'Car Fleet', 'car-fleet', 'Medium'], 'Push the time of each car, the front one first. If it isn’t later than the one below, it catches up: pop it.'],
   [[84, 'Largest Rectangle in Histogram', 'largest-rectangle-in-histogram', 'Hard'], 'A bar is finished when a lower one arrives. Its width is the gap between the two lower neighbors.'],
 ];
 if (typeof module !== 'undefined') module.exports = { LESSONS, CLASSICS };

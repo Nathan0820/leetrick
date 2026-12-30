@@ -76,24 +76,24 @@ const STORIES = (() => {
     } },
 
   // ---------- Car Fleet ----------
-  'lc-853': { cam: [-.35, 7.55], high: 2.65, tilt: .08, slim: 1, pad: 46, pins: {},
+  'lc-853': { cam: [-.35, 7.55], high: 2.95, tilt: .08, slim: 1, pad: 46, pins: {},
     set(S) {
-      S.shelf('road', -.5, 7.85, 2.05); S.shelf('groups', -.5, 7.85); [10, 8, 5, 3, 0].forEach((p, i) => { S.row([`c${i}`], p * .6, 2.05, { labels: [p] }); }); S.row(['goal'], 7.2, 2.05, { c: 'dummy', labels: ['🏁'] });
-      S.mark('road', 'position at the start', 3, 2.05); S.mark('goal', '12', 7.2, 2.05); [1, 2, 3].forEach((n, i) => { S.mark(`g${n}`, `group ${n}`, .9 + i * 2.6); S.now.mark[`g${n}`].o = 0; }); S.tray(`Five cars drive to ${b(12)}`);
+      S.shelf('road', -.5, 7.85, 2.3); S.shelf('stack', 2.9, 4.3); [10, 8, 5, 3, 0].forEach((p, i) => { S.row([`c${i}`], p * .6, 2.3, { labels: [p] }); S.row([`t${i}`], 3.6, 0, { o: 0, w: .95, h: .46, labels: [''] }); }); S.row(['goal'], 7.2, 2.3, { c: 'dummy', labels: ['🏁'] });
+      S.mark('road', 'position at the start', 1.2, 2.3); S.mark('goal', '12', 7.2, 2.3); S.mark('stack', 'stack', 3.6); S.tray(`${c('target')} ${b(12)}`);
     },
     run(S) {
-      const cars = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], X = n => .9 + (n - 1) * 2.6; let fleets = 0, slowest = 0, inside = 0, front = '';
-      const tray = () => S.tray(`${c('fleets')} ${b(fleets)} ${c('slowest')} ${b(slowest)}`), hours = t => t === 1 ? '1 hour' : `${t} hours`;
-      S.step(); S.beat(1, 'Sort', `Begin with the car that’s ${b('closest to the goal')}. Nobody can overtake, so only the cars in front matter.`, () => S.color('now', 'c0')); S.beat(2, 'Start at 0', `There’s no group yet.`, tray, .5);
+      const cars = [[10, 2], [8, 4], [5, 1], [3, 3], [0, 1]], pile = [], hours = t => t === 1 ? '1 hour' : `${t} hours`;
+      S.step(); S.beat(1, 'Empty stack', `The ${c('stack')} will have one time for each group. Nobody has arrived yet.`); S.beat(2, 'Sort', `Begin with the car that’s ${b('closest to the goal')}. Nobody can overtake, so only the cars in front matter.`, () => S.color('now', 'c0'));
       cars.forEach(([p, v], i) => {
-        const id = `c${i}`, t = (12 - p) / v, later = t > slowest, old = slowest; S.step(); S.beat(3, 'Next car', `The car at ${b(p)} drives with speed ${b(v)}.`, () => { S.color('now', id); S.lift(id); });
-        S.beat(4, 'Its time', `(12 − ${p}) / ${v} = ${b(t)}. On an empty road, it needs ${b(hours(t))}.`, [...S.sum([[null, 'dummy', 12], '−', [id, 'now', p], '=', 12 - p]), ...S.sum([[null, 'now', 12 - p], '/', v, '=', t], { to: id, then: () => S.label(id, `${t}h`) })]);
-        if (later) {
-          const head = front; fleets++; slowest = t; inside = 0; front = id; const n = fleets, s = slowest; S.beat(5, 'Later?', old ? `Yes, ${t} is more than ${old}. It ${b('never catches up')} with the group in front.` : `Yes, there’s nobody in front of it.`, old ? S.sum([[id, 'now', t], '>', [head, 'a', old]]) : null, .7);
-          S.beat([6, 7], 'New group', `So it begins ${b(`group ${n}`)}, and ${c('slowest')} is ${b(s)} now.`, () => { S.now.mark[`g${n}`].o = 1; S.pile(id, X(n), 0); S.color('a', id); S.tray(`${c('fleets')} ${b(n)} ${c('slowest')} ${b(s)}`); });
-        } else { inside++; const n = fleets, k = inside; S.beat(5, 'Later?', `No, ${t} isn’t more than ${old}. So it catches up and joins ${b(`group ${n}`)}. They arrive together, after ${hours(old)}.`, S.sum([[id, 'now', t], t === old ? '==' : '<', [front, 'a', old]], { then: () => { S.pile(id, X(n), k); S.color('dim', id); } })); }
+        const id = `c${i}`, top = `t${i}`, t = (12 - p) / v, n = pile.length, [below, old, head] = pile.at(-1) || [], joins = n && old >= t; S.step(); S.beat(3, 'Next car', `The car at ${b(p)} drives with speed ${b(v)}.`, () => { S.color('now', id); S.lift(id); });
+        S.beat(4, 'Its time', `(12 − ${p}) / ${v} = ${b(t)}. On an empty road, it needs ${b(hours(t))}.`, [...S.sum([[null, 'dummy', 12], '−', [id, 'now', p], '=', 12 - p]), ...S.sum([[null, 'now', 12 - p], '/', v, '=', t])]);
+        S.beat(5, 'Push', n ? `Its time goes on top. Below it is the time of ${b('the group in front')}.` : `Its time goes on the stack.`, S.land(top, () => { S.label(top, t); S.move(top, 3.6, n * .48); S.show(top); S.color('now', top); }));
+        if (!n) S.beat(6, 'Catch up?', `Nobody is in front of it. So its time stays: the ${b('first group')}.`, () => { S.lift(id, 0); S.color('a', id, top); }, .7);
+        else if (!joins) S.beat(6, 'Catch up?', `No. The group in front needs only ${hours(old)}, so it’s ${b('gone before')}. This time stays: a ${b('new group')}.`, S.sum([[below, 'a', old], '<', [top, 'now', t]], { then: () => { S.lift(id, 0); S.color('a', id, top); } }));
+        else { S.beat(6, 'Catch up?', `Yes. The group in front needs ${b(hours(old))}, so this car ${old === t ? 'reaches it right at the goal' : 'gets stuck behind it'}.`, S.sum([[below, 'a', old], '≥', [top, 'now', t]])); S.beat(7, 'Pop', `It drives with the car from ${b(head)} now. They count as one group, so its own time ${b('goes away')}.`, () => { S.show(top, 0); S.lift(top, .6); S.lift(id, 0); S.color('dim', id); }); }
+        if (!joins) pile.push([top, t, p]);
       });
-      S.step(); S.beat(8, 'Return', `${b(3)} groups arrive. The car at the bottom of each pile is the slow one in front. 🎉`, () => S.color('done', 'c0', 'c2', 'c4'));
+      S.step(); S.beat(8, 'Return', `${b(3)} times are left on the stack: one for each group. 🎉`, () => S.color('done', 'c0', 'c2', 'c4', 't0', 't2', 't4'));
     } },
 
   // ---------- Largest Rectangle in Histogram ----------
