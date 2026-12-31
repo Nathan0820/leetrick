@@ -11,6 +11,27 @@ const STORIES = (() => {
   const settle = (S, ids, x, s, h) => ids.forEach((id, i) => { const u = S.now.block[id], y = s + i * h; if (u.x === x && u.s === y) return; const down = u.x === x; S.move(id, x, y, 0); if (down) u.bob = 1e-6; });
 
   return {
+  // ---------- The basics ----------
+  // On the right, the numbers in the window stand on top of each other. The board behind them is the limit.
+  'basics': { cam: [-.55, 6.9], high: 3.05, tilt: .03, slim: 1, pad: 70, head: 6, room: 300, pins: { left: ['down', 'lo'], right: ['down', 'hi'] },
+    set(S) {
+      const U = this.U = .36, A = this.A = [2, 1, 4, 1, 1], X = this.X = 6.1; S.shelf('nums', -.55, 4.55); S.shelf('tower', 5.5, 6.7); S.shelf('limit', 5.15, 7, 6 * U);
+      S.row(A.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: A }); S.row(A.map((_, i) => `k${i}`), 0, 0, { link: 0, w: .74, o: 0, labels: A }); A.forEach((v, i) => { S.size(`h${i}`, .74, v * U); S.size(`k${i}`, .74, v * U - .01); }); pane(S, 0, 1.62); S.mark('limit', 'limit 6', 4.3, 6 * U, 6 * U + .12); S.mark('tower', 'sum', X); S.tray(`${val('total', 0)} ${val('best', 0)}`);
+    },
+    run(S) {
+      const { A, U, X } = this, n = A.length; let l = 0, total = 0, best = 0; const tray = () => { const t = `${val('total', total)} ${val('best', best)}`; return () => S.tray(t); };
+      const look = r => { paint(S, n, { dim: range(0, l - 1), a: range(l, r) }); frame(S, l, r); S.pin({ left: `h${l}`, right: `h${r}` }); }, stack = r => { let s = 0; for (let i = l; i <= r; i++) { S.move(`k${i}`, X, s, 0); s += A[i] * U; } };
+      const fits = () => { const t = total, ok = t <= 6; S.beat(4, 'Too much?', ok ? `The sum is ${b(t)}. That’s ${b('fine')}.` : `The sum is ${b(t)}. That’s ${b('over the limit')}!`, S.sum([[null, 'now', t], ok ? '≤' : '>', 6], { quick: 1, bad: ok ? [] : 0 })); return ok; };
+      const length = r => { const w = r - l + 1, old = best; best = Math.max(best, w); const t = tray(); S.beat(7, 'How long?', w > old ? `This window has ${b(w)} ${w > 1 ? 'numbers' : 'number'}. That’s a new best!` : `This window has ${w} numbers. The best is still ${b(best)}.`, [...S.sum([[null, 'now', w], w > old ? '>' : w === old ? '==' : '<', old], { quick: 1, bad: w > old ? 1 : w === old ? [] : 0 }), t]); };
+      S.step(); S.beat(1, 'Start', `The window is a frame around some neighbors. Their sum may be ${b('at most 6')}. How long can it get?`);
+      A.forEach((x, r) => {
+        S.step(); total += x; const t = tray(); S.beat([2, 3], `Take ${x}`, `${c('right')} moves on, and the ${b(x)} comes into the window. It also goes onto the pile.`, [() => { look(r); S.color('now', `h${r}`, `k${r}`); S.show(`k${r}`); }, () => { stack(r); t(); }, () => S.color('a', `k${r}`, `h${r}`)]);
+        const ok = fits(); S.step(); if (ok) { length(r); return; }
+        const i = l; total -= A[i]; l++; const u = tray(), first = l; S.beat([5, 6], `Drop ${A[i]}`, `So ${c('left')} moves on, and the ${b(A[i])} leaves. The pile gets lower.`, [() => S.color('bad', `h${i}`, `k${i}`), () => { S.show(`k${i}`, 0); l = first; look(r); stack(r); u(); }]); l = first; fits(); length(r);
+      });
+      S.step(); S.beat(8, 'Return', `The longest window has ${b(3)} numbers. Every number came in once, and left at most once. 🎉`, () => { S.hide(); paint(S, n, { done: range(2, 4) }); S.color('done', 'k2', 'k3', 'k4'); });
+    } },
+
   // ---------- Two baskets ----------
   'two-baskets': { cam: [-.5, 7.55], high: 3.35, tilt: .04, slim: 1, pad: 46, head: 14, room: 310, pins: { left: up('lo'), right: up('hi') },
     set(S) {

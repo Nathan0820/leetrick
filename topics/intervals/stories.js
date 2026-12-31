@@ -12,6 +12,23 @@ const STORIES = (() => {
   const LINE = { slim: 1, tilt: 0, pad: 46, head: 6, pins: {} };
 
   return {
+  // ---------- The basics ----------
+  // Below, every hour has its own place. An hour that the room is in use gets a block.
+  'basics': { ...LINE, cam: [.3, 8.7], high: 4.5, room: 285,
+    set(S) {
+      const A = this.A = [[6, 8], [1, 4], [3, 5]]; this.y = r => 1.5 + (2 - r) * .96; S.shelf('hours', .4, 8.6); hours(S, 1, 8, 0); A.forEach((p, i) => bar(S, `n${i}`, p, this.y(i), { h: .74 })); for (let t = 1; t < 8; t++) S.row([`u${t}`], t + .5, 0, { link: 0, w: .94, h: .5, o: 0, c: 'done', labels: [''] }); S.tray(`${val('total', 0)} ${val('end', 0)}`);
+    },
+    run(S) {
+      const { A } = this, L = [1, 2, 0]; let total = 0, end = 0;
+      S.step(); S.beat(1, 'Sort', `Every bar is a meeting, and time goes to the right. Sort them by their ${b('start')}.`, () => L.forEach((i, r) => S.move(`n${i}`, (A[i][0] + A[i][1]) / 2, this.y(r)))); S.beat(2, 'Start', `Below, we’ll note every hour that the room is ${b('in use')}. We haven’t counted anything yet.`);
+      L.forEach((i, r) => {
+        const [a, z] = A[i], id = `n${i}`, was = end, from = Math.max(a, was), n = z - from; S.step(); const look = () => { L.slice(0, r).forEach(j => S.color('dim', `n${j}`)); S.color('now', id); };
+        S.beat([3, 4], 'New hours?', !r ? `The first meeting goes from ${b(a)} to ${b(z)}. We’ve counted nothing so far, so ${b('all of it')} is new.` : a < was ? `It ends at ${z}, so there’s something new. But we’ve already counted ${b(`until ${was}`)}. So only the part after ${was} counts.` : `This one begins at ${b(a)}, after the last end. So ${b('all of it')} is new.`, [look, ...S.sum([[id, 'now', z], '>', [null, 'a', was]], { quick: 1 })]);
+        total += n; end = z; const [t, e] = [total, end]; S.beat([5, 6], `Add ${n}`, `From ${from} to ${z}, that’s ${b(n)} ${n > 1 ? 'hours' : 'hour'}. Now we’ve counted until ${b(z)}.`, [...S.sum([[null, 'now', z], '−', from, '=', n]), ...range(from, z - 1).map(h => () => S.show(`u${h}`)), () => S.tray(`${val('total', t)} ${val('end', e)}`)], .7);
+      });
+      S.step(); S.beat(7, 'Return', `The room is in use for ${b(6)} hours. We compared each meeting only with the ${b('last end')}. 🎉`, () => S.uncolor('n0', 'n1', 'n2'));
+    } },
+
   // ---------- My Calendar III ----------
   'plus-one-minus-one': { ...LINE, cam: [.35, 12.65], high: 5.95, room: 300,
     set(S) {

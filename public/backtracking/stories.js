@@ -25,6 +25,23 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- The basics ----------
+  'basics': { ...TREE, cam: [-.35, 4.75], high: 2.95, room: 275,
+    set(S) { this.T = choices(S, { r: [2.2, 0, undefined, 'start'], 1: [.95, 1, 'r', 1], 2: [2.85, 1, 'r', 2], 3: [4.2, 1, 'r', 3], 12: [.25, 2, '1', '1 2'], 13: [1.55, 2, '1', '1 3'], 23: [2.85, 2, '2', '2 3'] }, { w: 1, h: .62, v: 1.02 }); S.tray(`${val('path', 'empty')} ${val('out', 'empty')}`); },
+    run(S) {
+      const { T } = this, path = [], out = [], tray = () => { const t = `${val('path', path.length ? path.join(', ') : 'empty')} ${val('out', out.length ? out.join(', ') : 'empty')}`; return () => S.tray(t); }, at = () => path.join('') || 'r';
+      const add = (x, text) => { path.push(x); const k = at(), t = tray(); S.step(); S.beat([6, 7, 8], `Choose ${x}`, text, () => { T.add(k); t(); }); };
+      const save = text => { const k = at(); out.push(path.join('+')); const t = tray(); S.step(); S.beat([3, 4, 5], 'Save it', text, () => { T.done.add(k); T.look(k, 'done'); t(); }); };
+      const undo = text => { const x = path.pop(), k = at(), t = tray(); S.step(); S.beat(9, `Undo ${x}`, text, () => { T.look(k); t(); }); };
+      S.step(); S.beat([1, 10], 'Start', `We want two numbers. We begin at the top, and nothing is chosen yet. ${c('path')} is ${b('empty')}.`, () => T.look('r'));
+      add(1, `Choose the ${b(1)} first, and go down. Now we need one more number, a larger one.`); add(2, `Now choose the ${b(2)}. That makes two numbers.`); save(`Two numbers, so this way is ${b('complete')}. Save a copy of it.`);
+      undo(`Take the 2 off again, and go back up. Now ${c('path')} is ${b('exactly like before')}.`); add(3, `The same place, but ${b('another choice')}: the 3.`); save(`That’s complete, too: ${b('1 and 3')}.`);
+      undo(`Back up. After the 3, there’s ${b('no other number')} to try here.`); undo(`Everything with a 1 is done. So take the 1 off, too. We’re ${b('back at the top')}.`);
+      add(2, `Now begin with the ${b(2)}. Only a larger number may follow, so 1 and 2 can’t come twice.`); add(3, `That’s only the ${b(3)}.`); save(`The third pair: ${b('2 and 3')}.`); undo(`One step back.`); undo(`And one more. We’re at the top again.`);
+      path.push(3); { const t = tray(); S.step(); S.beat([6, 7, 8], 'Choose 3', `Begin with the ${b(3)}. But no larger number is left. It’s a ${b('dead end')}.`, [() => { T.add('3'); t(); }, () => { T.out.add('3'); T.look('3', 'bad'); }]); } undo(`So turn around. Now we’ve tried ${b('everything')}.`);
+      S.step(); S.beat(11, 'Return', `Three ways. One single ${c('path')} was enough, because we undid every choice. 🎉`, () => T.look());
+    } },
+
   // ---------- Leave no trace ----------
   'leave-no-trace': { ...LAND, cam: [-.75, 2.75], high: 2.75, pad: 34, head: 8, room: 270,
     set(S) { this.G = [[0, 6, 0], [5, 8, 7], [0, 9, 0]]; this.T = board(S, this.G, x => ({ label: x, h: x ? .26 : .12, c: x ? '' : 'dim' })); S.tray(`your bag: ${b(0)}`); },

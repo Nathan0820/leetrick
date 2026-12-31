@@ -4,6 +4,19 @@
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, down = v => ['down', v], up = v => ['up', v], put = s => `put ${s}`;
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.45, 5.7], high: 1.95, tilt: .08, slim: 1, pad: 66, head: 18, room: 255, below: .4, pins: { node: down('mid') },
+    set(S) { S.shelf('list', -.52, 5.52); S.row(['D', 'n0', 'n1', 'n2', 'n3'], 0, 0, { labels: ['0', '6', '1', '6', '2'] }); S.none('N', 5); S.to.n3 = 'N'; S.to.D = null; S.show('D', 0); },
+    run(S) {
+      const V = { D: 'dummy', n0: 6, n1: 1, n2: 6, n3: 2 };
+      S.step(); S.beat(1, 'A dummy', `The first node might have to go. So put a ${b('dummy')} in front of it. Now every node has one before it.`, () => { S.show('D'); S.to.D = 'n0'; S.color('dummy', 'D'); }); S.beat(2, 'Start', `${c('node')} begins at the dummy. It always looks at the ${b('next')} one.`, () => S.pin({ node: 'D' }));
+      const skip = (at, id, to) => { S.step(); S.beat([3, 4], 'A 6?', `Behind ${at === 'D' ? 'the dummy' : `the ${V[at]}`} is a ${b(6)}. It has to go.`, S.sum([[id, 'now', 6], '==', 6], { quick: 1, then: () => S.color('bad', id) }));
+        S.beat(5, 'Go past it', `One arrow changes: it goes ${b('past the 6')}, to the ${V[to]}. Nobody points to the 6 anymore, so it’s gone.`, [() => { S.to[at] = to; }, () => { S.show(id, 0); S.lift(id, .5); S.to[id] = null; }]); };
+      const walk = (at, id) => { S.step(); S.beat([3, 4], 'A 6?', `The next value is ${b(V[id])}. That’s not a 6, so ${b('it stays')}.`, S.sum([[id, 'now', V[id]], '≠', 6], { quick: 1, then: () => { S.forget(); S.color('now', id); } })); S.beat([6, 7], 'Walk on', `${c('node')} moves on to the ${b(V[id])}.`, () => { S.color('done', id); S.pin({ node: id }); }); };
+      skip('D', 'n0', 'n1'); walk('D', 'n1'); skip('n1', 'n2', 'n3'); walk('n1', 'n3');
+      S.step(); S.beat([3, 8], 'Return', `Nothing is behind the 2, so we’re done. The real list begins ${b('behind the dummy')}. 🎉`, () => { S.hide(); S.forget(); S.to.D = null; S.color('dim', 'D'); S.move('n1', 1); S.move('n3', 2); S.move('N', 3); S.flag('n1', 'the answer'); });
+    } },
+
   // ---------- A dummy in front ----------
   'dummy-in-front': { cam: [-.4, 7.4], high: 1.95, tilt: .09, pad: 66, head: 18, room: 265, slim: 1, below: .4, pins: { head: up('mid'), last_kept: down('lo') },
     set(S) { S.shelf('list', -.52, 7.52); S.row(['D', 'n1', 'm1', 'n2', 'n3', 'm3', 'n4'], 0); S.none('N', 7); S.to.n4 = 'N'; S.color('dummy', 'D'); },

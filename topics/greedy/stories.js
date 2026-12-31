@@ -9,6 +9,23 @@ const STORIES = (() => {
   const arrow = (S, from, to) => { S.forget(); for (const k in S.now.to) S.now.to[k] = null; if (from) S.now.to[from] = to; };
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.55, 6.6], high: 3.35, tilt: .02, slim: 1, pad: 48, head: 8, room: 300, pins: {},
+    set(S) {
+      const P = this.P = [4, 1, 3, 2]; this.X = i => .9 + i * 1.4; S.shelf('prices', -.1, 6.1, 1.7); S.shelf('coins', -.55, 6.55); P.forEach((v, i) => S.row([`h${v}`], this.X(i), 1.7, { link: 0, w: .95, h: .36 + v * .22, labels: [`${v}`] })); S.row(range(1, 7).map(i => `c${i}`), 0, 0, { link: 0, w: .74, h: .54, c: 'now', labels: range(1, 7).map(() => '1') });
+      S.mark('prices', 'prices', 3, 1.7); S.mark('coins', 'coins', 3); S.tray(`${val('coins', 7)} ${val('count', 0)}`);
+    },
+    run(S) {
+      const { X } = this; let coins = 7, count = 0; const all = [1, 2, 3, 4].map(v => `h${v}`), look = (id, color) => { for (let v = 1; v <= 4; v++) S.color(v <= count ? 'done' : '', `h${v}`); S.color(color, id); };
+      S.step(); S.beat(1, 'Sort', `Sort the prices, the ${b('cheapest first')}. Cheap things leave you the most coins for the others.`, () => all.forEach((id, i) => S.move(id, X(i), 1.7))); S.beat(2, 'Start', `You have ${b('7 coins')}, and nothing in your bag.`);
+      for (const v of [1, 2, 3]) {
+        const have = coins; S.step(); S.beat([3, 4], 'Enough?', `This one costs ${b(v)}, and you have ${b(have)} coins. That’s ${b('enough')}.`, [() => look(`h${v}`, 'now'), ...S.sum([[`h${v}`, 'now', v], '≤', [null, 'a', have]], { quick: 1 })]);
+        coins -= v; count++; const [k, n] = [coins, count]; S.beat([6, 7], 'Buy it', `Pay ${b(v)}. Now you have ${b(n)} ${n > 1 ? 'things' : 'thing'}, and ${b(k)} ${k > 1 ? 'coins' : 'coin'} left.`, [() => range(k + 1, have).forEach(i => S.lift(`c${i}`, .3)), () => { range(k + 1, have).forEach(i => S.show(`c${i}`, 0)); S.color('done', `h${v}`); S.tray(`${val('coins', k)} ${val('count', n)}`); }]);
+      }
+      S.step(); S.beat([3, 4, 5], 'Too much', `This one costs ${b(4)}, but you only have ${b(1)} coin. Everything after it costs ${b('just as much or more')}. So stop.`, [() => look('h4', 'now'), ...S.sum([['h4', 'now', 4], '>', [null, 'a', 1]], { bad: 0, then: () => S.color('bad', 'h4') })]);
+      S.step(); S.beat(8, 'Return', `You can buy ${b(3)} things. If you’d bought the one for 4 first, it would be only two. 🎉`, () => S.color('dim', 'h4'));
+    } },
+
   // ---------- Minimum Initial Energy to Finish Tasks ----------
   // Every task is a tower: below is what has to be left over, and on top is what it costs. The whole tower is the minimum.
   'swap-two-neighbors': { cam: [-.75, 5.75], high: 3.65, tilt: .02, slim: 1, pad: 40, head: 6, room: 290, pins: {},

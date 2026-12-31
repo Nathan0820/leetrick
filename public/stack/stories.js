@@ -3,6 +3,21 @@
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v];
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.45, 6.85], high: 2.15, tilt: .06, slim: 1, pad: 62, head: 12, room: 260, pins: { letter: up('mid') },
+    set(S) { this.W = [...'abbac']; S.shelf('word', -.5, 4.6); S.shelf('stack', 5.3, 6.7); S.row(this.W.map((_, i) => `q${i}`), 0, 0, { link: 0, labels: this.W }); S.mark('word', 'word', 2); S.mark('stack', 'stack', 6); },
+    run(S) {
+      const { W } = this, pile = [], q = i => `q${i}`;
+      S.step(); S.beat(1, 'Empty stack', `Nothing stands on the ${c('stack')} yet. You can only see and take what’s ${b('on top')}.`);
+      W.forEach((x, i) => {
+        const top = pile.at(-1), n = pile.length, twin = n && W[top] === x; S.step(); const calm = [...pile], look = () => { S.color('a', ...calm.map(q)); S.pin({ letter: q(i) }); S.color('now', q(i)); };
+        S.beat([2, 3], 'Look at the top', !n ? `The next letter is ${b(x)}. The stack is empty, so there’s nothing to compare.` : twin ? `The next letter is ${b(x)}. And on top, there’s also ${b(x)}!` : `The next letter is ${b(x)}. On top is the ${W[top]}, so they’re ${b('different')}.`, n ? [look, ...S.sum([[q(i), 'now', x], twin ? '==' : '≠', [q(top), 'a', W[top]]], { quick: 1 })] : look);
+        if (twin) { S.beat(4, 'Both are gone', `They cancel out: the top goes away, and the new ${x} doesn’t even go in.`, [() => { S.hide(); S.pile(q(i), 6, n, 0, .2); S.color('bad', q(i), q(top)); }, () => { for (const j of [i, top]) { S.show(q(j), 0); S.lift(q(j), .5); } }]); pile.pop(); }
+        else { S.beat([5, 6], 'Put it on top', `So the ${b(x)} goes ${b('on top')} of the stack.`, () => { S.hide(); S.pile(q(i), 6, n, 0, 0); S.color('a', q(i)); }); pile.push(i); }
+      });
+      S.step(); S.beat(7, 'Return', `Only the ${b('c')} is left. After the two b’s were gone, the two a’s met. The stack saw that by itself. 🎉`, () => S.color('done', 'q4'));
+    } },
+
   // ---------- Store positions ----------
   'store-positions': { cam: [-.5, 6.55], high: 3.25, tilt: .045, slim: 1, pad: 50, head: 12, room: 275, pins: { i: up('mid') },
     set(S) {

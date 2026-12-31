@@ -14,6 +14,22 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-1.3, 4.05], high: 2.95, tilt: .03, slim: 1, pad: 40, head: 8, room: 285, pins: {},
+    set(S) {
+      this.X = i => 3 - i; S.shelf('n', -.5, 3.55, 1.7); S.shelf('text', -.5, 3.55); const V = this.V = [1, 0, 1, 1]; for (let i = 0; i < 4; i++) { S.row([`x${i}`], this.X(i), 1.7, { link: 0, w: .74, labels: [V[i]] }); S.size(`x${i}`, .74, V[i] ? .74 : .4); S.color(V[i] ? 'a' : 'dim', `x${i}`); S.row([`r${i}`], 3, 1.7, { link: 0, o: 0, w: .74, h: V[i] ? .74 : .4, labels: [V[i]] }); S.mark(`w${i}`, `${2 ** i}`, this.X(i), 1.7); }
+      S.mark('n', 'n', -.8, 2); S.mark('text', 'bits', -.88, .3); S.tray(`${val('n', 13)} ${val('bits', '“”')}`);
+    },
+    run(S) {
+      const { V, X } = this; let n = 13, t = ''; const tray = () => { const s = `${val('n', n)} ${val('bits', `“${t}”`)}`; return () => S.tray(s); };
+      S.step(); S.beat([0, 1], 'Four switches', `13 is stored as a row of switches: 8 + 4 + 1. A 1 is ${b('on')}, and a 0 is ${b('off')}. We read them from the right.`);
+      for (let k = 0; k < 4; k++) {
+        const v = V[k], old = n; S.step(); t = v + t; let u = tray(); S.beat([2, 3], `Read a ${v}`, `Look only at the last switch, on the right. It’s ${b(v ? 'on' : 'off')}, so ${n} is ${v ? 'odd' : 'even'}. Write the ${b(v)} ${k ? 'in front of the others' : 'down'}.`, [() => { S.color('now', `x${k}`); S.color('now', `r${k}`); S.show(`r${k}`); }, () => S.move(`r${k}`, X(k), 0, 0), () => { S.color('done', `r${k}`); u(); }]);
+        n >>= 1; S.step(); u = tray(); S.beat(4, 'Push it out', n ? `Everybody moves one place to the right, and the last one ${b('falls out')}. So ${old} becomes ${b(n)}, that’s half of it.` : `The last one falls out, too. ${b('Nothing')} is left, so n is 0.`, [() => { for (let i = k; i < 4; i++) { S.move(`x${i}`, X(i) + k + 1, i === k ? 1.35 : 1.7, 0); } S.show(`x${k}`, 0); }, u]);
+      }
+      S.step(); S.beat(5, 'Return', `13 is ${b('1101')}. We needed only 4 rounds, one for each switch. 🎉`);
+    } },
+
   // ---------- Single Number III ----------
   'split-them-by-one-bit': { cam: [-.65, 5.65], high: 4.75, tilt: .02, slim: 1, pad: 36, head: 6, room: 325, subs: 1, pins: {},
     set(S) {

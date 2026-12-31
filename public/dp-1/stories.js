@@ -20,6 +20,19 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.55, 6.6], high: 2.15, tilt: .02, slim: 1, pad: 56, head: 10, room: 270, pins: {},
+    set(S) { S.shelf('answers', -.55, 6.55); S.row(range(0, 6).map(i => `h${i}`), 0, 0, { link: 0, w: .8, h: .4, labels: [0, 1, '', '', '', '', ''] }); S.size('h1', .8, .55); S.color('dim', ...range(2, 6).map(i => `h${i}`)); range(0, 6).forEach(i => S.mark(`m${i}`, `${i}`, i)); },
+    run(S) {
+      const A = [0, 1], look = (i, o) => { paint(S, 7, { dim: range(i + 1, 6), ...o }); }, more = ['We only read them.', 'Again, just look back.', 'No old sum is done again.', 'Without the row, we’d work out number 2 again and again.', 'That’s the last one.'];
+      S.step(); S.beat(3, 'The first two', `Every place keeps ${b('one answer')}. The first two are given: 0 and 1. All the others are still empty.`, () => look(1, { a: [0, 1] }));
+      for (let i = 2; i <= 6; i++) {
+        const [x, y] = [A[i - 2], A[i - 1]], v = x + y; A.push(v); S.step();
+        S.beat([4, 5], `Number ${i}`, `Look at the two before it: ${x} + ${y} = ${b(v)}. ${more[i - 2]}`, [() => { look(i, { now: i, a: [i - 2, i - 1] }); arrows(S, [`h${i - 2}`, `h${i - 1}`], `h${i}`); }, ...S.sum([[`h${i - 2}`, 'a', x], '+', [`h${i - 1}`, 'a', y], '=', v], { to: `h${i}`, then: () => { S.size(`h${i}`, .8, .4 + v * .15); S.label(`h${i}`, v); } })]);
+      }
+      S.step(); S.beat(6, 'Return', `Number 6 is ${b(8)}. That took only five small sums. Without a memory, it would take 25 calls. 🎉`, () => { arrows(S, [], null); look(6, { done: 6 }); });
+    } },
+
   // ---------- Days, not tickets ----------
   'days-not-tickets': { cam: [-.55, 10.55], high: 2.55, tilt: .015, slim: 1, pad: 40, head: 6, room: 265, pins: {},
     // Above, a pink block for every day with a trip. Below, the lowest price up to each day.

@@ -6,6 +6,23 @@ const STORIES = (() => {
   // The pointer of a new block. Inside the tree, it would cover the block above. So it only stays if the block is on top.
   const pinned = (S, name, id, H, moves) => { const end = H.all[0] === id, go = [() => { S.hide(name); moves[0](); }, ...moves.slice(1)], last = go.pop(); return [...go, () => { last(); if (end) S.pin({ [name]: id }); }]; };
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-2.4, 4.6], high: 2.95, tilt: .04, slim: 1, pad: 34, head: 8, room: 285, pins: {}, trees: { heap: { x: -.4, s: 0, n: 5, a: 1.05, b: .52, v: .98, w: .72, h: .6 } },
+    set(S) { this.V = [7, 3, 9, 1, 5]; const t = [[-.4, 1.96], [-1.45, .98], [.65, .98], [-1.97, 0], [-.93, 0]]; this.V.forEach((v, i) => { S.row([`n${v}`], 0, 0, { link: 0, w: .72, h: .6, labels: [v] }); S.sit(`n${v}`, t[i]); }); S.shelf('out', 1.9, 4.6); S.mark('out', 'out', 3.25); S.mark('heap', 'heap', -1.45); },
+    run(S) {
+      const { V } = this, ids = V.map(v => `n${v}`), H = S.heap('heap', id => +id.slice(1), id => +id.slice(1)), out = []; const put = H.put(ids), calm = () => S.color('', ...H.all);
+      const one = H.sink(1), two = H.sink(0);
+      S.step(); S.beat(0, 'A mess', `Five numbers in a tree. The rule of a heap: nobody may stand above a ${b('smaller')} one. The 7 and the 3 break it.`, [put, () => S.color('bad', 'n7', 'n3')]);
+      S.beat(1, '3 sinks', `Begin below. The 3 stands above the 1, so they ${b('change places')}.`, [() => { calm(); S.color('now', 'n3'); }, ...one.moves]); S.beat(1, '7 sinks', `The 7 always changes places with its ${b('smaller child')}, until the rule holds.`, [() => { calm(); S.color('now', 'n7'); }, ...two.moves]); S.beat(1, 'A heap', `Now the ${b(1)} is on top. The rest isn’t sorted, and that’s fine.`, () => { calm(); S.color('a', 'n1'); });
+      for (let i = 0; i < 3; i++) {
+        const o = H.pop(), v = o.top.slice(1), last = o.last.slice(1), [first, ...rest] = o.moves, now = H.all[0].slice(1); S.step();
+        S.beat([3, 4], `Take the ${v}`, `The smallest one is always ${b('on top')}. So take the ${b(v)} out.`, [() => { calm(); S.color('now', o.top); }, () => S.move(o.top, 2.35 + i * .9, 0, 0), () => S.color('done', o.top)]);
+        S.beat(4, 'Fill the hole', `The ${b('last')} number, the ${b(last)}, moves to the top.`, [() => S.color('now', o.last), first]);
+        S.beat(4, rest.length && now !== last ? 'It sinks' : 'It stays', now !== last ? `It sinks down until the rule holds again. Now the ${b(now)} is on top.` : `Its child is larger, so it may stay. Now the ${b(now)} is on top.`, [...rest, () => { calm(); S.color('a', H.all[0]); }]); out.push(v);
+      }
+      S.step(); S.beat(5, 'Return', `We got ${b('1, 3 and 5')}, in order. The 7 and the 9 never had to be sorted. 🎉`, () => S.color('', 'n7', 'n9'));
+    } },
+
   // ---------- Ignore the ghosts ----------
   'ignore-the-ghosts': { cam: [-.72, 7.15], high: 3.35, tilt: .05, slim: 1, subs: 1, pad: 40, head: 8, room: 290, pins: {}, trees: { heap: { x: 5.6, s: 0, n: 4, a: .78, b: .46, v: 1.12, w: 1.2, h: .8 } },
     // On the left, the true ratings. On the right, the heap with all entries. A ghost is an old entry, and it's made of glass.

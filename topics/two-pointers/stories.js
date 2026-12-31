@@ -9,6 +9,18 @@ const STORIES = (() => {
   const range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.55, 4.6], high: 1.9, tilt: .04, slim: 1, pad: 74, head: 4, room: 265, pins: { left: down('lo'), right: down('hi') },
+    set(S) { const A = this.A = [1, 3, 4, 6, 9]; S.shelf('nums', -.55, 4.55); S.row(A.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .76, labels: A }); A.forEach((v, i) => S.size(`h${i}`, .76, .36 + v * .14)); S.tray(`target: ${b(9)}`); },
+    run(S) {
+      const { A } = this, n = A.length, gone = []; let l = 0, r = n - 1; const look = (o = {}) => { paint(S, n, { dim: gone, a: l, b: r, ...o }); S.pin({ left: `h${l}`, right: `h${r}` }); };
+      const add = () => { const [x, y] = [A[l], A[r]]; S.step(); S.beat([2, 3], 'Add', `Add the two numbers: ${x} + ${y} = ${b(x + y)}.`, [() => look(), ...S.sum([[`h${l}`, 'a', x], '+', [`h${r}`, 'b', y], '=', x + y])]); return x + y; };
+      S.step(); S.beat(1, 'Two ends', `The numbers are sorted, like stairs. ${c('left')} begins at the smallest one, and ${c('right')} at the largest one.`, () => look());
+      let t = add(); S.step(); S.beat([4, 6, 8], 'Too much', `${t} is ${b('more')} than 9. And the 1 is already the smallest partner. So the 9 can’t be in the pair.`, S.sum([[null, 'now', t], '>', 9], { bad: 0, then: () => S.color('bad', `h${r}`) })); S.beat(9, 'Move right', `So the 9 is out, and ${c('right')} goes one step ${b('to the left')}.`, () => { gone.push(r--); look(); });
+      t = add(); S.step(); S.beat([4, 6], 'Too little', `${t} is ${b('less')} than 9. And the 6 is the largest partner that’s left. So the 1 can’t be in the pair.`, S.sum([[null, 'now', t], '<', 9], { bad: 0, then: () => S.color('bad', `h${l}`) })); S.beat(7, 'Move left', `So the 1 is out, and ${c('left')} goes one step ${b('to the right')}.`, () => { gone.push(l++); look(); });
+      t = add(); S.step(); S.beat(4, 'The target?', `${b('Yes')}, that’s exactly the 9 we want.`, S.sum([[null, 'now', t], '==', 9], { then: () => S.color('done', `h${l}`, `h${r}`) })); S.beat(5, 'Return', `The 3 and the 6 are a pair. We only looked at ${b(3)} of the 10 pairs. 🎉`);
+    } },
+
   // ---------- One pardon ----------
   'one-pardon': { cam: [-.5, 7.55], phone: { high: 4.45 }, high: 3.75, tilt: .05, slim: 1, pad: 46, head: 16, room: 285, pins: { left: up('lo'), right: up('hi') },
     set(S) {

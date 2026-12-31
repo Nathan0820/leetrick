@@ -15,6 +15,22 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.55, 7.6], high: 2.35, tilt: .03, slim: 1, pad: 64, head: 26, room: 270, pins: { left: up('lo'), mid: up('mid'), right: up('hi') },
+    set(S) {
+      const A = this.A = [2, 3, 5, 8, 8, 13, 21]; S.shelf('nums', -.55, 7.55); bars(S, A, v => .38 + v * .06); S.row(['h7'], 7, 0, { link: 0, w: .76, h: .38, c: 'glass', labels: ['–'] }); for (let i = 0; i < 8; i++) S.mark(`m${i}`, `${i}`, i); pane(S, 0, 1.75); S.tray(possible(8));
+    },
+    run(S) {
+      const { A } = this; let l = 0, r = 7; const look = (o = {}, mid) => { paint(S, 7, { dim: range(0, l - 1), done: range(r, 6), ...o }); S.color('glass', 'h7'); S.pin({ left: `h${l}`, right: `h${r}`, mid: mid === undefined || (S.narrow && mid === l) ? null : `h${mid}` }); frame(S, l, r); S.tray(possible(r - l + 1)); };
+      S.step(); S.beat(1, 'Start', `Where’s the first number that is ${b('8 or more')}? It could be any place. And place 7 means: all of them are too small.`, () => look());
+      while (l < r) {
+        const mid = (l + r) >> 1, v = A[mid], yes = v >= 8; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. There’s the number ${b(v)}.`, () => look({ now: mid }, mid));
+        S.step(); S.beat(yes ? 4 : [4, 6], '8 or more?', yes ? `${b('Yes')}. So this could be the answer, or a place further to the left.` : `${b('No')}, ${v} is too small. And everything on its left is even smaller.`, S.sum([[`h${mid}`, 'now', v], yes ? '≥' : '<', 8], { bad: yes ? [] : 0, then: () => { if (yes) S.color('done', ...range(mid, 6).map(i => `h${i}`)); else S.color('bad', ...range(l, mid).map(i => `h${i}`)); } }));
+        if (yes) { r = mid; S.beat(5, 'Move right', `So the rest on the right is out, and ${c('right')} moves to place ${b(r)}. It stays possible.`, () => look()); } else { l = mid + 1; S.beat(7, 'Move left', `So ${c('left')} moves to the next place after it, place ${b(l)}.`, () => look()); }
+      }
+      S.step(); S.beat([2, 8], 'Return', `${c('left')} and ${c('right')} meet at place ${b(3)}. Only one place is left, so that’s the answer. 🎉`, () => { look({ done: 3, '': [4, 5, 6] }); S.hide('mid'); });
+    } },
+
   // ---------- First true ----------
   'first-true': { cam: [-.5, 7.55], phone: { high: 3.3 }, high: 3, tilt: .04, slim: 1, pad: 46, head: 12, room: 275, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
     set(S) {

@@ -6,6 +6,26 @@ const STORIES = (() => {
   const paint = (S, n, o = {}, p = 'h') => { for (let i = 0; i < n; i++) S.color('', p + i); for (const k in o) S.color(k, ...[o[k]].flat().map(i => p + i)); };
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.55, 4.6], high: 3.15, tilt: .04, slim: 1, pad: 44, head: 8, room: 290, pins: { letter: up('mid') },
+    set(S) {
+      const W = this.W = [...'abcab'], X = this.X = { a: .7, b: 2, c: 3.3 }, s = 2.15; S.shelf('word', -.55, 4.55, s); S.shelf('count', .1, 3.9);
+      S.row(W.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, h: .62, labels: W }); S.row(W.map((_, i) => `k${i}`), 0, s, { link: 0, w: .74, h: .5, o: 0, labels: W }); W.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, s)); for (const x in X) S.mark(`x${x}`, x, X[x]); S.tray('count: empty');
+    },
+    run(S) {
+      const { W, X } = this, n = W.length, count = {}, tray = () => { const t = `count: ${Object.keys(count).map(x => `<span>${x} ${b(count[x])}</span>`).join(' ')}`; return () => S.tray(t); };
+      S.step(); S.beat(1, 'Empty map', `Below is the map. Every letter gets ${b('its own place')} there, and the pile says how often we’ve seen it.`);
+      W.forEach((x, i) => {
+        const old = count[x] || 0; count[x] = old + 1; const t = tray(); S.step();
+        S.beat([2, 3], `Count ${x}`, old ? `Another ${b(x)}! The map finds its place at once. Now the pile is ${b(old + 1)} high.` : `The ${b(x)} isn’t in the map yet. So it gets a new place, with a count of ${b(1)}.`, [() => { paint(S, n, { now: i, dim: range(0, i - 1) }); S.pin({ letter: `h${i}` }); S.show(`k${i}`); S.color('now', `k${i}`); }, () => S.move(`k${i}`, X[x], old * .5), () => { S.color('a', `k${i}`); t(); }]);
+      });
+      ['a', 'b', 'c'].forEach((x, i) => {
+        const v = count[x], mine = W.map((y, j) => y === x ? `k${j}` : 0).filter(Boolean); S.step();
+        S.beat([4, 5], `Look up ${x}`, `${i ? '' : 'Now go through the word again. '}How high is the pile of the ${b(x)}? ${v > 1 ? `It’s ${b(v)}, so the ${x} isn’t the only one.` : `It’s only ${b(1)}!`}`, [() => { paint(S, n, { now: i, dim: range(0, i - 1) }); S.pin({ letter: `h${i}` }); S.color('a', ...W.map((_, j) => `k${j}`)); S.color('now', ...mine); }, ...S.sum([[null, 'now', v], v > 1 ? '≠' : '==', 1], { bad: v > 1 ? 0 : [] })]);
+      });
+      S.beat(6, 'Return', `The ${b('c')} comes only once. It’s at index ${b(2)}. 🎉`, () => { S.hide(); paint(S, n, { done: 2 }); S.color('a', 'k0', 'k1', 'k3', 'k4'); S.color('done', 'k2'); });
+    } },
+
   // ---------- Prefix sums in a map ----------
   'prefix-map': { cam: [-.5, 6.55], high: 2.7, tilt: .04, slim: 1, pad: 46, head: 14, room: 275, pins: { num: up('mid') },
     set(S) {

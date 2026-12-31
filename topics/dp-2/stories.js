@@ -28,6 +28,27 @@ const STORIES = (() => {
   const together = (...l) => range(0, Math.max(...l.map(x => x.length)) - 1).map(i => () => l.forEach(x => x[i]?.()));
 
   return {
+  // ---------- The basics ----------
+  // Two plates: the prices stand behind, and the best sums in front.
+  'basics': { ...LAND, back: [.2, -.78], cam: [-.55, 3.35], high: 4.05, room: 305,
+    set(S) {
+      const G = this.G = [[1, 3, 1], [2, 1, 4]]; S.floor('prices', -.6, 2.6, 2.31, 4.51); S.floor('best', -.6, 2.6, -.14, 2.06);
+      G.forEach((w, r) => w.forEach((v, k) => { S.put(`p${r}${k}`, k, 3.45 - r, { label: v, h: .16, c: 'dummy' }); S.put(`g${r}${k}`, k, 1 - r, { label: '', h: .1, c: 'dim' }); })); S.tray(`<span>behind: ${b('price')}</span> <span>in front: ${b('best sum')}</span>`);
+    },
+    run(S) {
+      const { G } = this, B = [[], []], all = G.flatMap((w, r) => w.map((_, k) => [r, k])), known = new Set(), g = (r, k) => `g${r}${k}`;
+      const look = o => { for (const [r, k] of all) { S.color('dummy', `p${r}${k}`); S.color(known.has(g(r, k)) ? '' : 'dim', g(r, k)); } for (const k in o) S.color(k, ...o[k]); };
+      S.step(); S.beat(2, 'An empty table', `In front, every box will say: what’s the ${b('cheapest way')} from the start to me? Nobody knows it yet.`, () => look({}));
+      for (const [r, k] of all) {
+        const price = G[r][k], me = g(r, k), a = r ? B[0][k] : null, l = k ? B[r][k - 1] : null, two = a !== null && l !== null, came = two ? Math.min(a, l) : a ?? l ?? 0, v = B[r][k] = came + price, from = a !== null && came === a ? g(0, k) : l !== null ? g(r, k - 1) : null; S.step();
+        const fill = () => { known.add(me); S.size(me, .92, .3); S.label(me, v); S.color('now', me); };
+        if (two) S.beat([5, 6, 7], 'Which way?', `We could come from above, with ${b(a)}, or from the left, with ${b(l)}. The ${b(came)} is cheaper.`, [() => look({ now: [me], a: [g(0, k), g(r, k - 1)] }), ...S.sum([[g(0, k), 'a', a], a > l ? '>' : '<', [g(r, k - 1), 'a', l]], { bad: a > l ? 0 : 1 })]);
+        S.beat(two ? 8 : r || k ? [5, 6, 7, 8] : [3, 4, 7, 8], two ? 'Add the price' : from ? r ? 'From above' : 'From the left' : 'The start', from ? `${two ? '' : `We can only come from ${r ? 'above' : 'the left'}. `}${came} plus the price, ${price}, is ${b(v)}.` : `The start costs ${b(1)}, and nothing comes before it.`,
+          from ? [() => look({ now: [me, `p${r}${k}`], a: [from] }), ...S.sum([[from, 'a', came], '+', [`p${r}${k}`, 'dummy', price], '=', v], { to: me, then: fill })] : [() => look({ now: [me, 'p00'] }), fill]);
+      }
+      S.step(); S.beat(9, 'Return', `The answer is in the corner: ${b(8)}. We looked at each box only once, for all the ways together. 🎉`, () => look({ done: [g(0, 0), g(1, 0), g(1, 1), g(1, 2)] }));
+    } },
+
   // ---------- The smallest of three ----------
   'the-smallest-of-three': { ...LAND, cam: [-.65, 4.2], high: 2.75, room: 270,
     set(S) { this.M = [[0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]; this.T = table(S, 3, 4); for (const [r, k] of this.T.all) S.label(this.T.id([r, k]), this.M[r][k]); S.tray(`squares: ${b(0)}`); },

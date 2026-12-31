@@ -12,6 +12,23 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- The basics ----------
+  // A number is a bar, and the bar is as long as the number is large. How often does the short one fit below the long one?
+  'basics': { cam: [-.35, 6.4], high: 2.45, tilt: 0, slim: 1, pad: 46, head: 8, room: 270, pins: {},
+    set(S) { const U = this.U = .125; S.shelf('a', -.15, 6.2, 1.25); S.shelf('b', -.15, 6.2); const one = (id, v, x, s, o, col) => { S.row([id], (x + v / 2) * U, s, { link: 0, o, w: v * U - .05, h: .62, c: col, labels: [v] }); }; one('A', 48, 0, 1.25, 1, ''); one('t0', 18, 0, 0, 1, 'a'); one('t1', 18, 18, 0, 0, 'a'); one('r', 12, 36, 0, 0, 'now'); S.tray(`${val('a', 48)} ${val('b', 18)}`); },
+    run(S) {
+      const { U } = this, set = (id, v, x, s) => { S.size(id, v * U - .05, .62); S.move(id, (x + v / 2) * U, s, 0); S.label(id, v); };
+      S.step(); S.beat(0, 'Two numbers', `Two bars, as long as the numbers ${b(48)} and ${b(18)}. We look for the longest piece that fits into ${b('both')} without a rest.`);
+      const round = (a, d) => {
+        const q = Math.floor(a / d), rest = a % d; S.step();
+        S.beat([1, 2], 'Does it fit?', `Lay the ${b(d)} below the ${b(a)}, as often as it fits: ${b(q === 1 ? 'once' : 'twice')}.`, [() => { S.color('', 'A'); set('t0', d, 0, 0); }, ...(q > 1 ? [() => { set('t1', d, 0, 0); S.show('t1'); }, () => set('t1', d, d, 0)] : [])]);
+        S.beat(2, 'The rest', rest ? `A piece of ${b(rest)} is left over. What divides both numbers must also ${b('divide this rest')}.` : `${b('Nothing')} is left over! So the 6 fits exactly.`, [...S.sum([[null, '', a], '%', [null, 'a', d], '=', rest]), ...(rest ? [() => { set('r', rest, q * d, 0); S.show('r'); }] : [])]);
+        S.beat(2, 'Go on', rest ? `So we can forget the ${a}. Go on with the smaller numbers ${b(d)} and ${b(rest)}.` : `The ${d} moves up, and b is ${b(0)}.`, [() => { S.show('A', 0); S.show('t1', 0); S.move('t0', d / 2 * U, 1.25, 0); }, ...(rest ? [() => { set('A', d, 0, 1.25); S.show('A'); S.show('t0', 0); S.move('r', rest / 2 * U, 0, 0); }, () => { set('t0', rest, 0, 0); S.show('t0'); S.show('r', 0); }] : []), () => S.tray(`${val('a', d)} ${val('b', rest)}`)]);
+      };
+      round(48, 18); round(18, 12); round(12, 6);
+      S.step(); S.beat([1, 3], 'Return', `b is 0, so the answer is ${b(6)}. It fits 8 times into 48, and 3 times into 18. 🎉`, () => S.color('done', 't0'));
+    } },
+
   // ---------- Count Primes ----------
   'cross-out-from-the-square': { ...LAND, cam: [-.7, 6.65], high: 4.1, room: 285,
     set(S) { this.T = grid(S, Array.from({ length: 5 }, (_, r) => Array.from({ length: 6 }, (_, k) => r * 6 + k)), .26); S.tray(val('left', 30)); },

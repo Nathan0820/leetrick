@@ -37,6 +37,18 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-2.5, 3.35], phone: { cam: [-2.85, 3.35] }, high: 3.85, tilt: .04, slim: 1, pad: 26, room: 285, pins: { node: ['side', 'mid'] },
+    set(S) { this.T = trie(S, { '': [0, 3.02], c: [-.75, 2.18], ca: [-.75, 1.34], car: [-1.3, .5], cat: [-.2, .5], d: [.75, 2.18], do: [.75, 1.34], dog: [.75, .5] }, ['car', 'cat', 'dog']); this.W = letters(S, 3, 1.72, 3.08); S.tray('words: none yet'); },
+    run(S) {
+      const { T, W } = this, words = ['car', 'cat', 'dog'], call = w => `words: ${b(words.slice(0, words.indexOf(w) + 1).join(', '))}`;
+      S.step(); S.beat([0, 1], 'Start', `At first, there’s only the ${b('root')}. It means “no letters yet”. Every letter will be one step down.`);
+      for (const w of words) { S.step(); plant(S, T, W, w, call, [[2, 3, 4, 5], 6], ''); }
+      S.step(); S.beat(7, 'Back to the root', `Does a word begin with ${b('“ca”')}? Every search begins at the root.`, () => { T.paint({ now: '' }); S.pin({ node: 'n' }); W.set('ca'); S.tray(`search: ${b('ca')}`); });
+      ['c', 'ca'].forEach((p, i) => { S.step(); S.beat([8, 9, 11], `Go to ${last(p)}`, `Is there ${i ? 'an' : 'a'} ${b(last(p))} below the ${i ? 'c' : 'root'}? ${b('Yes')}, so go down.`, [() => W.read(i), () => { T.paint({ now: p, a: i ? 'c' : [] }); S.pin({ node: T.id(p) }); }]); });
+      S.step(); S.beat(12, 'Return True', `The letters are used up, and we’re still in the trie. We only needed ${b('2 steps')}, for any number of words. 🎉`, () => { W.read(9); T.paint({ done: ['c', 'ca'] }); });
+    } },
+
   // ---------- Keep the best three ----------
   'keep-the-best-three': { cam: [-.5, 4.7], high: 4.1, tilt: .025, slim: 1, pad: 24, head: 2, room: 320, pins: {},
     set(S) {

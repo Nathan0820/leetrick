@@ -16,7 +16,7 @@ const BASICS = (({ chain, facts }) => ({
             node = node.next¤walk
     return dummy.next¤done`,
   run(s) { const V = ['0', 6, 1, 6, 2]; let gone = [], at = 0; const v = (is = {}) => { const keep = V.map((x, i) => i).filter(i => !gone.includes(i)); return chain(keep.map(i => V[i]), { label: 'The list, with the dummy in front', is: { ...Object.fromEntries(Object.entries(is).map(([k, i]) => [k, keep.indexOf(i)])), dim: 0 }, ptr: { node: keep.indexOf(at) } }); };
-    s('init', 'A dummy in front', 'The gray 0 is the dummy. It isn’t part of the list, but now even the first 6 has a node before it.', v());
+    s('init', 'A dummy in front', 'The 0 in front is the dummy. It isn’t part of the list, but now even the first 6 has a node before it.', v());
     gone = [1]; s('skip', 'Jump over the first 6', 'The next value is a 6. So the arrow of node now goes **past it**. Nobody points to that 6 anymore, so it’s gone.', v());
     at = 2; s('walk', 'The 1 may stay', 'The next value is 1. That’s fine, so node walks on.', v({ now: 2 }));
     gone = [1, 3]; s('skip', 'Jump over the other 6', 'It’s a 6 again. One arrow changes, and the 6 is gone.', v());

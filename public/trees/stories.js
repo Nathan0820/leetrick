@@ -29,6 +29,21 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-3.1, 2.4], high: 2.75, tilt: .03, slim: 1, pad: 50, head: 12, room: 275, pins: {},
+    set(S) { this.T = grow(S, { x: 0, s: 1.95, a: [1.35, .72] }, [4, 2, 7, 1, 3]); this.A = answers(S, this.T); },
+    run(S) {
+      const { T, A } = this, sum = {}, done = [], both = (l, r) => l === r ? `Both sides are empty, so they say ${b(0)}.` : '';
+      for (const { i, way } of order(T)) {
+        const K = T.kids(i), [l, r] = K.map(k => sum[k] || 0), v = sum[i] = T.n(i) + l + r, d = [...done]; S.step();
+        if (i === 3) S.beat([0, 3], 'Down to the left', `Every node asks its ${b('left child')} first: “What’s your sum?” So we go all the way down, to the 1.`, way.map(j => () => T.paint({ now: j })));
+        if (T.leaf(i)) S.beat(i === 3 ? [1, 2, 3, 4] : [3, 4, 1, 2], 'Nobody there', `The ${b(T.v(i))} asks its two sides. But nobody is there, and an ${b('empty tree')} has the sum 0.`, () => { T.paint({ now: i, dim: d }); A.empty(i)(); });
+        else S.beat([3, 4], 'Both answers', `Both children of the ${b(T.v(i))} have answered: ${b(l)} and ${b(r)}. How they did it doesn’t matter.`, () => { T.paint({ now: i, dim: d }); });
+        if (i === 3) S.step();
+        const [first, ...rest] = A.give(i, v); S.beat(5, 'Add', `${T.v(i)} + ${l} + ${r} = ${b(v)}. ${i ? `That’s its answer for the ${T.v(T.above(i))}.` : 'Each node did only one small sum. 🎉'}`, [...S.sum([[T.id(i), 'now', T.v(i)], '+', [A.r(K[0]), 'a', l], '+', [A.r(K[1]), 'a', r], '=', v], { to: A.r(i), then: first }), ...rest, ...(i ? [] : [() => { T.paint({ done: 0 }); S.color('done', 'r0'); }])]); done.push(i);
+      }
+    } },
+
   // ---------- Return two answers ----------
   'return-two-answers': { cam: [-2.75, 2.75], high: 3.7, tilt: .04, slim: 1, pad: 30, head: 6, room: 290, pins: {},
     // On top of every finished node stand its two answers: take (blue) and skip (pink).

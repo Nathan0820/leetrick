@@ -21,6 +21,31 @@ const STORIES = (() => {
   const FLY = [[0, 1, 1], [0, 2, 5], [1, 2, 1], [2, 3, 1]];
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.35, 7.5], high: 3.35, phone: { cam: [3.35, 8.65], high: 4.95, room: 330 }, tilt: .03, slim: 1, subs: 1, pad: 36, head: 4, room: 300, pins: {}, trees: { heap: { x: 6, s: 0, n: 3, a: .68, b: 0, v: 1.3, w: 1.12, h: .8 } },
+    links: { AB: ['nA', 'nB', 1], AC: ['nA', 'nC', 1], CB: ['nC', 'nB', 1], BD: ['nB', 'nD', 1], CD: ['nC', 'nD', 1] },
+    set(S) {
+      const pos = S.narrow ? { A: [3.85, 3.35], B: [6, 4.3], C: [6, 2.4], D: [8.15, 3.35] } : { A: [0, 1.45], B: [1.75, 2.6], C: [1.75, .45], D: [3.6, 1.45] }; this.T = net(S, pos); this.P = { AB: 4, AC: 1, CB: 2, BD: 1, CD: 6 }; for (const e in this.P) { tag(S, `t${e}`, pos, e[0], e[1], `${this.P[e]}`, .45); S.link('', e); }
+      this.V = { h1: ['A', 0], h2: ['B', 4], h3: ['C', 1], h4: ['B', 3], h5: ['D', 7], h6: ['D', 4] }; for (const h in this.V) { const [n, v] = this.V[h]; loose(S, h, ...pos[n], { w: 1.12, h: .8, label: `to ${n}` }); S.label(h, `to ${n}`, v); } S.mark('heap', 'heap', 6); S.tray('final: none yet');
+    },
+    run(S) {
+      const { T, P, V } = this, H = S.heap('heap', id => V[id][1] * 9 + V[id][0].charCodeAt() - 65), done = [], best = {}, look = (now, more = {}, on = []) => { const d = [...done], h = [...H.all]; return () => { T.paint({ done: d, ...(now ? { now } : {}), ...more }); S.color('', ...h); for (const e in P) { S.link(on.includes(e) ? 'now' : '', e); S.color(on.includes(e) ? 'now' : 'dummy', `t${e}`); } }; };
+      const push = id => { const r = H.push(id); return [() => { S.show(id); S.color('now', id); }, ...r.moves]; };
+      const take = (l, text) => { const o = H.pop(), id = o.top, n = V[id][0], see = look(n); S.beat(l, 'Take the top', text, [() => { see(); S.color('now', id); }, () => { S.sit(id, T.pos[n]); S.show(id, 0); }, ...o.moves]); return id; };
+      const fix = (id, text) => { const [n, v] = V[id]; done.push(n); best[n] = v; const t = `final: ${Object.keys(best).map(x => `<span>${x} ${b(best[x])}</span>`).join(' ')}`; S.beat(7, `${n} is final`, text, [look(), () => S.tray(t)]); };
+      const road = (id, nid, text) => { const [n, v] = V[id], [to, w] = V[nid], e = n + to; S.beat([8, 9, 10], `Over ${n} to ${to}`, text, [look(n, { a: to }, [e]), ...S.sum([[null, 'done', v], '+', [`t${e}`, 'dummy', P[e]], '=', w]), ...push(nid)]); };
+      S.step(); S.beat([1, 2], 'Start', `The small numbers are prices. To be at ${b('A')} costs nothing. So only the A is in the heap, with ${b(0)}.`, [look('A'), ...push('h1')]);
+      S.step(); let id = take([3, 4], `Take the cheapest one out of the heap. That’s the ${b('A')}, with 0.`); fix(id, `It can’t get cheaper than 0. So its price is ${b('final')}.`);
+      S.step(); road(id, 'h2', `One road goes to the ${b('B')}. That would cost ${b(4)}.`); road(id, 'h3', `The other one goes to the ${b('C')}, for only ${b(1)}. So the C is on top now.`);
+      S.step(); id = take([3, 4], `The cheapest one is the ${b('C')}, with 1.`); fix(id, `Every other way begins with 4, so it’s ${b('more expensive')}. The 1 is final.`);
+      S.step(); road(id, 'h4', `Over the C, the ${b('B')} costs only 1 + 2 = ${b(3)}. That’s less than 4! The old 4 may stay in the heap.`); road(id, 'h5', `And the ${b('D')} would cost 1 + 6 = ${b(7)}.`);
+      S.step(); id = take([3, 4], `The cheapest one is the ${b('B')}, with 3.`); fix(id, `So the B costs ${b(3)}. That’s less than the direct road from A!`);
+      S.step(); road(id, 'h6', `Over the B, the ${b('D')} costs 3 + 1 = ${b(4)}, and not 7.`);
+      S.step(); id = take([3, 4], `On top is the ${b('B')} again, with the old 4.`); S.beat([5, 6], 'Skip it', `But the B is ${b('final already')}. So throw this one away.`, look(undefined, { bad: 'B' }));
+      S.step(); id = take([3, 4], `The cheapest one is the ${b('D')}, with 4.`); fix(id, `So the D costs ${b(4)}.`);
+      S.step(); take([3, 4, 5, 6], `One is left: the old 7. But the D is ${b('final already')}, so skip it, too.`); S.beat(11, 'Return', `From A over C and B to D: 1 + 2 + 1 = ${b(4)}. The most steps, but the cheapest way. 🎉`, () => { T.paint({ done: T.all }); S.link('good', 'AC', 'CB', 'BD'); });
+    } },
+
   // ---------- It only gets worse ----------
   'it-only-gets-worse': { cam: [-.35, 7.5], high: 3.35, phone: { cam: [3.35, 8.65], high: 4.95, room: 330 }, tilt: .03, slim: 1, subs: 1, pad: 36, head: 4, room: 300, pins: {}, trees: { heap: { x: 6, s: 0, n: 3, a: .68, b: 0, v: 1.3, w: 1.12, h: .8 } },
     links: { e01: ['n0', 'n1'], e02: ['n0', 'n2'], e12: ['n1', 'n2'], e13: ['n1', 'n3'], e23: ['n2', 'n3'] },

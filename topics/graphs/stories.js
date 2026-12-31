@@ -77,6 +77,27 @@ const STORIES = (() => {
   const WORDS = { w0: ['hot', 'dot'], w1: ['hot', 'lot'], w2: ['dot', 'lot'], w3: ['dot', 'dog'], w4: ['lot', 'log'], w5: ['dog', 'log'], w6: ['dog', 'cog'], w7: ['log', 'cog'], w8: ['hit', 'hot'] };
 
   return {
+  // ---------- The basics ----------
+  'basics': { cam: [-.5, 5.2], high: 3.75, tilt: .02, slim: 1, pad: 40, head: 8, room: 295, pins: {}, links: { AB: ['nA', 'nB'], AC: ['nA', 'nC'], BD: ['nB', 'nD'], CD: ['nC', 'nD'], DE: ['nD', 'nE'] },
+    set(S) {
+      const pos = { A: [0, 2.1], B: [1.55, 2.9], C: [1.55, 1.3], D: [3.1, 2.1], E: [4.6, 2.1] }; this.T = net(S, pos); for (const x in pos) { loose(S, `s${x}`, pos[x][0] + .42, pos[x][1] + .42, { w: .42, h: .38, c: 'b' }); loose(S, `q${x}`, ...pos[x], { w: .62, h: .56, c: 'a', label: x }); }
+      for (const e of ['AB', 'AC', 'BD', 'CD', 'DE']) S.link('', e); S.shelf('queue', .9, 3.8); S.mark('queue', 'queue', 2.35);
+    },
+    run(S) {
+      const { T } = this, all = ['AB', 'AC', 'BD', 'CD', 'DE'], steps = { A: 0 }, Q = [], X = k => 1.4 + k * .95; let done = [];
+      const look = (now, on = [], more = {}) => { const d = [...done], a = Object.keys(steps).filter(x => !d.includes(x) && x !== now); return () => { T.paint({ dim: d, a, ...(now ? { now } : {}), ...more }); S.link('', ...all); if (on.length) S.link('now', ...on); }; };
+      const push = x => { Q.push(x); const k = Q.length - 1, v = steps[x]; return [() => { S.label(`s${x}`, v); S.show(`s${x}`); S.show(`q${x}`); }, () => S.move(`q${x}`, X(k), 0, 0)]; };
+      const take = (x, text) => { S.step(); Q.shift(); const rest = [...Q]; S.beat(x === 'E' ? [3, 4] : [3, 4, 5], `Take ${x}`, text, [look(x), () => { S.show(`q${x}`, 0); S.lift(`q${x}`, .5); }, () => rest.forEach((y, k) => S.move(`q${y}`, X(k), 0, 0))]); };
+      const add = (from, x, e, text) => { steps[x] = steps[from] + 1; S.beat([7, 8, 9, 10], `New: ${x}`, text, [look(from, [e]), ...push(x)]); };
+      const old = (from, e, title, text) => S.beat([7, 8], title, text, look(from, e));
+      S.step(); S.beat([1, 2], 'Start', `The pink number says how many steps a node is ${b('away from A')}. A itself is ${b(0)} steps away. It’s the first one in the queue.`, [look('A'), ...push('A')]);
+      take('A', `Take the first one out of the queue, the ${b('A')}. Who are its neighbors?`); S.step(); add('A', 'B', 'AB', `The ${b('B')} is new. It’s 0 + 1 = ${b(1)} step away, and goes into the queue.`); add('A', 'C', 'AC', `The ${b('C')} is new, too. It’s also ${b(1)} step away, and stands behind the B.`); done.push('A');
+      take('B', `The ${b('B')} has waited the longest. So it’s next.`); S.step(); old('B', ['AB'], 'Seen: A', `The A has a number already. So ${b('leave it alone')}.`); add('B', 'D', 'BD', `The ${b('D')} is new. It’s 1 + 1 = ${b(2)} steps away.`); done.push('B');
+      take('C', `Now it’s the ${b('C')}’s turn.`); S.step(); old('C', ['AC', 'CD'], 'Seen: A, D', `Both neighbors have a number already. The first number was the ${b('best one')}, so nothing changes.`); done.push('C');
+      take('D', `The ${b('D')} is the only one in the queue.`); S.step(); old('D', ['BD', 'CD'], 'Seen: B, C', `We know the B and the C already.`); add('D', 'E', 'DE', `The ${b('E')} is new. It’s 2 + 1 = ${b(3)} steps away.`); done.push('D');
+      take('E', `The ${b('E')} is the last one.`); S.step(); S.beat([5, 6], 'Return', `That’s our goal, and it’s ${b(3)} steps away. We went in rings, so there can’t be a shorter way. 🎉`, () => { T.paint({ dim: 'C', done: ['A', 'B', 'D', 'E'] }); S.link('good', 'AB', 'BD', 'DE'); });
+    } },
+
   // ---------- Walk the arrows backward ----------
   'walk-the-arrows-backward': { cam: [-.5, 4.45], high: 4, tilt: .03, slim: 1, pad: 34, head: 4, room: 295, pins: {}, links: Object.fromEntries([[0, 1], [0, 2], [1, 2], [1, 3], [2, 5], [3, 0], [4, 5]].map(([x, y]) => [`e${x}${y}`, [`n${x}`, `n${y}`, 1]])),
     // The small pink block says how many arrows of a node don't lead to a safe one yet.
