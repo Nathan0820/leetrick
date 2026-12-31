@@ -1,7 +1,7 @@
 // The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
-  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
+  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(v)}</span>`;
   // The colors of a row: { color: [places] }. All the others are plain.
   const paint = (S, n, o = {}, p = 'h') => { for (let i = 0; i < n; i++) S.color('', p + i); for (const k in o) S.color(k, ...[o[k]].flat().map(i => p + i)); };
   // The window is a box of glass around the blocks l to r of the upper row. It's a bit deeper than they are.
@@ -11,6 +11,47 @@ const STORIES = (() => {
   const settle = (S, ids, x, s, h) => ids.forEach((id, i) => { const u = S.now.block[id], y = s + i * h; if (u.x === x && u.s === y) return; const down = u.x === x; S.move(id, x, y, 0); if (down) u.bob = 1e-6; });
 
   return {
+  // ---------- Two baskets ----------
+  'two-baskets': { cam: [-.5, 7.55], high: 3.35, tilt: .04, slim: 1, pad: 46, head: 14, room: 310, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const A = this.A = [1, 2, 1, 3, 3, 1, 3, 2], F = this.F = { 1: '🍎', 2: '🍌', 3: '🍇' }, s = this.s = 2.25; S.shelf('trees', -.5, 7.6, s); S.shelf('kinds', .9, 6.1); S.row(A.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: A.map(x => F[x]) }); S.row(A.map((_, i) => `k${i}`), 0, s, { link: 0, o: 0, w: .74, h: .46, labels: A.map(x => F[x]) }); pane(S, s); S.mark('kinds', 'only two piles are allowed', 3.5); S.tray(val('best', 0));
+    },
+    run(S) {
+      const { A, F, s } = this, n = A.length, P = { 1: [], 2: [], 3: [] }, X = { 1: 1.7, 2: 3.5, 3: 5.3 }; let l = 0, best = 0;
+      const kinds = () => Object.values(P).filter(q => q.length).length, tidy = () => { for (const x in P) settle(S, P[x], X[x], 0, .46); }, look = r => { paint(S, n, { dim: range(0, l - 1), a: range(l, r) }); frame(S, l, r); S.pin({ left: `h${l}`, right: `h${r}` }); }, fit = r => {
+        const w = r - l + 1, more = w > best, old = best; best = Math.max(best, w);
+        S.beat(10, 'Length', more ? `From ${c('left')} to ${c('right')}, that’s ${b(w)} ${w > 1 ? 'fruits' : 'fruit'}. A ${b('new best')}!` : `From ${c('left')} to ${c('right')}, that’s ${w} fruits. ${w === old ? 'The best is' : 'But the best is still'} ${b(best)}${w === old ? ', too' : ''}.`, S.sum([[null, more ? 'done' : 'now', w], more ? '>' : w === old ? '==' : '<', old], { bad: more || w === old ? [] : 0, then: () => S.tray(val('best', best)) }));
+      };
+      S.step(); S.beat(1, 'Start', `Two baskets, so at most ${b('two kinds')} of fruit. How long can the stretch get?`, null, .6);
+      A.forEach((x, r) => {
+        const old = P[x].length; S.step(); S.beat([2, 3], `Take ${F[x]}`, `The window takes the ${F[x]}. ${old ? 'It goes on its pile.' : `That’s ${b('a new kind')}, so it begins a new pile.`}`, [() => { look(r); S.color('now', `h${r}`); S.show(`k${r}`); }, () => { P[x].push(`k${r}`); tidy(); }]);
+        const k = kinds(), many = k > 2; S.beat(4, 'Kinds?', many ? `Now there are ${b('three')} piles. That’s one too many!` : `${k > 1 ? 'Two piles' : 'One pile'}, so that’s ${b('fine')}.`, S.sum([[null, 'now', k], many ? '>' : '≤', 2], { quick: 1, bad: many ? 0 : [] }));
+        while (kinds() > 2) { const y = A[l], i = l; S.step(); const last = P[y].length === 1; S.beat([4, 5, 6, 7, ...(last ? [8] : []), 9], `Drop ${F[y]}`, last ? `The ${F[y]} on the left leaves, and that was the ${b('last one')} of its kind. So this pile is gone.` : `The ${F[y]} on the left leaves. But there’s ${b('another')} ${F[y]} in the window, so the pile is still there.`, [() => S.color('bad', `h${i}`, `k${i}`), () => { S.show(`k${i}`, 0); P[y] = P[y].filter(q => q !== `k${i}`); l++; tidy(); look(r); }]); }
+        // The page has no step of its own for a length that isn't new.
+        if (many || r - l + 1 > best) S.step(); fit(r);
+      });
+      S.step(); S.beat(11, 'Return', `The longest stretch has ${b(best)} fruits. 🎉`, () => { S.hide(); paint(S, n, { done: range(2, 6) }); frame(S, 2, 6); });
+    } },
+
+  // ---------- Count by the right end ----------
+  'count-by-end': { cam: [-.5, 4.6], high: 3, tilt: .045, slim: 1, pad: 46, head: 14, room: 290, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const A = this.A = [2, 5, 3, 4, 1], s = 1.75; S.shelf('nums', -.5, 4.6, s); S.shelf('answer', -.5, 4.6); S.row(A.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: A }); S.row(A.map((_, i) => `t${i}`), 0, 0, { link: 0, o: 0, w: .74, labels: A.map(() => '') }); pane(S, s); S.mark('answer', 'how many end here', 2); S.tray(this.say(1, 0));
+    },
+    say: (p, a) => `<span>${c('product')} ${b(p)}</span> <span>${c('answer')} ${b(a)}</span>`,
+    run(S) {
+      const { A, say } = this, n = A.length; let l = 0, p = 1, all = 0; const look = (r, o) => { paint(S, n, { dim: range(0, l - 1), a: range(l, r), ...o }); frame(S, l, r); S.pin({ left: `h${l}`, right: `h${r}` }); }, tray = () => S.tray(say(p, all));
+      S.step(); S.beat([1, 3], 'Start', `We count the subarrays whose product is ${b('below 30')}. For each number, we ask: how many end here?`, null, .6);
+      A.forEach((x, r) => {
+        const was = p; p *= x; const now = p; S.uncolor(...A.map((_, i) => `t${i}`)); S.step(); S.beat([4, 5], 'Take', `The window takes the ${b(x)}. The product goes from ${was} to ${b(p)}.`, S.sum([was, '×', [`h${r}`, 'now'], '=', p], { first: () => look(r, { now: r }), then: () => S.tray(say(now, all)) }));
+        S.beat(6, 'Below 30?', p < 30 ? `${p} is below 30. ${b('Fine')}!` : `${p} isn’t below 30. So the window is ${b('too large')}.`, S.sum([[null, 'now', p], p < 30 ? '<' : p === 30 ? '==' : '>', 30], { quick: 1, bad: p < 30 ? [] : 0 }));
+        while (p >= 30) { const y = A[l], q = p; S.step(); p /= y; const z = p; S.beat([7, 8], `Drop ${y}`, `The ${b(y)} on the left leaves, and the product falls to ${b(p)}.`, [() => S.color('bad', `h${l}`), ...S.sum([q, '/', y, '=', p], { then: () => { S.tray(say(z, all)); } }), () => { l++; look(r); }]); S.beat(6, 'Below 30?', `${p} is below 30. ${b('Fine')} again.`, S.sum([[null, 'now', p], '<', 30], { quick: 1 })); }
+        const k = r - l + 1, from = l; all += k; const sum = all; S.step();
+        S.beat(9, 'Count', k > 1 ? `Which ones end at the ${b(x)}? One for each start inside the window: ${b(k)}. Each of them is even smaller, so all are fine.` : `Only the ${b(x)} alone ends here. That’s ${b(1)}.`, [...range(from, r).map(i => () => { paint(S, n, { dim: range(0, from - 1), done: range(i, r), a: range(from, i - 1) }); }), () => { S.show(`t${r}`); S.size(`t${r}`, .74, .3 + k * .22); S.label(`t${r}`, k); S.color('now', `t${r}`); S.tray(say(p, sum)); }]);
+      });
+      S.step(); S.beat(10, 'Return', `1 + 2 + 2 + 2 + 3 = ${b(all)}. So there are ${all} of them. 🎉`, () => { S.hide(); S.show('win', 0); paint(S, n); S.color('done', ...A.map((_, i) => `t${i}`)); });
+    } },
+
   // ---------- Exactly = at most − at most ----------
   'exactly-k': { cam: [-.5, 7.35], high: 2.95, tilt: .045, slim: 1, pad: 46, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') },
     set(S) {

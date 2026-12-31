@@ -9,6 +9,54 @@ const STORIES = (() => {
   const range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
 
   return {
+  // ---------- One pardon ----------
+  'one-pardon': { cam: [-.5, 7.55], phone: { high: 4.45 }, high: 3.75, tilt: .05, slim: 1, pad: 46, head: 16, room: 285, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const T = this.T = [...'eabcbdae'], s = this.s = S.narrow ? 3.3 : 2.6; S.shelf('s', -.5, 7.6, s); S.shelf('try', 1.4, 5.7); S.row(T.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: T });
+      // Copies of the middle. They fall down when we try to leave out one letter.
+      S.row(range(2, 5).map(i => `t${i}`), 2, s, { link: 0, o: 0, w: .74, labels: T.slice(2, 6) }); S.mark('try', 'the middle, without one letter', 3.5);
+    },
+    run(S) {
+      const { T, s } = this, n = T.length, met = l => [...range(0, l - 1), ...range(n - l, n - 1)], at = (l, r, p = 'h') => S.pin({ left: p + l, right: p + r });
+      const same = (l, r, p, lines, more) => S.beat(lines, 'Compare', `${b(T[l])} and ${b(T[r])}: they’re ${b('the same')}.`, S.sum([[p + l, 'a'], '==', [p + r, 'b']], { first: more, then: () => S.color('done', p + l, p + r) }));
+      S.step(); S.beat(9, 'Two ends', `A palindrome reads the same from ${b('both sides')}. So we begin at both ends.`, () => { at(0, 7); paint(S, n, { now: [0, 7] }); });
+      for (const l of [0, 1]) { S.step(); same(l, n - 1 - l, 'h', [10, 11]); S.beat([14, 15], 'Move both', `So both go ${b('one step')} to the middle.`, () => { at(l + 1, n - 2 - l); paint(S, n, { done: met(l + 1), now: [l + 1, n - 2 - l] }); }); }
+      S.step(); S.beat([10, 11], 'Compare', `${b('b')} and ${b('d')}: they’re ${b('different')}.`, S.sum([['h2', 'a'], '≠', ['h5', 'b']], { bad: [0, 1], then: () => S.color('bad', 'h2', 'h5') }));
+      S.beat([12, 13], 'One pardon', `We may delete one letter. The ${b('b')} or the ${b('d')}? There are only two ways, so try both.`, () => S.color('now', 'h2', 'h5'));
+      const fork = (skip, l, r) => [() => { for (const i of range(2, 5)) { S.show(`t${i}`, 0); S.move(`t${i}`, i, s, 0); S.color('', `t${i}`); } S.hide(); paint(S, n, { done: met(2), bad: skip, dim: range(l, r) }); }, () => range(l, r).forEach(i => { S.show(`t${i}`); S.move(`t${i}`, i, 0, 0); }), () => { at(l, r, 't'); S.color('now', `t${l}`, `t${r}`); }];
+      S.step(); S.beat(12, 'Without b', `First, leave out the ${b('b')}. Then the middle is only ${b('c b d')}.`, fork(2, 3, 5));
+      S.step(); S.beat([2, 3, 4], 'Compare', `${b('c')} and ${b('d')} are different, too. But the pardon is ${b('used up')}. So this way fails.`, S.sum([['t3', 'a'], '≠', ['t5', 'b']], { bad: [0, 1], then: () => S.color('bad', 't3', 't5') }));
+      S.step(); S.beat(13, 'Without d', `So put the b back, and leave out the ${b('d')}. Then the middle is ${b('b c b')}.`, fork(5, 2, 4));
+      S.step(); same(2, 4, 't', [2, 3]); S.beat([5, 6], 'Move both', `Both go one step to the middle. Now they ${b('meet')} at the c.`, () => { at(3, 3, 't'); S.color('now', 't3'); });
+      S.step(); S.beat([2, 7], 'They met', `There’s nothing left to compare. Without the d, it’s a palindrome: ${b('True')}. 🎉`, () => { S.color('done', 't3'); paint(S, n, { done: range(0, 7).filter(i => i !== 5), bad: 5 }); });
+    } },
+
+  // ---------- Two calendars ----------
+  'two-calendars': { cam: [-.2, 7.85], phone: { high: 4.4 }, high: 4, tilt: .03, slim: 1, pad: 44, head: 8, room: 320, pins: { i: up('lo'), j: down('hi') },
+    set(S) {
+      // One hour is .32 wide, so every block is as long as its time.
+      const A = this.A = [[0, 2], [5, 10], [13, 23]], B = this.B = [[1, 5], [8, 12], [15, 24]], U = this.U = .32, q = S.narrow ? 2.35 : 1.98, p = q + 1.04, bar = (id, [x, y], s, c, o = 1) => S.row([id], (x + y) / 2 * U, s, { link: 0, w: Math.max(.16, (y - x) * U - .05), h: .52, c, o, labels: [''] });
+      S.shelf('A', -.2, 7.8, p); S.shelf('B', -.2, 7.8, q); S.shelf('both', -.2, 7.8); A.forEach((t, i) => bar(`a${i}`, t, p, 'a')); B.forEach((t, i) => bar(`b${i}`, t, q, 'b')); for (const [i, l] of [A, B].entries()) l.forEach(([x, y], k) => S.label(`${'ab'[i]}${k}`, S.narrow && y < 3 ? '' : `${x}–${y}`));
+      this.R = [[1, 2], [5, 5], [8, 10], [15, 23]]; this.R.forEach((t, i) => bar(`r${i}`, t, 0, 'done', 0)); S.label('r3', '15–23');
+      S.put('win', 0, -.12, { s: q, h: 1.68, o: 0, w: .3, d: .8, c: 'window' }); S.mark('both', 'both are busy', 4); S.tray(`${c('answer')} –`);
+    },
+    run(S) {
+      const { A, B, U } = this, R = []; let i = 0, j = 0;
+      const pane = (x, y) => { S.show('win'); Object.assign(S.now.block.win, { x: (x + y) / 2 * U, w: Math.max(.2, (y - x) * U) }); }, tray = () => S.tray(`${c('answer')} ${R.length ? R.map(([x, y]) => b(`${x}–${y}`)).join(', ') : '–'}`);
+      const look = () => { A.forEach((_, k) => S.color(k < i ? 'dim' : k === i ? 'now' : 'a', `a${k}`)); B.forEach((_, k) => S.color(k < j ? 'dim' : k === j ? 'now' : 'b', `b${k}`)); S.pin({ i: A[i] ? `a${i}` : null, j: B[j] ? `b${j}` : null }); };
+      S.step(); S.beat(1, 'Start', `Two calendars, and a longer block is a longer time. Compare the ${b('first')} time of both.`, look);
+      while (i < A.length && j < B.length) {
+        const [p, q] = A[i], [r, t] = B[j], x = Math.max(p, r), y = Math.min(q, t); S.step();
+        S.beat([3, 4], 'Later start', `One starts at ${p}, the other at ${r}. ${b('Both')} are there only from the later one on: ${b(x)}.`, S.sum([[null, 'a', p], '<', [null, 'b', r]].map((v, k) => k === 1 && p > r ? '>' : v), { bad: p > r ? 1 : 0, quick: 1, first: look }));
+        S.beat(5, 'Earlier end', x <= y ? `One ends at ${q}, the other at ${t}. So it’s over at the earlier one: ${b(y)}.` : `One ends at ${q}, the other at ${t}. The earlier one is ${b(y)}. But they only start at ${x}!`, [...S.sum([[null, 'a', q], q < t ? '<' : '>', [null, 'b', t]], { bad: q < t ? 1 : 0, quick: 1 }), ...(x <= y ? [() => pane(x, y)] : [])]);
+        if (x > y) S.beat(6, 'Overlap?', `${x} is after ${y}. So there’s ${b('no moment')} when both are busy.`, S.sum([[null, 'now', x], '>', y], { bad: [0, 1] }));
+        else { const k = R.length; S.step(); S.beat([6, 7], 'Write down', x === y ? `They only touch, at ${b(x)}. That counts, too: from 5 to 5.` : `Both are busy from ${b(x)} to ${b(y)}. That’s a part of the answer.`, [() => S.show('win', 0), () => { S.show(`r${k}`); R.push([x, y]); tray(); }]); }
+        const first = q < t; S.step();
+        S.beat(first ? [8, 9] : [8, 10, 11], 'Who’s over?', `The ${b(first ? 'upper' : 'lower')} one ends first, at ${b(first ? q : t)}. Everything later in the other list starts after that. So go on ${first ? 'above' : 'below'}.`, [...S.sum([[null, 'a', q], first ? '<' : '>', [null, 'b', t]], { quick: 1 }), () => { if (first) i++; else j++; look(); }]);
+      }
+      S.step(); S.beat([3, 12], 'Return', `The upper list is ${b('used up')}. So nobody can meet anymore, and the answer has ${b(4)} times. 🎉`, () => { S.hide(); B.forEach((_, k) => S.color('dim', `b${k}`)); });
+    } },
+
   // ---------- One reads, one writes ----------
   'read-and-write': { cam: [-.45, 7.6], high: 1.95, tilt: .05, slim: 1, pad: 62, head: 18, room: 265, pins: { num: up('mid'), 'write − 2': up('lo'), read: down('hi'), write: down('lo') },
     set(S) { const N = this.N = [1, 1, 1, 2, 2, 3, 3, 3]; S.shelf('nums', -.5, 7.6); S.row(N.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: N }); S.row(['k'], 0, 0, { link: 0, o: 0, w: .74, labels: [''] }); },

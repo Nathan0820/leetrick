@@ -1,11 +1,140 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
-  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(v)}</span>`;
+  const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(v)}</span>`;
   // The colors of a row: { color: [places] }. All the others are plain.
   const paint = (S, n, o = {}, p = 'h') => { for (let i = 0; i < n; i++) S.color('', p + i); for (const k in o) S.color(k, ...[o[k]].flat().map(i => p + i)); };
 
   return {
+  // ---------- Prefix sums in a map ----------
+  'prefix-map': { cam: [-.5, 6.55], high: 2.7, tilt: .04, slim: 1, pad: 46, head: 14, room: 275, pins: { num: up('mid') },
+    set(S) {
+      // Below each number: the total up to there. The very first total is the 0 before the row.
+      const A = this.A = [1, -1, 3, 1, 2, -3], s = 1.72; S.shelf('nums', .5, 6.6, s); S.shelf('totals', -.5, 6.6); S.row(A.map((_, i) => `h${i}`), 1, s, { link: 0, w: .74, labels: A.map(m) }); S.row(['t0', ...A.map((_, i) => `t${i + 1}`)], 0, 0, { link: 0, w: .74, o: 0, labels: [0, ...A.map(() => '')] });
+      S.put('win', 0, -.12, { s, h: .68, o: 0, w: .86, d: .8, c: 'window' }); S.mark('totals', 'the totals that we remember', 3); S.tray(`${val('k', 3)} ${val('count', 0)}`);
+    },
+    run(S) {
+      const { A } = this, T = [0]; let count = 0; const tray = () => S.tray(`${val('k', 3)} ${val('count', count)}`), times = n => n === 1 ? 'once' : 'twice';
+      const frame = (l, r) => { S.show('win'); Object.assign(S.now.block.win, { x: (l + r) / 2 + 1, w: r - l + .86 }); };
+      S.step(); S.beat([1, 2], 'Start', `Before the first number, the total is ${b(0)}. ${c('sums_seen')} remembers it.`, () => S.show('t0'));
+      A.forEach((x, i) => {
+        const was = T[i], t = was + x, need = t - 3, hits = range(0, i).filter(p => T[p] === need), old = T.filter(v => v === t).length;
+        S.step(); S.beat([3, 4], 'Add', `The next number is ${b(m(x))}. So the total goes from ${m(was)} to ${b(m(t))}.`, S.sum([[`t${i}`, ''], x < 0 ? '−' : '+', [`h${i}`, 'now', Math.abs(x)], '=', m(t)], { first: () => { S.show('win', 0); S.uncolor(...A.map((_, k) => `h${k}`), ...range(0, i).map(k => `t${k}`)); S.color('now', `h${i}`); S.pin({ num: `h${i}` }); }, to: `t${i + 1}`, then: () => { S.label(`t${i + 1}`, m(t)); S.show(`t${i + 1}`); S.color('now', `t${i + 1}`); } }));
+        S.step(); S.beat(5, 'Needed', `Which stretch ending here makes 3? The total before it must have been ${m(t)} − 3 = ${b(m(need))}.`, S.sum([[`t${i + 1}`, 'now'], '−', 3, '=', m(need)]));
+        S.beat(5, 'Seen?', hits.length ? `${b('Yes')}, ${m(need)} was there ${b(times(hits.length))}. Everything ${b('after')} ${hits.length > 1 ? 'each of them' : 'it'} makes 3. That’s ${hits.length} more.` : `${b('No')}, the total was never ${m(need)}. So no stretch that ends here makes 3.`, hits.length ? [() => S.color('done', ...hits.map(p => `t${p}`)), ...hits.map(p => () => { S.uncolor(...A.map((_, k) => `h${k}`)); S.color('done', ...range(p, i).map(k => `h${k}`)); frame(p, i); count++; tray(); })] : null);
+        S.step(); S.beat(6, 'Remember', old ? `${c('sums_seen')} also gets the ${b(m(t))}. Now it was there ${b(times(old + 1))}.` : `${c('sums_seen')} also gets the ${b(m(t))}. Maybe a later number needs it.`, () => { S.show('win', 0); S.uncolor(...A.map((_, k) => `h${k}`), ...range(0, i).map(k => `t${k}`)); S.color('a', `t${i + 1}`, ...range(0, i).filter(p => T[p] === t).map(p => `t${p}`)); S.hop(`t${i + 1}`); }); T.push(t);
+      });
+      S.step(); S.beat(7, 'Return', `${b(count)} stretches make 3, and we walked through the numbers just ${b('once')}. 🎉`, () => { S.hide(); S.uncolor(); });
+    } },
+
+  // ---------- Only the changes ----------
+  'difference': { cam: [-.5, 5.6], high: 3.45, tilt: .04, slim: 1, pad: 36, head: 8, room: 310, pins: {},
+    set(S) {
+      S.shelf('book', -.5, 5.6, 2.78); S.shelf('change', -.5, 5.6, 1.5); S.shelf('answer', -.5, 4.6); S.row(range(0, 5).map(i => `c${i}`), 0, 1.5, { link: 0, w: .84, labels: Array(6).fill(0) }); S.row(range(0, 4).map(i => `a${i}`), 0, 0, { link: 0, w: .84, h: .06, o: 0, labels: Array(5).fill('') });
+      this.B = [[1, 2, 10], [2, 3, 20], [2, 5, 25]]; this.B.forEach(([f, l, n], i) => S.row([`b${i}`], (f + l) / 2 - 1, 2.78, { link: 0, o: 0, w: l - f + .84, h: .5, c: 'now', labels: [`${n} seats`] })); S.mark('change', 'changes', 5, 1.5); range(1, 5).forEach(i => S.mark(`f${i}`, `flight ${i}`.slice(S.narrow ? 7 : 0), i - 1)); S.tray(`${c('total')} ${b('–')}`);
+    },
+    run(S) {
+      const { B } = this, D = Array(6).fill(0), sign = v => v > 0 ? `+${v}` : m(v), nth = ['first', 'second', 'third'];
+      const put = (i, v, color) => () => { D[i] += v; S.label(`c${i}`, sign(D[i])); S.color(color, `c${i}`); S.hop(`c${i}`); }, calm = () => S.uncolor(...D.map((_, i) => `c${i}`));
+      S.step(); S.beat(1, 'Zeros', `One place for each flight, and a spare one. They only remember where something ${b('changes')}.`, null, .6);
+      B.forEach(([f, l, n], i) => {
+        S.step(); S.beat([2, 3], 'It starts', `The ${nth[i]} booking takes ${n} seats from flight ${f} to ${l}. So from flight ${f} on, there are ${b(`${n} more`)}.`, [() => { calm(); if (i) S.show(`b${i - 1}`, 0); S.show(`b${i}`); }, put(f - 1, n, 'done')]);
+        S.step(); S.beat(4, 'It ends', l < 5 ? `Flight ${l} is the last one. So from flight ${l + 1} on, there are ${b(`${n} fewer`)} again.` : `Flight 5 is the last one, so it ends in the ${b('spare place')}. Nobody will read that one.`, [calm, put(l, -n, 'bad')]);
+      });
+      let total = 0;
+      range(0, 4).forEach(i => {
+        const old = total; total += D[i]; S.step();
+        S.beat(i ? [6, 7] : [5, 6, 7], 'Add up', D[i] ? `At flight ${i + 1}, the change is ${b(sign(D[i]))}. So the total goes from ${old} to ${b(total)}.` : `At flight 5, ${b('nothing changes')}. So the total stays at ${b(total)}.`, S.sum([old, D[i] < 0 ? '−' : '+', [`c${i}`, 'now', Math.abs(D[i])], '=', total], { first: () => { calm(); S.show('b2', 0); S.color('now', `c${i}`); S.uncolor(...range(0, 4).map(k => `a${k}`)); }, to: `a${i}`, then: () => S.tray(`${c('total')} ${b(total)}`) }));
+        S.beat(8, 'Write down', `So ${b(total)} seats are taken on flight ${i + 1}.`, () => { S.show(`a${i}`); S.size(`a${i}`, .84, .34 + total / 55 * .66); S.label(`a${i}`, total); S.color('done', `a${i}`); }, .7);
+      });
+      S.step(); S.beat(9, 'Return', `Each booking cost only ${b('two writes')}, no matter how many flights it has. 🎉`, () => { calm(); S.color('done', ...range(0, 4).map(k => `a${k}`)); });
+    } },
+
+  // ---------- Three zones ----------
+  'three-zones': { cam: [-.5, 7.55], high: 1.75, tilt: .05, slim: 1, pad: 56, head: 14, room: 260, below: .35, pins: { i: up('mid'), zero_end: ['down', 'lo'], two_start: ['down', 'hi'] },
+    set(S) { this.A = [1, 2, 0, 1, 2, 0, 1, 0]; S.shelf('nums', -.5, 7.6); S.row(this.A.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: this.A }); },
+    run(S) {
+      const A = [...this.A], id = A.map((_, i) => `h${i}`), n = A.length; let z = 0, i = 0, t = n - 1;
+      // Blue is 0, green is 1, and pink is 2. White is still unknown.
+      const look = o => { id.forEach((h, k) => S.color(k < z ? 'a' : k > t ? 'b' : k < i ? 'done' : '', h)); if (o) S.color('now', id[i]); S.pin({ zero_end: id[z], i: id[i], two_start: id[t] }); };
+      const swap = k => () => { const [p, q] = [id[k], id[i]]; [A[k], A[i]] = [A[i], A[k]]; id[k] = q; id[i] = p; S.move(p, i); S.move(q, k); S.now.block[q].bob = .85; S.pin({ zero_end: id[z], i: id[i], two_start: id[t] }); };
+      S.step(); S.beat([1, 2], 'Start', `The 0s will gather on the ${b('left')}, and the 2s on the ${b('right')}. White is what we don’t know yet, so that’s everything.`, () => look());
+      while (i <= t) {
+        const x = A[i]; S.step(); S.beat(x === 0 ? [3, 4] : x === 2 ? [3, 4, 8] : [3, 4, 8, 11], 'Look', x === 0 ? `It’s a ${b(0)}. That belongs on the ${b('left')}.` : x === 2 ? `It’s a ${b(2)}. That belongs on the ${b('right')}.` : `It’s a ${b(1)}. That’s fine ${b('in the middle')}.`, () => look(1)); S.step();
+        if (x === 1) { S.beat(12, 'Go on', `So it stays here, and ${c('i')} goes on.`, () => { i++; look(); }); continue; }
+        const k = x ? t : z, back = A[k]; S.beat(x ? 9 : 5, 'Swap', x ? `It changes places with the last unknown number. The ${b(back)} comes here.` : `It changes places with the ${b(back)} at ${c('zero_end')}.`, [swap(k), () => { S.color(x ? 'b' : 'a', id[k]); }]);
+        if (x) S.beat(10, 'Right zone', `The pink zone grows. But nobody has looked at the ${b(back)} yet, so ${c('i')} ${b('stays here')}.`, () => { t--; look(); S.color('now', id[i]); });
+        else S.beat([6, 7], 'Left zone', `The blue zone grows. We already know the 1 that came back, so ${c('i')} ${b('goes on')}, too.`, () => { z++; i++; look(); });
+      }
+      S.step(); S.beat(3, 'Finished', `${c('i')} has passed ${c('two_start')}, so nothing is unknown anymore. Sorted in ${b('one walk')}! 🎉`, () => look());
+    } },
+
+  // ---------- The next larger order ----------
+  'next-order': { cam: [-.5, 5.55], high: 2.65, tilt: .05, slim: 1, pad: 44, head: 14, room: 290, pins: { pivot: up('lo'), bigger: up('hi'), left: up('lo'), right: up('hi') },
+    set(S) { const A = this.A = [2, 3, 6, 5, 4, 1]; S.shelf('nums', -.5, 5.6); A.forEach((x, i) => S.row([`h${i}`], i, 0, { link: 0, w: .74, h: x * .32, labels: [x] })); },
+    run(S) {
+      const A = [...this.A], id = A.map((_, i) => `h${i}`), n = 6; let p = 4;
+      const look = o => { id.forEach(h => S.color('', h)); for (const k in o) S.color(k, ...[o[k]].flat().map(i => id[i])); }, swap = (i, j) => () => { [id[i], id[j]] = [id[j], id[i]]; [A[i], A[j]] = [A[j], A[i]]; S.move(id[i], i); S.move(id[j], j); S.now.block[id[i]].bob = .9; for (const k in S.now.pin) if (S.now.pin[k]) S.now.pin[k] = k === 'left' || k === 'pivot' ? id[i] : id[j]; };
+      S.step(); S.beat(1, 'Start', `The next larger number changes as far ${b('to the right')} as possible. So we begin there.`, () => { look({ now: 4 }); S.pin({ pivot: id[4] }); });
+      while (A[p] >= A[p + 1]) { const x = A[p], y = A[p + 1]; S.step(); S.beat(2, 'Goes down?', `${b(x)}, then ${b(y)}: that goes down. So these places are already as ${b('large')} as possible.`, S.sum([[id[p], 'now'], '>', [id[p + 1], 'dim']], { first: () => look({ now: p, dim: range(p + 1, 5) }) })); S.beat(3, 'Go left', `Nothing to gain here, so ${c('pivot')} goes one step left.`, () => { p--; look({ now: p, dim: range(p + 1, 5) }); S.pin({ pivot: id[p] }); }); }
+      S.step(); S.beat([2, 4], 'Goes up!', `${b(3)}, then ${b(6)}: that goes ${b('up')}. So a larger number fits here. The 3 is our pivot.`, S.sum([[id[1], 'now'], '<', [id[2], 'dim']]));
+      let q = 5; S.step(); S.beat(5, 'Who’s next?', `Who takes the place of the 3? The ${b('smallest')} one that’s larger. So search from the right.`, () => { look({ now: p, dim: range(2, 4), a: q }); S.pin({ bigger: id[q] }); });
+      S.step(); S.beat(6, 'Larger?', `Is ${b(1)} larger than 3? ${b('No')}.`, S.sum([[id[5], 'a'], '<', [id[1], 'now']], { bad: 0 })); S.beat(7, 'Go left', `So ${c('bigger')} goes one step left.`, () => { q--; look({ now: p, dim: [2, 3, 5], a: q }); S.pin({ bigger: id[q] }); });
+      S.step(); S.beat(6, 'Larger?', `Is ${b(4)} larger than 3? ${b('Yes')}. The others are even larger, so it’s the smallest that works.`, S.sum([[id[4], 'a'], '>', [id[1], 'now']]));
+      S.step(); S.beat(8, 'Swap', `They change places. Everything behind the ${b(4)} still goes ${b('down')}.`, [swap(1, 4), () => look({ done: 1, dim: range(2, 5) })]);
+      S.step(); S.beat(9, 'The rest', `But now the rest should be as ${b('small')} as possible, so it has to go up. Just turn it around!`, () => { S.hide(); look({ done: [0, 1], now: [2, 5] }); S.pin({ left: id[2], right: id[5] }); });
+      for (const l of [2, 3]) { const r = 7 - l; S.step(); S.beat([10, 11], 'Swap', `The ${b(A[l])} and the ${b(A[r])} change places.`, swap(l, r)); S.beat([12, 13], 'Move both', l === 2 ? `Both go one step to the middle.` : `Both move on, and they’ve ${b('passed')} each other. So the rest is turned around.`, () => { look({ done: [...range(0, l), ...range(r, 5)], ...(l === 2 ? { now: [3, 4] } : {}) }); S.pin(l === 2 ? { left: id[3], right: id[4] } : { left: null, right: null }); }); }
+      S.step(); S.beat(10, 'Finished', `After 2 3 6 5 4 1 comes ${b('2 4 1 3 5 6')}, and there’s nothing in between. 🎉`, () => look({ done: range(0, 5) }));
+    } },
+
+  // ---------- Fill the hole with the last one ----------
+  'swap-delete': { cam: [-.5, 4.6], phone: { high: 3.45 }, high: 2.95, tilt: .05, slim: 1, subs: 1, pad: 62, head: 18, room: 290, pins: { hole: up('f'), last: up('mid') },
+    set(S) {
+      S.shelf('items', -.55, 4.6, 1.75); S.shelf('position', -.55, 4.6); S.row(range(0, 3).map(i => `c${i}`), 0, 1.75, { link: 0, o: 0, w: .8, h: .6, labels: ['', '', '', ''] }); S.row([10, 20, 30, 40, 50].map(v => `p${v}`), 0, 0, { link: 0, o: 0, w: .84, h: .84, c: 'a', labels: [10, 20, 30, 40, 50] });
+      S.row(['fly'], 0, 1.75, { link: 0, o: 0, w: .8, h: .6, labels: [''] }); range(0, 3).forEach(i => S.mark(`m${i}`, `${i}`, i, 1.75)); S.mark('items', 'items', 4.1, 1.75); S.mark('position', 'position', 2); S.tray(c('RandomizedSet()'));
+    },
+    run(S) {
+      const L = [], P = {}, call = t => S.tray(c(t)), back = (t, v) => S.tray(`${c(t)} → ${b(v)}`), calm = () => { S.uncolor(...range(0, 3).map(i => `c${i}`)); S.color('a', ...[10, 20, 30, 40, 50].map(v => `p${v}`)); S.hide(); S.show('fly', 0); };
+      const insert = v => {
+        const at = L.length, t = `insert(${v})`; S.step(); S.beat(7, 'New?', `Is ${b(v)} in ${c('position')}? ${b('No')}, so it’s new.`, () => { calm(); call(t); });
+        S.beat([9, 10, 11], 'Add it', `It goes to the ${b('end')} of ${c('items')}. And ${c('position')} remembers its place: ${b(at)}.`, [() => { L.push(v); S.label(`c${at}`, v); S.color('now', `c${at}`); S.show(`c${at}`); S.lift(`c${at}`, .7); }, () => S.lift(`c${at}`, 0), () => { P[v] = at; S.label(`p${v}`, v, `at ${at}`); S.color('now', `p${v}`); S.show(`p${v}`); back(t, 'True'); }]);
+      };
+      const remove = v => {
+        const h = P[v], e = L.length - 1, last = L[e], t = `remove(${v})`, same = v === last; S.step();
+        S.beat([14, 16], 'Find it', `${c('position')} knows at once: the ${b(v)} is at place ${b(h)}.`, [() => { calm(); call(t); S.color('now', `p${v}`); }, () => { S.color('bad', `c${h}`); S.pin({ hole: `c${h}` }); }]);
+        S.beat(16, 'The last', same ? `And the last one is the ${b(v)} itself. The same moves ${b('still work')}.` : `The last one is the ${b(last)}. Nobody stands behind it, so it’s ${b('easy to move')}.`, () => { S.pin({ last: `c${e}` }); if (!same) S.color('now', `c${e}`); });
+        S.step(); S.beat(17, 'Fill it', same ? `The ${v} is written over itself. So ${b('nothing changes')}.` : `Write the ${b(last)} into the hole. For a moment, it’s there twice.`, same ? () => S.hop(`c${h}`) : [() => S.copy('fly', `c${e}`, h, 1.75 + .75, { c: 'now' }), () => { S.move('fly', h, 1.75, 0); }, () => { L[h] = last; S.show('fly', 0); S.label(`c${h}`, last); S.color('now', `c${h}`); }]);
+        S.step(); S.beat(18, 'New place', `${c('position')} has to know it, too: the ${b(last)} is ${same ? 'still ' : 'now '}at place ${b(h)}.`, () => { P[last] = h; S.label(`p${last}`, last, `at ${h}`); S.color('now', `p${last}`); S.hop(`p${last}`); if (!same) S.color('a', `p${v}`); });
+        S.step(); S.beat(19, 'Drop the end', same ? `Take off the last one. That was the ${v}.` : `Take off the last one. ${b('Nobody had to move up')}.`, [() => { S.hide(); S.color('bad', `c${e}`); }, () => { L.pop(); S.show(`c${e}`, 0); }]);
+        S.beat([20, 21], `Forget ${v}`, `The ${b(v)} also leaves ${c('position')}. Now it’s really gone.`, [() => S.color('bad', `p${v}`), () => { delete P[v]; S.show(`p${v}`, 0); back(t, 'True'); }]);
+      };
+      S.step(); S.beat(4, 'Start', `Two memories for one set: ${c('items')} is a row without holes, and ${c('position')} knows everybody’s place.`, null, .6);
+      [10, 20, 30, 40].forEach(insert);
+      S.step(); S.beat([7, 8], 'New?', `Is ${b(20)} in ${c('position')}? ${b('Yes')}, at place 1. A set has everything only once, so nothing happens.`, [() => { calm(); call('insert(20)'); }, () => { S.color('done', 'p20', 'c1'); back('insert(20)', 'False'); }]);
+      remove(20);
+      S.step(); S.beat([14, 15], 'There?', `Is ${b(20)} in ${c('position')}? ${b('No')}, not anymore. So there’s nothing to remove.`, [() => { calm(); call('remove(20)'); }, () => back('remove(20)', 'False')]);
+      insert(50); remove(50);
+      S.step(); S.beat(24, 'Pick one', `Take any place from 0 to 2, say ${b(1)}. There are no holes, so everybody has the ${b('same chance')}. 🎉`, [() => { calm(); call('getRandom()'); }, () => { S.color('done', 'c1'); S.lift('c1', .3); back('getRandom()', 40); }]);
+    } },
+
+  // ---------- Every number has a seat ----------
+  'seats': { cam: [-.5, 6.55], high: 1.75, tilt: .05, slim: 1, pad: 60, head: 20, room: 265, pins: { i: up('mid'), seat: up('lo') },
+    set(S) { this.A = [4, 1, 7, -2, 3, 2, 1]; S.shelf('nums', -.5, 6.6); S.row(this.A.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: this.A.map(m) }); this.A.forEach((_, i) => S.mark(`s${i}`, `${S.narrow ? '' : 'seat '}${i + 1}`, i)); },
+    run(S) {
+      const A = [...this.A], n = 7, id = A.map((_, i) => `h${i}`), look = (i, seat, o = {}) => { id.forEach((h, k) => S.color(A[k] === k + 1 ? 'done' : '', h)); S.color('now', id[i]); for (const k in o) S.color(k, id[o[k]]); S.pin({ i: id[i], seat: seat === undefined ? null : id[seat] }); };
+      S.step(); S.beat(1, 'Seven seats', `The ${b(1)} belongs in seat 1, the ${b(2)} in seat 2, and so on. Green means: it sits in the right seat.`, () => id.forEach((h, k) => S.color(A[k] === k + 1 ? 'done' : '', h)));
+      for (let i = 0; i < n; i++) for (;;) {
+        const x = A[i], fits = x >= 1 && x <= n, s = x - 1, y = A[s], first = `${c('i')} stands at the ${b(m(x))}. `; S.step();
+        if (!fits) { S.beat([2, 3], 'Look', `This is the ${b(m(x))}. There’s ${b('no seat')} for it, so it may stay here. Go on.`, () => look(i)); break; }
+        if (s === i) { S.beat([2, 3], 'Look', `${first}That’s already in ${b('its own seat')}. Go on.`, () => look(i, undefined, { done: i })); break; }
+        if (y === x) { S.beat(3, 'Look', `This is a ${b(x)}. But in seat ${x}, there’s ${b(`already a ${x}`)}. So leave it, or we’d swap them forever.`, S.sum([[id[i], 'now'], '==', [id[s], 'done']], { quick: 1, first: () => look(i, s) })); break; }
+        S.beat([2, 3], 'Look', `This is the ${b(x)}. It belongs in ${b(`seat ${x}`)}, but there’s the ${m(y)}.`, S.sum([[id[i], 'now'], '≠', [id[s], 'a']], { quick: 1, first: () => look(i, s, { a: s }) }));
+        S.step(); S.beat([4, 5], 'Swap', `They change places. Now the ${b(x)} is ${b('home')} for good. And the ${m(y)} came to us, so look at that one next.`, [() => { const [p, q] = [id[i], id[s]]; id[i] = q; id[s] = p; A[s] = x; A[i] = y; S.move(p, s); S.move(q, i); S.now.block[p].bob = .9; S.pin({ i: q, seat: p }); }, () => look(i, s)]);
+      }
+      for (const i of [0, 1, 2, 3]) { S.step(); S.beat([6, 7], `Seat ${i + 1}`, `${i ? '' : 'Now walk through the seats once more. '}In seat ${i + 1}, there’s the ${b(i + 1)}. ${b('Fine')}.`, () => { look(i, undefined, { done: i }); S.hop(id[i]); }, .7); }
+      S.step(); S.beat([7, 8], 'Seat 5', `In seat 5, there’s a 1. So nobody has the ${b(5)}, and that’s the first missing number. 🎉`, () => look(4, undefined, { bad: 4 }));
+    } },
+
   // ---------- Two Sum ----------
   'lc-1': { cam: [-.5, 5.35], high: 2.75, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
     set(S) {
