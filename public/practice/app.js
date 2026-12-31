@@ -10,7 +10,7 @@ const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j 
 const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q])), name = k => `${PATTERNS[k][0]} ${PATTERNS[k][1]}`, when = k => md(PATTERNS[k][2]);
 const page = id => Q[id] || REST[id]; // some tricks have no question about their pattern
 const side = x => typeof x === 'string' ? Q[x] : { ...x, lc: x.lc, away: `https://leetcode.com/problems/${x.lc[2]}/` };
-const linkTo = q => q.away ? `<a href="${q.away}">LC ${q.lc[0]}. ${q.lc[1]} on LeetCode</a>` : `<a href="../${q.id.replace('/', '/#')}">${q.trick ? `${q.trick} (LC ${q.lc[0]})` : `LC ${q.lc[0]}. ${q.lc[1]}`}</a>`;
+const linkTo = q => q.away ? `<a href="${q.away}" target="_blank" rel="noopener">LC ${q.lc[0]}. ${q.lc[1]} on LeetCode</a>` : `<a href="../${q.id.replace('/', '/#')}">${q.trick ? `${q.trick} (LC ${q.lc[0]})` : `LC ${q.lc[0]}. ${q.lc[1]}`}</a>`;
 
 // code: 0 to 3 levels per problem. mock: the interview that's running. mocks: the ones before.
 // known: recognized at the first try. due: when a missed one comes back. mix: what you take for what. stat: [right, all] per pattern.

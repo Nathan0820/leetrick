@@ -198,7 +198,7 @@ function write(id, P, q, box) {
     const say = peek ? 'You looked at the solution, so this level doesn’t count yet.' : !n ? 'And you did it without a single hint! 💪' : `You needed ${n} of ${SOLVE} hints.${best > n ? ` Last time, it was ${best}. 📈` : best < n ? ` Your best is ${best || 'none at all'}.` : ''}`;
     if (!won && !peek) { won = true; button(); }
     const next = Object.keys(CODE).filter(x => lvl(x) < 3 && x !== id).sort((a, b) => lvl(b) - lvl(a) || (x => x(b) - x(a))(x => x.split('/')[0] === id.split('/')[0]))[0];
-    $('#go').innerHTML = `<div class="next">${n ? `<button id="again">${peek ? 'Now from memory' : 'Now with fewer hints'}</button>` : ''}<a class="btn" href="${`https://leetcode.com/problems/${q.lc[2]}/`}">Send it to LeetCode ✍️</a>${next ? `<a class="${peek ? 'btn' : 'go'}" href="#code/${next}">Next: ${esc(Q[next].lc[1])} →</a>` : ''}</div><p class="say">${say}</p>`;
+    $('#go').innerHTML = `<div class="next">${n ? `<button id="again">${peek ? 'Now from memory' : 'Now with fewer hints'}</button>` : ''}<a class="btn" href="${`https://leetcode.com/problems/${q.lc[2]}/`}" target="_blank" rel="noopener">Send it to LeetCode ✍️</a>${next ? `<a class="${peek ? 'btn' : 'go'}" href="#code/${next}">Next: ${esc(Q[next].lc[1])} →</a>` : ''}</div><p class="say">${say}</p>`;
     if ($('#again')) $('#again').onclick = () => { afresh(); near(box); };
   });
   // On a wide screen, your code stays next to the hints. If it's too long for the screen, its lower end stays.

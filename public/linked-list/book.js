@@ -159,7 +159,8 @@ let mine = {}; const strong = href => !!mine[`${site.slug}/${href}`], tickOf = c
 let guess = false; try { guess = !!localStorage.getItem('leetrick-guess'); } catch {}
 let timer = null, keys = null, sizer = null, speed = 5; try { speed = +localStorage.getItem('leetrick-speed') || 5; } catch {}
 let here = null, resume = null; // which lesson and step is open, so a page update doesn't lose your place
-const url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
+// LeetCode opens in a new tab, so the lesson stays where it is.
+const AWAY = 'target="_blank" rel="noopener"', url = s => `https://leetcode.com/problems/${s}/`, groups = [...new Set(LESSONS.map(L => L.group))];
 
 // The list on the left: the sections of this chapter, with their tricks, and the NeetCode problems on a line below their trick.
 // Only the section you're in is open, and the ones that you opened yourself.
@@ -232,7 +233,7 @@ function home() {
 
 // ---------- a page with an animation: a trick, or a NeetCode 150 problem ----------
 const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
-const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" title="Open on LeetCode">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
+const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" ${AWAY} title="Open on LeetCode, in a new tab">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
 // Which lines light up: RAN is recorded from the running code (practice/steps.py). "5,6|3": 5 and 6 run in this step, and 3 ran on the way there.
 const RUNS = '<span><i></i>runs now</span><span><i class="by"></i>ran on the way</span>';
@@ -251,7 +252,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
 }
 // The question itself. If its last sentence only repeats the input, the example already says it.
 const asks = t => md(t.replace(/ Here: (.+)\.$/, (all, x) => /\d\)/.test(x) || x.replace(/`[^`]*`|\w+ (?:=|is) [−-]?\d+/g, '').replace(/\b(?:and|with|plus|into)\b|[\s,]/g, '') ? all : ''));
-const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
+const jumpto = (to, e, t, small) => `<a class="jumpto" href="${to}"${to.startsWith('https:') ? ` ${AWAY}` : ''}><span aria-hidden="true">${e}</span><span>${t}<small>${small}</small></span></a>`;
 // The link from a lesson to its page in the pattern book.
 const toPattern = id => { const p = HUB && PATTERN_OF[id], nc = id.startsWith('lc-') || CLASSICS.some(([p]) => CLASSIC_PAGES[p[0]] === id); return p ? (nc ? jumpto(`${HUB}practice/#code/${site.slug}/${id}`, '⌨️', 'Write the code yourself', 'In three levels, with tests') : '') + jumpto(`${HUB}practice/#patterns/${p[0]}`, p[1], p[2], 'The pattern: when it fits, and when it breaks') : ''; };
 const codeRows = (lines, keyLine, bugs) => { const code = lines.map(l => l[0]), [from, to] = keyLine < 0 ? [1, 0] : whole(code, keyLine), pad = indents(code); return code.map((l, i) => `<div style="${pad[i]}">${spaces((bugs ? bugs.includes(i) : i >= from && i <= to) ? l.match(/^ */)[0] + `<u class="key">${paintCode(l.trim())}</u>` : paintCode(l)) || ' '}</div>`).join(''); };
@@ -273,7 +274,7 @@ function lesson(L, k) {
   page({ id: L.id, steps, title: L.name, kick: placeIn(L.id, `trick ${k + 1} of ${LESSONS.length}`), pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map(asking).join('')}
-      <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}"><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}${intoList(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
+      <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}" ${AWAY}><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}${intoList(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, ran: linesOf(L.id), quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
 }
 // What the running code did in each step. A page with a story can say it better for some steps (stories.js).
