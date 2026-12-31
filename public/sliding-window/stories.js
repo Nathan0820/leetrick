@@ -11,6 +11,29 @@ const STORIES = (() => {
   const settle = (S, ids, x, s, h) => ids.forEach((id, i) => { const u = S.now.block[id], y = s + i * h; if (u.x === x && u.s === y) return; const down = u.x === x; S.move(id, x, y, 0); if (down) u.bob = 1e-6; });
 
   return {
+  // ---------- Exactly = at most − at most ----------
+  'exactly-k': { phone: { cam: [-.5, 7.35] }, cam: [-.5, 6.85], high: 2.95, tilt: .045, slim: 1, pad: 46, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const A = this.A = [1, 2, 1, 3, 1], s = 1.75; S.shelf('nums', -.5, 4.6, s); S.shelf('total', -.5, 4.6); S.shelf('both', 5.15, 6.95); S.row(A.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: A }); pane(S, s);
+      // Below every number: how many subarrays end there. In the end, they all go into one block on the right.
+      S.row(A.map((_, i) => `t${i}`), 0, 0, { link: 0, o: 0, w: .7, labels: A.map(() => '') }); S.row(['r2', 'r1'], 5.6, 0, { link: 0, o: 0, w: .74, gap: .92, labels: ['', ''] }); S.mark('total', 'how many end here', 2); S.mark('r2', '≤ 2', 5.6); S.mark('r1', '≤ 1', 6.52); S.tray(`<span>${c('k')} ${b(2)}</span> <span>${c('total')} ${b(0)}</span>`);
+    },
+    run(S) {
+      const { A } = this, n = A.length, tall = v => .34 + (v - 1) * .22, all = {};
+      const pass = k => {
+        let l = 0, total = 0; const T = [], kinds = r => new Set(A.slice(l, r + 1)).size, word = v => `${b(v)} ${v > 1 ? 'different numbers' : 'number'}`, tray = () => S.tray(`<span>${c('k')} ${b(k)}</span> <span>${c('total')} ${b(total)}</span>`), look = (r, o = {}) => { paint(S, n, { a: range(l, r), ...o }); S.pin({ left: `h${l}`, right: r < 0 ? null : `h${r}` }); frame(S, l, r); };
+        S.step(); S.beat([13, 1, 2], k > 1 ? 'First count' : 'Second count', k > 1 ? `“Exactly 2” is hard to count, but “at most” is easy. So first, count the subarrays with ${b('at most 2')} different numbers.` : `Now everything again, but with ${b('at most 1')} different number.`, () => { if (k < 2) { S.color('', 'r2'); for (let i = 0; i < n; i++) S.now.block[`t${i}`].x = i; } tray(); look(-1); });
+        A.forEach((x, r) => {
+          const count = () => S.beat([5, 11], 'Count', r > l ? `Which ones end at this ${b(x)}? One for each start inside the window: ${b(r - l + 1)} more.` : `Only one subarray ends here: the ${b(x)} alone. So ${b(1)} more.`, [...range(l, r).map((i, j) => () => { look(r, { a: [], done: range(i, r) }); if (!j) { S.show(`t${r}`); S.color('now', `t${r}`); } S.size(`t${r}`, .7, tall(j + 1)); S.label(`t${r}`, j + 1); }), () => { T.push(r - l + 1); total += r - l + 1; tray(); look(r); S.color('', `t${r}`); }]);
+          const many = kinds(r) > k; S.step(); S.beat([3, 4], 'Next', `The window takes the ${b(x)}.`, () => look(r, { now: r })); S.beat(5, 'Kinds?', many ? `Now it holds ${word(kinds(r))}. ${b('Too many')}: only ${k} ${k > 1 ? 'are' : 'is'} allowed.` : `Now it holds ${word(kinds(r))}. At most ${k} ${k > 1 ? 'are' : 'is'} allowed, so that’s ${b('fine')}.`, S.sum([[null, many ? 'a' : 'now', kinds(r)], many ? '>' : '≤', k], { bad: many ? 0 : [] }));
+          if (many) { while (kinds(r) > k) { const y = A[l], i = l; l++; const ok = kinds(r) <= k; l--; S.beat([5, 6, 7, ...(ok ? [8, 9] : [8]), 10], `Drop ${y}`, ok ? `The ${b(y)} on the left leaves, and there’s no other ${y} in the window. So one kind is ${b('gone')}.` : `The ${b(y)} on the left leaves. But there’s ${b(`another ${y}`)} in the window, so it’s still too many.`, [() => look(r, { bad: i, a: range(i + 1, r) }), () => { l++; look(r); }]); } S.step(); }
+          count();
+        });
+        all[k] = total; S.step(); S.beat(12, 'Add up', `${T.join(' + ')} = ${b(total)}. So there are ${total} subarrays with at most ${k} different ${k > 1 ? 'numbers' : 'number'}.`, [() => { S.hide(); paint(S, n); S.show('win', 0); S.color('now', ...T.map((_, i) => `t${i}`)); }, () => T.forEach((_, i) => { S.move(`t${i}`, k > 1 ? 5.6 : 6.52, 0, 0); }), () => { T.forEach((_, i) => S.show(`t${i}`, 0)); S.show(`r${k}`); S.size(`r${k}`, .74, k > 1 ? 1.2 : .6); S.label(`r${k}`, total); S.color('now', `r${k}`); }]);
+      };
+      pass(2); pass(1); S.step(); S.beat(13, 'Subtract', `The ${b(all[2])} also has the subarrays with only ${b('one')} kind. Take those ${all[1]} away, and exactly 2 kinds are left: ${b(all[2] - all[1])}. 🎉`, S.sum([['r2', 'a'], '−', ['r1', 'b'], '=', all[2] - all[1]], { first: () => { S.color('a', 'r2'); S.color('b', 'r1'); } }));
+    } },
+
   // ---------- Best Time to Buy and Sell Stock ----------
   'lc-121': { cam: [-.45, 5.6], high: 3, tilt: .04, slim: 1, pad: 54, head: 16, room: 265, pins: { cheapest: ['down', 'lo'], price: up('mid') },
     set(S) {

@@ -170,6 +170,55 @@ const STORIES = (() => {
       build(6, 0, 0, null, 14, ''); S.step(); S.beat([13, 14], 'Return', `Each node was taken ${b('once, in order')}. And both sides are about equally deep. 🎉`, () => { S.hide(); S.color('done', ...V.map((_, i) => `t${i}`)); });
     } },
 
+  // ---------- Cut in half, merge back ----------
+  'cut-and-merge': { cam: [-.45, 6], high: 3.95, tilt: .035, slim: 1, pad: 46, head: 12, room: 325, pins: { slow: up('lo'), fast: up('hi') },
+    set(S) { S.row([4, 2, 6, 1, 5, 3].map(v => `n${v}`), 0, 2.85); for (const [i, v] of [4, 2, 6, 1, 5, 3].entries()) S.move(`n${v}`, this.x(i), 2.85, 0); for (const f of [0, 1, 2, 3]) S.shelf(`f${f}`, -.5, 6, f * .95); },
+    // A piece that gets cut goes one floor down, and a merged one goes one floor up. Between the two halves of the list, there's a bit more room.
+    x: i => i + (i > 2 ? .5 : 0),
+    run(S) {
+      const { x } = this, id = v => `n${v}`, list = l => b(l.join(' → ')), chain = l => { l.forEach((v, i) => { S.to[id(v)] = i + 1 < l.length ? id(l[i + 1]) : null; }); }, calm = () => { S.hide(); S.uncolor(); };
+      // Two lists of the same floor. Each move takes the smaller front node, and it goes up.
+      const merge = (A, B, at, floor) => {
+        S.step(); const L = [...A], R = [...B], out = []; const take = (v, more = []) => { S.forget(); if (out.length) S.to[id(out.at(-1))] = id(v); out.push(v, ...more); [v, ...more].forEach((u, i) => { S.move(id(u), x(at + out.length - 1 - more.length + i), floor * .95, 0); S.color('done', id(u)); }); if (!more.length) S.to[id(v)] = null; };
+        while (L.length && R.length) {
+          const p = L[0], q = R[0], first = p <= q, v = first ? p : q, start = !out.length; (first ? L : R).shift();
+          S.beat([...(start ? [9] : []), 10, 11, ...(first ? [12, 13] : [14, 15, 16]), 17], S.narrow && A.length + B.length > 5 ? `${v}` : `Take ${v}`, `${start ? 'Compare the two front nodes' : 'Again'}: ${b(p)} or ${b(q)}? The ${b(v)} is smaller, so it goes ${start ? 'first' : `behind the ${out.at(-1)}`}.`, [...S.sum([[id(p), 'a'], first ? '<' : '>', [id(q), 'b']], { bad: first ? 1 : 0, first: () => { S.hide(); if (start) { S.uncolor(); S.color('a', ...A.map(id)); S.color('b', ...B.map(id)); } } }), () => take(v)]);
+        }
+        const rest = [...L, ...R]; S.beat(18, 'Rest', `One list is empty. So the ${rest.length > 1 ? 'rest' : b(rest[0])} just goes behind it, ${b('without comparing')}.`, () => take(rest[0], rest.slice(1))); return out;
+      };
+      const cut = (l, at, floor) => {
+        const half = (l.length + 1) >> 1, A = l.slice(0, half), B = l.slice(half), walk = []; for (let i = 0, j = 1; j + 1 < l.length; ) { i++; j += 2; const [p, q] = [i, j]; walk.push(() => S.pin({ slow: id(l[p]), fast: q < l.length ? id(l[q]) : null })); }
+        S.step(); S.beat([3, 4, ...(walk.length ? [5] : [])], 'Find middle', l.length === 2 ? `Two nodes: ${c('fast')} can’t jump. So ${c('slow')} stays at the ${b(l[0])}.` : `${c('fast')} makes two steps, and ${c('slow')} only one. In the end, ${c('slow')} stands at the ${b(A.at(-1))}, right before the cut.`, [() => { S.uncolor(); S.color('now', ...l.map(id)); S.pin({ slow: id(l[0]), fast: id(l[1]) }); }, ...walk]);
+        S.beat([6, 7, 8], 'Cut', `Cut the arrow behind the ${b(A.at(-1))}: now it’s ${list(A)} and ${list(B)}. ${B.length === 1 && A.length === 1 ? 'A single node is already sorted.' : 'Both have to be sorted, the left one first.'}`, [() => { S.forget(); S.hide(); S.to[id(A.at(-1))] = null; S.uncolor(); S.color('a', ...A.map(id)); S.color('b', ...B.map(id)); }, () => l.forEach((v, i) => S.move(id(v), x(at + i), (floor - 1) * .95, 0))]);
+        const sort = (p, k) => p.length > 1 ? cut(p, k, floor - 1) : p; return merge(sort(A, at), sort(B, at + half), at, floor);
+      };
+      S.step(); S.beat([0, 1], 'One long list', `Sorting six nodes is hard. But merging two ${b('sorted')} lists is easy. So we’ll cut, until every piece is sorted.`, null, .5);
+      cut([4, 2, 6, 1, 5, 3], 0, 3); S.step(); S.beat(19, 'Return', `All six nodes are back on the top floor, and they’re ${b('sorted')}. 🎉`, () => { calm(); S.color('done', ...[1, 2, 3, 4, 5, 6].map(id)); });
+    } },
+
+  // ---------- Weave in the copies ----------
+  'weave-the-copies': { cam: [-.45, 5.6], high: 2.75, tilt: .05, slim: 1, lows: 1, below: .75, pad: 50, head: 14, room: 290, pins: { node: up('mid'), head: up('mid') },
+    set(S) {
+      // Between two nodes, there's a gap. That's where the copy goes. In the end, all copies go down to their own shelf.
+      S.shelf('list', -.5, 5.65, 1.75); S.row(['n7', 'n3', 'n9'], 0, 1.75, { gap: 2 }); S.row(['m7', 'm3', 'm9'], 1, 1.75, { gap: 2, link: 0, o: 0, labels: ['7′', '3′', '9′'] }); S.shelf('copy', -.5, 5.65); S.mark('copy', 'copies', 4.9);
+    },
+    run(S) {
+      const V = [7, 3, 9], extra = { 7: 9, 3: 7, 9: 3 }, n = v => `n${v}`, m = v => `m${v}`, only = v => { for (const u of V) S.low[n(u)] = u === v ? n(extra[u]) : null; }, stand = (v, name = 'node') => { S.uncolor(); S.hide(); S.pin({ [name]: v ? n(v) : null }); if (v) S.color('now', n(v)); };
+      S.step(); S.beat([0, 1], 'Red arrows', `Every node also has a ${b('random')} arrow: the red ones below. A copy must point to a ${b('copy')}, but how do we find it?`, () => { for (const v of V) S.low[n(v)] = n(extra[v]); stand(7); });
+      V.forEach((v, i) => {
+        const next = V[i + 1]; S.step(); S.beat([2, 3], 'Copy it', `${i ? 'Do the same here: put' : 'Here’s the trick: put'} the copy ${b(`${v}′`)} ${b('right behind')} the ${v}${next ? `, before the ${next}` : ''}. So we always know where it is.`, [() => { S.forget(); only(); stand(v); S.show(m(v)); S.color('done', m(v)); S.lift(m(v), .5); }, () => { S.forget(); S.lift(m(v), 0); S.to[n(v)] = m(v); S.to[m(v)] = next ? n(next) : null; }]);
+        S.beat(4, 'Next node', next ? `${c('node')} jumps over the copy, to the ${b(next)}.` : `${c('node')} jumps over the copy. That’s the end, so every node has its copy.`, () => stand(next));
+      });
+      V.forEach((v, i) => {
+        const to = extra[v], next = V[i + 1]; S.step(); S.beat(i ? [6, 7] : [5, 6, 7], 'Follow it', `${i ? '' : 'Now the random arrows. '}Follow the red arrow of the ${b(v)}: it leads to the ${b(to)}.`, () => { stand(v); only(v); S.color('a', n(to)); });
+        S.beat(8, 'One further', `And where’s the copy of the ${to}? ${b('Right behind it')}! So the red arrow of ${v}′ goes to ${b(`${to}′`)}.`, [() => S.color('done', m(to)), () => { S.color('done', m(v)); S.low[m(v)] = m(to); }]);
+        S.beat(9, 'Next node', next ? `${c('node')} jumps to the ${b(next)}.` : `${c('node')} is at the end again. Now every copy has its red arrow.`, () => { only(); stand(next); });
+      });
+      S.step(); S.beat(10, 'Keep the start', `${c('copy')} remembers ${b('7′')}. That’s where the new list begins. The red arrows are hidden for a moment.`, () => { for (const v of V) S.low[m(v)] = null; stand(7, 'head'); S.color('done', 'm7'); });
+      V.forEach((v, i) => { const next = V[i + 1]; S.beat([11, 12, 13, 14, 15], `Split ${v}`, next ? `The ${b(v)} points to the ${b(next)} again. And ${b(`${v}′`)} points to ${b(`${next}′`)}, one further.` : `Behind the 9 and ${b('9′')}, there’s ${b('nothing')} left. So both lists end here.`, [() => { S.forget(); stand(v, 'head'); S.to[n(v)] = next ? n(next) : null; S.color('done', m(v)); }, () => { S.forget(); S.move(m(v), i * 2, 0, 0); S.to[m(v)] = next ? m(next) : null; }]); });
+      S.step(); S.beat(16, 'Return', `Two separate lists, with the same red arrows. And we didn’t need a ${b('hash map')}. 🎉`, () => { stand(); only(); for (const v of V) { S.low[n(v)] = n(extra[v]); S.low[m(v)] = m(extra[v]); S.color('done', m(v)); } });
+    } },
+
   // ---------- LRU Cache ----------
   'lc-146': { cam: [-.35, 4.35], tilt: .14, lows: 1, below: .4, air: .5, pad: 40, head: 20, pins: { lru: up('f') },
     set(S) { S.shelf('list', -.55, 4.55); S.row(['left'], 0, 0, { c: 'dummy', o: 0, w: .7 }); S.row(['k1', 'k2', 'k3'], 1, 0, { link: 0, o: 0, labels: ['1 A', '2 B', '3 C'] }); S.row(['right'], 1, 0, { c: 'dummy', o: 0, w: .7 }); S.tray(`${c('cache')} ${b('empty')}`); },

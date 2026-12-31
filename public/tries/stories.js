@@ -37,6 +37,34 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- Keep the best three ----------
+  'keep-the-best-three': { cam: [-.5, 4.7], high: 4.1, tilt: .025, slim: 1, pad: 24, head: 2, room: 320, pins: {},
+    set(S) {
+      const words = this.words = ['box', 'bat', 'bus', 'bag', 'bed']; S.shelf('products', -.5, 4.6, 3.5); S.row(words.map(w => `p${w}`), 0, 3.5, { link: 0, w: .86, h: .5, labels: words });
+      this.T = trie(S, { '': [.75, 2.7], b: [.75, 1.8], ba: [.5, .9], bag: [0, 0], bat: [1, 0], be: [2, .9], bed: [2, 0], bo: [3, .9], box: [3, 0], bu: [4, .9], bus: [4, 0] }, []);
+      // Every node has a list. You only see the list of the yellow node, that's where we are.
+      S.shelf('list', 1.65, 4.6, 2.2); S.row(['l0', 'l1', 'l2'], 2.12, 2.2, { link: 0, w: .86, h: .5, gap: .99, labels: ['', '', ''], c: 'glass' }); S.row(words.map(w => `q${w}`), 0, 3.5, { link: 0, o: 0, w: .86, h: .5, labels: words }); S.tray('products, still in the wrong order');
+    },
+    run(S) {
+      const { T } = this, sorted = [...this.words].sort(), kept = {};
+      // Go to the node p, and open its list.
+      const open = (p, name = c('node')) => { const l = kept[p] || []; for (const w of sorted) S.show(`q${w}`, 0); [0, 1, 2].forEach(i => { S.label(`l${i}`, l[i] || ''); S.color(l[i] ? '' : 'glass', `l${i}`); }); S.tray(`<span>${name} ${b(p)}</span> <span>${b('its list')} on the right</span>`); };
+      S.step(); S.beat(1, 'Sort', `Sort the products first. Then the first words of the alphabet also come ${b('first')} into the lists.`, () => { S.tray('products, now in order'); sorted.forEach((w, i) => { S.move(`p${w}`, i, 3.5, 0); S.now.block[`q${w}`].x = i; }); });
+      for (const [i, w] of sorted.entries()) {
+        S.step(); T.way(w).forEach((p, d) => {
+          const l = kept[p] ||= [], full = l.length > 2, old = !!l.length, above = p.slice(0, -1);
+          const go = [() => { S.color('dim', ...sorted.slice(0, i).map(x => `p${x}`)); S.color('now', `p${w}`); T.paint({ a: T.way(above), now: p }); S.show(T.id(p)); open(p); }];
+          if (full) S.beat([6, 7], p, `The list at the ${b(p)} is ${b('full')}: ${names(l)} come first in the alphabet. So ${w} stays out.`, [...go, () => { S.color('bad', `p${w}`); S.color('done', 'l0', 'l1', 'l2'); }]);
+          else { const k = l.length; S.beat([...(d ? [] : [3, 4]), 5, 6, 7, 8], p, old ? `${b(p)} is already there, and its list has room. So ${b(w)} goes ${b('behind')} ${l.at(-1)}.` : `Make a node for ${b(p)}. Its list is still empty, so ${b(w)} goes in.`, [...go, () => { S.copy(`q${w}`, `p${w}`, 2.12 + k * .99, 2.2, { c: 'now' }); }]); l.push(w); }
+        });
+      }
+      const typed = 'bat'; [...typed].forEach((x, i) => {
+        const p = typed.slice(0, i + 1), l = kept[p]; S.step(); S.beat(i ? [10, 11] : [9, 10, 11], `Type ${x}`, `Somebody types ${b(x)}. So take ${b('one step')} down, to ${b(p)}.`, () => { S.color('dim', ...sorted.map(w => `p${w}`)); T.paint({ a: T.way(typed.slice(0, i)), now: p }); open(p, 'typed:'); });
+        S.beat(12, 'Read', `The list is ready: ${names(l)}. We ${b('don’t search')} at all.`, () => S.color('done', ...l.map((_, k) => `l${k}`)));
+      });
+      S.step(); S.beat(13, 'Return', `Three letters, three steps, three lists. The work was done ${b('before')} somebody typed. 🎉`, () => T.paint({ done: T.way(typed) }));
+    } },
+
   // ---------- Implement Trie (Prefix Tree) ----------
   'lc-208': { cam: [-2.5, 3.35], phone: { cam: [-2.85, 3.35] }, high: 3.85, tilt: .04, slim: 1, pad: 26, room: 285, pins: { node: ['side', 'mid'] }, ran: { 5: '16,17|9,10,11,13,14', 6: '19|9,10,11,13,14', 7: '12,17|9,10,11,13,16' },
     set(S) {

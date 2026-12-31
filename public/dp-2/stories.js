@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for a trick.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(m(v))}</span>`;
@@ -28,6 +28,33 @@ const STORIES = (() => {
   const together = (...l) => range(0, Math.max(...l.map(x => x.length)) - 1).map(i => () => l.forEach(x => x[i]?.()));
 
   return {
+  // ---------- The star stays ----------
+  'the-star-stays': { ...LAND, phone: { cam: [-.65, 8.15] }, cam: [-.65, 7.3], high: 5.15, room: 315,
+    set(S) { this.T = table(S, 5, 6, { top: ['–', ...'adceb'], left: ['–', ...'a*?b'] }); S.tray('✓: the pattern up to here fits the text up to here'); },
+    run(S) {
+      const { T } = this, text = 'adceb', put = (v, ...l) => () => { T.land(); for (const p of l) T.fill(p, v); }, heads = (r, ...k) => [`l${r}`, ...k.map(x => `u${x}`)];
+      // The value of a cell comes from another one.
+      const take = (from, to, v = '✓') => [...T.copy(from, to), () => { put(v, to)(); T.paint({ a: [from], now: [to] }); }];
+      const empty = (r, x, why) => S.beat([2, 3], 'No text', why, [() => T.paint({ a: heads(r, 0), now: [[r, 0]] }), () => { put('✗', [r, 0])(); T.paint({ a: heads(r, 0) }); }]);
+      S.step(); S.beat(1, 'Start', `The text is ${b('on top')}, and the pattern is on the left. An ${b('empty')} pattern fits an empty text: ✓. But it fits no letter: ✗.`, [() => { put('✓', [0, 0])(); T.paint({ now: [[0, 0]] }); }, () => { put('✗', ...range(1, 5).map(k => [0, k]))(); T.paint({ now: range(1, 5).map(k => [0, k]) }); }]);
+      S.step(); empty(1, 'a', `The pattern “${b('a')}” needs an a. But without text, there’s none. ✗`);
+      S.beat([4, 5, 7, 8], 'Fits', `The text “a” ends with an ${b('a')}, and so does the pattern. ${b('They fit.')}`, S.sum([['l1'], '==', ['u1']], { quick: 1, first: () => T.paint({ done: heads(1, 1), now: [[1, 1]] }) }));
+      S.beat(9, 'Diagonal', `So leave out both, and look at the ${b('diagonal')} cell: ✓. It moves down here.`, [() => T.paint({ done: heads(1, 1), now: [[0, 0]] }), ...take([0, 0], [1, 1])]);
+      S.beat([4, 5, 7, 8, 9], 'Others', `The letters ${b('d, c, e, b')} are no a. So they don’t fit. ✗`, [() => T.paint({ bad: heads(1, 2, 3, 4, 5), now: range(2, 5).map(k => [1, k]) }), () => { put('✗', ...range(2, 5).map(k => [1, k]))(); T.paint(); }]);
+      S.step(); empty(2, '*', `Now the ${b('star')}. Without text, it needs a ✓ above. There’s a ✗, so it’s a ✗ here, too.`);
+      S.beat([4, 5, 6], 'Above', `The star can stand for ${b('nothing')}. Then it’s like the row above, and there’s a ✓. Take it.`, [() => T.paint({ a: heads(2, 1), now: [[1, 1]] }), ...take([1, 1], [2, 1])]);
+      S.step(); S.beat([4, 5, 6], 'Above?', `Next, the text “ad”. Above, there’s a ${b('✗')}. So “nothing” doesn’t work here.`, () => T.paint({ a: heads(2, 2), bad: [[1, 2]], now: [[2, 2]] })); S.beat(6, 'Left', `But the star can also ${b('eat the d')}, and stay. Then look to the ${b('left')}, at the text without the d: ✓.`, [() => T.paint({ a: heads(2, 2), now: [[2, 1]] }), ...take([2, 1], [2, 2])]);
+      S.step(); for (const k of [3, 4, 5]) S.beat([4, 5, 6], `Eat ${text[k - 1]}`, `${k === 3 ? 'The star is ' : k === 4 ? 'And it’s ' : 'It’s '}${b('still there')}, so it eats the ${b(text[k - 1])}, too. The ✓ comes from the left again.`, [() => T.paint({ a: heads(2, k), now: [[2, k - 1]] }), ...take([2, k - 1], [2, k])]);
+      S.step(); empty(3, '?', `The ${b('?')} needs exactly one letter. Without text, there’s none. ✗`);
+      S.beat([4, 5, 7, 8], 'Fits', `The ? fits on ${b('every')} letter. So only the diagonal cell counts.`, () => T.paint({ done: heads(3, 1, 2, 3, 4, 5), now: range(1, 5).map(k => [3, k]) }));
+      S.beat([4, 9], 'The a', `The ${b('diagonal')} cell has a ✗. That’s right: the a of the pattern takes the only letter, and nothing is left for the ?.`, [() => T.paint({ a: heads(3, 1), now: [[2, 0]] }), ...take([2, 0], [3, 1], '✗')]);
+      S.beat([4, 9], 'Others', `For ${b('d, c, e, b')}, there’s always a ✓ on the diagonal. Each one moves ${b('one down and one to the right')}.`, range(2, 5).flatMap(k => take([2, k - 1], [3, k])));
+      S.step(); empty(4, 'b', `The pattern needs a ${b('b')} at the end. Without text, there’s none. ✗`);
+      S.beat([4, 5, 7, 8, 9], 'No b', `The letters ${b('a, d, c, e')} are no b. ✗`, [() => T.paint({ bad: heads(4, 1, 2, 3, 4), now: range(1, 4).map(k => [4, k]) }), () => { put('✗', ...range(1, 4).map(k => [4, k]))(); T.paint(); }]);
+      S.beat([4, 5, 7, 8], 'Fits', `But the last letter ${b('is a b')}.`, S.sum([['l4'], '==', ['u5']], { quick: 1, first: () => T.paint({ done: heads(4, 5), now: [[4, 5]] }) })); S.beat(9, 'Diagonal', `So look at the ${b('diagonal')} cell: ✓. It moves down here.`, [() => T.paint({ done: heads(4, 5), now: [[3, 4]] }), ...take([3, 4], [4, 5])]);
+      S.step(); S.beat(11, 'Return', `The last corner has a ✓: the whole pattern fits the whole text. The star ate “dc”, and the ? took the e. ${b('True')}! 🎉`, () => T.paint({ now: [[4, 5]] }));
+    } },
+
   // ---------- Unique Paths ----------
   'lc-62': { ...LAND, cam: [-.65, 4.6], high: 3.15, room: 260,
     set(S) { this.T = table(S, 3, 4); S.tray('every cell: how many ways lead to it'); },

@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for a trick.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v];
@@ -77,6 +77,24 @@ const STORIES = (() => {
   const WORDS = { w0: ['hot', 'dot'], w1: ['hot', 'lot'], w2: ['dot', 'lot'], w3: ['dot', 'dog'], w4: ['lot', 'log'], w5: ['dog', 'log'], w6: ['dog', 'cog'], w7: ['log', 'cog'], w8: ['hit', 'hot'] };
 
   return {
+  // ---------- The opposite side ----------
+  'the-opposite-side': { cam: [-.65, 4.45], high: 3.7, tilt: .04, slim: 1, pad: 30, head: 4, room: 300, pins: {},
+    // A pile is a group: whoever is in the same pile has to be in the same team. “not 1” stands for: everybody who can't be with the 1.
+    set(S) { S.shelf('people', -.6, 4.4, 2.85); S.shelf('piles', -.6, 4.4); S.row(['p1', 'p2', 'p3', 'p4'], 0, 2.85, { link: 0, w: 1.02, gap: 1.26, labels: [1, 2, 3, 4] }); S.row(['q1', 'q2', 'q3', 'q4'], 0, 0, { link: 0, o: 0, w: 1.02, gap: 1.26, c: 'dummy', labels: [1, 2, 3, 4].map(x => `not ${x}`) }); this.say(S, -1); },
+    pairs: [[1, 2], [3, 4], [2, 4], [2, 3]],
+    say(S, i) { S.tray(`<span>${c('dislikes')}</span> ${this.pairs.map(([x, y], j) => `<span>${j === i ? b(`${x}–${y}`) : `${x}–${y}`}</span>`).join(' ')}`); },
+    run(S) {
+      const group = Object.fromEntries([1, 2, 3, 4].flatMap(x => [[`p${x}`, [`p${x}`]], [`q${x}`, [`q${x}`]]])), root = id => Object.keys(group).find(g => group[g].includes(id)), X = {}; for (const x of [1, 2, 3, 4]) { X[`p${x}`] = [(x - 1) * 1.26, 2.85]; X[`q${x}`] = [(x - 1) * 1.26, 0]; }
+      const plain = o => { for (const x of [1, 2, 3, 4]) { S.color('', `p${x}`); S.color('dummy', `q${x}`); } for (const k in o) S.color(k, ...o[k]); };
+      // The whole pile of p goes on top of the pile of q.
+      const onto = (p, q) => { const g = root(p), h = root(q), l = group[g], n = group[h].length; delete group[g]; const all = [...l]; group[h].push(...l); return [() => { plain({ now: all }); for (const i of all) S.lift(i, .25); }, () => all.forEach((i, k) => S.pile(i, X[h][0], n + k, X[h][1])), () => plain({ now: [p, q] })]; };
+      S.step(); S.beat(0, 'Four people', `Four people, and four pairs who ${b('can’t stand each other')}. Are two teams enough?`, null, .5); S.beat(1, 'Opposites', `Everybody also gets an opposite. ${b('“not 1”')} means: the team where the 1 ${b('isn’t')}.`, () => [1, 2, 3, 4].forEach(x => S.show(`q${x}`)));
+      const ask = i => { const [x, y] = this.pairs[i]; S.step(); S.beat([8, 9], S.narrow ? 'Same?' : 'Same pile?', `${b(`${x} and ${y}`)} don’t like each other. Are they already in the same pile? ${b('No')}, so we can keep them apart.`, () => { this.say(S, i); plain({ now: [`p${x}`, `p${y}`] }); }); return [x, y]; };
+      for (const i of [0, 1]) { const [x, y] = ask(i); S.beat(11, `${x} to not ${y}`, `The ${b(x)} can’t be with the ${y}. So it goes to ${b(`“not ${y}”`)}.${i ? '' : ' One pile will always be one team.'}`, onto(`p${x}`, `q${y}`)); S.beat(12, `${y} to not ${x}`, `And the ${b(y)} goes to ${b(`“not ${x}”`)}.`, onto(`p${y}`, `q${x}`)); }
+      ask(2); S.beat(11, '2 to not 4', `The ${b(2)} goes to ${b('“not 4”')}, and its ${b('whole pile')} comes along.`, onto('p2', 'q4')); S.beat(12, '4 to not 2', `And the pile of the ${b(4)} goes to ${b('“not 2”')}. Now there are only two piles left: the two teams.`, onto('p4', 'q2')); S.beat(12, 'Look!', `The ${b('2 and the 3')} are in one pile now! Both are against the 4, so they have to be ${b('together')}.`, () => plain({ done: ['p2', 'p3'] }));
+      S.step(); S.beat([8, 9], S.narrow ? 'Same?' : 'Same pile?', `${b('2 and 3')} don’t like each other. Are they in the same pile? ${b('Yes!')}`, () => { this.say(S, 3); plain({ now: ['p2', 'p3'] }); }); S.beat(10, 'Return', `They have to be together, but they can’t. So two teams are ${b('not enough')}: False. 🎉`, () => plain({ bad: ['p2', 'p3'] }));
+    } },
+
   // ---------- Number of Islands ----------
   'lc-200': { ...LAND, cam: [-.55, 4.2], high: 2.62, pad: 40, head: 8, room: 255,
     set(S) { this.T = grid(S, [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]], v => v ? { label: 1, h: .28, c: 'done' } : { label: 0, h: .07, c: 'a' }); S.tray(`Islands ${b(0)}`); },
