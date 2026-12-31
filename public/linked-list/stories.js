@@ -4,6 +4,35 @@
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, down = v => ['down', v], up = v => ['up', v], put = s => `put ${s}`;
   return {
+  // ---------- A dummy in front ----------
+  'dummy-in-front': { cam: [-.4, 7.4], high: 1.95, tilt: .09, pad: 66, head: 18, room: 265, slim: 1, below: .4, pins: { head: up('mid'), last_kept: down('lo') },
+    set(S) { S.shelf('list', -.52, 7.52); S.row(['D', 'n1', 'm1', 'n2', 'n3', 'm3', 'n4'], 0); S.none('N', 7); S.to.n4 = 'N'; S.color('dummy', 'D'); },
+    run(S) {
+      const next = { n1: 'n2', n3: 'n4' }, v = id => id === 'D' ? 'dummy' : id.slice(1);
+      S.step(); S.beat(1, 'A dummy', `${b('D')} is the dummy, in front of the list. ${c('last_kept')} is the last node that ${b('surely stays')}. So it begins there.`, () => { S.pin({ last_kept: 'D', head: 'n1' }); S.color('now', 'n1'); });
+      const twins = (x, kept) => { const p = `n${x}`, q = `m${x}`, to = next[p];
+        S.step(); S.beat([2, 3], 'A twin?', `The node behind it is ${b(`also a ${x}`)}. So none of them may stay.`, S.sum([[p, 'now', x], '==', [q, 'now', x]], { quick: 1, then: () => S.color('bad', p, q) })); S.beat([4, 5], 'Go to the end', `${c('head')} walks to the ${b('last')} ${x}.`, () => S.pin({ head: q }));
+        S.step(); S.beat(6, 'Jump over them', `The arrow of the ${b(v(kept))} jumps over the whole group. It points to the ${b(v(to))} now.`, () => S.to[kept] = to, 1.4); S.beat(9, 'Next node', `No arrow leads to them, so they’re gone. ${c('head')} steps to the ${b(v(to))}.`, [() => { S.show(p, 0); S.lift(p, .5); S.show(q, 0); S.lift(q, .5); S.to[q] = null; S.to[p] = null; }, () => { S.forget(); S.pin({ head: to }); S.color('now', to); }]); };
+      const alone = (x, last) => { const p = `n${x}`; S.step(); S.beat([2, 3], 'A twin?', last ? `Nobody stands behind the ${b(x)}. So it’s alone.` : `Behind the ${b(x)} is a 3. So the ${x} is ${b('alone')}.`, last ? null : S.sum([[p, 'now', 2], '≠', ['n3', 'a', 3]], { quick: 1 }), .8);
+        S.beat([7, 8], 'It stays', `It’s safe, so ${c('last_kept')} moves to the ${b(x)}.`, () => { S.pin({ last_kept: p }); S.color('done', p); }); S.beat(9, 'Next node', last ? `${c('head')} is ${b('None')} now, so the loop ends.` : `${c('head')} steps to the ${b(3)}.`, () => { S.pin({ head: last ? 'N' : 'n3' }); if (!last) S.color('now', 'n3'); }); };
+      twins(1, 'D'); alone(2); twins(3, 'n2'); alone(4, 1);
+      S.step(); S.beat([2, 10], 'Return', `The answer begins behind the dummy: ${b('2 → 4')}. The old first node is gone, but we needed no special case. 🎉`, () => { S.hide(); S.move('n2', 1); S.move('n4', 2); S.move('N', 3); S.flag('n2', 'the answer'); });
+    } },
+
+  // ---------- Pull to the front ----------
+  'pull-to-the-front': { cam: [-.4, 6.4], high: 2.65, tilt: .11, pad: 66, head: 20, room: 275, slim: 1, below: .4, pins: { moved: up('mid'), before: down('lo'), tail: down('hi') },
+    set(S) { S.shelf('list', -.52, 6.52); S.row(['D', 'n1', 'n2', 'n3', 'n4', 'n5'], 0); S.none('N', 6); S.to.n5 = 'N'; S.color('dummy', 'D'); S.color('a', 'n2', 'n3', 'n4'); },
+    run(S) {
+      S.step(); S.beat(1, 'A dummy', `The blue part, 2 to 4, has to be turned around. A dummy goes in front, in case the part begins at the first node.`, () => S.pin({ before: 'D' }));
+      S.step(); S.beat([2, 3], 'Walk', `${c('before')} walks to the node in front of the blue part. It ${b('stays here')} the whole time.`, () => S.pin({ before: 'n1' })); S.beat(4, 'Set tail', `${c('tail')} is the ${b(2)}, the first node of the part. In the end, it will be the last one.`, () => S.pin({ tail: 'n2' }));
+      [[3, 2, 4], [4, 3, 5]].forEach(([x, front, behind], k) => { const p = `n${x}`;
+        S.step(); S.beat([5, 6], 'Take it', `Behind ${c('tail')} is the ${b(x)}. We pull this one out.`, () => { S.pin({ moved: p }); S.color('now', p); S.lift(p, 1.2); });
+        S.step(); S.beat(7, 'Around it', `First, the ${b(2)} points ${b('past it')}, to the ${b(behind)}. We’re holding the ${x}, so nothing gets lost.`, () => S.to.n2 = `n${behind}`, 1.4);
+        S.step(); S.beat(8, 'Point to the front', `Now the ${b(x)} points to the ${b(front)}, the front of the part.`, () => S.to[p] = `n${front}`, 1.3); S.beat(9, 'Hang it in', `And the ${b(1)} points to the ${b(x)}. So the list is ${b('whole')} again.`, () => { S.to.n1 = p; }, 1.3); S.beat(9, 'Close up', `It’s the same list, only drawn in order. The ${b(x)} is now ${b('in front')}.`, () => { S.forget(); S.hide('moved'); S.move(p, 2, 0, 0); S.color('a', p); if (k) S.move('n3', 3); S.move('n2', k ? 4 : 3); });
+      });
+      S.step(); S.beat([5, 10], 'Return', `Two pulls were enough: ${b('1 → 4 → 3 → 2 → 5')}. 🎉`, () => { S.hide(); S.color('done', 'n2', 'n3', 'n4'); S.flag('n1', 'the answer'); });
+    } },
+
   // ---------- Reverse Linked List ----------
   'lc-206': { cam: [-1.35, 4.4], pad: 60, pins: { rest: up('vi'), head: down('hi'), prev: down('lo') },
     set(S) { S.shelf('list', -1.52, 4.52); S.none('L', -1); S.row(['n1', 'n2', 'n3', 'n4'], 0); S.none('R', 4); S.to.n4 = 'R'; S.pin({ head: 'n1' }); S.color('now', 'n1'); S.lift('n1'); S.cam(-1.45, 3.3); },

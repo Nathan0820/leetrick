@@ -24,9 +24,9 @@ const STORIES = (() => {
       S.step(); S.beat([10, 11], 'Compare', `${b('b')} and ${b('d')}: they’re ${b('different')}.`, S.sum([['h2', 'a'], '≠', ['h5', 'b']], { bad: [0, 1], then: () => S.color('bad', 'h2', 'h5') }));
       S.beat([12, 13], 'One pardon', `We may delete one letter. The ${b('b')} or the ${b('d')}? There are only two ways, so try both.`, () => S.color('now', 'h2', 'h5'));
       const fork = (skip, l, r) => [() => { for (const i of range(2, 5)) { S.show(`t${i}`, 0); S.move(`t${i}`, i, s, 0); S.color('', `t${i}`); } S.hide(); paint(S, n, { done: met(2), bad: skip, dim: range(l, r) }); }, () => range(l, r).forEach(i => { S.show(`t${i}`); S.move(`t${i}`, i, 0, 0); }), () => { at(l, r, 't'); S.color('now', `t${l}`, `t${r}`); }];
-      S.step(); S.beat(12, 'Without b', `First, leave out the ${b('b')}. Then the middle is only ${b('c b d')}.`, fork(2, 3, 5));
+      S.step(); S.beat(12, 'Without b', `First, leave out the ${b('b')}. Then the middle is only ${b('c b d')}.`, fork(2, 3, 5));
       S.step(); S.beat([2, 3, 4], 'Compare', `${b('c')} and ${b('d')} are different, too. But the pardon is ${b('used up')}. So this way fails.`, S.sum([['t3', 'a'], '≠', ['t5', 'b']], { bad: [0, 1], then: () => S.color('bad', 't3', 't5') }));
-      S.step(); S.beat(13, 'Without d', `So put the b back, and leave out the ${b('d')}. Then the middle is ${b('b c b')}.`, fork(5, 2, 4));
+      S.step(); S.beat(13, 'Without d', `So put the b back, and leave out the ${b('d')}. Then the middle is ${b('b c b')}.`, fork(5, 2, 4));
       S.step(); same(2, 4, 't', [2, 3]); S.beat([5, 6], 'Move both', `Both go one step to the middle. Now they ${b('meet')} at the c.`, () => { at(3, 3, 't'); S.color('now', 't3'); });
       S.step(); S.beat([2, 7], 'They met', `There’s nothing left to compare. Without the d, it’s a palindrome: ${b('True')}. 🎉`, () => { S.color('done', 't3'); paint(S, n, { done: range(0, 7).filter(i => i !== 5), bad: 5 }); });
     } },

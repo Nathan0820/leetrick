@@ -1,8 +1,118 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v];
   return {
+  // ---------- Store positions ----------
+  'store-positions': { cam: [-.5, 6.55], high: 3.25, tilt: .045, slim: 1, pad: 50, head: 12, room: 275, pins: { i: up('mid') },
+    set(S) {
+      const T = this.T = [...'(a))b(c']; S.shelf('text', -.5, 6.6, 1.95); S.shelf('stack', .5, 2.5); S.shelf('remove', 3.5, 5.5); S.row(T.map((_, i) => `h${i}`), 0, 1.95, { link: 0, w: .74, labels: T }); T.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.95));
+      S.row(T.map((_, i) => `p${i}`), 0, 1.95, { link: 0, o: 0, w: .74, labels: T.map((_, i) => i) }); S.mark('stack', 'stack', 1.5); S.mark('remove', 'remove', 4.5);
+    },
+    run(S) {
+      const { T } = this, pile = [], look = i => { T.forEach((x, k) => S.color(S.now.block[`h${k}`].c === 'bad' ? 'bad' : k < i ? 'dim' : '', `h${k}`)); pile.forEach(k => S.color('a', `h${k}`)); S.color('now', `h${i}`); S.pin({ i: `h${i}` }); };
+      S.step(); S.beat(1, 'Start', `Open brackets wait on the ${c('stack')}. And ${c('remove')} collects the places of the ones that have to go.`, null, .6);
+      T.forEach((x, i) => {
+        S.step();
+        if (x === '(') { S.beat([2, 3], 'Look', `The bracket at place ${b(i)} opens. We don’t know yet if it finds a partner.`, () => look(i)); S.beat(4, 'Push', `So it waits. The stack gets its ${b('place')}, ${b(i)}, because all open brackets look the same.`, [() => { S.show(`p${i}`); S.lift(`p${i}`, .6); }, () => { S.pile(`p${i}`, 1.5, pile.length); pile.push(i); S.color('a', `p${i}`, `h${i}`); }]); return; }
+        if (x !== ')') { S.beat([2, 3, 5], 'Look', `The ${b(x)} isn’t a bracket, so it always ${b('stays')}.`, () => look(i)); return; }
+        S.beat([2, 5, 6], 'Look', pile.length ? `This one closes. Is anybody waiting on the stack? ${b('Yes')}.` : `This one closes, too. Is anybody waiting? ${b('No')}, the stack is empty.`, () => look(i));
+        if (pile.length) S.beat(7, 'Pop', `The top is place ${b(pile.at(-1))}. The two are partners, so both are fine.`, [() => S.color('done', `h${i}`, `h${pile.at(-1)}`, `p${pile.at(-1)}`), () => { const k = pile.pop(); S.show(`p${k}`, 0); S.lift(`p${k}`, .5); }]);
+        else S.beat([8, 9], 'No partner', `So nobody can ever open this one. Place ${b(i)} goes into ${c('remove')}.`, [() => { S.color('bad', `h${i}`); S.show(`p${i}`); S.lift(`p${i}`, .6); }, () => { S.move(`p${i}`, 4, 0, 0); S.color('bad', `p${i}`); }]);
+      });
+      S.step(); S.beat(10, 'The rest', `Place ${b(5)} is still waiting on the stack. Nobody closed it, so it has to go, too.`, () => { S.hide(); S.move('p5', 5, 0, 0); S.color('bad', 'p5', 'h5'); S.color('dim', 'h6'); });
+      S.step(); S.beat([11, 12, 13], 'Return', `Leave out places 3 and 5, and move the others together: ${b('(a)bc')}. 🎉`, [() => { S.show('h3', 0); S.lift('h3', .5); S.show('h5', 0); S.lift('h5', .5); }, () => [0, 1, 2, 4, 6].forEach((k, x) => { S.move(`h${k}`, x + 1, 1.95); S.color('done', `h${k}`); T.forEach((_, j) => { S.now.mark[`m${j}`].o = 0; }); })]);
+    } },
+
+  // ---------- Save your place ----------
+  'save-your-place': { cam: [-.5, 8.55], phone: { high: 3.75 }, high: 3.3, tilt: .03, slim: 1, pad: 50, head: 12, room: 285, pins: { char: up('mid') },
+    set(S) {
+      const T = this.T = [...'2[a3[b]]c'], s = S.narrow ? 2.35 : 2.05; S.shelf('s', -.5, 8.6, s); S.shelf('text', -.5, 5.5); S.shelf('stack', 6.4, 8.6); S.row(T.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: T });
+      S.row(['f0'], 0, 0, { link: 0, o: 0, w: .56, h: .56, labels: ['a'] }); S.row(Array.from({ length: 14 }, (_, i) => `x${i}`), 0, 0, { link: 0, o: 0, w: .56, h: .56, labels: Array(14).fill('') }); S.row(['k0', 'k1'], 7.5, 0, { link: 0, o: 0, w: 1.6, h: .54, c: 'a', labels: ['“” ×2', '“a” ×3'] }); S.move('k0', 7.5); S.move('k1', 7.5);
+      S.mark('text', 'text', 2.5); S.mark('stack', 'stack', 7.5); S.tray(`${c('count')} ${b(0)}`);
+    },
+    run(S) {
+      const { T } = this, X = i => i * .62 - .1; let made = 0, row = []; const pile = [], word = r => `“${r.map(id => S.now.block[id].label).join('')}”`, quote = t => b(`“${t}”`);
+      const fresh = (ch, i, o = 1) => { const id = `x${made++}`; Object.assign(S.now.block[id], { x: X(i), label: ch, o }); return id; }, count = n => S.tray(`${c('count')} ${b(n)}`), look = i => { T.forEach((_, k) => S.color(k < i ? 'dim' : '', `h${k}`)); S.color('now', `h${i}`); S.pin({ char: `h${i}` }); row.forEach(id => S.color('', id)); };
+      S.step(); S.beat(1, 'Start', `${c('text')} is what we’ve decoded so far. The ${c('stack')} will hold ${b('bookmarks')}.`, null, .6);
+      const saved = []; let text = '', level = 0;
+      T.forEach((x, i) => {
+        S.step();
+        if (/\d/.test(x)) S.beat([2, 3, 4], 'A digit', `It’s the number ${b(x)}. ${c('count')} keeps it for the bracket that comes next.`, () => { look(i); count(x); });
+        else if (x === '[') { const k = `k${level}`, n = level++, was = text, old = row; saved.push([was, +T[i - 1]]);
+          S.beat([5, 6], 'A bookmark', `A bracket opens. Before we go inside, ${b('save everything')}: the text ${quote(was)} and ×${T[i - 1]}.`, [() => look(i), () => { old.forEach(id => S.show(id, 0)); S.show(k); S.lift(k, .8); }, () => S.pile(k, 7.5, n)]); S.beat(7, 'Start fresh', `Inside the bracket, there’s no text and no number yet.`, () => { count(0); }); text = ''; row = []; }
+        else if (x === ']') {
+          const [before, times] = saved.pop(), k = `k${--level}`, inside = text; text = before + inside.repeat(times);
+          S.beat([8, 9], 'Take it back', `The bracket closes. The top bookmark says: before it was ${quote(before)}, and what’s inside comes ${b(`×${times}`)}.`, () => { look(i); S.color('now', k); S.lift(k, .3); });
+          S.beat(10, `Times ${times}`, `So ${quote(inside)} is written ${b(times === 3 ? 'three times' : 'twice')}.`, Array.from({ length: times - 1 }, (_, t) => () => { const src = row.slice(0, inside.length); src.forEach((id, j) => { const n = `x${made++}`; S.copy(n, id, X((t + 1) * inside.length + j), 0, { c: 'now' }); row.push(n); }); }));
+          S.beat(10, 'Join', before ? `And the ${quote(before)} from the bookmark stands in front: ${quote(text)}.` : `Nothing stood in front of it, so the text is ${quote(text)}.`, () => { S.show(k, 0); if (before) { row.forEach((id, j) => { S.move(id, X(j + before.length)); }); const id = 'f0'; S.show(id); S.move(id, X(0)); S.color('a', id); row.unshift(id); } else row.forEach(id => S.color('', id)); });
+        } else S.beat([2, 11, 12], 'A letter', text ? `The ${b(x)} goes to the end of the text.` : `The ${b(x)} begins the text of this level.`, () => { look(i); const id = fresh(x, row.length); S.color('now', id); row.push(id); text += x; });
+      });
+      S.step(); S.beat(13, 'Return', `Every bookmark was used, and the text is ${b('abbbabbbc')}. 🎉`, () => { S.hide(); T.forEach((_, k) => S.color('dim', `h${k}`)); row.forEach(id => S.color('done', id)); });
+    } },
+
+  // ---------- Wait with the plus ----------
+  'wait-with-the-plus': { cam: [-.5, 10.55], phone: { high: 4.6 }, high: 4, tilt: .025, slim: 1, pad: 50, head: 10, room: 300, pins: { char: up('mid') },
+    set(S) {
+      const T = this.T = [...'14−5÷2×3+1+'], s = S.narrow ? 2.9 : 2.5; S.shelf('s', -.5, 10.6, s); S.shelf('now', .6, 5.4); S.shelf('stack', 7.4, 9.6); S.row(T.map((_, i) => `h${i}`), 0, s, { link: 0, w: .78, labels: T }); S.color('dummy', 'h10');
+      S.put('sg', 2, 0, { w: 1.1, h: .74, c: 'b', label: '+' }); S.put('nr', 4, 0, { w: 1.1, h: .74, label: '0' }); S.row(['p0', 'p1', 'p2'], 0, 0, { link: 0, o: 0, w: 1.3, h: .54, c: 'a', labels: [14, '−5', 1] }); [0, 1, 2].forEach(i => S.move(`p${i}`, 4)); S.mark('sg', 'sign', 2); S.mark('nr', 'number', 4); S.mark('stack', 'stack', 8.5);
+    },
+    run(S) {
+      const { T } = this, m = v => `${v}`.replace('-', '−'), st = []; let number = 0, sign = '+', made = 0; const look = i => { T.forEach((_, k) => S.color(k < i ? 'dim' : k === 10 ? 'dummy' : '', `h${k}`)); S.color('now', `h${i}`); S.pin({ char: `h${i}` }); st.forEach(([id]) => S.color('a', id)); };
+      S.step(); S.beat(1, 'Start', `Imagine a + in front of the first number. And we add ${b('one + at the end')}, so the last number is handled, too.`, () => S.color('now', 'sg'));
+      T.forEach((x, i) => {
+        S.step();
+        if (/\d/.test(x)) { const old = number; number = number * 10 + +x; const n = number; S.beat([2, 3, 4], 'A digit', old ? `Another digit, the ${b(x)}. ${old} × 10 + ${x} = ${b(n)}.` : `It’s the digit ${b(x)}. So the number is ${b(n)}.`, () => { look(i); S.color('b', 'sg'); S.label('nr', n); S.color('now', 'nr'); }); return; }
+        const n = number, how = { '+': [5, 6, 7], '−': [5, 8, 9], '×': [5, 10, 11], '÷': [5, 12, 13] }[sign], was = sign;
+        if (was === '+' || was === '−') { const id = `p${made++}`, at = st.length; S.beat(how, 'Push', was === '+' ? `The ${b(n)} is complete. The sign before it is +, so it just ${b('waits')} on the stack.` : `The ${b(n)} is complete, and there’s a − before it. So ${b(`−${n}`)} waits, and we subtract later.`, [() => { look(i); S.color('b', 'sg'); }, () => S.copy(id, 'nr', 4, .9, { label: was === '+' ? n : `−${n}` }), () => S.pile(id, 8.5, at)]); st.push([id, was === '+' ? n : -n]); }
+        else { const [id, v] = st.at(-1), exact = was === '×' ? v * n : v / n, r = Math.trunc(exact); st.at(-1)[1] = r;
+          S.beat(how, 'Can’t wait', `Before the ${b(n)}, there’s a ${was}. That comes ${b('first')}, so do it at once with the top one.`, S.sum([[id, 'now', m(v)], was, [`nr`, 'now', n], '=', m(exact)], { first: () => { look(i); S.color('b', 'sg'); }, ...(was === '×' ? { to: id, then: () => S.label(id, m(r)) } : {}) }));
+          if (was === '÷') S.beat(13, 'Cut it off', `${m(exact)} loses its decimals. So the top is ${b(m(r))} now.`, () => { S.label(id, m(r)); S.color('now', id); S.hop(id); }); }
+        S.beat(14, 'New sign', i < 10 ? `Now the ${b(x)} is the sign for the ${b('next')} number, and the number starts at 0 again.` : `That was the + we added. There’s no number after it, so we’re through.`, () => { S.label('sg', x); S.label('nr', 0); S.color('now', 'sg'); S.color('', 'nr'); }); number = 0; sign = x;
+      });
+      S.step(); S.beat(15, 'Add up', `Only plus is left, and that can happen in any order: 14 + (−6) + 1 = ${b(9)}. 🎉`, S.sum([['p0', 'a', 14], '−', ['p1', 'a', 6], '+', ['p2', 'a', 1], '=', 9], { first: () => { S.hide(); S.color('dim', 'h10'); }, then: () => S.color('done', 'p0', 'p1', 'p2') }));
+    } },
+
+  // ---------- Throw out the bigger one ----------
+  'throw-out-the-bigger': { cam: [-.5, 6.55], phone: { high: 4.4 }, high: 4, tilt: .045, slim: 1, pad: 50, head: 10, room: 310, pins: { digit: up('mid') },
+    set(S) {
+      const A = this.A = [5, 2, 8, 3, 4, 1, 7], s = 2; S.shelf('num', -.5, 6.6, s); S.shelf('stack', -.5, 6.6); A.forEach((v, i) => S.row([`h${i}`], i, s, { link: 0, w: .74, h: .32 + v * .11, labels: [v] })); S.mark('stack', 'stack: the digits that we keep', 3); S.tray(`${c('k')} ${b(3)}`);
+    },
+    run(S) {
+      const { A } = this, st = []; let k = 3; const look = i => { A.forEach((_, j) => S.color(st.includes(j) ? 'a' : '', `h${j}`)); S.color('now', `h${i}`); S.pin({ digit: `h${i}` }); };
+      S.step(); S.beat(1, 'Start', `We may throw out ${b(3)} digits. The ones further ${b('left')} count more, so they should be small.`, null, .6);
+      A.forEach((v, i) => {
+        while (k && st.length && A[st.at(-1)] > v) { const t = st.at(-1), left = --k; S.step(); S.beat([2, 3], 'Larger?', `The ${b(A[t])} is in front of the ${b(v)}. Is it larger? ${b('Yes')}! With the ${v} in its place, the number gets smaller.`, S.sum([[`h${t}`, 'a', A[t]], '>', [`h${i}`, 'now', v]], { first: () => look(i), bad: 0 })); S.beat([4, 5], 'Throw it out', `So the ${b(A[t])} goes. Now we may throw out ${b(left)} more.`, [() => S.color('bad', `h${t}`), () => { S.show(`h${t}`, 0); S.lift(`h${t}`, .6); st.pop(); S.tray(`${c('k')} ${b(left)}`); }]); }
+        const t = st.at(-1), at = st.length, big = t !== undefined && A[t] > v; S.step();
+        S.beat([2, 3], 'Larger?', t === undefined ? `Nobody stands in front of the ${b(v)}.` : big ? `The ${b(A[t])} is larger than the ${v}. But ${c('k')} is 0, so we ${b('can’t throw out')} any more.` : `The ${b(A[t])} is in front of the ${b(v)}. It isn’t larger, so it’s ${b('fine')}.`, t === undefined ? () => look(i) : S.sum([[`h${t}`, 'a', A[t]], big ? '>' : '<', [`h${i}`, 'now', v]], { quick: 1, first: () => look(i) }));
+        S.beat(6, 'Push', `The ${b(v)} goes on the stack, at the right end.`, () => { S.hide(); S.move(`h${i}`, at, 0, 0); S.color('a', `h${i}`); st.push(i); });
+      });
+      S.step(); S.beat([7, 9], 'Return', `${c('k')} is used up, so nothing is left to cut off. The smallest number is ${b(2317)}. 🎉`, () => S.color('done', ...st.map(j => `h${j}`)));
+    } },
+
+  // ---------- Count the kingdom ----------
+  'count-the-kingdom': { cam: [-.5, 6.75], high: 2.45, tilt: .05, slim: 1, pad: 60, head: 14, room: 280, pins: { right: up('mid') },
+    set(S) {
+      const H = this.H = [2, 4, 3, 1, 0]; S.shelf('arr', -.5, 4.5); S.shelf('stack', 5.35, 6.75); H.forEach((h, i) => { S.row([`h${i}`], i, 0, { link: 0, w: .74, labels: [h], h: h * .42 || .3, c: h ? '' : 'dummy' }); S.mark(`m${i}`, `${i}`, i); S.row([`k${i}`], i, 0, { link: 0, o: 0, w: .8, c: 'a', labels: [i] }); });
+      S.put('glass', 0, 0, { c: 'glass', o: 0, w: .8, h: .5 }); S.mark('stack', 'stack', 6.05); S.tray(`${c('total')} ${b(0)}`);
+    },
+    run(S) {
+      const { H } = this, X = 6.05, pile = []; let total = 0; const times = (n, w) => `${b(n)} ${w}${n > 1 ? 's' : ''}`;
+      const clean = i => { S.show('glass', 0); H.forEach((_, j) => S.color(j === i ? 'now' : pile.includes(j) ? 'a' : j < i ? 'dim' : j === 4 ? 'dummy' : '', `h${j}`)); pile.forEach(j => S.color('a', `k${j}`)); S.pin({ right: `h${i}` }); };
+      S.step(); S.beat(1, 'Start', `For each number: in how many subarrays is it the ${b('smallest')}? The 0 at the end makes sure that everybody gets an answer.`, null, .6);
+      H.forEach((h, i) => {
+        while (pile.length && H[pile.at(-1)] > h) {
+          const q = pile.at(-1), l = pile.length > 1 ? pile.at(-2) : -1, starts = q - l, ends = i - q, add = H[q] * starts * ends; total += add; const sum = total; S.step();
+          S.beat([2, 3], 'Smaller', `The ${b(h)} is smaller than the ${b(H[q])} on top. So the kingdom of the ${H[q]} ${b('ends')} before it.`, S.sum([[`h${i}`, 'now', h], '<', [`h${q}`, 'a', H[q]]], { quick: 1, first: () => clean(i), then: () => S.color('bad', `k${q}`) }));
+          S.beat([4, 5, 6], 'Starts', `${l < 0 ? 'Nobody is below it on the stack, so it may start anywhere from the left end on' : `Below it is place ${l}, the ${H[l]}. So the subarrays start after that one`}: ${times(starts, 'start')}.`, [() => { S.show(`k${q}`, 0); S.lift(`k${q}`, .5); }, () => { S.color('bad', `h${q}`); for (let j = l + 1; j <= q; j++) S.color('done', `h${j}`); S.show('glass'); S.move('glass', (l + 1 + q) / 2, 0, 0); S.size('glass', q - l - 1 + .84, H[q] * .42); }]);
+          S.beat(7, 'Ends', `They end at the ${H[q]} itself${ends > 1 ? ' or later, but before' : ', because right after it comes'} the ${h}: ${times(ends, 'end')}.`, () => { for (let j = 0; j < i; j++) S.color(j >= q ? 'done' : 'dim', `h${j}`); S.move('glass', (q + i - 1) / 2, 0, 0); S.size('glass', i - 1 - q + .84, H[q] * .42); });
+          S.beat(8, 'Add', `So the ${H[q]} is the smallest in ${b(starts * ends)} subarray${starts * ends > 1 ? 's' : ''}, and adds ${b(add)}.`, S.sum([[`h${q}`, 'done', H[q]], '×', starts, '×', ends, '=', add], { first: () => { for (let j = l + 1; j < i; j++) S.color('done', `h${j}`); S.move('glass', (l + i) / 2, 0, 0); S.size('glass', i - l - 2 + .84, H[q] * .42); }, then: () => S.tray(`${c('total')} ${b(sum)}`) })); pile.pop();
+        }
+        if (h) { const top = pile.at(-1), n = pile.length; S.step(); S.beat([2, 3, 9], 'Push', top === undefined ? `Nobody is waiting, so the ${b(h)} goes on the stack with its place, ${b(i)}.` : `The ${b(h)} is larger than the ${H[top]} on top. So it goes on the stack with its place, ${b(i)}.`, [() => { clean(i); S.move(`k${i}`, i, h * .42, 0); S.show(`k${i}`); }, () => { S.pile(`k${i}`, X, n); S.color('a', `h${i}`); pile.push(i); }]); }
+      });
+      S.step(); S.beat([9, 10], 'Return', `Everybody got an answer: 4 + 6 + 6 + 4 = ${b(20)}. 🎉`, () => { S.hide(); S.show('glass', 0); S.color('done', 'h0', 'h1', 'h2', 'h3'); S.color('dummy', 'h4'); });
+    } },
+
   // ---------- Valid Parentheses ----------
   'lc-20': { cam: [-.35, 7.35], high: 1.9, tilt: .1, slim: 1, pad: 62, head: 12, pins: { char: up('mid') },
     set(S) { S.shelf('text', -.5, 5.65); S.shelf('stack', 6.35, 7.75); S.row(['q0', 'q1', 'q2', 'q3', 'q4', 'q5'], 0, 0, { link: 0, labels: [...'([]{})'] }); S.mark('text', 's', 2.5); S.mark('stack', 'stack', 7); },

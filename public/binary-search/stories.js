@@ -15,6 +15,115 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- First true ----------
+  'first-true': { cam: [-.5, 7.55], phone: { high: 3.3 }, high: 3, tilt: .04, slim: 1, pad: 46, head: 12, room: 275, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) {
+      const A = this.A = [5, 7, 7, 8, 8, 8, 10], s = S.narrow ? 1.7 : 1.45, tall = v => .3 + (v - 4) * .1; S.shelf('nums', -.5, 7.6, s); S.shelf('ask', -.5, 6.6); A.forEach((v, i) => { S.row([`h${i}`], i, s, { link: 0, w: .76, h: tall(v), labels: [v] }); S.row([`q${i}`], i, 0, { link: 0, w: .76, h: .42, labels: ['?'] }); S.mark(`m${i}`, `${i}`, i, s); });
+      S.put('h7', 7, 0, { s, w: .76, h: .16, c: 'dim' }); S.mark('m7', '7', 7, s); S.mark('ask', 'at least 8?', 3); S.mark('ask2', 'at most 8?', 3); S.now.mark.ask2.o = 0; S.tray(`${c('target')} ${b(8)}`);
+    },
+    run(S) {
+      const { A } = this, n = 7; let l = 0, r = 7; const say = {}; const look = mid => { paint(S, 8, { dim: [...range(0, l - 1), ...range(r + 1, 6), 7] }); S.color('dim', 'h7'); if (mid !== undefined) S.color('now', `h${mid}`); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); };
+      const fill = (from, to, yes) => { const d = Math.sign(to - from) || 1, out = []; for (let j = from; j !== to + d; j += d) { const i = j; if (say[i] === undefined) out.push(() => { S.label(`q${i}`, yes ? (S.narrow ? '✓' : 'yes') : S.narrow ? '✗' : 'no'); S.color(yes ? 'done' : 'bad', `q${i}`); }); say[i] = yes; } return out; };
+      S.step(); S.beat(1, 'Start', `First question: is it ${b('at least 8')}? The answers will be no, no, … and then only yes. We look for the ${b('first yes')}.`, () => look());
+      while (l < r) {
+        const i = (l + r) >> 1, yes = A[i] >= 8; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. This time, we round ${b('down')}.`, () => look(i));
+        S.step(); S.beat(4, 'At least 8?', yes ? `Is the ${b(A[i])} at least 8? ${b('Yes')}. Then everything on its ${b('right')} says yes, too.` : `Is the ${b(A[i])} at least 8? ${b('No')}. Then everything on its ${b('left')} says no, too.`, [...S.sum([[`h${i}`, 'now', A[i]], yes ? '≥' : '<', 8], { quick: 1, bad: yes ? [] : 0 }), ...fill(i, yes ? n - 1 : 0, yes)]);
+        S.step(); if (yes) S.beat(5, 'Move high', `Place ${i} could be the first yes, so ${b('keep it')}: ${c('high')} goes there.`, () => { r = i; look(); }); else S.beat([6, 7], 'Move low', `Place ${i} says no, so it’s out. ${c('low')} goes to the place ${b('behind')} it.`, () => { l = i + 1; look(); });
+      }
+      S.step(); S.beat([2, 8], 'They met', `Both stand at place ${b(3)}. There’s an 8, so the target exists.`, S.sum([['h3', 'now', 8], '==', 8], { quick: 1, first: () => S.color('now', 'h3') })); S.beat(10, 'Keep start', `So the first 8 is at ${b(3)}, and ${c('start')} remembers it.`, () => { S.tray(`${c('target')} ${b(8)} <span>${c('start')} ${b(3)}</span>`); S.color('done', 'h3', 'q3'); });
+      S.step(); S.beat(11, 'Turn it around', `Second question: is it ${b('at most 8')}? Now it’s yes, yes, … and then no. We look for the ${b('last yes')}.`, [() => { A.forEach((_, i) => { S.label(`q${i}`, '?'); S.color('', `q${i}`); delete say[i]; }); S.now.mark.ask.o = 0; S.now.mark.ask2.o = 1; }, () => { r = 6; look(); fill(3, 0, true).forEach(f => f()); }]);
+      while (l < r) {
+        const i = (l + r + 1) >> 1, yes = A[i] <= 8; S.step(); S.beat([12, 13], 'Middle', `(${l} + ${r} + 1) // 2 = ${b(i)}. This time, we round ${b('up')}${l + 1 === r ? `. Down would be ${l} again, forever` : ''}.`, () => look(i));
+        S.step(); S.beat(14, 'At most 8?', yes ? `Is the ${b(A[i])} at most 8? ${b('Yes')}. Then everything on its left says yes, too.` : `Is the ${b(A[i])} at most 8? ${b('No')}. It’s larger.`, [...S.sum([[`h${i}`, 'now', A[i]], yes ? '≤' : '>', 8], { quick: 1, bad: yes ? [] : 0 }), ...fill(i, yes ? 0 : n - 1, yes)]);
+        S.step(); if (yes) S.beat(15, 'Move low', `Place ${i} could be the last yes, so ${b('keep it')}: ${c('low')} goes there.`, () => { l = i; look(); }); else S.beat([16, 17], 'Move high', `Place ${i} says no, so it’s out. ${c('high')} goes to the place ${b('in front of')} it.`, () => { r = i - 1; look(); });
+      }
+      S.step(); S.beat([12, 18], 'Return', `They met at place ${b(5)}. So the 8s stand from ${b('3 to 5')}. 🎉`, () => { S.hide(); paint(S, 7, { dim: [0, 1, 2, 6], done: [3, 4, 5] }); S.color('dim', 'h7'); S.tray(`${c('target')} ${b(8)} <span>${c('answer')} ${b('3, 5')}</span>`); });
+    } },
+
+  // ---------- Follow the slope ----------
+  'slope': { cam: [-.5, 7.55], high: 2.65, tilt: .045, slim: 1, pad: 60, head: 14, room: 275, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) { const A = this.A = [1, 3, 5, 4, 2, 6, 8, 7]; S.shelf('nums', -.5, 7.6); bars(S, A, v => .22 + v * .2); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i)); },
+    run(S) {
+      const { A } = this; let l = 0, r = 7; const look = (mid, o = {}) => { paint(S, 8, { dim: [...range(0, l - 1), ...range(r + 1, 7)], ...(mid === undefined ? {} : { now: mid }), ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); };
+      S.step(); S.beat(1, 'Start', `These numbers are hills. We need ${b('any')} top. The promise: there’s always one from ${c('low')} to ${c('high')}.`, () => look());
+      while (l < r) {
+        const i = (l + r) >> 1, up = A[i] < A[i + 1]; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. We stand on the ${b(A[i])}.`, () => look(i));
+        S.step(); S.beat(4, 'Up or down?', up ? `Its right neighbor is the ${b(A[i + 1])}. So to the right, it goes ${b('up')}.` : `Its right neighbor is the ${b(A[i + 1])}. So to the right, it goes ${b('down')}.`, S.sum([[`h${i}`, 'now', A[i]], up ? '<' : '>', [`h${i + 1}`, 'a', A[i + 1]]], { first: () => look(i, { a: i + 1 }) }));
+        S.step(); if (up) S.beat(5, 'Go right', `If we keep going up, there has to be a top on the right. The ${A[i]} isn’t one, so ${c('low')} goes ${b('behind')} it.`, () => { l = i + 1; look(); });
+        else S.beat([6, 7], 'Go left', `So there’s a top on the left, or it’s the ${b(A[i])} itself. ${c('high')} goes ${b('onto it')}.`, () => { r = i; look(); });
+      }
+      S.step(); S.beat([2, 8], 'They met', `Only place ${b(2)} is left, so the 5 is a top. We never saw the higher one, the 8. And that’s ${b('fine')}! 🎉`, () => { S.hide(); paint(S, 8, { dim: [0, 1, 3, 4, 5, 6, 7], done: 2 }); });
+    } },
+
+  // ---------- Prefix sums ----------
+  'prefix': { cam: [-.5, 6.55], phone: { high: 4.6 }, high: 4.05, tilt: .04, slim: 1, pad: 50, head: 12, room: 290, pins: { dart: up('f'), low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) {
+      // The planks lie end to end, and each is as long as its weight. There are 19 spots.
+      const W = this.W = [3, 1, 4, 2, 5, 1, 3], U = this.U = 7 / 19, s = S.narrow ? 3.2 : 2.75; let at = 0; this.P = W.map(w => at += w); S.shelf('w', -.5, 6.6, s); S.shelf('prefix', -.5, 6.6); W.forEach((w, i) => S.row([`w${i}`], -.5 + (this.P[i] - w / 2) * U, s, { link: 0, w: w * U - .05, h: .46, c: 'a', labels: [w] }));
+      S.row(W.map((_, i) => `h${i}`), 0, 0, { link: 0, o: 0, w: .8, labels: this.P }); S.put('dart', -.5 + 11.5 * U, 0, { s: s + .46, w: .1, h: .1, d: .1, c: 'bad', o: 0 }); W.forEach((_, i) => S.mark(`m${i}`, `${i}`, i));
+    },
+    run(S) {
+      const { W, P } = this; let l = 0, r = 6; const planks = o => { W.forEach((_, i) => S.color(i < l || i > r ? 'dim' : 'a', `w${i}`)); for (const k in o) S.color(k, `w${o[k]}`); }, look = mid => { paint(S, 7, { dim: [...range(0, l - 1), ...range(r + 1, 6)], ...(mid === undefined ? {} : { now: mid }) }); planks(mid === undefined ? {} : { now: mid }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); };
+      S.step(); S.beat([5, 6], 'Planks', `Each weight is a plank, and a larger weight is a ${b('longer')} one. They lie end to end.`, null, .7); S.beat([7, 8], 'Where it ends', `${c('prefix')} knows the spot where each plank ${b('ends')}. They’re the running totals.`, W.map((_, i) => () => { S.color('now', `w${i}`); if (i) S.color('a', `w${i - 1}`); S.show(`h${i}`); }));
+      S.step(); S.beat(11, 'Throw a dart', `The dart lands on any spot from 1 to 19. Say it’s ${b(12)}. A longer plank is hit more ${b('often')}.`, [() => S.color('a', 'w6'), () => { S.show('dart'); S.pin({ dart: 'dart' }); S.tray(`${c('dart')} ${b(12)}`); }]);
+      S.step(); S.beat(12, 'Which plank?', `We need the ${b('first')} plank that ends at 12 or later. The totals only go up, so binary search works.`, () => look());
+      while (l < r) {
+        const i = (l + r) >> 1, yes = P[i] >= 12; S.step(); S.beat([13, 14], 'Middle', `${middle(l, r)}. This plank ends at ${b(P[i])}.`, () => look(i));
+        S.step(); S.beat(15, '12 or later?', yes ? `${b(P[i])} is at least 12. So the dart is on this plank, or on ${b('one before it')}.` : `${b(P[i])} is less than 12. So this plank ends ${b('before')} the dart.`, S.sum([[`h${i}`, 'now', P[i]], yes ? '≥' : '<', [null, 'bad', 12]], { bad: yes ? [] : 0 }));
+        S.step(); if (yes) S.beat(16, 'Move high', `It could be this one, so ${b('keep it')}: ${c('high')} goes to place ${i}.`, () => { r = i; look(); }); else S.beat([17, 18], 'Move low', `This plank and all before it are ${b('out')}. ${c('low')} goes to place ${i + 1}.`, () => { l = i + 1; look(); });
+      }
+      S.step(); S.beat([13, 19], 'Return', `They met at plank ${b(4)}. It’s ${b(5)} long, so it’s hit 5 times out of 19. 🎉`, () => { S.hide('low', 'high', 'mid'); S.color('done', 'h4', 'w4'); });
+    } },
+
+  // ---------- Minimize the largest part ----------
+  'minimize-max': { cam: [-.3, 7.35], phone: { high: 4.7 }, high: 4.35, tilt: .03, slim: 1, pad: 40, head: 8, room: 330,
+    set(S) {
+      // One number is as wide as it's large. The boxes are as wide as the limit.
+      const A = this.A = [7, 2, 5, 10, 8], U = this.U = 7.04 / 32; this.top = 3.3; let at = 0; this.x = A.map(v => (at += v) - v / 2); S.shelf('nums', -.1, 7.15, this.top); A.forEach((v, i) => S.row([`h${i}`], this.x[i] * U, this.top, { link: 0, w: v * U - .05, h: .5, labels: [v] }));
+      [0, 1, 2].forEach(k => { S.shelf(`p${k}`, -.1, 7.15, 2.1 - k * 1.05); S.put(`c${k}`, 0, 0, { s: 2.1 - k * 1.05, w: .5, h: .62, c: 'window', o: 0 }); S.mark(`p${k}`, `part ${k + 1}`, 6.6, 2.1 - k * 1.05); }); S.tray(this.say('–', '–'));
+    },
+    say: (l, r, m) => `<span>${c('low')} ${b(l)}</span> <span>${c('high')} ${b(r)}</span>${m ? ` <span>${c('cap')} ${b(m)}</span>` : ''}`,
+    run(S) {
+      const { A, U, x: X, top, say } = this; let l = 10, r = 32; const s = k => 2.1 - k * 1.05;
+      S.step(); S.beat(11, 'Smallest limit', `Split the row into 2 parts, and keep the largest one small. The 10 has to fit, so the limit is ${b('at least 10')}.`, () => { S.color('now', 'h3'); S.tray(say(10, '–')); }); S.beat(11, 'Largest limit', `All together, that’s 32. So more than ${b(32)} never helps.`, () => { S.color('now', ...A.map((_, i) => `h${i}`)); S.tray(say(10, 32)); });
+      while (l < r) {
+        const cap = (l + r) >> 1; let part = 0, sum = 0; S.step(); S.beat([12, 13], 'Middle', `(${l} + ${r}) // 2 = ${b(cap)}. Can we split with the limit ${cap}?`, [() => { A.forEach((_, i) => { S.move(`h${i}`, X[i] * U, top, 0); S.color('', `h${i}`); }); [0, 1, 2].forEach(k => S.show(`c${k}`, 0)); S.tray(say(l, r, cap)); }, () => { Object.assign(S.now.block.c0, { x: cap * U / 2, w: cap * U + .04, c: 'window', o: 1 }); }]);
+        const open = k => Object.assign(S.now.block[`c${k}`], { x: cap * U / 2, w: cap * U + .04, o: 1 }), into = (i, k, at) => () => { A.forEach((_, j) => { if (S.now.block[`h${j}`].c === 'now') S.color('a', `h${j}`); }); S.move(`h${i}`, (at + A[i] / 2) * U, s(k), 0); S.color('now', `h${i}`); };
+        A.forEach((v, i) => {
+          const old = sum, all = sum + v; S.step();
+          if (all <= cap) { sum = all; S.beat([3, 4, 7, 8], 'It fits', old ? `${old} + ${v} = ${b(all)}. That’s not over ${cap}, so the ${b(v)} goes into this part, too.` : `The ${b(v)} goes into the first part.`, [...S.sum([old, '+', [`h${i}`, 'now', v], '≤', cap], { quick: 1 }), into(i, part, old)]); return; }
+          sum = v; const k = ++part; S.beat([3, 4], 'Too much', `${old} + ${v} = ${b(all)}. That’s over ${cap}, so the ${b(v)} doesn’t fit into this part.`, S.sum([old, '+', [`h${i}`, 'now', v], '>', cap], { quick: 1, bad: [0, 1], first: () => { A.forEach((_, j) => { if (j < i) S.color('a', `h${j}`); }); S.color('now', `h${i}`); } })); S.beat([5, 6], 'New part', k > 1 ? `So it begins part ${b(k + 1)}. But only 2 are allowed!` : `So it begins part ${b(k + 1)}.`, [() => open(k), into(i, k, 0)]);
+        });
+        const ok = part < 2; S.step(); S.beat(9, 'Enough?', ok ? `We needed ${b(2)} parts, and 2 are allowed. So the limit ${cap} ${b('works')}. Any larger one works, too.` : `We needed ${b(3)} parts, but only 2 are allowed. So the limit ${cap} is ${b('too small')}. Any smaller one is, too.`, S.sum([[null, ok ? 'done' : 'now', part + 1], ok ? '≤' : '>', 2], { bad: ok ? [] : 0, first: () => A.forEach((_, i) => S.color(ok ? 'done' : 'bad', `h${i}`)) }));
+        S.step(); if (ok) { S.beat([14, 15], 'Move high', `Maybe less is enough, too. But keep the ${b(cap)}, because it works.`, () => S.tray(say(l, cap))); r = cap; } else { S.beat([14, 16, 17], 'Move low', `${cap} is out, so the answer is ${b(cap + 1)} or more.`, () => S.tray(say(cap + 1, r))); l = cap + 1; }
+      }
+      S.step(); S.beat([12, 18], 'They met', `Only ${b(18)} is left. The parts are 7 + 2 + 5 = 14 and 10 + 8 = ${b(18)}, so it can’t be less. 🎉`, [() => { [0, 1, 2].forEach(k => S.show(`c${k}`, 0)); }, () => { let k = 0, sum = 0; A.forEach((v, i) => { if (sum + v > 18) { k++; sum = 0; } S.move(`h${i}`, (sum + v / 2) * U, s(k), 0); S.color('done', `h${i}`); sum += v; }); [0, 1].forEach(j => Object.assign(S.now.block[`c${j}`], { x: 9 * U, w: 18 * U + .04, o: 1 })); }]);
+    } },
+
+  // ---------- Look up the last job that fits ----------
+  'dp-lookup': { cam: [-.1, 7.15], phone: { high: 5.35 }, high: 5.05, tilt: .03, slim: 1, subs: 0, pad: 56, head: 8, room: 340, pins: { low: up('lo'), high: up('hi') },
+    set(S) {
+      // One hour is .72 wide. Jobs 0, 2 and 3 share a row, because they don't touch each other.
+      const J = this.J = [[1, 3, 20, 0], [2, 5, 20, 1], [4, 6, 70, 0], [6, 9, 60, 0], [3, 10, 100, 2]], U = this.U = .76, s = this.s = S.narrow ? 2.65 : 2.35, row = this.row = k => s + (2 - k) * .92; [0, 1, 2].forEach(k => S.shelf(`j${k}`, 0, 7.1, row(k))); S.shelf('best', 0, 7.1);
+      J.forEach(([f, t, g, k], i) => S.row([`j${i}`], ((f + t) / 2 - 1) * U + .1, row(k), { link: 0, w: (t - f) * U - .07, h: .5, labels: [`$${g}`] })); S.row(range(0, 5).map(i => `h${i}`), .7, 0, { link: 0, o: 0, w: .94, gap: 1.14, labels: [0, '', '', '', '', ''] }); range(0, 5).forEach(i => S.mark(`m${i}`, S.narrow ? `${i}` : `${i} job${i === 1 ? '' : 's'}`, .7 + i * 1.14));
+      S.put('now', 0, 0, { s: row(1), w: .04, h: 1.5, d: .7, c: 'window', o: 0 });
+    },
+    run(S) {
+      const { J, U } = this, B = [0], hour = t => (t - 1) * U + .1, taken = [[]]; const many = n => n === 1 ? '1 job' : `${n} jobs`;
+      S.step(); S.beat([1, 2], 'Sort', `The jobs are sorted by their ${b('end')}. A longer block is a longer time, and the label is the money.`, J.map((_, i) => () => { if (i) S.color('', `j${i - 1}`); S.color('now', `j${i}`); })); S.beat([3, 4], 'No jobs', `${c('best')} says how much we can earn with the first 0, 1, 2 … jobs. With no job, that’s ${b(0)}.`, () => { S.color('', 'j4'); S.show('h0'); S.color('now', 'h0'); });
+      J.forEach(([f, t, g], i) => {
+        let l = 0, r = i; const look = mid => { J.forEach((_, k) => S.color(k === i ? 'now' : k > i ? '' : k < l ? 'done' : k >= r ? 'dim' : '', `j${k}`)); if (mid !== undefined) S.color('a', `j${mid}`); range(0, 5).forEach(k => S.color('', `h${k}`)); S.pin({ low: `h${l}`, high: `h${r}` }); };
+        S.step(); S.beat([5, 6], 'Next job', `This job runs from ${b(f)} to ${t} and brings $${g}. How many jobs end at ${b(f)} or earlier?`, () => { S.show('now'); S.now.block.now.x = hour(f); if (i === 4) Object.assign(S.now.block.now, { s: this.s, h: 2.42 }); if (i) look(); else { S.color('now', 'j0'); S.color('', 'h0'); S.pin({ low: 'h0' }); } });
+        while (l < r) { const mid = (l + r) >> 1, clash = J[mid][1] > f, end = J[mid][1]; S.step();
+          S.beat([7, 8, 9], 'Middle', clash ? `The job for ${b(`$${J[mid][2]}`)} ends at ${b(end)}. That’s after ${f}, so they ${b('clash')}.` : `The job for ${b(`$${J[mid][2]}`)} ends at ${b(end)}. That’s not after ${f}, so it ${b('fits')}.`, S.sum([[null, 'a', end], clash ? '>' : '≤', [null, 'now', f]], { bad: clash ? 0 : [], first: () => look(mid), then: () => S.color(clash ? 'bad' : 'done', `j${mid}`) }));
+          if (clash) S.beat(10, 'Move high', `The later ones end even later, so at most ${b(many(mid))} can fit.`, () => { r = mid; look(); }); else S.beat([11, 12], 'Move low', `The ones before end even earlier, so at least ${b(many(mid + 1))} fit.`, () => { l = mid + 1; look(); }); }
+        const fit = l, take = B[fit] + g, skip = B[i], win = Math.max(take, skip); S.step();
+        S.beat([7, 13], 'Take it', `${fit ? b(many(fit)) : 'No earlier job'} ${fit === 1 || !fit ? 'fits' : 'fit'} before it. ${fit ? 'Together, we earn' : 'So we earn'} ${B[fit]} + ${g} = ${b(take)}.`, S.sum([[`h${fit}`, 'done', B[fit]], '+', [`j${i}`, 'now', g], '=', take], { first: () => { l = r = fit; look(); S.hide('high'); S.color('done', `h${fit}`); } }));
+        S.beat(13, 'Or skip it?', take > skip ? `Without this job, it stays at ${skip}. So ${b('take it')}: ${b(win)}.` : `Without this job, it stays at ${skip}. ${take === skip ? 'That’s the same' : `That’s more, so ${b('skip it')}`}: ${b(win)}.`, S.sum([[null, 'now', take], take > skip ? '>' : take === skip ? '==' : '<', [`h${i}`, 'a', skip]], { bad: take > skip ? 1 : take === skip ? [] : 0, to: `h${i + 1}`, then: () => { S.label(`h${i + 1}`, win); S.show(`h${i + 1}`); S.color('now', `h${i + 1}`); } })); B.push(win);
+      });
+      S.step(); S.beat(14, 'Return', `The most is ${b('$150')}: 20 + 70 + 60. These three don’t touch each other. 🎉`, () => { S.hide(); S.show('now', 0); J.forEach((_, k) => S.color([0, 2, 3].includes(k) ? 'done' : 'dim', `j${k}`)); range(0, 5).forEach(k => S.color(k === 5 ? 'done' : '', `h${k}`)); });
+    } },
+
   // ---------- Binary Search ----------
   'lc-704': { cam: [-.5, 9.5], high: 2.35, tilt: .03, slim: 1, pad: 64, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') }, ran: { 1: '4,6|2,3', 2: '7|', 3: '4,6|2,3', 4: '9|' },
     said: { 1: [['mid', '', '3']], 2: [['low', '0', '4']], 3: [['mid', '3', '5']], 4: [['high', '6', '4']] },

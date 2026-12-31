@@ -61,7 +61,7 @@ function tell(story, narrow) {
     // The moves of a sum. parts: a sign, a block's id as [id, color, text], or just a number. What comes after = is the result.
     // bad: which parts lose a comparison, counted from 0 without the signs. to: the result (or the winner) flies to these blocks, and `then` changes them. quick: everything in one move. == is an equal sign that compares.
     sum(parts, { bad = [], to, then, first, quick } = {}) {
-      const n = ++sums, SIGN = /^([-+−×·/^&|<>≤≥=≠,]|==|or|max|min|and|%|\/\/)$/, lost = [bad].flat(), end = parts.indexOf('='), moves = []; let items;
+      const n = ++sums, SIGN = /^([-+−×÷·/^&|<>≤≥=≠,]|==|or|max|min|and|%|\/\/)$/, lost = [bad].flat(), end = parts.indexOf('='), moves = []; let items;
       const values = () => items.filter(p => !p.op), red = () => values().forEach((p, i) => { if (lost.includes(i)) p.c = 'bad'; }), set = f => { now.sum = { n, items: copy(items) }; f?.(); };
       moves.push(() => { first?.(); items = parts.map((p, i) => typeof p === 'string' && SIGN.test(p) ? { op: 1, t: p === '==' ? '=' : p, seen: quick } : Array.isArray(p) ? { from: p[0], c: p[1] ?? now.block[p[0]]?.c, t: `${p[2] ?? now.block[p[0]].label}`, seen: 1 } : { t: `${p}`, c: '', seen: 1 }); if (end > 0) for (const p of items.slice(end)) { p.seen = quick ? 1 : 0; if (!p.op) { p.c ||= 'now'; p.mid = 1; delete p.from; } } if (quick) red(); set(); });
       if (!quick) moves.push(() => { for (const p of items) p.seen = 1; set(); }); if (!quick && lost.length) moves.push(() => { red(); set(); });
