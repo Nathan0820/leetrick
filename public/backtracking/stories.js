@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(v)}</span>`, wide = i => ({ link: 0, o: 0, ...i });
@@ -25,6 +25,76 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- Leave no trace ----------
+  'leave-no-trace': { ...LAND, cam: [-.75, 2.75], high: 2.75, pad: 34, head: 8, room: 270,
+    set(S) { this.G = [[0, 6, 0], [5, 8, 7], [0, 9, 0]]; this.T = board(S, this.G, x => ({ label: x, h: x ? .26 : .12, c: x ? '' : 'dim' })); S.tray(`your bag: ${b(0)}`); },
+    run(S) {
+      const { T, G } = this, bag = [], id = p => `g${p}`, V = p => G[p[0]][p[1]], sack = () => { const l = bag.map(V), n = l.reduce((x, y) => x + y, 0); return () => S.tray(`your bag: ${b(l.length > 1 ? `${l.join(' + ')} = ${n}` : n)}`); };
+      // The cells of our way hold a 0 now. They're blue.
+      const look = (now, more = {}) => { const on = [...bag]; return () => { for (const [r, k] of T.all) { const p = `${r}${k}`, x = G[r][k], used = on.includes(p); S.label(id(p), used ? 0 : x); S.color(used ? 'a' : x ? '' : 'dim', id(p)); S.size(id(p), .92, !used && x ? .26 : .12); } if (now) S.color('now', id(now)); for (const k in more) S.color(k, ...more[k].map(id)); }; };
+      const take = (p, lines, title, text) => { S.beat(lines, title, text, look(bag.at(-1), { now: [p] })); bag.push(p); const l = look(p), t = sack(); S.beat([6, 7], 'Take it', `Take the ${b(V(p))} and leave a ${b(0)}.${bag.length > 1 ? '' : ' So we can’t come back to this cell.'}`, () => { l(); S.hop(id(p)); t(); }); };
+      const undo = (best, text) => { const p = bag.pop(), l = look(p), v = V(p), t = sack(); S.beat(10, 'Put it back', text, () => { l(); S.hop(id(p)); t(); }); S.beat(11, 'Return', `So from the ${v} on, the best way brings ${b(v + best)}.`, S.sum([[id(p), 'now', v], '+', [null, 'a', best], '=', v + best])); };
+      const dead = (p, around, text) => S.beat([8, 9, 3, 4, 5], 'Look around', text, look(p, { bad: around }));
+      S.step(); S.beat([12, 13, 3, 4, 5], 'First start', `Every cell can be the start. The first one has ${b('no gold')}, so it brings 0.`, look('00', {})); S.beat([12, 13], 'Next start', `The next cell has gold: the ${b(6)}. Let’s go in there.`, look('01'));
+      S.step(); take('01', [3, 4, 6], 'Gold?', `Yes, there’s a ${b(6)}.`);
+      S.step(); take('11', [8, 3, 4], 'Go below', `First, we look below. There’s an ${b(8)}.`);
+      S.step(); take('21', [8, 3, 4], 'Go below', `Below the 8 is a ${b(9)}.`);
+      S.step(); dead('21', ['11', '20', '22'], `Around the 9 are only zeros and the edge of the grid. The ${b('8 is a 0')} now, too.`); undo(0, `So go back, and ${b('put the 9 back')}. Another way might need it.`);
+      S.step(); take('12', [8, 9, 3, 4], 'Go right', `Back at the 8. Above it is only our own 0. But on the right is a ${b(7)}.`);
+      S.step(); dead('12', ['02', '22', '11'], `Around the 7, there’s ${b('no gold')} left either.`); undo(0, `Put the ${b(7)} back.`);
+      S.step(); take('10', [9, 3, 4], 'Go left', `Back at the 8. The last direction is left, and there’s a ${b(5)}.`);
+      S.step(); dead('10', ['00', '20', '11'], `Nothing is left around the 5.`); undo(0, `Put the ${b(5)} back.`);
+      S.step(); S.beat([8, 9], 'The best of the 8', `The 8 has tried all four directions: 9, 0, 7 and 5. The best one is ${b(9)}.`, look('11', { done: ['21'] })); undo(9, `Put the ${b(8)} back.`);
+      S.step(); undo(17, `The 6 had only one way, the one to the 8. Put the ${b(6)} back. Now the grid looks as if we’d ${b('never been there')}.`);
+      S.step(); [['10', 22, '5 → 8 → 9'], ['11', 17, '8 → 9'], ['12', 24, '7 → 8 → 9'], ['21', 24, '9 → 8 → 7']].forEach(([p, v, w]) => S.beat([12, 13], `From ${V(p)}`, `The best way from the ${V(p)} is ${w}. It brings ${b(v)}.`, () => { look(p)(); S.tray(`best so far: ${b(Math.max(23, v))}`); }, .7));
+      S.step(); S.beat(12, 'Return', `The best walk is 7, 8, 9, or the same one backward: ${b(24)}. 🎉`, look(undefined, { done: ['12', '11', '21'] }));
+    } },
+
+  // ---------- Twins stand in line ----------
+  'twins-stand-in-line': { ...TREE, cam: [-.55, 4.15], high: 3.85, room: 290,
+    set(S) { this.T = choices(S, { r: [1.85, 0, undefined, 'start'], a: [.5, 1, 'r', '1a'], ab: [0, 2, 'a', '1b'], abc: [0, 3, 'ab', '2'], ac: [1, 2, 'a', '2'], acb: [1, 3, 'ac', '1b'], x: [1.95, 1, 'r', '1b'], c: [3.1, 1, 'r', '2'], ca: [2.6, 2, 'c', '1a'], cab: [2.6, 3, 'ca', '1b'], y: [3.6, 2, 'c', '1b'] }, { v: 1.05, w: .78, h: .58 }); S.tray(`found: ${b('nothing yet')}`); },
+    run(S) {
+      const { T } = this, out = [], tray = () => { const t = out.join(', '); return () => S.tray(`found: ${b(t || 'nothing yet')}`); };
+      const back = (up, text) => S.beat([17, 18], 'Take it back', text, up.map(q => () => T.look(q))), pick = (k, text, lines = [14, 15]) => S.beat(lines, 'Pick it', text, () => T.add(k)), full = (k, t) => { out.push(t.replace(/, /g, ' ').replace(/ /g, '\u00a0')); const show = tray(); S.beat([5, 6, 7], 'Write it down', `All three are in: ${b(t)}.`, () => { T.done.add(k); T.look(k, 'done'); show(); }); };
+      const twin = (k, up, text) => { S.beat([11, 12], 'A twin?', `Now it’s the turn of ${b('1b')}. Its twin 1a is ${b('still outside')}.`, () => { S.show(T.id(k)); T.look(up); S.color('now', T.id(k)); }); S.beat([12, 13], 'Skip it', text, () => { T.out.add(k); T.look(up); S.hop(T.id(k)); }); };
+      S.step(); S.beat(1, 'Sort', `Sorted: 1, 1, 2. So the ${b('twins')} stand side by side. We call them 1a and 1b.`, null, .6); S.beat([2, 3], 'Start', `Three places are free. Every choice will be a ${b('branch')} of this tree. The rule: 1b may only go in ${b('after')} 1a.`);
+      S.step(); pick('a', `First place: ${b('1a')}. It has no twin in front of it.`);
+      S.step(); S.beat([11, 12], 'A twin?', `Next is 1b. Its twin 1a is ${b('already in')}, so it may go in.`, null, .6); pick('ab', `Second place: ${b('1b')}.`);
+      S.step(); pick('abc', `Only the ${b(2)} is left.`); full('abc', '1, 1, 2');
+      S.step(); back(['ab', 'a'], `Take back the 2, and then also 1b. Only 1a is in now.`); pick('ac', `Second place: this time the ${b(2)}.`);
+      S.step(); pick('acb', `Only ${b('1b')} is left, and 1a is in. So it’s fine.`); full('acb', '1, 2, 1');
+      S.step(); back(['ac', 'a', 'r'], `Take back everything. The first place is ${b('free again')}.`); twin('x', 'r', `A 1 in the first place? We’ve ${b('done all of that')} with 1a. It would only give us copies.`);
+      S.step(); pick('c', `First place: the ${b(2)}.`);
+      S.step(); pick('ca', `Second place: ${b('1a')}.`);
+      S.step(); pick('cab', `Then ${b('1b')}. Its twin is in.`); full('cab', '2, 1, 1');
+      S.step(); back(['ca', 'c'], `Take back both of the twins. Only the 2 is in now.`); twin('y', 'c', `A 1 behind the 2? We’ve ${b('done that')} with 1a. So skip it.`);
+      S.step(); S.beat([19, 20], 'Return', `${b(3)} orders instead of 6. And we never built a copy, so we don’t have to remove any. 🎉`, () => T.look());
+    } },
+
+  // ---------- Remember the endings ----------
+  'remember-the-endings': { slim: 1, subs: 1, tilt: 0, pins: {}, pad: 40, head: 6, cam: [-.45, 6.05], high: 3.55, room: 290, links: { cat: ['p0', 'p3', 1], cats: ['p0', 'p4', 1], sand: ['p3', 'p7', 1], and: ['p4', 'p7', 1], dog: ['p7', 'p10', 1] },
+    // Above, the letters. Below, every position where we get to. An arrow is a word.
+    set(S) {
+      S.shelf('s', -.4, 6, 2.85); S.row([...'catsanddog'].map((_, i) => `c${i}`), 0, 2.85, { link: 0, gap: .62, w: .56, h: .5, labels: [...'catsanddog'] });
+      const P = this.P = { 0: [.08, .75, .92], 3: [2.08, 1.45, 1.65], 4: [2.08, .05, 1.65], 7: [3.88, .75, .92], 10: [5.42, .75, 1.12] }; for (const p in P) { S.row([`p${p}`], 0, 0, { link: 0, o: 0, w: P[p][2], h: .8, labels: [`at ${p}`] }); S.sit(`p${p}`, [P[p][0], P[p][1]]); } S.label('p0', 'at 0', '?');
+    },
+    run(S) {
+      const all = range(0, 9).map(i => `c${i}`), known = [], look = (a, z, now) => () => { S.uncolor(); S.color('dim', ...all.slice(0, a)); if (z) S.color('now', ...all.slice(a, z)); for (const p of known) S.color('done', `p${p}`); if (now !== undefined) S.color('now', `p${now}`); };
+      const word = (w, a, z, text, lines = [7, 8, 9]) => S.beat(lines, `“${w}”`, text, [look(a, z, a), () => { S.link('', w); S.show(`p${z}`); if (!known.includes(z)) S.label(`p${z}`, `at ${z}`, '?'); }]), join = (p, w, z, rest, text) => S.beat([11, 12], 'Join them', text, S.sum([[null, 'now', w], '+', [`p${z}`, 'done', rest || '(end)'], '=', [w, rest].filter(Boolean).join(' ')], { to: `p${p}`, then: () => S.label(`p${p}`, `at ${p}`, [w, rest].filter(Boolean).join(' ')) }));
+      const keep = (p, text) => { known.push(p); S.beat([2, 13], 'Remember it', text, look(p, 0)); };
+      S.step(); S.beat([1, 14], 'Start', `We ask: what are all the endings from position ${b(0)}? “cat” and “cats” both fit. The ${b('short one')} comes first.`, () => { S.show('p0'); look(0, 0, 0)(); });
+      S.step(); word('cat', 0, 3, `“cat” is in the dictionary. So now we ask: what are the endings from position ${b(3)}?`);
+      S.step(); word('sand', 3, 7, `From there, “sand” fits. What are the endings from position ${b(7)}?`);
+      S.step(); word('dog', 7, 10, `And from there, “dog” fits. What are the endings from position ${b(10)}?`);
+      S.step(); known.push(10); S.beat([4, 5], 'The end', `The string is used up. There’s exactly one ending: the ${b('empty')} one.`, () => { look(10, 0)(); S.label('p10', 'at 10', '(end)'); });
+      S.step(); join(7, 'dog', 10, '', `“dog” plus the empty ending is just “dog”.`); keep(7, `No other word fits at position 7. So its only ending is ${b('dog')}, and ${c('@cache')} remembers that.`);
+      S.step(); join(3, 'sand', 7, 'dog', `“sand” goes in front of the ending from position 7.`); keep(3, `So from position 3, the only ending is ${b('sand dog')}. Remember that, too.`);
+      S.step(); word('cats', 0, 4, `Back to position 0. “cats” fits as well. What are the endings from position ${b(4)}?`);
+      S.step(); word('and', 4, 7, `From there, “and” fits. It leads to position ${b(7)}, and we’ve been there before!`); S.beat([2, 3], 'Known already', `We don’t look at “dog” again. The answer is ready: ${b('dog')}.`, () => { look(7, 0)(); S.hop('p7'); });
+      S.step(); join(4, 'and', 7, 'dog', `“and” goes in front of it.`); keep(4, `So from position 4, the only ending is ${b('and dog')}.`);
+      S.step(); known.push(0); S.beat([11, 12, 14], 'Return', `${b('cat sand dog')} and ${b('cats and dog')}: 2 sentences. And the end of the string was only looked at once. 🎉`, () => { look(0, 0)(); S.label('p0', 'at 0', '2 ✓'); });
+    } },
+
   // ---------- Letter Combinations of a Phone Number ----------
   'lc-17': { ...TREE, cam: [-.5, 8.5], high: 2.75, room: 255, ran: { 2: '6,7,8|9,10,11', 5: '12,9,10,11|6', 6: '6,7,8|9,10,11', 9: '12,9,10,11|6', 10: '6,7,8|9,10,11' }, said: { 5: [['letter', 'f', 'b']], 9: [['letter', 'f', 'c']], 6: [['result', 0, ['bd']], ['letter', 'b', 'd']], 10: [['result', 0, ['cd']], ['letter', 'c', 'd']] },
     set(S) { const N = { r: [4, 0, undefined, 'start'] }; [...'abc'].forEach((x, i) => { N[x] = [1 + i * 3, 1, 'r', x]; [...'def'].forEach((y, j) => N[x + y] = [i * 3 + j, 2, x, y]); }); this.T = choices(S, N, { v: 1.05, w: .82, h: .6 }); S.tray(`texts: ${b(0)}`); },

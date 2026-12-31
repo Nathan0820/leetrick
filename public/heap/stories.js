@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 // S.heap(name, key) is a real heap: push and pop make the same swaps as heapq in Python.
 const STORIES = (() => {
@@ -6,6 +6,82 @@ const STORIES = (() => {
   // The pointer of a new block. Inside the tree, it would cover the block above. So it only stays if the block is on top.
   const pinned = (S, name, id, H, moves) => { const end = H.all[0] === id, go = [() => { S.hide(name); moves[0](); }, ...moves.slice(1)], last = go.pop(); return [...go, () => { last(); if (end) S.pin({ [name]: id }); }]; };
   return {
+  // ---------- Ignore the ghosts ----------
+  'ignore-the-ghosts': { cam: [-.72, 7.15], high: 3.35, tilt: .05, slim: 1, subs: 1, pad: 40, head: 8, room: 290, pins: {}, trees: { heap: { x: 5.6, s: 0, n: 4, a: .78, b: .46, v: 1.12, w: 1.2, h: .8 } },
+    // On the left, the true ratings. On the right, the heap with all entries. A ghost is an old entry, and it's made of glass.
+    set(S) {
+      this.E = [['ramen', 8], ['sushi', 9], ['udon', 5], ['sushi', 4], ['ramen', 3], ['sushi', 7]]; this.X = { ramen: 0, sushi: 1.26, udon: 2.52 }; S.shelf('rating', -.67, 3.19, 1.12); S.mark('rating', 'rating (the truth)', 1.26, 1.12); S.mark('heap', 'heap', 5.6); S.tray(`answers: ${b('none yet')}`);
+      S.row(['ramen', 'sushi', 'udon'], 0, 1.12, { link: 0, gap: 1.26, w: 1.2, h: .8, o: 0 }); this.E.forEach(([f, r], i) => { S.put(`e${i}`, 0, 0, { label: f, o: 0, w: 1.2, h: .8 }); S.label(`e${i}`, f, r); S.move(`e${i}`, this.X[f], 2.05); });
+    },
+    run(S) {
+      const { E, X } = this, truth = {}, ghosts = [], food = id => E[id.slice(1)][0], rate = id => E[id.slice(1)][1], H = S.heap('heap', id => -rate(id) * 10 + 'rsu'.indexOf(food(id)[0]) / 10), said = [];
+      const look = (o = {}) => { const g = [...ghosts], l = [...H.all]; return () => { S.color('', 'ramen', 'sushi', 'udon', ...l); S.color('glass', ...g); for (const k in o) S.color(k, ...o[k]); }; };
+      const push = id => { const r = H.push(id); return [() => { S.show(id); S.color('now', id); }, ...r.moves]; };
+      const change = (i, was) => { const id = `e${i}`, [f, r] = E[i]; truth[f] = r; S.step(); S.beat(10, 'Note the truth', `The ${b(f)} is now rated ${b(r)}, not ${was[1]} anymore.`, () => { look()(); S.label(f, f, r); S.color('now', f); }); ghosts.push(was[0]); S.beat([10, 11], 'A ghost', `Somewhere in the heap is the old entry with ${was[1]}. We ${b('don’t search')} for it. It just stays there as a ${b('ghost')}.`, look({ now: [f] })); S.beat(12, 'Push it again', `Push a new entry: ${f} with ${b(r)}.`, push(id)); };
+      const top = () => H.all[0], check = ok => S.sum([[top(), 'now', rate(top())], ok ? '==' : '≠', [food(top()), 'a', truth[food(top())]]], { bad: ok ? [] : 0, first: look({ now: [top()], a: [food(top())] }) });
+      const ghost = () => { S.step(); S.beat([15, 16], 'Is it true?', `The top says: ${b(food(top()))}, ${rate(top())}. But the truth is ${b(truth[food(top())])}. It’s a ghost!`, check(0)); const o = H.pop(); ghosts.splice(ghosts.indexOf(o.top), 1); S.beat(17, 'Pop the ghost', `Throw it away. ${b('Only now')} did we have to care about it.`, [() => { S.move(o.top, 5.6, 2.3, 0); S.show(o.top, 0); }, ...o.moves]); };
+      const best = (extra = '') => { S.step(); S.beat([15, 16], 'Is it true?', `The top says: ${b(food(top()))}, ${rate(top())}. That’s ${b('true')}.${extra}`, check(1)); said.push(food(top())); const n = said.length, all = said.join(', '); S.beat(18, 'The best one', `So the best food is ${b(food(top()))}.`, () => { look({ done: [top()] })(); S.tray(`answers: ${b(all)}`); }); };
+      S.step(); [0, 1, 2].forEach(i => { const [f, r] = E[i]; truth[f] = r; S.beat([[2, 3, 4, 5, 6, 7], [5, 6, 7], [5, 6, 7]][i], `Add ${f}`, [`Every food gets a true rating, and an entry in the heap. The ${b('best')} one has to be on top. Here’s ${f}, with ${r}.`, `${b('sushi')}, with 9. That’s better than ramen, so it climbs up.`, `And ${b('udon')}, with 5. The code writes the ratings with a minus, because Python’s heap has the smallest on top.`][i], [() => { look()(); S.label(f, f, r); S.show(f); S.color('now', f); }, ...push(`e${i}`)]); });
+      change(3, ['e1', 9]); ghost(); best(); change(4, ['e0', 8]); ghost(); best(); change(5, ['e3', 4]); best(` The ghost with 4 is further down, so it doesn’t bother us.`);
+      S.step(); S.beat([14, 18], 'Done', `The answers were ${b('ramen, udon, sushi')}. A ghost is still in the heap, and nobody cares. 🎉`, look({ done: [top()] }));
+    } },
+
+  // ---------- Invite the neighbors ----------
+  'invite-the-neighbors': { cam: [-.55, 6.75], high: 2.95, tilt: .05, slim: 1, subs: 1, pad: 36, head: 8, room: 285, pins: {}, trees: { heap: { x: 5.25, s: 0, n: 3, a: .77, b: 0, v: 1.2, w: 1.22, h: .8 } },
+    // On the left, all sums. A ? is a sum that we haven't looked at. On the right, the heap.
+    set(S) {
+      const A = this.A = [1, 4, 6], B = this.B = [2, 3, 8], at = (i, j) => [.95 + j * .84, 1.42 - i * .66]; const cell = (id, x, s, o) => { S.row([id], 0, 0, { link: 0, w: .76, h: .56, ...o }); S.sit(id, [x, s]); };
+      B.forEach((v, j) => cell(`b${j}`, at(0, j)[0], 2.2, { labels: [v], c: 'b' })); A.forEach((v, i) => { cell(`a${i}`, 0, at(i, 0)[1], { labels: [v], c: 'a' }); B.forEach((_, j) => { cell(`g${i}${j}`, ...at(i, j), { labels: ['?'], c: 'dim' }); }); });
+      A.forEach((v, i) => B.forEach((w, j) => { S.put(`e${i}${j}`, 0, 0, { label: v + w, o: 0, w: 1.22, h: .8 }); S.label(`e${i}${j}`, v + w, `${v} + ${w}`.replace(/ /g, '\u00a0')); S.sit(`e${i}${j}`, at(i, j)); })); S.mark('heap', 'heap', 5.25); S.tray(`sums: ${b('none yet')}`);
+    },
+    run(S) {
+      const { A, B } = this, sum = id => A[id[1]] + B[id[2]], H = S.heap('heap', id => sum(id) * 10 + +id[1]), taken = [], look = (now, o = {}) => { const t = [...taken], h = [...H.all]; return () => { A.forEach((_, i) => { S.color('a', `a${i}`); S.color('b', `b${i}`); B.forEach((_, j) => S.color(t.includes(`e${i}${j}`) ? 'done' : S.now.block[`g${i}${j}`].label === '?' ? 'dim' : '', `g${i}${j}`)); }); S.color('', ...h); if (now) S.color('now', now); for (const k in o) S.color(k, ...o[k]); }; };
+      const enter = (id, x = {}) => { const [, i, j] = id, g = `g${i}${j}`, r = H.push(id), l = look(); return S.sum([[`a${i}`, 'a'], '+', [`b${j}`, 'b'], '=', sum(id)], { to: g, ...x, then: () => { S.label(g, sum(id)); S.color('now', g); } }).concat([() => { S.show(id); S.color('now', id); r.moves[0](); }, ...r.moves.slice(1)]); };
+      const take = extra => { const o = H.pop(), id = o.top; taken.push(id); const n = taken.length, t = taken.map(sum).join(', '); S.step(); S.beat([5, 6], 'Pop the top', `The smallest one in the heap is ${b(sum(id))}. So pair number ${n} is ${b(`${A[id[1]]} and ${B[id[2]]}`)}.${extra || ''}`, [() => { S.uncolor(); look()(); S.color('done', id); }, () => { S.sit(id, [.95 + id[2] * .84, 1.42 - id[1] * .66]); S.show(id, 0); S.color('done', `g${id.slice(1)}`); S.tray(`sums: ${b(t)}`); }, ...o.moves]); return id; };
+      const next = (id, text) => { const k = `e${id[1]}${+id[2] + 1}`; S.step(); S.beat([7, 8, 9], 'Invite the neighbor', text || `Now its ${b('right neighbor')} may join. In this row, it’s the smallest one that’s left.`, [look(), ...enter(k)]); };
+      S.step(); S.beat([0, 1, 2], 'First column', `Both lists are sorted, so every row grows to the ${b('right')}. Its smallest sum is the first one.`, look()); [0, 1, 2].forEach(i => S.beat([1, 2], `Row ${i}`, [`So only the first of each row goes in: ${b(3)}.`, `The next row begins with ${b(6)}.`, `And the last one with ${b(8)}. All the others have to ${b('wait')}.`][i], [look(), ...enter(`e${i}0`)]));
+      let id = take(); next(id); id = take(); next(id, `The row of the 1 has one more: the ${b(9)}.`); id = take(` The 9 has to wait.`); next(id); id = take(); next(id); take();
+      S.step(); S.beat(10, 'Return', `That’s ${b('5 pairs')}, with the sums 3, 4, 6, 7 and 8. We never even looked at the last two sums. 🎉`, look());
+    } },
+
+  // ---------- Free and busy ----------
+  'free-and-busy': { cam: [-.6, 6.05], high: 3.75, tilt: .05, slim: 1, subs: 1, pad: 40, head: 10, room: 300, pins: {}, trees: { free: { x: .95, s: 0, n: 2, a: .72, b: 0, v: 1.02, w: 1.3, h: .8 }, busy: { x: 3.55, s: 0, n: 2, a: .72, b: 0, v: 1.02, w: 1.3, h: .8 } },
+    set(S) { this.M = [[0, 3], [1, 8], [4, 6], [5, 7], [6, 9]]; S.shelf('meetings', -.55, 6, 2.75); this.M.forEach(([a, z], i) => { S.put(`m${i}`, i * 1.13 + .45, 0, { s: 2.75, label: `${a}–${z}`, w: .98, h: .56 }); }); S.row(['r0', 'r1'], 0, 0, { link: 0, w: 1.3, h: .8, labels: ['room 0', 'room 1'] }); S.mark('free', 'free', .95); S.mark('busy', 'busy', 3.55); S.tray(`<span>room 0: ${b('0 ×')}</span> <span>room 1: ${b('0 ×')}</span>`); },
+    run(S) {
+      const { M } = this, end = [0, 0], used = [0, 0], F = S.heap('free', id => +id[1]), Q = S.heap('busy', id => end[id[1]] * 10 + +id[1]), tray = () => { const [x, y] = used; return () => S.tray(`<span>room 0: ${b(`${x} ×`)}</span> <span>room 1: ${b(`${y} ×`)}</span>`); };
+      const look = i => () => { S.color('', 'r0', 'r1'); M.forEach((_, k) => S.color(k < i ? 'dim' : k === i ? 'now' : '', `m${k}`)); };
+      const book = (id, z) => { end[id[1]] = z; used[id[1]]++; const r = Q.push(id), t = tray(); return [() => { S.label(id, `room ${id[1]}`, `to ${z}`); S.color('now', id); r.moves[0](); t(); }, ...r.moves.slice(1)]; };
+      const soon = (i, title = 'Anyone done?') => { const [a] = M[i], id = Q.all[0], e = end[id[1]]; S.beat([3, 4], title, `Meeting ${i + 1} begins at ${b(a)}. The first busy room is done at ${b(e)}. ${e <= a ? `So it’s ${b('free again')}.` : 'That’s later, so nobody comes back.'}`, S.sum([[id, 'a', e], e < a ? '<' : e === a ? '==' : '>', [`m${i}`, 'now', a]], { first: look(i) }), .8); };
+      const take = (i, text) => { const [, z] = M[i], o = F.pop(), id = o.top; S.beat([6, 7], 'Take a room', text, [() => { look(i)(); S.color('now', id); }]); S.beat([11, 12], 'Now it’s busy', `Room ${id[1]} is busy until ${b(z)}. In this heap, the room that’s done ${b('first')} is on top.`, [() => { o.moves[0](); }, ...book(id, z)]); };
+      const wait = (i, text) => { const [a, z] = M[i], o = Q.pop(), id = o.top, e = end[id[1]], to = z + e - a; S.beat([8, 9], 'No room', text, [() => { S.sit(id, [5.3, .5]); S.color('now', id); }, ...o.moves]); return () => { S.beat(10, 'Later, but as long', `The meeting begins at ${e} instead of ${a}. It still takes ${z - a} hours, so it ends at ${b(to)}.`, S.sum([[`m${i}`, 'now', z], '+', [id, 'a', e], '−', [`m${i}`, 'now', a], '=', to], { to: id, then: () => S.label(id, `room ${id[1]}`, `to ${to}`) })); S.beat([11, 12], 'Back in', `Room ${id[1]} goes back into the busy ones, until ${b(to)}.`, book(id, to)); }; };
+      S.step(); S.beat([1, 2], 'Two heaps', `Both rooms are free. Among the free ones, the ${b('lowest number')} is on top. The other heap, for the busy ones, is empty.`, (() => { const put = F.put(['r0', 'r1']), t = tray(); return () => { put(); t(); }; })());
+      S.step(); take(0, `Meeting 1 goes from 0 to 3. The free room with the lowest number is ${b('room 0')}.`);
+      S.step(); soon(1); take(1, `But ${b('room 1')} is still free. It takes meeting 2.`);
+      S.step(); soon(2); { const o = Q.pop(), r = F.push(o.top); S.beat(5, 'It moves back', `Room ${b(0)} moves back to the free ones.`, [() => { o.moves[0](); S.label(o.top, 'room 0'); S.color('done', o.top); r.moves[0](); }, ...o.moves.slice(1)]); }
+      S.step(); take(2, `So meeting 3 gets ${b('room 0')} again.`);
+      S.step(); soon(3); let go = wait(3, `No room is free. So meeting 4 has to wait for the one that’s done first: ${b('room 0')}.`); S.step(); go();
+      S.step(); soon(4); go = wait(4, `Again, no room is free. Both are done at 8, so the ${b('lower number')} wins: room 0.`); S.step(); go();
+      S.step(); S.beat(13, 'Return', `Room 0 had 4 meetings, and room 1 had only one. So the answer is ${b(0)}. 🎉`, () => { look(9)(); S.color('done', 'r0'); });
+    } },
+
+  // ---------- Bench the last one ----------
+  'bench-the-last-one': { cam: [-.45, 5.45], high: 3.05, tilt: .06, slim: 1, pad: 50, head: 12, room: 270, pins: {}, trees: { heap: { x: 1.1, s: 0, n: 3, a: .62, b: 0, v: 1, w: .84 } },
+    set(S) { S.shelf('result', -.45, 5.45, 2.4); S.shelf('bench', 3.35, 4.65); S.row(['t0', 't1', 't2', 't3', 't4', 't5'], 0, 2.4, { link: 0, o: 0, labels: [...'ababac'] }); S.row(['a', 'b', 'c'], .2, 0, { link: 0, gap: .9, w: .84, o: 0, labels: ['a×3', 'b×2', 'c×1'] }); S.mark('result', 'result', 2.5, 2.4); S.mark('heap', 'heap', 1.1); S.mark('bench', 'bench', 4); },
+    run(S) {
+      const left = { a: 3, b: 2, c: 1 }, H = S.heap('heap', id => -left[id] * 10 + id.charCodeAt() / 1000); let bench = null, t = 0;
+      const clean = () => { const n = t; return () => { S.uncolor('a', 'b', 'c'); for (let i = 0; i < n; i++) S.color('', `t${i}`); }; };
+      const take = extra => { S.step(); const r = H.pop(), id = r.top, k = t, wipe = clean(), n = left[id]; S.beat([5, 6, 7], `Take the ${id}`, `The ${b(id)} is on top${H.all.length ? `, with ${n} left` : ''}. So it’s the next letter.${extra || ''}`, [() => { wipe(); S.move(id, k, 2.4, 0); S.color('now', id); }, ...(r.last ? r.moves : [r.moves[0]])]); t++; left[id]--; return id; };
+      const swap = (id, text) => {
+        const k = t - 1, show = () => { S.show(`t${k}`); S.color('done', `t${k}`); }; S.step();
+        if (bench) { const x = bench, r = H.push(x); bench = null; S.beat([8, 9, 10], 'Back into the heap', `The ${b(x)} has rested for one letter. So it ${b('comes back')} from the bench.`, r.moves); }
+        const n = left[id]; if (n) { bench = id; S.beat([11, 12], 'On the bench', text || `The ${b(id)} has ${b(n)} left. It must not come again right away, so it sits out one round.`, () => { show(); S.label(id, `${id}×${n}`); S.move(id, 4, 0, 0); S.color('a', id); }); }
+        else S.beat(11, 'Used up', `That was the last ${b(id)}. So it doesn’t need the bench.`, () => { show(); S.show(id, 0); });
+      };
+      S.step(); S.beat([0, 1, 2, 3], 'Count', `Three times a, two times b, one c. The letter with the ${b('most left')} is on top. The code writes the counts with a minus, for Python’s heap.`, (() => { const put = H.put(['a', 'b', 'c']); return () => { put(); for (const x of ['a', 'b', 'c']) S.show(x); }; })()); S.beat(4, 'Empty bench', `The result is empty, and ${b('nobody')} is on the bench.`, () => S.color('now', 'a'), .6);
+      let id = take(); swap(id, `The a has ${b(2)} left. But it must not come again right away. So it sits out ${b('one round')} on the bench.`); id = take(` The a would have as many, but it’s resting.`); swap(id); id = take(); swap(id); id = take(); swap(id); id = take(); swap(id); id = take(); swap(id);
+      S.step(); S.beat(13, 'Return', `All 6 letters are used: ${b('ababac')}. No two neighbors are equal. 🎉`, () => { S.uncolor(); S.color('done', 't0', 't1', 't2', 't3', 't4', 't5'); });
+    } },
+
   // ---------- Kth Largest Element in a Stream ----------
   'lc-703': { cam: [-.35, 7.95], high: 2.6, tilt: .07, slim: 1, pad: 56, head: 12, room: 255, pins: { val: up('mid') }, trees: { best: { x: 6.75, s: 0, n: 4, a: .75, b: .4, v: 1 } },
     set(S) {

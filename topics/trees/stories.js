@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], m = v => `${v}`.replace('-', '−');
@@ -29,6 +29,86 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- Return two answers ----------
+  'return-two-answers': { cam: [-2.75, 2.75], high: 3.7, tilt: .04, slim: 1, pad: 30, head: 6, room: 290, pins: {},
+    // On top of every finished node stand its two answers: take (blue) and skip (pink).
+    set(S) {
+      this.T = grow(S, { x: 0, s: 2.6, v: 1.3, a: [1.35, .75] }, [3, 4, 5, 1, 3, null, 1]);
+      for (const i of this.T.all) { const [x, s] = this.T.at(i); for (const [k, d, col] of [['t', -.23, 'a'], ['s', .23, 'b']]) { S.row([k + i], 0, 0, { o: 0, w: .42, h: .36, c: col, labels: ['0'] }); delete S.now.to[k + i]; S.sit(k + i, [x + d, s + .56]); } }
+      S.tray(`<span>blue: ${b('take')} it</span> <span>pink: ${b('skip')} it</span>`);
+    },
+    run(S) {
+      const { T } = this, V = [3, 4, 5, 1, 3, null, 1], done = [], got = {}, look = (now, o = {}) => () => T.paint({ dim: done, ...(now === undefined ? {} : { now }), ...o }), put = (id, v) => ({ to: id, then: () => { S.label(id, v); S.show(id); } });
+      const kids = i => T.kids(i).filter(T.has), sum = (parts, v, id) => S.sum([...parts.flatMap((p, k) => k ? ['+', p] : [p]), '=', v], put(id, v));
+      const leaf = i => { S.step(); S.beat([4, 5, 2, 3], 'A leaf', `Down to the ${b(V[i])}. Nothing is below it, so its two sides both answer ${b('0 and 0')}.`, look(i)); S.beat(6, 'Take it', `If we take the ${V[i]}, we have ${b(V[i])}.`, sum([[T.id(i), 'now'], [null, 'dim', 0], [null, 'dim', 0]], V[i], `t${i}`)); S.beat([7, 8, 9], 'Skip it', `If we skip it, we have ${b(0)}. Both answers go up to the ${V[T.above(i)]}.`, () => { S.label(`s${i}`, 0); S.show(`s${i}`); }); got[i] = [V[i], 0]; done.push(i); };
+      const both = i => {
+        const K = kids(i), v = V[i] + K.reduce((n, k) => n + got[k][1], 0), best = K.map(k => Math.max(...got[k])), w = best.reduce((n, x) => n + x, 0); S.step();
+        S.beat(6, 'Take it', `If we take the ${b(V[i])}, its children must be ${b('skipped')}. So we add their pink ${K.length > 1 ? 'numbers' : 'number'}.`, [look(i), ...sum([[T.id(i), 'now'], ...K.map(k => [`s${k}`, 'b'])], v, `t${i}`)]);
+        S.step(); for (const k of K) { const [t, s] = got[k]; S.beat([7, 8], `Best of the ${V[k]}`, `If we skip the ${V[i]}, the ${b(V[k])} is free. ${t === s ? `Both of its answers are ${b(t)}.` : `Its better answer is ${b(Math.max(t, s))}.`}`, S.sum([[`t${k}`, 'a'], t > s ? '>' : t < s ? '<' : '==', [`s${k}`, 'b']], { bad: t === s ? [] : t > s ? 1 : 0 })); }
+        S.beat([7, 8, 9], 'Skip it', K.length > 1 ? `Together, that’s ${b(w)} without the ${V[i]}.` : `So without the ${V[i]}, we have ${b(w)}.`, K.length > 1 ? sum(K.map((k, n) => [got[k][0] >= got[k][1] ? `t${k}` : `s${k}`, got[k][0] >= got[k][1] ? 'a' : 'b', best[n]]), w, `s${i}`) : () => { S.label(`s${i}`, w); S.show(`s${i}`); });
+        got[i] = [v, w]; done.push(i);
+      };
+      S.step(); S.beat([1, 10], 'Two answers', `Every node answers ${b('two')} questions. How much is there below, if we ${b('take')} it? And if we ${b('skip')} it?`);
+      leaf(3); leaf(4); both(1); leaf(6); both(2); both(0);
+      S.step(); S.beat(10, 'The better one', `At the root, the better answer is ${b(9)}: skip the 3, and take the 4 and the 5. 🎉`, S.sum([['t0', 'a'], '<', ['s0', 'b']], { bad: 0, then: () => T.paint({ dim: [0, 3, 4, 6], done: [1, 2] }) }));
+    } },
+
+  // ---------- Who hears both? ----------
+  'who-hears-both': { cam: [-2.5, 2.5], high: 3.5, tilt: .04, slim: 1, pad: 36, head: 8, room: 290, pins: {},
+    set(S) { this.T = grow(S, { x: 0, s: 2.85, a: [1.4, .7, .5] }, [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]); this.A = answers(S, this.T); this.T.paint({ b: [3, 10] }); },
+    run(S) {
+      const { T, A } = this, V = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], done = [], look = now => T.paint({ dim: done, b: [3, 10], now }), go = way => way.map(j => () => look(j));
+      const say = (i, v) => { const [first, ...rest] = A.give(i, v ?? '–', v ? 'a' : 'dim'); return [first, ...rest]; };
+      const none = (way, text) => { const i = way.at(-1); S.step(); S.beat([3, 4], `Ask the ${V[i]}`, text, go(way)); S.beat([1, 7], 'Nothing', `It isn’t the 6 or the 4, and nothing is below it. So it answers ${b('None')}.`, say(i)); done.push(i); };
+      const found = (way, name, text) => { const i = way.at(-1); S.step(); S.beat([3, 4], `Ask the ${V[i]}`, text, go(way)); S.beat([1, 2], 'Found one', `That’s ${c(name)}! It answers with ${b('its own name')}, and it doesn’t look any further down.`, say(i, V[i])); };
+      S.step(); S.beat(0, 'Two nodes', `We look for ${c('p')} and ${c('q')}, the pink ones. Every node reports to its parent what it has ${b('heard from below')}.`);
+      found([0, 1, 3], 'p', `Down the left side: the 3 asks the 5, and the 5 asks the ${b(6)}.`); none([1, 4, 9], `The 5 also asks its right side, the 2. And the 2 asks the ${b(7)}.`); found([4, 10], 'q', `Then the 2 asks its right side, the ${b(4)}.`);
+      S.step(); S.beat([5, 7], 'Only one', `The 2 hears nothing from the left, and ${b(4)} from the right. So it ${b('passes the 4 on')}.`, [() => look(4), ...say(4, 4)]); done.push(4);
+      S.step(); S.beat([5, 6], 'Both!', `The 5 hears ${b(6)} from the left and ${b(4)} from the right. The two paths meet here, so it answers with ${b('its own name')}.`, [() => look(1), ...say(1, 5)]); done.push(1);
+      none([0, 2, 5], `Now the right side of the root: the 3 asks the 1, and the 1 asks the ${b(0)}.`); none([2, 6], `Then the 1 asks the ${b(8)}.`);
+      S.step(); S.beat([5, 7], 'Nothing', `The 1 hears nothing from both sides. So it answers ${b('None')}, too.`, [() => look(2), ...say(2)]); done.push(2);
+      S.step(); S.beat([5, 7], 'Only one', `The root hears ${b(5)} from the left, and nothing from the right. So it ${b('passes the 5 on')}.`, [() => look(0), A.give(0, 5)[0]]);
+      S.step(); S.beat(7, 'Return', `The answer is the ${b(5)}: the lowest node with the 6 and the 4 below it. 🎉`, () => T.paint({ dim: done, b: [3, 10], done: 1 }));
+    } },
+
+  // ---------- Undo on the way out ----------
+  'undo-on-the-way-out': { cam: [-2.5, 4.05], high: 3.5, tilt: .04, slim: 1, pad: 36, head: 8, room: 300, pins: {},
+    set(S) {
+      this.T = grow(S, { x: 0, s: 2.85, a: [1.15, .55, .45] }, [10, 5, -3, 3, null, null, 11, 3, null, null, null, null, null, 5]);
+      S.shelf('seen', 2.75, 3.95); S.row(['s0', 's1', 's2', 's3', 's4'], 0, 0, { link: 0, o: 0, w: .8, labels: [0, 0, 0, 0, 0] }); for (let i = 0; i < 5; i++) S.pile(`s${i}`, 3.35, i); S.mark('seen', 'seen', 3.35); S.tray(`paths: ${b(0)}`);
+    },
+    run(S) {
+      const { T } = this, way = [], pile = [0]; let n = 0; const id = k => `s${k}`, tidy = () => { pile.forEach((_, k) => S.uncolor(id(k))); }, look = () => { const w = [...way]; return () => { tidy(); T.paint({ a: w.slice(0, -1), now: w.slice(-1) }); }; };
+      const go = (i, extra) => {
+        way.push(i); const was = pile.at(-1), v = T.n(i), total = was + v, want = total - 8, at = pile.indexOf(want), k = pile.length, m = x => `${x}`.replace('-', '−'), w = [...way]; S.step();
+        S.beat(5, 'New total', `${way.length > 1 ? `Go down to the ${b(m(v))}.` : `We begin at the root, the ${b(v)}.`} The total from the root to here is now ${b(total)}.`, [look(), ...S.sum([[id(k - 1), 'a'], '+', [T.id(i), 'now'], '=', total])]);
+        if (at >= 0) n++; const now = n;
+        S.beat(6, `Is there a ${m(want)}?`, at >= 0 ? `${b('Yes!')} Up to there, it was ${want}. So everything after it adds up to ${b(8)}: ${pathOf(w, at).map(j => m(T.n(j))).join(' + ')}.` : extra || `A path of 8 would need an earlier total of ${b(m(want))}. There’s none.`, [...S.sum([[null, 'now', total], '−', 8, '=', m(want)]), ...(at >= 0 ? [() => { S.color('done', id(at)); S.hop(id(at)); T.paint({ a: w, done: pathOf(w, at) }); S.tray(`paths: ${b(now)}`); }] : [])]);
+        S.beat(7, 'Write it down', `Now the ${b(total)} goes on the pile, for the nodes ${b('below')}.`, () => { look()(); S.label(id(k), total); S.color('now', id(k)); S.show(id(k)); }); pile.push(total);
+      };
+      const pathOf = (w, at) => w.slice(at), back = text => { const i = way.pop(), k = pile.length - 1, v = pile.pop(), up = [...way]; S.step(); S.beat([10, 11], 'Undo', text(b(v)), [() => { tidy(); S.color('bad', id(k)); T.paint({ a: up, bad: i }); }, () => { S.lift(id(k), .5); S.show(id(k), 0); }, () => { S.lift(id(k), 0); look()(); }]); };
+      S.step(); S.beat([1, 12], 'Before the root', `${c('seen')} holds the totals on the way to us. Before the root, the total is ${b(0)}.`, () => { S.show('s0'); S.color('now', 's0'); });
+      go(0); go(1); go(3); go(7); back(v => `Nothing is below the 3. So we leave it, and take the ${v} ${b('off the pile')}.`); back(v => `This 3 is done, too. Take the ${v} off.`); back(v => `The 5 is done. Take the ${v} off. Now the pile looks as if we’d ${b('never been')} on this side.`);
+      go(2); go(6); go(13, `The left side had a ${b(15)}, but we ${b('took it off')}. That’s good, because it isn’t on our path.`); back(v => `Nothing is below the 5. Take the ${v} off.`); back(v => `The 11 is done. Take the ${v} off.`); back(v => `The −3 is done. Take the ${v} off.`);
+      S.step(); S.beat(12, 'Return', `The root is done as well. We found ${b(2)} paths: 5 + 3 and −3 + 11. 🎉`, () => { tidy(); S.show('s1', 0); T.paint({ done: [1, 3, 2, 6] }); });
+    } },
+
+  // ---------- Walk in all directions ----------
+  'walk-in-all-directions': { cam: [-2.5, 2.5], high: 4, tilt: .04, slim: 1, pad: 30, head: 6, room: 300, pins: {},
+    // On top of every node that we reach, a small block says how far it is.
+    set(S) { this.T = grow(S, { x: 0, s: 3.06, v: 1.02, a: [1.4, .7, .5] }, [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]); for (const i of this.T.all) { S.row([`d${i}`], 0, 0, { o: 0, w: .4, h: .34, c: 'dummy', labels: ['0'] }); delete S.now.to[`d${i}`]; const [x, s] = this.T.at(i); S.sit(`d${i}`, [x, s + .56]); } S.tray(`neighbors of the 5: ${b('none yet')}`); },
+    run(S) {
+      const { T } = this, V = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], seen = [1], near = t => S.tray(`neighbors of the 5: ${b(t)}`), ring = (d, l) => S.tray(`<span>ring ${b(d)}:</span> ${b(l.map(i => V[i]).join(', ') || '…')}`);
+      const reach = (d, from, to, l) => () => { T.paint({ a: seen.filter(i => !l.includes(i)), done: l.filter(i => !to.includes(i)), now: to }); for (const i of to) { S.label(`d${i}`, d); S.show(`d${i}`); } if (!to.length) S.color('now', T.id(from)); ring(d, l); };
+      S.step(); S.beat([0, 1], 'Only downward', `A tree only knows the way ${b('down')}. From the 5, we see the 6 and the 2. But the 3 above it is just as near!`, () => T.paint({ now: 1, a: [3, 4] }));
+      S.step(); S.beat([5, 6, 7], 'Its parent', `So the 5 notes its ${b('parent')}, the 3. And the 3 notes the 5.`, () => { T.paint({ now: [0, 1] }); near('3'); }); S.beat([8, 9, 5, 6, 7], 'Its children', `The 6 and the 2 do the same with ${b('their')} parent. Now the 5 has three neighbors.`, [() => { T.paint({ now: [1, 3] }); near('3, 6'); }, () => { T.paint({ now: [1, 4] }); near('3, 6, 2'); }]); S.beat([8, 9, 10], 'All others', `The same for every node. Now each line works in ${b('both directions')}.`, () => T.paint({ a: T.all }));
+      S.step(); S.beat(11, 'Drop a stone', `The target is the ${b(5)}. It’s 0 steps away from itself. Now the rings spread from here.`, () => { T.paint({ now: 1 }); S.label('d1', 0); S.show('d1'); ring(0, [1]); });
+      S.step(); S.beat([13, 14, 15], 'Go up', `From the 5, one step ${b('up')} is the 3.`, reach(1, 1, [0], [0])); S.beat([13, 14, 15, 16], 'Go down', `And one step ${b('down')} are the 6 and the 2. That’s ring 1.`, reach(1, 1, [3, 4], [0, 3, 4])); seen.push(0, 3, 4);
+      S.step(); S.beat([13, 14, 15], 'From the 3', `The 5 is a neighbor of the 3, but we’ve ${b('seen')} it. So only the 1 is new.`, reach(2, 0, [2], [2])); S.beat([13, 14, 15, 16], 'From the 6 and the 2', `The 6 has nothing new. The 2 leads down to the 7 and the 4.`, reach(2, 4, [9, 10], [2, 9, 10])); seen.push(2, 9, 10);
+      S.step(); S.beat([13, 14, 15, 16], 'From the 1', `The 1 leads down to the 0 and the 8. The 7 and the 4 have nothing new. That’s ${b('ring 3')}.`, reach(3, 2, [5, 6], [5, 6])); seen.push(5, 6);
+      S.step(); S.beat(17, 'Return', `We wanted 3 steps, so we stop. The ${b(0)} and the ${b(8)} are exactly 3 steps away. 🎉`, () => T.paint({ dim: [0, 1, 2, 3, 4, 9, 10], done: [5, 6] }));
+    } },
+
   // ---------- Invert Binary Tree ----------
   'lc-226': { cam: [-2.85, 2.85], high: 2.46, tilt: .05, slim: 1, pad: 54, head: 14, room: 245, pins: { root: up('mid') }, ran: { 1: '2|1', 2: '2,3|1' },
     set(S) { this.T = grow(S, { x: 0, s: 1.9, a: [1.7, .85] }, [4, 2, 7, 1, 3, 6, 9]); },
