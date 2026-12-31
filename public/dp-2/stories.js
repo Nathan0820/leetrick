@@ -28,6 +28,39 @@ const STORIES = (() => {
   const together = (...l) => range(0, Math.max(...l.map(x => x.length)) - 1).map(i => () => l.forEach(x => x[i]?.()));
 
   return {
+  // ---------- The smallest of three ----------
+  'the-smallest-of-three': { ...LAND, cam: [-.65, 4.2], high: 2.75, room: 270,
+    set(S) { this.M = [[0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]; this.T = table(S, 3, 4); for (const [r, k] of this.T.all) S.label(this.T.id([r, k]), this.M[r][k]); S.tray(`squares: ${b(0)}`); },
+    run(S) {
+      const { T, M } = this; let total = 0; const add = v => { total += v; const n = total; return () => S.tray(`squares: ${b(n)}`); }, square = ([r, k], n) => range(0, n - 1).flatMap(i => range(0, n - 1).map(j => [r - i, k - j]));
+      S.step(); S.beat([1, 2, 3], 'The plan', `Each cell asks: how large is the largest square that ${b('ends here')}, with this cell as its bottom right corner?`);
+      S.step(); S.beat([4, 8], 'First row', `In the first row, there’s no room above. So no square is larger than 1. The numbers stay, and that’s ${b(3)} squares.`, [0, 1, 2, 3].map(k => { const t = add(M[0][k]); return () => { T.fill([0, k], M[0][k]); T.paint({ now: [[0, k]] }); t(); }; }));
+      const edge = (p, text) => { const v = M[p[0]][p[1]], t = add(v); S.step(); S.beat([4, 8], 'Left edge', text, () => { T.fill(p, v); T.paint({ now: [p] }); t(); }); };
+      const cell = (r, k, text) => {
+        const p = [r, k], L = [r, k - 1], A = [r - 1, k], D = [r - 1, k - 1], [l, a, d] = [M[r][k - 1], M[r - 1][k], M[r - 1][k - 1]], low = Math.min(l, a, d), v = M[r][k] = low + 1; S.step();
+        S.beat([4, 6, 7], 'Three neighbors', `Left ${b(l)}, above ${b(a)}, and diagonal ${b(d)}. The ${b('smallest')} is ${b(low)}.`, () => T.paint({ a: [L, A, D], now: [p] }));
+        S.beat([5, 6, 7], 'Plus one', text || `${low ? `Three squares of size ${low} fit together. With this corner, that’s a square of size ${b(v)}.` : `There’s a hole next to it. So only the small square of size ${b(1)} fits.`}`, S.sum([[null, 'a', low], '+', 1, '=', v], { to: T.id(p), then: () => T.fill(p, v) }));
+        const t = add(v); S.beat(8, 'Count them', v === 1 ? `That’s ${b('1 more')} square.` : `${v === 2 ? 'The sizes 1 and 2 both' : 'The sizes 1, 2 and 3 all'} end here. So that’s ${b(`${v} more`)}.`, () => { T.paint({ done: square(p, v) }); t(); }, .8);
+      };
+      edge([1, 0], `At the left edge, there’s no room on the left. So this 1 stays a ${b(1)}.`); cell(1, 1); cell(1, 2); cell(1, 3, `The 2 on the left doesn’t help, because above, there’s only a 1. So it’s a square of size ${b(2)}.`); edge([2, 0], `Here’s a 0. So ${b('no square')} ends in this cell.`); cell(2, 1); cell(2, 2); cell(2, 3);
+      S.step(); S.beat(9, 'Return', `Together, there are ${b(15)} squares. Each number says how many squares end in its cell. 🎉`, () => T.paint());
+    } },
+
+  // ---------- Short pieces first ----------
+  'short-pieces-first': { ...LAND, cam: [-.65, 6.9], high: 5, room: 310,
+    set(S) { this.T = table(S, 5, 5, { top: [...'mbadm'], left: [...'mbadm'] }); S.tray('every cell: the cost of one piece'); },
+    run(S) {
+      const { T } = this, s = 'mbadm', C = range(0, 4).map(() => Array(5).fill(0));
+      S.step(); S.beat([1, 2], 'One letter', `The row is the first letter of a piece, and the column is its last one. A ${b('single letter')} is a palindrome already. So the diagonal is 0.`, () => { for (const i of range(0, 4)) T.fill([i, i], 0); T.paint({ a: range(0, 4).map(i => [i, i]) }); });
+      for (let n = 2; n <= 5; n++) for (let l = 0; l + n <= 5; l++) {
+        const r = l + n - 1, p = [l, r], w = s.slice(l, r + 1), same = s[l] === s[r], D = [l + 1, r], L = [l, r - 1], I = [l + 1, r - 1], [x, y] = [C[l + 1][r], C[l][r - 1]], v = C[l][r] = same ? C[l + 1][r - 1] : 1 + Math.min(x, y); S.step();
+        S.beat([...(l ? [] : [3]), 4, 5, 6], `“${w}”`, `The piece “${b(w)}”. Are both ends the same? ${same ? b('Yes!') : `${b('No')}, ${s[l]} and ${s[r]} are different.`}`, S.sum([[`l${l}`], same ? '==' : '≠', [`u${r}`]], { quick: 1, first: () => T.paint({ [same ? 'done' : 'bad']: [`l${l}`, `u${r}`], now: [p] }) }));
+        if (same) S.beat([6, 7], 'Only the inside', `So the ends cost nothing. Only the ${b('inside')} counts, “${w.slice(1, -1)}”: ${b(v)}.`, [() => T.paint({ a: [I], done: [`l${l}`, `u${r}`], now: [p] }), () => { T.fill(p, v); T.paint({ a: [I], now: [p] }); }]);
+        else S.beat([8, 9, 10, 11], 'Insert a letter', `Without the first letter, it costs ${b(x)} (below). Without the last one, ${b(y)} (left). ${n === 2 ? '' : 'They’re the same. '}Plus one letter: ${b(v)}.`, [() => T.paint({ a: [D, L], now: [p] }), ...S.sum([1, '+', [T.id(D), 'a'], '=', v], { to: T.id(p), then: () => T.fill(p, v) })]);
+      }
+      S.step(); S.beat(12, 'Return', `For the whole string, ${b(2)} letters are enough. For example: ${b('mbdadbm')}. 🎉`, () => T.paint({ done: [[0, 4]] }));
+    } },
+
   // ---------- The star stays ----------
   'the-star-stays': { ...LAND, cam: [-.65, 8.15], high: 5.15, room: 315,
     set(S) { this.T = table(S, 5, 6, { top: ['–', ...'adceb'], left: ['–', ...'a*?b'] }); S.tray('✓: the pattern up to here fits the text up to here'); },

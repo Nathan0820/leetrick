@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], val = (n, v) => `<span><code>${n}</code> <b>${v}</b></span>`;
@@ -21,6 +21,27 @@ const STORIES = (() => {
   const FLY = [[0, 1, 1], [0, 2, 5], [1, 2, 1], [2, 3, 1]];
 
   return {
+  // ---------- It only gets worse ----------
+  'it-only-gets-worse': { cam: [-.35, 7.5], high: 3.35, phone: { cam: [3.35, 8.65], high: 4.95, room: 330 }, tilt: .03, slim: 1, subs: 1, pad: 36, head: 4, room: 300, pins: {}, trees: { heap: { x: 6, s: 0, n: 3, a: .68, b: 0, v: 1.3, w: 1.12, h: .8 } },
+    links: { e01: ['n0', 'n1'], e02: ['n0', 'n2'], e12: ['n1', 'n2'], e13: ['n1', 'n3'], e23: ['n2', 'n3'] },
+    set(S) {
+      const pos = S.narrow ? { 0: [3.85, 3.35], 1: [6, 4.3], 2: [6, 2.4], 3: [8.15, 3.35] } : { 0: [0, 1.45], 1: [1.75, 2.6], 2: [1.75, .45], 3: [3.6, 1.45] }; this.T = net(S, pos); this.P = { e01: .9, e02: .7, e12: .8, e13: .5, e23: .9 }; for (const e in this.P) { const [p, q] = [pos[e[1]], pos[e[2]]]; loose(S, `t${e}`, p[0] + (q[0] - p[0]) * .47, p[1] + (q[1] - p[1]) * .47 + .1, { w: .54, h: .36, c: 'dummy', label: `${this.P[e]}`, o: 1 }); S.link('', e); }
+      this.V = { h0: [0, 1], h1: [1, .9], h2: [2, .7], i2: [2, .72], h3: [3, .45], i3: [3, .648] }; for (const h in this.V) { const [n, v] = this.V[h]; loose(S, h, ...pos[n], { w: 1.12, h: .8, label: `to ${n}` }); S.label(h, `to ${n}`, v); } S.mark('heap', 'heap', 6);
+    },
+    run(S) {
+      const { T, P, V } = this, H = S.heap('heap', id => -V[id][1]), done = [], look = (now, more = {}, on = []) => { const d = [...done], h = [...H.all]; return () => { T.paint({ done: d, ...(now === undefined ? {} : { now }), ...more }); S.color('', ...h); for (const e in P) { S.link(on.includes(e) ? 'now' : '', e); S.color(on.includes(e) ? 'now' : 'dummy', `t${e}`); } }; };
+      const push = id => { const r = H.push(id); return [() => { S.show(id); S.color('now', id); }, ...r.moves]; };
+      const take = text => { const o = H.pop(), id = o.top, n = V[id][0], l = look(n); S.beat([6, 7], 'Take the best', text, [() => { l(); S.color('now', id); }, () => { S.sit(id, T.pos[n]); S.show(id, 0); }, ...o.moves]); return id; };
+      const near = (id, e, nid, text) => { const [n, v] = V[id], to = V[nid][0], w = V[nid][1]; S.beat([13, 14, 15], `Push ${to}`, text || `From the ${n} to the ${b(to)}: ${v} × ${P[e]} = ${b(w)}.`, [look(n, { a: to }, [e]), ...S.sum([[null, 'now', v], '×', [`t${e}`, 'dummy', P[e]], '=', w]), ...push(nid)]); };
+      const fix = (id, text) => { done.push(V[id][0]); S.beat([8, 10, 12], 'It’s final', text, look()); };
+      S.step(); S.beat([0, 5], 'Start', `We’re at the ${b(0)}, and that’s certain: the chance is ${b(1)}. The code writes it with a minus, so Python’s heap has the best one on top.`, [look(0), ...push('h0')]);
+      S.step(); let id = take(`Only the ${b(0)} is in the heap.`); fix(id, `Its chance is ${b(1)}. It can’t get any better.`); near(id, 'e01', 'h1'); near(id, 'e02', 'h2');
+      S.step(); id = take(`The best one is the way to the ${b(1)}, with 0.9.`); fix(id, `Every other way begins with 0.7, and each road can only make it ${b('worse')}. So 0.9 is final.`); near(id, 'e12', 'i2', `From the 1 to the 2: 0.9 × 0.8 = ${b(.72)}. That’s ${b('better')} than the direct way, with 0.7.`); near(id, 'e13', 'h3');
+      S.step(); id = take(`The best one is the way to the ${b(2)}, with 0.72.`); fix(id, `So 0.72 is final for the ${b(2)}.`); near(id, 'e23', 'i3', `From the 2 to the 3: 0.72 × 0.9 = ${b(.648)}. That’s better than 0.45.`);
+      S.step(); id = take(`On top is the ${b(2)} again, with 0.7.`); S.beat([10, 11], 'Too late', `But the 2 is ${b('done')} already, with a better chance. So throw this one away.`, look(undefined, { bad: 2 }));
+      S.step(); id = take(`The best one is the way to the ${b(3)}, with 0.648.`); S.beat([8, 9], 'The end', `That’s where we want to go: ${b(.648)}, over 0, 1, 2 and 3. The 0.45 in the heap can’t win anymore. 🎉`, () => { T.paint({ done: T.all }); S.link('', 'e02', 'e13'); S.link('good', 'e01', 'e12', 'e23'); });
+    } },
+
   'lc-743': { cam: [-.35, 7.4], high: 3.35, tilt: .03, slim: 1, subs: 1, pad: 36, head: 4, room: 300, pins: {}, trees: { heap: { x: 5.95, s: 0, n: 3, a: .62, b: 0, v: 1.3, w: .95, h: .8 } },
     links: Object.fromEntries(ROADS.map(([x, y]) => [road(x, y), [`n${x}`, `n${y}`, 1]])),
     set(S) {

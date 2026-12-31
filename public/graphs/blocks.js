@@ -17,7 +17,7 @@ const spot = (t, i) => { const row = Math.floor(Math.log2(i + 1)), side = k => k
 // The place i of a tree, counted like in a heap: the root is 0, and below i are 2i + 1 and 2i + 2. t: { x, s: where the root is, a: how far each row goes to the sides, v: from row to row }
 const place = (t, i) => { let x = t.x, n = 0; const path = []; for (let j = i; j; j = (j - 1) >> 1) path.unshift(j % 2 ? -1 : 1); for (const d of path) x += d * t.a[n++]; return [x, t.s - n * (t.v ?? .95)]; };
 // A short formula stays on one line. A long one may only break before a sign.
-const whole = t => t.replace(/\d+–\d+/g, r => `<span class="nb">${r}</span>`).replace(/[^\s(]+(?: [·=+−×] [^\s]+)+/g, f => f.replace(/<[^>]+>/g, '').length < 23 ? f.replace(/ /g, '\u00a0') : f.replace(/([·=+−×]) /g, '$1\u00a0'));
+const whole = t => t.replace(/\d+–\d+/g, r => `<span class="nb">${r}</span>`).replace(/[^\s(]+(?: [·=+−×÷] [^\s]+)+/g, f => f.replace(/<[^>]+>/g, '').length < 23 ? f.replace(/ /g, '\u00a0') : f.replace(/([·=+−×÷]) /g, '$1\u00a0'));
 function tell(story, narrow) {
   let now = { block: {}, to: {}, low: {}, pin: {}, lane: {}, was: {}, tie: {}, shelf: {}, mark: {}, tree: {}, up: {}, link: {}, flag: null, tray: '', sum: null, cam: null }; let sums = 0; const steps = [], copy = x => JSON.parse(JSON.stringify(x));
   const has = o => Object.keys(o), S = { narrow,

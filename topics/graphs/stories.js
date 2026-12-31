@@ -77,6 +77,102 @@ const STORIES = (() => {
   const WORDS = { w0: ['hot', 'dot'], w1: ['hot', 'lot'], w2: ['dot', 'lot'], w3: ['dot', 'dog'], w4: ['lot', 'log'], w5: ['dog', 'log'], w6: ['dog', 'cog'], w7: ['log', 'cog'], w8: ['hit', 'hot'] };
 
   return {
+  // ---------- Walk the arrows backward ----------
+  'walk-the-arrows-backward': { cam: [-.5, 4.45], high: 4, tilt: .03, slim: 1, pad: 34, head: 4, room: 295, pins: {}, links: Object.fromEntries([[0, 1], [0, 2], [1, 2], [1, 3], [2, 5], [3, 0], [4, 5]].map(([x, y]) => [`e${x}${y}`, [`n${x}`, `n${y}`, 1]])),
+    // The small pink block says how many arrows of a node don't lead to a safe one yet.
+    set(S) {
+      const pos = { 0: [0, 1.5], 1: [1.65, 2.95], 2: [1.95, 1.5], 3: [0, 2.95], 4: [3.75, 2.95], 5: [3.75, 1.5] }; this.T = net(S, pos); for (const e of ['01', '02', '12', '13', '25', '30', '45']) S.link('', `e${e}`);
+      for (const x in pos) { loose(S, `x${x}`, pos[x][0] + .44, pos[x][1] + .46, { w: .38, h: .34, c: 'b', label: [2, 2, 1, 1, 1, 0][x] }); loose(S, `f${x}`, ...pos[x], { w: .62, h: .56, c: 'done', label: x }); } S.shelf('safe', -.4, 2.5); S.mark('safe', 'safe', 1.05);
+    },
+    run(S) {
+      const { T } = this, left = [2, 2, 1, 1, 1, 0], safe = [], X = k => .1 + k * .95, old = [], look = now => { const s = [...safe]; return () => { T.paint({ done: s, ...(now === undefined ? {} : { now }) }); S.color('b', ...T.all.map(x => `x${x}`)); S.link('soft', ...old); }; };
+      const add = x => { const k = safe.length; safe.push(x); return [() => { S.color('done', T.id(x)); S.show(`f${x}`); }, () => S.move(`f${x}`, X(k), 0, 0)]; };
+      const less = (x, to) => { const n = --left[x], e = `e${x}${to}`, l = look(to), go = [() => { l(); S.link('now', e); S.color('now', `x${x}`); S.label(`x${x}`, n); }]; S.beat(n ? [9, 10, 11] : [9, 10, 11, 12], n ? `Not yet: ${x}` : `Safe: ${x}`, n ? `The ${b(x)} has an arrow to the ${to}. But it still has ${b('another one')}, and we don’t know where that ends.` : `The ${b(x)} has an arrow to the ${to}, and ${b('no other one')} is left. So it’s safe, too.`, n ? go : [...go, ...add(x)]); old.push(e); };
+      S.step(); S.beat([0, 1, 2], 'Count the exits', `The pink block says how many arrows of a node don’t lead to a ${b('safe one')} yet. At first, that’s all of them.`, () => T.all.forEach(x => S.show(`x${x}`))); S.beat([3, 4, 5], 'Look backward', `And every node notes ${b('who points to it')}. So later, we can walk the arrows backward.`, null, .6);
+      S.step(); S.beat([6, 7], 'Safe: 5', `The ${b(5)} has no arrow at all. Every path ends right there, so it’s ${b('safe')}.`, [() => { S.color('now', 'x5'); T.paint({ now: 5 }); }, ...add(5)]);
+      S.step(); S.beat(8, 'Take the 5', `Take the first safe one, the ${b(5)}. Who points to it? The 2 and the 4.`, look(5)); less(2, 5); less(4, 5);
+      S.step(); S.beat(8, 'Take the 2', `Next is the ${b(2)}. The 0 and the 1 point to it.`, look(2)); less(0, 2); less(1, 2);
+      S.step(); S.beat([8, 9], 'Take the 4', `Next is the ${b(4)}. ${b('Nobody')} points to it, so there’s nothing to do.`, look(4));
+      S.step(); S.beat(13, 'Return', `Safe are ${b('2, 4 and 5')}. The 0, the 1 and the 3 run in a circle. We never searched for it: they just kept an arrow. 🎉`, () => { T.paint({ done: safe, bad: [0, 1, 3] }); S.link('soft', 'e02', 'e12', 'e25', 'e45'); S.link('', 'e01', 'e13', 'e30'); });
+    } },
+
+  // ---------- Name the islands ----------
+  'name-the-islands': { ...LAND, cam: [-.55, 3.2], high: 2.65, pad: 36, head: 8, room: 275,
+    set(S) { const col = v => v === 2 ? 'a' : v === 3 ? 'b' : v ? '' : 'dim'; this.T = grid(S, [[1, 1, 0], [1, 0, 0], [0, 1, 0]], v => ({ label: v, h: v ? .3 : .08, c: col(v) })); this.tray = (p, q, best) => S.tray(`<span>island 2: ${b(p)}</span> <span>island 3: ${b(q)}</span> <span>best: ${b(best)}</span>`); this.tray('–', '–', '–'); },
+    run(S) {
+      const { T, tray } = this, size = { 2: 0, 3: 0 }; let best = 3;
+      const flood = (name, cells) => cells.map((p, i) => () => { T.set(p, name); T.paint(); S.hop(T.id(p)); size[name] = i + 1; tray(name === 2 ? i + 1 : 3, name === 3 ? i + 1 : '–', '–'); });
+      S.step(); S.beat(1, 'The map', `A 1 is land, and a 0 is water. We may turn ${b('one')} 0 into land. How large can an island get?`); S.beat([8, 9, 10, 11], 'Give names', `First, every island gets a ${b('name')}. We begin with 2, because 0 and 1 are taken.`, () => T.paint({ now: [[0, 0]] }));
+      S.step(); S.beat([12, 13, 14, 15, 16, 17, 18, 19, 20, 21], 'Island 2', `Write a ${b(2)} into the first land cell, and flood on to all its neighbors. That’s ${b('3 cells')}.`, flood(2, [[0, 0], [1, 0], [0, 1]]));
+      S.step(); S.beat([22, 8, 9, 10], 'Next name', `The next land without a name is down here. It gets the ${b(3)}.`, () => T.paint({ now: [[2, 1]] })); S.beat([12, 13, 14, 15, 16, 17], 'Island 3', `It has no neighbors with land. So its size is ${b(1)}.`, flood(3, [[2, 1]]));
+      S.step(); S.beat(24, 'Without a change', `If we change nothing, the largest island has ${b(3)} cells.`, () => tray(3, 1, 3));
+      const SIZE = { 2: 3, 3: 1 }, ask = (p, near, names, text, extra) => {
+        const total = 1 + names.reduce((n, x) => n + SIZE[x], 0), was = best, more = total > best; best = Math.max(best, total); const now = best; S.step();
+        S.beat([25, 26, 27, 28, 29], 'Who’s next to it?', text, () => { T.paint({ now: [p] }); near.forEach(q => S.hop(T.id(q))); });
+        S.beat([30, 31], 'Add the sizes', `${extra || (names.length ? `This cell alone is 1. Together, that’s ${b(total)}.` : `So it would be a tiny island of ${b(1)}.`)} ${more ? 'A new best!' : total === was ? 'As good as the best one.' : `The ${was} is better.`}`, names.length ? S.sum([[T.id(p), 'now', 1], ...names.flatMap(x => ['+', [null, x === 2 ? 'a' : 'b', SIZE[x]]]), '=', total], { then: () => tray(3, 1, now) }) : null);
+      };
+      ask([0, 2], [[0, 1]], [2], `This 0 could become land. It touches only the island ${b(2)}.`); ask([1, 1], [[2, 1], [0, 1], [1, 0]], [3, 2], `This one touches the island ${b(3)}, and the island 2 even ${b('twice')}: above and on the left.`, `The names are in a ${b('set')}, so each island counts only once. That’s ${b(5)}.`);
+      ask([1, 2], [], [], `Around this one, there’s only ${b('water')}.`); ask([2, 0], [[1, 0], [2, 1]], [2, 3], `This one touches the island ${b(2)} above, and the island ${b(3)} on the right.`); ask([2, 2], [[2, 1]], [3], `The last one touches only the island ${b(3)}.`);
+      S.step(); S.beat(32, 'Return', `The largest possible island has ${b(5)} cells. And we flooded every island only once. 🎉`, () => { T.set([1, 1], 1); T.paint({ done: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 1]] }); });
+    } },
+
+  // ---------- The place isn't enough ----------
+  'the-place-isnt-enough': { ...LAND, back: [.14, -.78], cam: [-.55, 6.05], high: 4.5, pad: 34, head: 8, room: 300,
+    // The same map twice: behind, we still have the hammer. In front, it's gone.
+    set(S) {
+      this.M = ['010100', '000110']; const id = this.id = (k, r, q) => `${k ? 'h' : 'o'}${r}${q}`; this.y = (k, r) => (k ? 2.75 : 0) + 1 - r;
+      for (const k of [1, 0]) { S.floor(`f${k}`, -.6, 5.6, this.y(k, 1) - .14, this.y(k, 0) + 1.06); this.M.forEach((l, r) => [...l].forEach((w, q) => S.put(id(k, r, q), q, this.y(k, r), +w ? { label: '🧱', h: .36, c: 'dim' } : { label: '', h: .1 }))); }
+      S.tray(`<span>behind: ${b('1 hammer')}</span> <span>in front: ${b('none left')}</span>`);
+    },
+    run(S) {
+      const { id, M } = this, seen = []; let steps = 0;
+      const look = now => () => { for (const k of [1, 0]) for (const r of [0, 1]) for (let q = 0; q < 6; q++) { const x = id(k, r, q); S.color(now.includes(x) ? 'now' : seen.includes(x) && S.now.block[x].label !== '🧱' && S.now.block[x].label !== '' ? 'a' : +M[r][q] ? 'dim' : '', x); } };
+      const go = (x, n) => { seen.push(x); return () => { S.label(x, n); S.size(x, .92, .22); S.hop(x); }; }, move = (lines, title, text, cells, n, all = cells) => S.beat(lines, title, text, cells.map((x, i) => { const f = go(x, n); return () => { f(); if (i === cells.length - 1) look(all)(); }; }));
+      const from = [18, 19, 20, 21];
+      S.step(); S.beat([4, 5], 'Start', `The same map ${b('twice')}. Behind, we still have the hammer. In front, it’s used up. We start behind, with ${b('1 hammer')}.`, () => { go('h00', 0)(); look(['h00'])(); });
+      S.step(); move([11, 13, ...from], 'Go down', `Below is a free cell. We ${b('keep')} the hammer, so we stay on the map behind.`, ['h10'], 1); move([12, ...from, 23, 24], 'Break a wall', `On the right is a ${b('wall')}. Breaking it costs the hammer. So we land on the map in front.`, ['o01'], 1, ['h10', 'o01']);
+      S.step(); move([12, ...from], 'With the hammer', `Behind, we go on to the right. That’s step ${b(2)}.`, ['h11'], 2, ['h11', 'o01']); move([12, ...from, 23, 24], 'Without it', `In front, too. It’s already at the ${b('third cell')} of the first row.`, ['o02'], 2, ['h11', 'o02']);
+      S.step(); move([12, ...from], 'With the hammer', `Behind, we go around the first wall: step ${b(3)}.`, ['h12'], 3, ['h12', 'o02']); S.beat([18, 19, 20], 'Stuck', `In front, the next cell is a wall again. Without a hammer, we’re ${b('stuck')}.`, () => { look(['h12'])(); S.color('bad', 'o02', 'o03'); }, .8);
+      S.step(); S.beat([11, 14, 18, 19, 20], 'Here again?', `Above is the third cell. We’ve been there after 2 steps, and now it’s 4. But this time ${b('with a hammer')}!`, S.sum([[null, 'now', 1], '>', [null, 'a', 0]], { first: () => { look(['h12'])(); S.color('now', 'o02'); } })); move([20, 21, 22], 'Not too late', `More hammers are better, so this is ${b('worth it')}. If we only noted the place, we’d never find this way.`, ['h02'], 4, ['h02']); move([12, 18, 19, 21, 23, 24], 'Break a wall', `Another way: break the wall on the right. It leads ${b('nowhere')}, because the next wall is behind it.`, ['o13'], 4, ['h02', 'o13']);
+      S.step(); move([12, ...from, 23, 24], 'Break a wall', `From the third cell, the hammer breaks the ${b('second wall')}. Step ${b(5)}, and we land in front.`, ['o03'], 5);
+      S.step(); move([12, ...from, 23, 24], 'Free way', `Behind this wall, the way is free. Step ${b(6)}.`, ['o04'], 6);
+      S.step(); move([12, ...from, 23, 24], 'Go right', `Step ${b(7)}. The goal is right below.`, ['o05'], 7);
+      S.step(); move([8, 9, 10], 'The goal', `Step ${b(8)}, and we’re there. If you use the hammer at the first wall, you never get here. 🎉`, ['o15'], 8, []); S.beat([9, 10], 'Our way', `First around the wall, then through the second one: ${b(8)} steps.`, () => { look([])(); S.color('done', 'h00', 'h10', 'h11', 'h12', 'h02', 'o03', 'o04', 'o05', 'o15'); });
+    } },
+
+  // ---------- The bus is a node ----------
+  'the-bus-is-a-node': { cam: [-.55, 5.1], high: 2.75, tilt: .03, slim: 1, pad: 34, head: 8, room: 275, pins: {}, links: Object.fromEntries(['A1', 'A2', 'A4', 'B4', 'B5', 'B6', 'C2', 'C5'].map(e => [e, [`n${e[1]}`, `n${e[0]}`]])),
+    set(S) { this.T = net(S, { 1: [0, 1.75], 2: [1.13, 1.75], 4: [2.26, 1.75], 5: [3.39, 1.75], 6: [4.52, 1.75] }); for (const [x, p] of [['A', .75], ['C', 2.26], ['B', 3.77]]) loose(S, `n${x}`, p, 0, { w: 1.15, h: .7, c: 'dummy', label: `bus ${x}`, o: 1 }); this.tray = (n, l) => S.tray(`<span>rides: ${b(n)}</span> <span>get in at: ${b(l)}</span>`); this.tray(0, 1); },
+    run(S) {
+      const { T, tray } = this, R = { A: [1, 2, 4], B: [4, 5, 6], C: [2, 5] }, used = [], seen = [1], all = ['A1', 'A2', 'A4', 'B4', 'B5', 'B6', 'C2', 'C5'];
+      const look = (stop, bus, bad) => { const s = [...seen], u = [...used]; return () => { T.paint({ a: s, now: stop ? [stop] : [] }); for (const x of 'ABC') S.color(x === bus ? bad ? 'bad' : 'now' : u.includes(x) ? 'dim' : 'dummy', `n${x}`); S.link('', ...all); if (bus) S.link('now', `${bus}${stop}`); }; };
+      const ride = (stop, bus, text) => { S.beat([12, 13, 14, 16], `Bus ${bus}`, text, look(stop, bus)); used.push(bus); }, drive = (stop, bus, fresh, text, n, l) => { S.beat([17, 18, 20, 21, 22], 'New stops', text, [...fresh.map(x => () => { S.link('now', `${bus}${x}`); S.color('now', T.id(x)); S.hop(T.id(x)); }), () => tray(n, l)]); seen.push(...fresh); }, no = (stop, bus) => S.beat([12, 13, 14, 15], 'Used already', `At stop ${b(stop)}, there’s bus ${bus} again. We’ve ${b('ridden it')}, so it can’t show us anything new.`, look(stop, bus, 1));
+      S.step(); S.beat([3, 4, 5, 6], 'Who stops here?', `Every stop notes its buses. A line means: this bus ${b('stops here')}.`, () => S.link('', ...all)); S.beat(8, 'Start', `We stand at stop ${b(1)}, and want to go to stop ${b(6)}. The question is only how many buses we need, not how many stops.`, () => T.paint({ now: 1 }));
+      S.step(); S.beat([9, 10], 'Ride 1', `Now for the first ride.`, () => tray(1, 1), .6); ride(1, 'A', `At stop 1, there’s only ${b('bus A')}. Get in.`); drive(1, 'A', [2, 4], `It takes us to the stops ${b(2)} and ${b(4)}. We can get out at both of them.`, 1, '2, 4');
+      S.step(); S.beat([23, 9, 10], 'Ride 2', `For the second ride, we can get in at stop ${b(2)} or stop ${b(4)}.`, () => { look()(); T.paint({ a: seen, now: [2, 4] }); tray(2, '2, 4'); }, .6); no(2, 'A');
+      S.step(); ride(2, 'C', `But ${b('bus C')} also stops at stop 2. Get in.`); drive(2, 'C', [5], `It takes us to stop ${b(5)}. That’s new, but it isn’t the goal.`, 2, '2, 4');
+      S.step(); no(4, 'A');
+      S.step(); ride(4, 'B', `And ${b('bus B')} stops at stop 4. Get in.`); S.beat([17, 18, 19], 'The goal', `It goes to stop ${b(6)}. We’re there, with ${b(2)} buses: A and then B. 🎉`, () => { look()(); T.paint({ done: [1, 4, 6] }); S.link('', ...all); S.link('good', 'A1', 'A4', 'B4', 'B6'); S.color('done', 'nA', 'nB'); });
+    } },
+
+  // ---------- Carry the ratio ----------
+  'carry-the-ratio': { cam: [-.35, 4.95], high: 3.3, tilt: .03, slim: 1, pad: 34, head: 8, room: 290, pins: {}, links: { ab: ['na', 'nb', 1], cd: ['nc', 'nd', 1], bd: ['nb', 'nd', 1], ad: ['na', 'nd', 1] },
+    set(S) {
+      const pos = { a: [.2, 1.05], b: [1.95, 0], c: [4.3, 1.05], d: [2.45, 2.35] }; this.T = net(S, pos); for (const x of 'abcd') S.show(`n${x}`, 0); const mid = (p, q, t = .45) => [pos[p][0] + (pos[q][0] - pos[p][0]) * t, pos[p][1] + (pos[q][1] - pos[p][1]) * t + .1]; this.mid = mid;
+      for (const [k, v] of [['ab', 2], ['cd', 4], ['bd', 3]]) loose(S, `t${k}`, ...mid(...k), { w: .54, h: .4, c: 'b', label: `×${v}` }); S.tray(`answers: ${b('none yet')}`);
+    },
+    run(S) {
+      const { T, mid } = this, out = [], tray = () => { const t = out.join(', '); return () => S.tray(`answers: ${b(t)}`); }, root = (o = {}) => () => { T.paint(o); };
+      S.step(); S.beat([9, 10, 11, 12], 'a and b', `The first equation: a ÷ b = 2. Both names are new.`, () => { S.show('na'); S.show('nb'); T.paint({ now: ['a', 'b'] }); }); S.beat([13, 14, 15, 16], 'Point to b', `So a is ${b('2 times')} b. We draw an arrow from a to b, and write the ${b('×2')} on it.`, () => { S.link('', 'ab'); S.show('tab'); T.paint({ a: 'b' }); });
+      S.step(); S.beat([9, 10, 11, 12], 'c and d', `c ÷ d = 4. Two more new names.`, () => { S.show('nc'); S.show('nd'); T.paint({ now: ['c', 'd'], a: 'b' }); }); S.beat([13, 14, 15, 16], 'Point to d', `c is ${b('4 times')} d. Now there are two groups. Blue is the ${b('root')} of a group.`, () => { S.link('', 'cd'); S.show('tcd'); T.paint({ a: ['b', 'd'] }); });
+      S.step(); S.beat([9, 13, 14], 'b and d', `b ÷ d = 3. Both are known, but they’re in ${b('different')} groups.`, () => T.paint({ now: ['b', 'd'] })); S.beat([15, 16], 'Join them', `So the root b now points to the root d, with ${b('×3')}. That’s one large group.`, () => { S.link('', 'bd'); S.show('tbd'); T.paint({ a: 'd' }); });
+      S.step(); S.beat([18, 19, 20, 2, 3], 'First question', `What’s a ÷ d? They’re in the same group. So walk from ${b('a')} to the root.`, () => T.paint({ now: 'a', a: 'd' })); S.beat([4, 5], 'Multiply', `On the way, multiply: a is 2 times b, and b is 3 times d. So a is ${b('6 times')} d.`, S.sum([['tab', 'b', 2], '×', ['tbd', 'b', 3], '=', 6], { then: () => { S.link('now', 'ab', 'bd'); T.paint({ now: ['a', 'b'], a: 'd' }); } })); S.beat(6, 'Shorten the way', `Now a points ${b('directly')} to d. Next time, it’s only one step.`, () => { S.link('', 'bd'); S.link(null, 'ab'); S.link('now', 'ad'); S.sit('tab', mid('a', 'd', .5)); S.label('tab', '×6'); T.paint({ now: 'a', a: 'd' }); });
+      out.push('6'); S.step(); S.beat([22, 23], 'Divide', `a is 6 times d, and d is 1 times itself. So a ÷ d = ${b(6)}.`, S.sum([['tab', 'b', 6], '÷', ['nd', 'a', 1], '=', 6], { first: () => { S.link('', 'ad'); T.paint({ now: ['a', 'd'] }); }, then: tray() }));
+      out.push('1.5'); S.step(); S.beat([18, 19, 20], 'Second question', `What’s a ÷ c? Nobody ever told us. But both are measured ${b('in d')}.`, () => { T.paint({ now: ['a', 'c'], a: 'd' }); S.link('now', 'ad', 'cd'); }); S.beat([22, 23], 'Divide', `a is 6 times d, and c is 4 times d. So a ÷ c = ${b(1.5)}.`, S.sum([['tab', 'b', 6], '÷', ['tcd', 'b', 4], '=', 1.5], { then: tray() }));
+      out.push('−1'); S.step(); S.beat([18, 19, 20, 21], 'Third question', `What’s a ÷ x? Nobody ${b('knows x')}. So the answer is ${b('−1')}.`, (t => () => { S.link('', 'ad', 'cd'); T.paint({ now: 'a', a: 'd' }); t(); })(tray()));
+      S.step(); S.beat(24, 'Return', `The answers are ${b('6, 1.5 and −1')}. One arrow with a number was enough for each name. 🎉`, () => T.paint({ done: ['a', 'b', 'c', 'd'] }));
+    } },
+
   // ---------- The opposite side ----------
   'the-opposite-side': { cam: [-.65, 4.45], high: 3.7, tilt: .04, slim: 1, pad: 30, head: 4, room: 300, pins: {},
     // A pile is a group: whoever is in the same pile has to be in the same team. “not 1” stands for: everybody who can't be with the 1.

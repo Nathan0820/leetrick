@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(m(v))}</span>`, sum = l => l.reduce((x, y) => x + y, 0);
@@ -20,6 +20,55 @@ const STORIES = (() => {
   const signs = (S, ids, x, s) => ids.forEach((id, i) => { S.put(id, x[i], 0, { s, c: 'sign', o: 0, w: .4, h: .56 }); });
 
   return {
+  // ---------- Days, not tickets ----------
+  'days-not-tickets': { cam: [-.55, 10.55], high: 2.55, tilt: .015, slim: 1, pad: 40, head: 6, room: 265, pins: {},
+    // Above, a pink block for every day with a trip. Below, the lowest price up to each day.
+    set(S) { this.D = [1, 3, 4, 5, 6, 10]; S.shelf('price', -.55, 10.55); S.row(range(0, 10).map(i => `h${i}`), 0, 0, { link: 0, w: .84, h: .7, c: 'dim', labels: range(0, 10).map(() => '') }); this.D.forEach(d => { S.put(`t${d}`, d, 0, { s: 1.5, label: '🐴', c: 'b', w: .8, h: .7 }); }); range(0, 10).forEach(i => S.mark(`m${i}`, `${i}`, i)); S.tray(`<span>1 day: ${b('$2')}</span> <span>7 days: ${b('$7')}</span> <span>30 days: ${b('$15')}</span>`); },
+    run(S) {
+      const { D } = this, P = [0], look = (d, o = {}) => () => { paint(S, 11, { dim: range(d + 1, 10), now: d, ...o }); D.forEach(x => S.color(x < d ? 'dim' : x === d ? 'now' : 'b', `t${x}`)); }, set = (d, v) => { S.label(`h${d}`, v); S.color('now', `h${d}`); };
+      S.step(); S.beat([1, 2], 'Before day 1', `A horse means: we travel on this day. On day 0, nothing is paid yet: ${b('$0')}.`, () => { look(0)(); S.label('h0', 0); });
+      for (let d = 1; d <= 10; d++) {
+        S.step(); if (!D.includes(d)) { P[d] = P[d - 1]; S.beat([3, 4, 5, 6], 'No trip', `Day ${b(d)}: we stay at home. So the price stays at ${b(`$${P[d]}`)}.`, [() => { look(d, { a: d - 1 })(); arrows(S, [`h${d - 1}`], `h${d}`); }, () => set(d, P[d])]); continue; }
+        const w = Math.max(0, d - 7), one = P[d - 1] + 2, week = P[w] + 7, v = P[d] = Math.min(one, week);
+        S.beat([3, 4, 7, 8, 9], 'For 1 day', `Day ${b(d)}, and we travel. With a ticket for ${b('1 day')}, we add $2 to the price of day ${d - 1}: ${b(`$${one}`)}.`, [() => { look(d, { a: d - 1 })(); arrows(S, [`h${d - 1}`], `h${d}`); }, ...S.sum([[`h${d - 1}`, 'a'], '+', 2, '=', one])]);
+        S.beat([7, 8, 9], 'For 7 days', `With a ticket for ${b('7 days')}, ${w ? `the price of day ${w} is enough` : 'nothing before it has to be paid'}, plus $7: ${b(`$${week}`)}.`, [() => { look(d, { a: w })(); arrows(S, [`h${w}`], `h${d}`); }, ...S.sum([[`h${w}`, 'a'], '+', 7, '=', week])]);
+        S.beat([7, 8, 9], 'The cheapest', `A month would be $15. So the cheapest is ${b(`$${v}`)}${week < one ? `, with the ticket for ${b('7 days')}` : ''}.`, S.sum([[null, 'a', one], one < week ? '<' : '>', [null, 'a', week]], { bad: one < week ? 1 : 0, first: () => { arrows(S, []); look(d)(); }, then: () => set(d, v) }));
+      }
+      S.step(); S.beat(10, 'Return', `All the trips cost ${b('$9')}: one ticket for the first 7 days, and one for day 10. We asked every day, not every ticket. 🎉`, () => { arrows(S, []); paint(S, 11, { done: 10 }); D.forEach(x => S.color('b', `t${x}`)); });
+    } },
+
+  // ---------- Hold or not ----------
+  'hold-or-not': { cam: [-1.4, 5.65], high: 3.35, tilt: .02, slim: 1, pad: 40, head: 6, room: 295, pins: {},
+    set(S) { const A = this.A = [1, 3, 2, 8, 4, 9]; S.shelf('price', -.55, 5.6, 2.5); [['cash', 1.25], ['stock', 0]].forEach(([n, s]) => { S.shelf(n, -.55, 5.6, s); S.mark(n, n, -1.05, s + .38); S.row(A.map((_, i) => n[0] + i), 0, s, { link: 0, o: 0, w: .84, h: .56, labels: A.map(() => '') }); }); S.mark('price', 'price', -1.05, 2.88); S.row(A.map((_, i) => `p${i}`), 0, 2.5, { link: 0, w: .84, h: .56, c: 'dummy', labels: A }); S.tray('how much money you’d have, every evening'); },
+    run(S) {
+      const { A } = this, plain = i => { for (const n of ['c', 's']) paint(S, 6, {}, n); A.forEach((_, q) => S.color(q === i ? 'now' : 'dummy', `p${q}`)); }, put = (id, v) => { S.show(id); S.label(id, m(v)); S.color('now', id); }; let cash = 0, stock = -1;
+      S.step(); S.beat([0, 1], 'Without a stock', `Every evening, we either have a stock or not. On the first evening ${b('without')} one, we did nothing: ${b(0)}.`, () => { plain(0); put('c0', 0); }); S.beat(1, 'With a stock', `And ${b('with')} one, we bought it for 1. So we have ${b('−1')}.`, () => { plain(0); put('s0', -1); });
+      for (let i = 1; i < 6; i++) {
+        const p = A[i], q = i - 1, sell = stock + p - 2, buy = cash - p, [c0, s0] = [cash, stock], from = (...x) => { plain(i); S.color('a', ...x.map(n => n + q)); arrows(S, []); };
+        cash = Math.max(cash, sell); stock = Math.max(stock, buy); const [c1, s1] = [cash, stock], win = sell > c0, get = buy > s0;
+        S.step(); S.beat([2, 3], 'Sell?', `The price is ${b(p)}. If we sell, we have ${m(s0)} + ${p}, minus the fee of 2: ${b(m(sell))}.`, S.sum([[`s${q}`, 'a'], '+', [`p${i}`, 'now'], '−', 2, '=', m(sell)], { first: () => from('s') }));
+        S.beat(5, win ? 'Sell it' : 'Just wait', win ? `That’s better than ${m(c0)}. So ${b('sell')}, and we have ${b(m(c1))} without a stock.` : `Waiting still gives us ${b(m(c0))}. ${sell === c0 ? 'That’s the same, so nothing changes.' : 'That’s better, so we don’t sell.'}`, S.sum([[null, 'now', m(sell)], win ? '>' : sell === c0 ? '==' : '<', [`c${q}`, 'a']], { bad: win ? 1 : sell === c0 ? [] : 0, to: `c${i}`, then: () => { from(win ? 's' : 'c'); put(`c${i}`, c1); S.now.to[(win ? 's' : 'c') + q] = `c${i}`; } }));
+        S.step(); S.beat(4, 'Buy?', `If we buy now, we have ${m(c0)} − ${p} = ${b(m(buy))}, and a stock.`, S.sum([[`c${q}`, 'a'], '−', [`p${i}`, 'now'], '=', m(buy)], { first: () => from('c') }));
+        S.beat(6, get ? 'Buy it' : 'Keep it', get ? `That’s better than ${m(s0)}. So ${b('buy')}, and we have ${b(m(s1))} with a stock.` : `The old stock leaves us with ${b(m(s0))}. That’s better, so we ${b('keep')} it.`, S.sum([[null, 'now', m(buy)], get ? '>' : '<', [`s${q}`, 'a']], { bad: get ? 1 : 0, to: `s${i}`, then: () => { from(get ? 'c' : 's'); put(`s${i}`, s1); S.now.to[(get ? 'c' : 's') + q] = `s${i}`; } }));
+      }
+      S.step(); S.beat(7, 'Return', `The most money is ${b(8)}: buy for 1, sell for 8, buy for 4, sell for 9. And we pay the fee twice. 🎉`, () => { plain(-1); arrows(S, []); S.color('done', 's0', 's1', 's2', 'c3', 's4', 'c5'); });
+    } },
+
+  // ---------- Order, or no order ----------
+  'order-or-no-order': { cam: [-.55, 4.75], high: 3.75, tilt: .03, slim: 1, pad: 40, head: 6, room: 300, pins: {},
+    set(S) { S.shelf('nums', .45, 3.55, 2.85); S.row(['n1', 'n2', 'n3'], 1, 2.85, { link: 0, w: .8, h: .56, c: 'dummy', labels: [1, 2, 3] }); S.shelf('ways', -.55, 4.6, 1.3); S.row(range(0, 4).map(i => `h${i}`), 0, 1.3, { link: 0, w: .84, h: .62, c: 'dim', labels: [1, 0, 0, 0, 0] }); range(0, 4).forEach(i => S.mark(`m${i}`, `${i}`, i, 1.3)); S.shelf('swap', -.55, 4.6, 0, 0); S.row(range(0, 4).map(i => `k${i}`), 0, 0, { link: 0, o: 0, w: .84, h: .56, c: 'b', labels: [1, 1, 2, 3, 4] }); S.tray('the ways to make each sum'); },
+    run(S) {
+      const W = [1], look = (t, o = {}, n) => { paint(S, 5, { dim: range(t + 1, 4), now: t, ...o }); for (const x of [1, 2, 3]) S.color(x === n ? 'now' : 'dummy', `n${x}`); }, how = [, ['1'], ['1+1', '2'], ['1+1+1', '2+1', '1+2', '3'], ['1+1+1+1', '2+1+1', '1+2+1', '3+1', '1+1+2', '2+2', '1+3']];
+      S.step(); S.beat(1, 'Start', `The sum 0 can be made in ${b(1)} way: take nothing at all.`, () => look(0));
+      for (let t = 1; t <= 4; t++) {
+        W[t] = 0; S.step();
+        for (let n = 1; n <= Math.min(3, t); n++) { const was = W[t], add = W[t - n], v = W[t] = was + add; S.beat([...(n === 1 ? [2] : []), 3, 4, 5], `Last: ${n}`, `${n === 1 ? `The sum ${b(t)}. ` : ''}If the last number is a ${b(n)}, the rest is ${t - n}. There ${add === 1 ? `is ${b('1 way')}` : `are ${b(`${add} ways`)}`} for that.${n > 1 ? ` Now we have ${b(v)}.` : ''}`, [() => { look(t, { a: t - n }, n); arrows(S, [`h${t - n}`], `h${t}`); }, ...S.sum([[`h${t}`, 'now', was], '+', [`h${t - n}`, 'a'], '=', v], { to: `h${t}`, then: () => S.label(`h${t}`, v) })]); }
+        S.beat(2, 'All of them', `So the sum ${t} has ${b(W[t] === 1 ? '1 way' : `${W[t]} ways`)}: ${how[t].length > 1 ? `${how[t].slice(0, -1).join(', ')} and ${how[t].at(-1)}` : how[t][0]}.${t === 3 ? ' 2+1 and 1+2 count as two.' : ''}`, () => { arrows(S, []); look(t); }, .6);
+      }
+      S.step(); S.beat([2, 3], 'Swap the loops?', `What if the loop over the numbers was ${b('outside')}? Then all the 1s come first, then the 2s, then the 3s. So 2+1 can’t happen.`, () => { S.now.shelf.swap.o = 1; look(4); range(0, 4).forEach(i => S.show(`k${i}`)); }); S.beat([2, 3], 'Without the order', `That gives only ${b(4)} ways: 1+1+1+1, 1+1+2, 2+2 and 1+3. It counts what we take, and ${b('not the order')}.`, () => S.color('now', 'k4'));
+      S.step(); S.beat(6, 'Return', `In this problem, the order counts. So the sum is outside, and the answer is ${b(7)}. 🎉`, () => { paint(S, 5, { done: 4 }); S.color('dim', ...range(0, 4).map(i => `k${i}`)); });
+    } },
+
   // ---------- Climbing Stairs ----------
   'lc-70': { cam: [-.5, 6.6], high: 2.5, tilt: .02, slim: 1, pad: 100, head: 12, room: 290, pins: { before: down('lo'), now: down('mid') },
     set(S) { S.shelf('stairs', -.55, 6.6); S.row(range(0, 6).map(i => `h${i}`), 0, 0, { link: 0, w: .92, labels: [1, 1, '?', '?', '?', '?', '?'] }); range(0, 6).forEach(i => { S.size(`h${i}`, .94, .36 + i * .26); S.mark(`m${i}`, `${i}`, i); }); S.color('dim', ...range(2, 6).map(i => `h${i}`)); },
