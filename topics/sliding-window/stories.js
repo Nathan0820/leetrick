@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
@@ -126,6 +126,33 @@ const STORIES = (() => {
         S.beat(8, 'One out', `And the ${b(went)} on the left goes out.${came === went ? ' So there’s one b, as before.' : ''}`, [() => { S.show(pile[went][0], 0); S.color('dim', `h${l}`); }, () => { pile[went].shift(); l++; all(); look(); }]);
       }
       S.step(); S.beat(3, 'Next', `${c('right')} stands after the window again.`, () => S.pin({ right: `h${r + 1}` })); S.beat(4, 'The same?', `${b('Yes!')} One a and one b, exactly what we need.`, [...S.sum([['n0', 'dummy'], ',', ['n1', 'dummy'], '==', [`h${r}`, 'a'], ',', [`h${l}`, 'a']]), () => { S.color('done', 'n0', 'n1', ...pile.a, ...pile.b, `h${l}`, `h${r}`); }]); S.beat(5, 'Return', `So “ba” is a shuffled “ab”. We always changed only ${b('two counts')}. 🎉`, () => S.hide());
+    } },
+
+  // ---------- Judge the outside ----------
+  'look-outside': { cam: [-.55, 7.6], high: 3.4, tilt: .045, slim: 1, pad: 40, head: 12, room: 285, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const T = this.T = [...'WWEQRQQW'], P = this.P = .44, s = 2.05; S.shelf('s', -.55, 7.65, s); S.shelf('outside', 1.4, 5.6); S.row(T.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: T }); pane(S, s);
+      // The letters outside of the window stand in piles. The one that leaves first is on top. The box of glass is as high as the limit.
+      const K = this.K = { Q: [], W: [], E: [], R: [] }; T.forEach((x, i) => K[x].unshift(i)); [...'QWER'].forEach((x, j) => { K[x].forEach((i, y) => S.row([`p${i}`], 2 + j, y * P, { link: 0, w: .6, h: .4, labels: [x] })); S.mark(x, x, 2 + j); });
+      S.put('lim', 3.5, -.12, { h: 2 * P, w: 3.86, d: .8, c: 'window' }); S.tray(`<span>${c('limit')} ${b(2)}</span> <span>${c('best')} ${b(8)}</span>`);
+    },
+    run(S) {
+      const { T, P, K } = this, n = T.length, col = x => 2 + 'QWER'.indexOf(x), pile = Object.fromEntries(Object.entries(K).map(([x, l]) => [x, [...l]])); let l = 0, best = 8; const over = () => 'QWER'.split('').filter(x => pile[x].length > 2);
+      const heaps = () => { for (const x in pile) { pile[x].forEach((i, y) => S.color(y > 1 ? 'bad' : '', `p${i}`)); settle(S, pile[x].map(i => `p${i}`), col(x), 0, P); } }, look = (r, o = {}) => { paint(S, n, { a: range(l, r), ...o }); S.pin({ left: `h${l}`, right: r < 0 ? null : `h${r}` }); frame(S, l, r); };
+      const judge = () => { const v = over(); return v.length ? `${b('No')}, outside, there are still three ${v.map(x => b(`${x}s`)).join(' and three ')}. That’s too many.` : `${b('Yes')}, outside, no letter is there more than two times. This window works!`; };
+      S.step(); S.beat(3, 'Count', `Eight letters, so each should be there ${b('two times')}. The glass box shows this limit. W and Q stick out.`, heaps); S.beat(4, 'Start', `The window is empty, so all letters are ${b('outside')}. The worst case is to replace all 8.`, () => look(-1));
+      for (let r = 0; r < n; r++) {
+        const x = T[r]; S.step(); S.beat(5, 'Next letter', `The window stretches over the ${b(x)}. We may replace what’s inside.`, () => look(r, { now: r })); S.beat(6, 'Off its pile', `So this ${x} isn’t outside anymore. It leaves its pile.`, [() => { S.lift(`p${r}`, .3); S.color('now', `p${r}`); }, () => { S.show(`p${r}`, 0); pile[x] = pile[x].filter(i => i !== r); heaps(); }]);
+        S.beat([7, 8], 'Outside fine?', judge(), over().length || pile[x].length > 3 ? () => look(r) : () => look(r, over().length ? {} : { done: range(l, r), a: [] }));
+        for (let go = !over().length; go; go = !over().length) {
+          const size = r - l + 1, more = size < best, old = best, y = T[l], i = l; if (more) best = size; S.step();
+          S.beat(9, more ? 'New best' : 'Best?', more ? `Only these ${b(size)} letters have to be replaced. That’s less than ${old}, so it’s the new ${c('best')}.` : `This window has ${b(size)} letters. The ${c('best')} one ${size === old ? 'has just as many' : `only has ${old}`}.`, S.sum([[null, 'now', size], more ? '<' : size === old ? '==' : '>', old], { bad: more ? 1 : size === old ? [] : 0, then: () => { if (more) S.tray(`<span>${c('limit')} ${b(2)}</span> <span>${c('best')} ${b(size)}</span>`); } })); pile[y] = [...pile[y], i]; const h = pile[y].length;
+          S.beat(10, 'Give it back', `Can it be shorter? The ${b(y)} on the left goes back to its pile. ${h > 2 ? `Now there are ${b('three')}, and that’s too many.` : 'It still fits into the glass box.'}`, [() => { S.color('bad', `h${i}`); Object.assign(S.now.block[`p${i}`], { x: i, s: 2.05, z: 0 }); S.show(`p${i}`); S.color('now', `p${i}`); }, () => heapsAt(y, i, h)]);
+          S.beat(11, 'Move left', h > 2 ? `${c('left')} moves on. This window ${b('doesn’t work')} anymore, so it has to stretch again.` : `${c('left')} moves on. This window ${b('still works')}, so we’ll try an even shorter one.`, () => { l = i + 1; look(r, h > 2 ? {} : { done: range(l, r), a: [] }); });
+        }
+      }
+      function heapsAt(y, i, h) { S.move(`p${i}`, col(y), (h - 1) * P, 0); S.color(h > 2 ? 'bad' : '', `p${i}`); }
+      S.step(); S.beat(12, 'Return', `It’s enough to replace ${b(best)} letters. If QW becomes ER, every letter is there two times. 🎉`, () => { S.hide(); paint(S, n, { done: [6, 7] }); l = 6; frame(S, 6, 7); });
     } },
 
   // ---------- Minimum Window Substring ----------

@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // said: “What changed” for steps with more than one round of a loop. The recorded one stops after the first round.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
@@ -146,6 +146,28 @@ const STORIES = (() => {
       S.step(); S.beat(9, 'Both +1', `${c('slow')} goes to the 1, and ${c('fast')} goes to the 5.`, () => S.pin({ slow: 'p1', fast: 'p5' }));
       S.step(); S.beat(9, 'Both +1', `Both go to the ${b(3)}. One comes from the outside, and the other one from the end of the loop.`, () => { S.pin({ slow: 'p3', fast: 'p3' }); S.color('done', 'p3'); S.lift('p3'); });
       S.beat(10, 'Return 3', `Two arrows lead here, so the number ${b(3)} is there ${b('twice')}: it’s the duplicate.`);
+    } },
+
+  // ---------- Let the list set the pace ----------
+  'list-sets-the-pace': { cam: [-.5, 5.6], high: 4.1, tilt: .045, slim: 1, pad: 34, head: 14, room: 330, pins: { head: up('hi'), node: up('mid') },
+    set(S) {
+      const V = this.V = [1, 2, 4, 6, 7, 9], s = 3.1; S.shelf('list', -.5, 5.6, s); S.row(V.map((_, i) => `h${i}`), 0, s, { labels: V }); S.row(['k'], 0, s, { link: 0, o: 0, labels: [''] });
+      // Every place of the tree is exactly below its node of the list: left, root, right is the order of the list.
+      V.forEach((_, i) => { S.row([`t${i}`], i, 0, { link: 0, o: 0, w: S.narrow ? 1.3 : .9, c: 'glass', labels: [''] }); S.now.block[`t${i}`].air = 1; S.now.up[`t${i}`] = null; });
+    },
+    run(S) {
+      const { V } = this, n = V.length, row = d => 1.9 - d * .95; let h = 0; const list = () => { for (let i = 0; i < n; i++) S.color(i < h ? 'dim' : i === h ? 'b' : '', `h${i}`); S.pin({ head: h < n ? `h${h}` : null }); }, nodes = k => `${b(k)} ${k > 1 ? 'nodes' : 'node'}`;
+      S.step(); S.beat([1, 2, 3, 4], 'Count', `Walk through the list once, and count: ${b(6)} nodes. That’s all we need to know about it.`, V.map((_, i) => () => { S.pin({ node: `h${i}` }); if (i) S.uncolor(`h${i - 1}`); S.color('now', `h${i}`); }), .5); S.beat(1, 'Head waits', `${c('head')} still stands at the first node. It will move only when we ${b('take')} a node.`, () => { S.hide('node'); S.uncolor(); V.forEach((_, i) => S.color('glass', `t${i}`)); list(); });
+      const build = (size, x, d, from, line, side) => {
+        const half = size >> 1, me = x + half, rest = size - half - 1; S.step();
+        S.beat([line, 7], side ? `${side} part` : 'Whole tree', `${side ? `The ${side.toLowerCase()} part gets` : 'Build a tree with'} ${nodes(size)}. ${size > 1 ? `We don’t know its root yet, so keep ${b('a place')} for it.` : 'So it’s only a root.'}`, () => { S.show(`t${me}`); S.move(`t${me}`, me, row(d)); S.now.block[`t${me}`].air = 1; S.label(`t${me}`, `size ${size}`); S.now.up[`t${me}`] = from; });
+        S.beat(half ? 9 : [9, 7, 8], half ? 'Left first' : 'Nothing left', half ? `Half of them go to the left: ${size} // 2 = ${b(half)}. That part has to be ${b('finished first')}.` : `${size} // 2 = 0, so there’s ${b('nothing')} on its left side.`, S.sum([size, '//', 2, '=', half]));
+        if (half) build(half, x, d + 1, `t${me}`, 9, 'Left'); S.step(); const at = h;
+        S.beat(10, 'Take the root', `${half ? 'The left part is finished' : 'Nothing is on its left'}. So the root is the ${b('next node')} of the list, and that’s where ${c('head')} stands: the ${b(V[me])}.`, [() => S.copy('k', `h${at}`, me, row(d), { c: 'now' }), () => { S.show('k', 0); S.label(`t${me}`, V[me]); S.color('done', `t${me}`); S.size(`t${me}`, .62, .56); }]);
+        S.beat(11, 'Move head', at < n - 1 ? `That node is used. So ${c('head')} goes on to the ${b(V[at + 1])}.` : `That was the last node. The list is ${b('used up')}.`, () => { h++; list(); });
+        if (rest) build(rest, me + 1, d + 1, `t${me}`, 12, 'Right'); else S.beat([12, 7, 8, 13], 'Nothing right', `${size} − ${half} − 1 = 0, so its right side stays empty. This part is ${b('finished')}.`, S.sum([size, '−', half, '−', 1, '=', 0]));
+      };
+      build(6, 0, 0, null, 14, ''); S.step(); S.beat([13, 14], 'Return', `Each node was taken ${b('once, in order')}. And both sides are about equally deep. 🎉`, () => { S.hide(); S.color('done', ...V.map((_, i) => `t${i}`)); });
     } },
 
   // ---------- LRU Cache ----------

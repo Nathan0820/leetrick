@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], m = v => `${v}`.replace('-', '−');
@@ -28,6 +28,145 @@ const STORIES = (() => {
         S.beat(5, 'Move write', `${c('write')} goes to the next free place, index ${w}.`, () => S.pin({ write: `h${w}` }));
       }
       S.step(); S.beat(6, 'Return', `${c('write')} is ${b(w)}, and that’s how many we kept. What’s behind them is only left over. 🎉`, () => { S.hide('read', 'num', 'write − 2'); look(n); });
+    } },
+
+  // ---------- Fix some, squeeze the rest ----------
+  'fix-and-squeeze': { cam: [-.45, 5.95], high: 2.85, tilt: .05, slim: 1, pad: 44, head: 14, room: 280, phone: { high: 3.75 }, pins: { first: down('mid'), second: down('mid'), left: up('lo'), right: up('hi') },
+    set(S) {
+      const N = this.N = [-2, -1, 0, 0, 1, 2], from = [4, 2, 1, 3, 0, 5], s = S.narrow ? 2.8 : 1.85; S.shelf('nums', -.5, 5.6, s); S.shelf('answer', -.5, 5.75);
+      // Block h0 will be the first one after sorting, so in the beginning, they stand in another order.
+      N.forEach((v, i) => S.row([`h${i}`], from[i], s, { link: 0, w: .74, labels: [m(v)] })); for (const t of [0, 1, 2]) for (const j of [0, 1, 2, 3]) S.row([`q${t}${j}`], 0, 0, { link: 0, o: 0, w: .42, h: .5, labels: [''] }); S.mark('answer', 'answer', 2.6);
+    },
+    run(S) {
+      const { N } = this, n = N.length; let i, j, l, r, found = 0;
+      const look = o => () => { paint(S, n, { dim: l === undefined ? [] : range(0, n - 1).filter(k => k !== i && k !== j && (k < l || k > r)), ...(i === undefined ? {} : { now: j === undefined ? i : [i, j] }), ...(l === undefined ? {} : { b: r, a: l }), ...o }); S.pin({ first: i === undefined ? null : `h${i}`, second: j === undefined ? null : `h${j}`, left: l === undefined ? null : `h${l}`, right: r === undefined ? null : `h${r}` }); };
+      const add = () => { const t = N[i] + N[j] + N[l] + N[r]; S.beat([10, 11, 12], 'Add up', `The two fixed numbers, plus ${c('left')} and ${c('right')}. That makes ${b(m(t))}.`, S.sum([[`h${i}`, 'now'], '+', [`h${j}`, 'now'], '+', [`h${l}`, 'a'], '+', [`h${r}`, 'b'], '=', m(t)])); return t; };
+      const fix = (lines, name, text) => { S.beat(lines, name, text, () => { l = r = undefined; look()(); }); };
+      S.step(); S.beat(1, 'Sort', `First, sort the numbers. Then we know who’s larger: it’s always ${b('further right')}.`, () => N.forEach((_, k) => { S.move(`h${k}`, k); S.hop(`h${k}`); }), 1.4); S.beat(2, 'Empty list', `The sets of four will go into the ${c('answer')}.`, null, .5);
+      for (let p = 0; p < n - 3; p++) for (let q = p + 1; q < n - 2; q++) {
+        S.step(); if (q === p + 1) { i = p; j = undefined; fix(p ? [3, 4] : 3, 'Fix one', `${c('first')} holds the ${b(m(N[p]))}. ${p ? 'It’s a new number, so go on.' : 'It stays here for a while.'}`); } j = q;
+        if (q > p + 1 && N[q] === N[q - 1]) { fix(6, 'Next one', `${c('second')} goes on to the next number. That’s a ${b(m(N[q]))} again.`); S.beat([7, 8], 'Skip it', `We’ve just had the pair ${m(N[p])} and ${m(N[q])}. It would only give the ${b('same sets')} again.`, [...S.sum([[`h${q}`, 'now'], '==', [`h${q - 1}`, '']]), look({ now: p, bad: q })]); continue; }
+        fix(q > p + 1 ? [6, 7] : 6, 'Fix two', `${c('second')} holds the ${b(m(N[q]))}. Together, that’s ${m(N[p] + N[q])}, so the other two must make ${b(m(-N[p] - N[q]))}.`);
+        S.beat(9, 'Two ends', `${c('left')} starts right behind them, and ${c('right')} at the end. From here on, it’s Two Sum on a sorted row.`, () => { l = q + 1; r = n - 1; look()(); });
+        for (let first = true; l < r; first = false) {
+          S.step(); const t = add(), was = t < 0 ? N[l] : N[r];
+          if (t < 0) { S.beat(13, 'Too small?', `${b('Yes')}, it’s below 0. The ${m(was)} already has the largest partner there is. So the ${m(was)} can’t work.`, [...S.sum([[null, 'now', m(t)], '<', 0], { bad: 0 }), look({ bad: l })]); S.beat(14, 'Move left', `So ${c('left')} leaves the ${m(was)} behind, and goes to a larger number.`, () => { l++; look()(); }); }
+          else if (t > 0) { S.beat([13, 15], 'Too large?', `${b('Yes')}, it’s above 0. The ${m(was)} already has the smallest partner there is. So the ${m(was)} can’t work.`, [...S.sum([[null, 'now', m(t)], '>', 0], { bad: 0 }), look({ bad: r })]); S.beat(16, 'Move right', `So ${c('right')} leaves the ${m(was)} behind.${l === r - 1 ? ' Now both stand at the same place, so this pair is done.' : ''}`, () => { r--; look()(); }); }
+          else {
+            const four = [i, j, l, r], at = found++; S.beat([13, 15, 17], 'Exactly 0', `Not too small, and not too large. That’s ${b('a match')}!`, S.sum([[null, 'now', 0], '==', 0], { then: look({ done: four, now: [] }) }));
+            S.beat([18, 19], 'Write down', `The four numbers go into the ${c('answer')}.`, four.map((k, x) => () => S.copy(`q${at}${x}`, `h${k}`, -.15 + at * 2.02 + x * .45, 0, { c: 'done', h: .5 })), .6);
+            S.beat([20, 21, 22], 'Move both', `Each number has just one fitting partner here, so ${b('both')} move on. Now they’ve met, and this pair is done.`, () => { l++; r--; look()(); });
+          }
+        }
+      }
+      S.step(); S.beat(25, 'Return', `${b('Three')} different sets, and no set came twice. 🎉`, () => { S.hide(); paint(S, n, {}); });
+    } },
+
+  // ---------- Pair the extremes ----------
+  'heaviest-first': { cam: [-.45, 6.6], high: 3.4, tilt: .05, slim: 1, pad: 48, head: 14, room: 290, phone: { high: 4.1, pins: { light: down('lo'), heavy: up('hi') } }, pins: { light: up('lo'), heavy: up('hi') },
+    set(S) {
+      const N = this.N = [1, 2, 3, 3, 4, 5, 6], from = [5, 0, 2, 6, 4, 1, 3], U = this.U = .23, s = S.narrow ? 2.6 : 1.9; S.shelf('people', -.5, 6.55, s); this.X = [.35, 2.15, 3.95, 5.75]; this.X.forEach((x, i) => { S.shelf(`boat${i}`, x - .6, x + .6, 0); S.mark(`boat${i}`, `boat ${i + 1}`, x); });
+      // The pointers stand at the places in the row, not at the people. So they stay when somebody gets into a boat.
+      N.forEach((v, i) => { S.row([`p${i}`], i, s, { link: 0, o: 0, w: .74, h: v * U, labels: [''] }); S.row([`h${i}`], from[i], s, { link: 0, w: .74, h: v * U, labels: [v] }); }); S.tray(`<span>${c('limit')} ${b(6)}</span> <span>${c('boats')} ${b(0)}</span>`);
+    },
+    run(S) {
+      const { N, U, X } = this, n = N.length; let l = 0, h = n - 1, boats = 0; const look = () => { paint(S, n, { ...(l <= h ? { a: l, b: h } : {}) }); for (const k of gone) S.color('done', `h${k}`); S.pin({ light: `p${l}`, heavy: `p${h}` }); }, gone = [];
+      S.step(); S.beat(1, 'Sort', `Line everyone up by ${b('weight')}.`, () => N.forEach((_, k) => { S.move(`h${k}`, k); S.hop(`h${k}`); }), 1.4); S.beat([2, 3], 'Two ends', `${c('light')} stands at the lightest one, and ${c('heavy')} at the heaviest one.`, look);
+      while (l <= h) {
+        const [p, q] = [l, h], t = N[p] + N[q], ok = t <= 6, x = X[boats]; S.step(); S.beat([4, 5], 'Weigh', `Try the heaviest one with the lightest one: ${N[p]} + ${N[q]} = ${b(t)}.`, S.sum([[`h${p}`, 'a'], '+', [`h${q}`, 'b'], '=', t]));
+        S.beat(5, 'Fits?', ok ? `${b('Yes')}, a boat carries 6. So they can share one.` : `${b('No')}, a boat only carries 6. Even the lightest one is too much. So ${b('nobody')} can go with the ${N[q]}.`, S.sum([[null, 'now', t], ok ? '≤' : '>', [null, 'dummy', 6]], { bad: ok ? [] : 0 }));
+        const last = q - p === 1, away = k => S.size(`p${k}`, .74, .06), enter = [() => { S.move(`h${q}`, x, 0); S.color('done', `h${q}`); away(q); }];
+        if (ok) { S.beat(6, 'Get in', `Both get into boat ${boats + 1}. So ${c('light')} goes on to the next one${last ? '. But nobody’s left there' : ''}.`, [...enter, () => { S.move(`h${p}`, x, N[q] * U); S.color('done', `h${p}`); away(p); }, () => { gone.push(p, q); l++; look(); }]); S.step(); }
+        S.beat(7, ok ? 'Move heavy' : 'Go alone', ok ? (last ? `${c('heavy')} moves on, too. Now the two have ${b('passed each other')}, so everyone has a boat.` : `${c('heavy')} goes to the next one, the ${N[q - 1]}.`) : `The ${N[q]} gets a boat ${b('alone')}, and ${c('heavy')} goes on to the ${N[q - 1]}.`, [...(ok ? [] : [...enter, () => gone.push(q)]), () => { h--; look(); }]); boats++;
+        S.beat(8, 'Count it', `That’s boat number ${b(boats)}.`, () => S.tray(`<span>${c('limit')} ${b(6)}</span> <span>${c('boats')} ${b(boats)}</span>`), .6);
+      }
+      S.step(); S.beat([4, 9], 'Return', `Everyone is across, with ${b(boats)} boats. 🎉`, () => S.hide());
+    } },
+
+  // ---------- Fill from the back ----------
+  'fill-from-back': { cam: [-.45, 5.6], high: 2.6, tilt: .05, slim: 1, pad: 62, head: 18, room: 285, phone: { high: 2.85 }, pins: { last1: up('lo'), last2: up('hi'), write: down('mid') },
+    set(S) { const s = this.s = S.narrow ? 2.1 : 1.85; S.shelf('nums2', 2.5, 5.6, s); S.shelf('nums1', -.5, 5.6); S.row(range(0, 5).map(i => `h${i}`), 0, 0, { link: 0, w: .74, labels: [1, 4, 6, 0, 0, 0] }); S.row(['g0', 'g1', 'g2'], 3, s, { link: 0, w: .74, labels: [2, 3, 7] }); S.row(['k'], 0, 0, { link: 0, o: 0, w: .74, labels: [''] }); S.color('dim', 'h3', 'h4', 'h5'); S.mark('nums2', 'nums2', 2.02, s + .32); S.mark('nums1', 'nums1', 5.2); },
+    run(S) {
+      const A = [1, 4, 6, 0, 0, 0], B = [2, 3, 7]; let p = 2, q = 2, w = 5;
+      // Green is finished, blue and pink are compared, and faded cells are free: we don’t need them anymore.
+      const look = () => { paint(S, 6, { dim: range(p + 1, w), done: range(w + 1, 5), a: p }); paint(S, 3, { dim: range(q + 1, 2), b: q < 0 ? [] : q }, 'g'); S.pin({ last1: `h${p}`, last2: q < 0 ? null : `g${q}`, write: `h${w}` }); };
+      S.step(); S.beat(1, 'Two ends', `${c('last1')} and ${c('last2')} stand at the last number of each list. That’s the ${b('largest')} one of its list.`, () => { look(); S.pin({ write: null }); }); S.beat(2, 'Write', `${c('write')} stands at the last free cell. The largest number of all belongs there.`, look);
+      while (q >= 0) {
+        const one = A[p] > B[q], x = one ? A[p] : B[q], src = one ? `h${p}` : `g${q}`, at = w; S.step();
+        S.beat([3, 4], 'Compare', `The ${b(A[p])} or the ${b(B[q])}? The ${x} is ${b('larger')}, so it belongs further back.`, S.sum([[`h${p}`, 'a'], one ? '>' : '<', [`g${q}`, 'b']], { bad: one ? 1 : 0 }));
+        S.beat(one ? 5 : 8, 'Write', `Write the ${b(x)} into the free cell at index ${at}.${one ? ' Its old cell is free now.' : ''}`, [() => S.copy('k', src, at, 0, { c: 'now' }), () => { S.label(`h${at}`, x); S.color('done', `h${at}`); S.color('dim', src); S.show('k', 0); }]); A[w] = x;
+        S.beat(one ? 6 : 9, one ? 'Move last1' : 'Move last2', one ? `The ${x} is done. So ${c('last1')} goes to the next smaller one, the ${A[p - 1]}.` : q ? `The ${x} is done. So ${c('last2')} goes to the next smaller one, the ${B[q - 1]}.` : `The ${x} was the last one. Now ${c('nums2')} is ${b('used up')}.`, () => { one ? p-- : q--; look(); });
+        S.beat(10, 'Move write', `And ${c('write')} goes one cell to the left, to index ${w - 1}.`, () => { w--; look(); });
+      }
+      S.step(); S.beat(3, 'Done', `The ${b(1)} is still there, but it’s ${b('already in its place')}. So everything is sorted, without a second array. 🎉`, () => { S.hide(); paint(S, 6, { done: range(0, 5) }); });
+    } },
+
+  // ---------- Start in the right corner ----------
+  'right-corner': { back: [.26, -.78], deep: .92, flat: 1, slim: 1, tilt: 0, cam: [-.65, 4.5], high: 3.72, pad: 34, head: 8, room: 300, pins: {},
+    set(S) { this.M = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16], [10, 13, 14, 17]]; S.floor('ground', -.6, 3.6, -.14, 4.06); this.M.forEach((w, y) => w.forEach((v, x) => S.put(`g${y}${x}`, x, 3 - y, { label: v, h: .16 }))); S.tray(`<span>${c('target')} ${b(13)}</span>`); },
+    run(S) {
+      const { M } = this, T = 13, G = [0, 1, 2, 3], id = (y, x) => `g${y}${x}`; let y = 0, x = 3;
+      const look = (bad = []) => { for (const v of G) for (const u of G) S.color(v < y || u > x ? 'dim' : '', id(v, u)); S.color('bad', ...bad); S.color('now', id(y, x)); S.tray(`<span>${c('target')} ${b(T)}</span> <span>${c('row')} ${b(y)}</span> <span>${c('col')} ${b(x)}</span>`); };
+      S.step(); S.beat(1, 'Top right', `Begin in this corner. To the left, the numbers get ${b('smaller')}. Down, they get ${b('larger')}. So we always know where to go.`, () => look());
+      while (M[y][x] !== T) {
+        const v = M[y][x], big = v > T; S.step(); S.beat(big ? [2, 3] : [2, 3, 5], 'Compare', `The ${b(v)} is ${b(big ? 'too large' : 'too small')}. We’re looking for the 13.`, S.sum([[id(y, x), 'now'], big ? '>' : '<', [null, 'dummy', T]], { bad: 0 }));
+        if (big) { S.beat(3, 'Who’s out?', y < 3 ? `Everything ${b('below')} the ${v} is even larger. So the whole column is out.` : `Nothing is left below the ${v}. So the whole column is out.`, () => { look(G.filter(u => u > y).map(u => id(u, x))); S.color('bad', id(y, x)); }); S.beat(4, 'Go left', `${c('col')} goes one to the left, to the ${b(M[y][x - 1])}.`, [() => { G.forEach(u => S.color('dim', id(u, x))); }, () => { x--; look(); }]); }
+        else { S.beat(5, 'Who’s out?', `Everything ${b('to its left')} is even smaller. So the whole row is out.`, () => { look(G.filter(u => u < x).map(u => id(y, u))); S.color('bad', id(y, x)); }); S.beat(6, 'Go down', `${c('row')} goes one down, to the ${b(M[y + 1][x])}.`, [() => { G.forEach(u => S.color('dim', id(y, u))); }, () => { y++; look(); }]); }
+      }
+      S.step(); S.beat([2, 3, 5, 7], 'Compare', `Not larger, and not smaller. It’s ${b('the 13')}!`, S.sum([[id(y, x), 'now'], '==', [null, 'dummy', T]], { then: () => S.color('done', id(y, x)) })); S.beat(8, 'Return', `Found, after looking at only ${b(6)} of the 16 numbers. 🎉`);
+    } },
+
+  // ---------- Chase a difference ----------
+  chase: { cam: [-.45, 7.3], high: 2.35, tilt: .05, slim: 1, pad: 60, head: 6, room: 270, pins: { left: down('lo'), right: down('hi') },
+    set(S) {
+      const N = this.N = [1, 1, 3, 4, 5], from = [1, 3, 0, 2, 4], U = this.U = .32; S.shelf('nums', -.5, 4.6); S.shelf('gap', 5.2, 7.3); N.forEach((v, i) => S.row([`h${i}`], from[i], 0, { link: 0, w: .74, h: v * U, labels: [v] }));
+      S.row(['gap'], 5.7, 0, { link: 0, o: 0, w: .74, h: U, labels: [''] }); S.row(['k'], 6.75, 0, { link: 0, w: .74, h: 2 * U, c: 'dummy', labels: [2] }); S.mark('gap', 'gap', 5.7); S.mark('k', 'k', 6.75); S.tray(`<span>${c('count')} ${b(0)}</span>`);
+    },
+    run(S) {
+      const { N, U } = this, n = N.length; let l = 0, r = 1, count = 0; const look = (o = {}) => { paint(S, n, { dim: range(0, l - 1), b: r < n ? r : [], a: l, ...o }); S.pin({ left: `h${l}`, right: r < n ? `h${r}` : null }); };
+      S.step(); S.beat(1, 'Sort', `First, sort the numbers. Now they stand like ${b('stairs')}.`, () => N.forEach((_, k) => { S.move(`h${k}`, k); S.hop(`h${k}`); }), 1.4); S.beat(2, 'Start', `Both pointers begin in front. We want two numbers that are exactly ${b('2 apart')}.`, () => look());
+      while (r < n) {
+        const g = N[r] - N[l], x = g < 2 ? '<' : g > 2 ? '>' : '=='; S.step();
+        S.beat([3, 4], 'Gap', `How far apart are they? ${N[r]} − ${N[l]} = ${b(g)}.`, S.sum([[`h${r}`, 'b'], '−', [`h${l}`, 'a'], '=', g], { to: 'gap', then: () => { S.size('gap', .74, g * U || .05); S.label('gap', g || ''); S.color('now', 'gap'); S.show('gap'); } }));
+        S.beat(g < 2 ? 5 : [5, 7], 'Compare', g < 2 ? `The gap is ${b('too small')}. So we need a larger number on the right.` : g > 2 ? `The gap is ${b('too large')}. So the left number has to come closer.` : `Exactly ${b(2)}. That’s what we want!`, S.sum([['gap', 'now', g], x, ['k', 'dummy']], { bad: g === 2 ? [] : 0, then: () => S.color(g === 2 ? 'done' : 'bad', 'gap') }));
+        if (g < 2) S.beat(6, 'Move right', `So ${c('right')} runs ahead, to the ${b(N[r + 1])}.`, () => { S.show('gap', 0); r++; look(); });
+        else if (g > 2) S.beat(8, 'Move left', `So ${c('left')} follows, to the ${b(N[l + 1])}.`, () => { S.show('gap', 0); l++; look(); });
+        else {
+          const [p, q] = [l, r]; count++; const k = count; S.beat([9, 10], 'Count it', `The ${N[p]} and the ${N[q]} are ${b(k === 1 ? 'our first pair' : 'another pair')}.`, () => { look({ done: [p, q] }); S.tray(`<span>${c('count')} ${b(k)}</span>`); });
+          S.beat([11, 12, 13], 'Move both', q < n - 1 ? `This pair is done, so both go one step on. The ${N[q + 1]} is a new number, so ${c('right')} can stay there.` : `This pair is done, so both go one step on. But ${c('right')} has ${b('left the row')}.`, () => { S.show('gap', 0); l++; r++; look(); });
+        }
+      }
+      S.step(); S.beat([3, 16], 'Return', `One chase found all the pairs: ${b(count)} of them. 🎉`, () => { S.hide(); paint(S, n, {}); });
+    } },
+
+  // ---------- Glue a front to a back ----------
+  glue: { cam: [-.45, 8.2], high: 2.3, tilt: .03, slim: 1, pad: 62, head: 26, room: 270, pins: { left: up('lo'), right: up('hi') },
+    set(S) {
+      const N = this.N = [1, 2, 3, 10, 4, 2, 3, 5], tall = v => .28 + v * .13; S.shelf('arr', -.5, 7.6); N.forEach((v, i) => { S.row([`h${i}`], i, 0, { link: 0, w: .74, h: tall(v), labels: [v] }); S.mark(`m${i}`, `${i}`, i); });
+      // The place behind the row. Nobody sees it, but right can stand there.
+      S.row(['h8'], 8, 0, { link: 0, o: 0, w: .74, h: .4, labels: [''] }); S.put('win', 0, -.12, { h: 1.72, o: 0, w: .9, d: .8, c: 'window' }); S.tray(`<span>${c('best')} ${b('–')}</span>`);
+    },
+    run(S) {
+      const { N } = this, n = N.length; let l = -1, r = n - 1, best = null; const tray = () => S.tray(`<span>${c('best')} ${b(best ?? '–')}</span>`);
+      // Blue is the front, pink is the back, and the box of glass is what we take out.
+      const look = (o = {}) => { paint(S, n, { ...(best === null ? {} : { dim: range(l + 1, r - 1) }), a: range(0, l), b: range(r, n - 1), ...o }); S.pin({ left: l < 0 ? null : `h${l}`, right: `h${r}` }); if (best === null || r - l < 2) S.show('win', 0); else { S.show('win'); Object.assign(S.now.block.win, { x: (l + r) / 2, w: r - l - 2 + .9 }); } };
+      S.step(); S.beat([1, 2], 'Start', `First, find the sorted ${b('back')}. ${c('right')} begins at the last number.`, () => look());
+      while (N[r - 1] <= N[r]) { S.step(); S.beat(3, 'Compare', `Is the ${b(N[r - 1])} at most ${N[r]}? ${b('Yes')}, so it still goes up here.`, S.sum([[`h${r - 1}`, 'now'], '≤', [`h${r}`, 'b']])); S.beat(4, 'Move right', `So the ${N[r - 1]} belongs to the back, too.`, () => { r--; look(); }); }
+      S.step(); S.beat(3, 'Compare', `Is the ${b(N[r - 1])} at most ${N[r]}? ${b('No')}, it’s larger. So the back ends here.`, S.sum([[`h${r - 1}`, 'now'], '>', [`h${r}`, 'b']], { bad: 0 })); S.beat([5, 7], 'First cut', `We could take out everything before the back: ${b(r)} numbers. That’s our first ${c('best')}.`, () => { best = r; look(); tray(); });
+      for (let p = 0; p < n; p++) {
+        S.step(); const x = N[p]; S.beat(8, 'Front', `Try to keep a front, too. It goes up to the ${b(x)} at index ${p}.`, () => { S.pin({ left: `h${p}` }); S.color('now', `h${p}`); });
+        if (p && x < N[p - 1]) { S.beat([9, 10], 'Up?', `But the ${x} is smaller than the ${N[p - 1]} before it. So the front can’t get any longer. ${b('Stop')}.`, S.sum([[`h${p}`, 'now'], '<', [`h${p - 1}`, 'a']], { bad: 0 })); break; }
+        let first = true; const front = () => { l = p; look(); };
+        if (p) { S.beat(9, 'Up?', `${b('Yes')}, the ${x} isn’t smaller than the ${N[p - 1]} before it.`, [...S.sum([[`h${p}`, 'now'], '≥', [`h${p - 1}`, 'a']], { quick: 1 }), front]); }
+        while (r < n && N[r] < x) {
+          if (!first) S.step(); S.beat(11, 'Fit?', `The front ends with ${b(x)}, but the back starts with ${b(N[r])}. That goes ${b('down')}, so it doesn’t fit.`, S.sum([[`h${p}`, 'a'], '>', [`h${r}`, 'b']], { bad: 1, first: front }));
+          S.beat(12, 'Move right', r < n - 1 ? `So the ${N[r]} has to go, and the back starts with the ${N[r + 1]}.` : `So the ${N[r]} has to go, too. Now ${b('nothing')} is left of the back.`, () => { r++; look(); }); first = false;
+        }
+        if (!first) S.step(); const cut = r - p - 1, more = cut < best, old = best;
+        S.beat(11, 'Fit?', r < n ? `The front ends with ${b(x)}, and the back starts with ${b(N[r])}. That ${N[r] === x ? 'doesn’t go down' : 'goes up'}, so they ${b('fit')}.` : `${c('right')} is behind the row. There’s no back anymore, so nothing can clash.`, r < n ? S.sum([[`h${p}`, 'a'], '≤', [`h${r}`, 'b']], { first: front }) : front);
+        S.beat(13, 'Count', `Between them, ${b(cut)} numbers have to go. ${more ? `That’s less than ${old}, so it’s the new ${c('best')}.` : cut === old ? `That’s just as many as the ${c('best')}.` : `The ${c('best')} only needs ${old}.`}`, S.sum([[null, 'now', cut], more ? '<' : cut === old ? '==' : '>', old], { bad: more ? 1 : cut === old ? [] : 0, then: () => { if (more) { best = cut; tray(); } } }));
+      }
+      S.step(); S.beat(14, 'Return', `The shortest cut takes out ${b(best)} numbers, for example 10, 4 and 2. The rest never goes down. 🎉`, () => { l = 2; r = 6; look(); S.hide(); });
     } },
 
   // ---------- Valid Palindrome ----------

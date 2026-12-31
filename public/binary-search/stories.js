@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for `partition`.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
@@ -34,6 +34,48 @@ const STORIES = (() => {
       S.step(); i = mid(); S.beat(4, 'Equal?', `No, 23 isn’t 16.`, says('≠'), .7); S.beat(6, 'Too small?', `${b('No')}, 23 > 16. And everything on its right is even higher!`, [says('>'), ...spread(i, r)], .7);
       S.step(); S.beat(9, 'Move high', `So these two are out. ${c('high')} goes to the place before the middle, and only ${b('one')} is left.`, [flat(i, r), () => { away(i); r = i - 1; look(); S.tray(possible(1)); }]);
       S.step(); i = mid(); S.beat(4, 'Equal?', `${b('Yes!')} 16 = 16.`, [says('='), () => { look({ done: i }, i); S.color('done', `k${i}`, 'goal'); }]); S.beat(5, 'Return', `It’s at place ${b(4)}. We only looked at 3 of the 7 numbers. 🎉`);
+    } },
+
+  // ---------- When duplicates blind you ----------
+  duplicates: { cam: [-.5, 5.68], high: 2, tilt: .04, slim: 1, pad: 60, head: 26, room: 265, pins: { low: up('lo'), mid: up('mid'), high: up('hi') },
+    set(S) { const A = this.A = [2, 2, 2, 0, 1, 2]; S.shelf('nums', -.55, 5.65); bars(S, A, v => .34 + v * .38); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i)); pane(S, 0, 1.3); S.tray(possible(6)); },
+    run(S) {
+      const { A } = this, n = A.length; let l = 0, r = n - 1; const look = (o = {}, mid) => { paint(S, n, { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }); S.pin({ low: `h${l}`, high: `h${r}`, mid: mid === undefined ? null : `h${mid}` }); frame(S, l, r); S.tray(possible(r - l + 1)); };
+      const vs = (i, x, o) => S.sum([[`h${i}`, 'now'], x, [`h${r}`, 'a']], o);
+      S.step(); S.beat(1, 'Start', `The minimum can be anywhere. Look at the 2s: they stand at ${b('both ends')}. That will be a problem.`, () => look());
+      while (l < r) {
+        const i = (l + r) >> 1; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. There’s a ${b(A[i])}. We’ll compare it with the last one, the ${b(A[r])}.`, () => look({ a: r, now: i }, i)); S.step();
+        if (A[i] > A[r]) { S.beat(4, 'Compare', `The ${A[i]} is ${b('larger')} than the ${A[r]}. So it goes down somewhere behind the middle, and there’s the minimum.`, vs(i, '>', { then: () => look({ bad: range(l, i), a: r }, i) })); S.step(); S.beat(5, 'Move low', `The middle isn’t the minimum. So ${c('low')} goes to the place ${b('after')} it.`, () => { l = i + 1; look(); }); }
+        else if (A[i] < A[r]) { S.beat([4, 6], 'Compare', `The ${A[i]} is ${b('smaller')} than the ${A[r]}. So from here on it only goes up, and the minimum is here or further left.`, vs(i, '<', { then: () => look({ bad: range(i + 1, r), now: i }, i) })); S.step(); S.beat(7, 'Move high', `The ${A[i]} could be the minimum. So ${c('high')} goes ${b('exactly here')}, and not past it.`, () => { r = i; look(); }); }
+        else {
+          S.beat([4, 6, 8], 'A tie', `Two times a ${b(A[i])}: not larger, and not smaller.`, vs(i, '==')); S.beat(8, 'Which side?', `The minimum could be on the ${b('left')} or on the ${b('right')} of the middle. This tie doesn’t tell us.`, [() => look({ now: range(l, i - 1), a: r }, i), () => look({ now: range(i + 1, r - 1), a: r }, i), () => look({ now: [...range(l, i - 1), ...range(i + 1, r - 1)], a: r }, i)]);
+          S.beat(9, 'Drop one', `But the last ${A[r]} isn’t needed: the middle is a ${A[r]}, too. So ${c('high')} goes ${b('one step')} to the left, and we try again.`, [() => look({ bad: r }, i), () => { r--; look(); }]);
+        }
+      }
+      S.step(); S.beat([2, 10], 'Return', `Only one place is left, so the minimum is ${b(A[l])}. 🎉`, () => { look({ done: l }); S.hide(); });
+    } },
+
+  // ---------- Patience ----------
+  patience: { cam: [-.5, 7.6], high: 2.45, tilt: .03, slim: 1, pad: 108, head: 0, room: 310, pins: { low: down('lo'), mid: down('mid'), high: down('hi') },
+    set(S) {
+      const A = this.A = [10, 9, 2, 5, 3, 7, 101, 18], s = 1.7; S.shelf('nums', -.5, 7.6, s); S.shelf('tails', -.5, 4.6); S.row(A.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: A }); S.row(['k'], 0, s, { link: 0, o: 0, w: .74, labels: [''] });
+      // The free place behind the tails is an empty glass box. low and high can stand there, too.
+      S.row(range(0, 3).map(i => `t${i}`), 0, 0, { link: 0, o: 0, w: .74, labels: ['', '', '', ''] }); S.row(['new'], 0, 0, { link: 0, w: .74, c: 'glass', labels: [''] }); S.mark('nums', 'nums', 6.9, s); S.mark('tails', 'tails', 5.35, .25); S.tray(`<span>longest run: ${b(0)}</span>`);
+    },
+    run(S) {
+      const { A } = this, T = [], at = i => i < T.length ? `t${i}` : 'new'; const look = (k, l, r, mid) => { paint(S, 8, { dim: range(0, k - 1), now: k }); if (T.length) paint(S, T.length, l === undefined ? {} : { dim: range(0, T.length - 1).filter(i => i < l || i > r) }, 't'); S.pin({ low: l === undefined ? null : at(l), high: r === undefined ? null : at(r), mid: mid === undefined ? null : at(mid) }); if (mid !== undefined) S.color('a', at(mid)); };
+      S.step(); S.beat(1, 'Start', `Below, we’ll note the ${b('smallest end')} of a run for each length: length 1, length 2, and so on. Nothing yet.`, null, .5);
+      A.forEach((x, k) => {
+        let l = 0, r = T.length; S.step(); S.beat(2, 'Next number', `The next number is the ${b(x)}. Which place below is its own?`, () => look(k)); S.beat(3, 'Low and high', r ? `Look for the first end that’s ${b('at least')} ${x}. If there’s none, it’s the free place.` : `There are no ends yet. So ${c('low')} and ${c('high')} both stand at the free place.`, () => look(k, l, r));
+        while (l < r) {
+          const i = (l + r) >> 1, ok = T[i] >= x; S.step(); S.beat([4, 5], 'Middle', `${middle(l, r)}. There’s the ${b(T[i])}.`, () => look(k, l, r, i)); S.beat(6, 'Compare', ok ? `Is it at least ${x}? ${b('Yes')}. So our place is here, or further left.` : `Is it at least ${x}? ${b('No')}, it’s smaller. So our place is further right.`, S.sum([[at(i), 'a'], ok ? '≥' : '<', [`h${k}`, 'now']], { bad: ok ? [] : 0 }));
+          if (ok) S.beat(7, 'Move high', `So ${c('high')} goes to the middle, and keeps it.`, () => { r = i; look(k, l, r); }); else S.beat([8, 9], 'Move low', `So ${c('low')} goes to the place ${b('after')} the middle.`, () => { l = i + 1; look(k, l, r); });
+        }
+        const fall = then => [() => S.copy('k', `h${k}`, l, 0, { c: 'now' }), () => { S.label(`t${l}`, x); then(); S.color('done', `t${l}`); S.show('k', 0); }]; S.step();
+        if (l === T.length) { S.beat([4, 10], 'The free place', `${c('low')} and ${c('high')} meet at the ${b('free place')}. ${l ? `So all the ends are smaller than ${x}.` : ''}`, () => look(k, l, r)); S.beat(11, 'Add it', `The ${b(x)} goes ${l ? `behind the ${T[l - 1]}. That makes` : 'there. That’s'} a run of length ${b(l + 1)}.`, fall(() => { T.push(x); S.show(`t${l}`); S.move('new', l + 1); S.hide(); S.tray(`<span>longest run: ${b(T.length)}</span>`); })); }
+        else { const old = T[l]; S.beat([4, 10, 12], 'An old place', `${c('low')} and ${c('high')} meet at the ${b(old)}. That’s the end of the runs with length ${l + 1}.`, () => look(k, l, r)); S.beat(13, 'Replace it', `The ${b(x)} takes its place. A smaller end is better: ${b('more numbers')} can still follow it.`, fall(() => { T[l] = x; S.hide(); })); }
+      });
+      S.step(); S.beat([2, 14], 'Return', `Four places are filled, so the longest run has length ${b(4)}, for example 2, 3, 7, 18. 🎉`, () => { S.hide(); S.show('new', 0); paint(S, 8, {}); paint(S, 4, { done: range(0, 3) }, 't'); });
     } },
 
   // ---------- Search a 2D Matrix ----------
