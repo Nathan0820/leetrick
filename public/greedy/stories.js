@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], down = v => ['down', v], m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(m(v))}</span>`;
@@ -9,6 +9,55 @@ const STORIES = (() => {
   const arrow = (S, from, to) => { S.forget(); for (const k in S.now.to) S.now.to[k] = null; if (from) S.now.to[from] = to; };
 
   return {
+  // ---------- Minimum Initial Energy to Finish Tasks ----------
+  // Every task is a tower: below is what has to be left over, and on top is what it costs. The whole tower is the minimum.
+  'swap-two-neighbors': { cam: [-.75, 5.75], high: 3.65, tilt: .02, slim: 1, pad: 40, head: 6, room: 290, pins: {},
+    set(S) {
+      const U = this.U = .4, A = this.A = [[1, 3], [5, 6], [2, 7], [3, 4]]; this.X = r => 1.75 + r * 1.12; S.shelf('tank', -.6, .6); S.shelf('tasks', 1.15, 5.7);
+      A.forEach(([cost, least], i) => { const rest = least - cost; S.put(`r${i}`, this.X(i), 0, { s: 0, h: rest * U - .02, w: .9, label: rest, c: 'dummy' }); S.put(`c${i}`, this.X(i), 0, { s: rest * U, h: cost * U - .02, w: .9, label: cost, c: 'b' }); });
+      S.put('en', 0, 0, { s: 0, h: U, w: .9, o: 0, c: 'a', label: '' }); S.put('add', 0, 0, { s: 0, h: U, w: .9, o: 0, c: 'now', label: '' }); S.mark('tank', 'energy', 0); S.mark('tasks', 'tasks', 3.43); S.tray(`${val('start', 0)} ${val('energy', 0)}`);
+    },
+    run(S) {
+      const { A, U, X } = this, order = [2, 0, 1, 3], rest = i => A[i][1] - A[i][0]; let start = 0, energy = 0;
+      const tray = () => { const t = `${val('start', start)} ${val('energy', energy)}`; return () => S.tray(t); }, tank = v => () => { S.size('en', .9, Math.max(v, .1) * U - .02); S.label('en', v || ''); S.show('en', v ? 1 : 0); };
+      const plain = () => A.forEach((_, i) => { S.color('dummy', `r${i}`); S.color('b', `c${i}`); }), done = [];
+      S.step(); S.beat(0, 'The tasks', `${b('Pink')} is what a task costs. Below is what must be ${b('left over')}. You may only begin with as much energy as the whole tower.`); S.beat(1, 'Which order?', `Each task leaves you with less energy. So the ${b('order')} matters. But which one is best?`);
+      S.step(); S.beat(1, 'One way', `Look at two of them. First the high tower: it costs ${b(2)}, and then the other one needs ${b(6)}. So we’d start with ${b(8)}.`, [() => S.color('now', 'r2', 'c2'), () => S.color('a', 'r1', 'c1'), ...S.sum([['c2', 'now', 2], '+', [null, 'a', 6], '=', 8])]);
+      S.beat(1, 'Other way', `Now swap them. This one costs ${b(5)}, and then the high tower still needs ${b(7)}. That’s ${b(12)}!`, S.sum([['c1', 'a', 5], '+', [null, 'now', 7], '=', 12]));
+      S.beat(1, 'Compare', `So the task with the ${b('larger rest')} goes first: 5 beats 1. What it leaves over, the next one can use.`, [() => { plain(); S.color('done', 'r2'); S.color('bad', 'r1'); }, ...S.sum([['r2', 'done', 5], '>', ['r1', 'bad', 1]], { bad: 1 })]);
+      S.step(); S.beat(1, 'Sort', `Sort all of them by the rest, the ${b('largest first')}: 5, 2, 1, 1. It looks like a staircase.`, [plain, () => order.forEach((i, r) => { S.move(`r${i}`, X(r), 0); S.move(`c${i}`, X(r), rest(i) * U); })]);
+      order.forEach((i, r) => {
+        const [cost, least] = A[i], have = energy, short = least > have; S.step(); const before = [...done], look = () => { plain(); for (const j of before) S.color('dim', `r${j}`, `c${j}`); S.color('now', `r${i}`, `c${i}`); };
+        S.beat([3, 4], short ? 'Enough?' : 'Enough', short ? `This one needs ${b(least)}, but we have ${b(have || 'nothing')}. That’s ${b('not enough')}.` : `This one needs ${b(least)}, and we have ${b(have)}. That’s ${b('enough')}.`, [look, ...S.sum([[null, 'a', have], short ? '<' : '>', [null, 'now', least]], { bad: short ? 0 : [] })]);
+        if (short) { const more = least - have; start += more; energy = least; const t = tray(); S.beat([5, 6], `Add ${more}`, `So ${have ? `start with ${b(`${more} more`)}` : `start with ${b(more)}`}, exactly what’s missing. Now the energy is as high as the tower.`, [() => { S.move('add', 0, have * U); S.size('add', .9, more * U - .02); S.label('add', `+${more}`); S.show('add'); }, () => { S.show('add', 0); tank(least)(); t(); }]); }
+        if (short) S.step(); energy -= cost; const left = energy, from = left + cost, u = tray(); done.push(i);
+        S.beat(7, `Pay ${cost}`, `The task costs ${b(cost)}. So ${b(left)} ${left === 1 ? 'is' : 'are'} left.`, [...S.sum([[null, 'a', from], '−', [`c${i}`, 'b', cost], '=', left]), () => { tank(left)(); u(); S.color('dim', `r${i}`, `c${i}`); }]);
+      });
+      S.step(); S.beat(8, 'Return', `7, then 2 more, then 3 more: start with ${b(12)}. 🎉`, [...S.sum([7, '+', 2, '+', 3, '=', 12]), () => S.color('done', ...A.flatMap((_, i) => [`r${i}`, `c${i}`]))]);
+    } },
+
+  // ---------- Candy ----------
+  'once-from-each-side': { cam: [-1.3, 5.6], phone: { cam: [-1.6, 5.6] }, high: 3.6, tilt: .02, slim: 1, pad: 40, head: 6, room: 285, pins: {},
+    set(S) {
+      const A = this.A = [2, 4, 3, 2, 5, 1]; S.shelf('ratings', -.55, 5.55, 1.85); S.shelf('sweets', -.55, 5.55, 0);
+      A.forEach((v, i) => { S.row([`h${i}`], i, 1.85, { link: 0, w: .84, h: .38 + v * .17, labels: [v] }); S.row([`s${i}`], i, 0, { link: 0, w: .84, h: .44, o: 0, c: 'b', labels: [1] }); });
+      S.mark('ratings', 'rating', -.98, 2.2); S.mark('sweets', 'candy', -.98, .35);
+    },
+    run(S) {
+      const { A } = this, n = A.length, C = A.map(() => 1); const look = (i, j) => () => { paint(S, n, { now: i, a: j }); paint(S, n, { b: range(0, n - 1) }, 's'); };
+      const give = (i, v) => () => { S.size(`s${i}`, .84, v * .44); S.label(`s${i}`, v); S.color('now', `s${i}`); };
+      const ask = (i, j, side, l, first) => { const yes = A[i] > A[j]; S.beat(l, 'Better?', `${first}${yes ? `The ${b(A[i])} is better than the ${b(A[j])} on ${side}. So this child must get ${b('more')}.` : `The ${b(A[i])} isn’t better than the ${b(A[j])} on ${side}. So ${b('nothing changes')}.`}`, [look(i, j), ...S.sum([[`h${i}`, 'now', A[i]], yes ? '>' : '<', [`h${j}`, 'a', A[j]]], { bad: yes ? [] : 0 })]); return yes; };
+      S.step(); S.beat([1, 2], 'One each', `Six children in a row. Every child gets ${b('one candy')} at first. A child with a better rating than a neighbor must get more.`, () => { for (let i = 0; i < n; i++) S.show(`s${i}`); });
+      for (let i = 1; i < n; i++) { S.step(); if (ask(i, i - 1, 'the left', [3, 4], i === 1 ? 'First, from left to right. ' : '')) { const l = C[i - 1]; C[i] = l + 1; S.beat(5, 'One more', `One more than the neighbor: ${l} + 1 = ${b(l + 1)}.`, [...S.sum([[`s${i - 1}`, 'a', l], '+', 1, '=', l + 1]), give(i, l + 1)]); } }
+      for (let i = n - 2; i >= 0; i--) {
+        S.step(); if (!ask(i, i + 1, 'the right', [6, 7], i === n - 2 ? 'Now back, from right to left. ' : '')) continue;
+        const want = C[i + 1] + 1, old = C[i]; C[i] = Math.max(old, want); const q = `s${i}`, p = `s${i + 1}`, from = C[i + 1];
+        if (want > old) S.beat([8, 9], 'One more', `It has to be one more than the neighbor: ${from} + 1 = ${b(want)}. It only had ${old}, so ${b('raise it')}.`, [...S.sum([[p, 'a', from], '+', 1, '=', want]), give(i, want)]);
+        else S.beat([8, 9], 'Enough', `It needs ${from} + 1 = ${b(want)}, and it already has ${b(old)}. So ${b('it stays')}.`, [...S.sum([[p, 'a', from], '+', 1, '=', want]), () => S.color('done', q)]);
+      }
+      S.step(); S.beat(10, 'Return', `Add them up: ${C.join(' + ')} = ${b(10)}. One look at each side was enough. 🎉`, () => { paint(S, n); paint(S, n, { done: range(0, n - 1) }, 's'); });
+    } },
+
   // ---------- Jump Game II ----------
   'lc-45': { cam: [-.5, 5.7], high: 1.75, tilt: .04, slim: 1, pad: 100, head: 6, room: 255, pins: { end: down('lo'), far: down('hi') },
     set(S) { this.A = [2, 3, 1, 1, 4, 1]; S.shelf('nums', -.55, 5.6); line(S, this.A); S.tray(val('jumps', 0)); },

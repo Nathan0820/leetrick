@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], val = (n, v) => `<span><code>${n}</code> <b>${`${v}`.replace('-', '−')}</b></span>`;
@@ -14,6 +14,27 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- Single Number III ----------
+  'split-them-by-one-bit': { cam: [-.65, 5.65], high: 4.75, tilt: .02, slim: 1, pad: 36, head: 6, room: 325, subs: 1, pins: {},
+    set(S) {
+      this.V = [1, 2, 1, 3, 2, 5]; S.shelf('nums', -.6, 5.6, 3.35); S.row(this.V.map((_, i) => `v${i}`), 0, 3.35, { link: 0, w: .88, h: .86, labels: this.V }); this.B = bits(S, 'x', 3, 1.7, 1.85, { c: 'a', o: 0 });
+      S.shelf('no', -.6, 2.4, 0); S.shelf('yes', 2.6, 5.6, 0); S.mark('no', 'middle bit 0', .9); S.mark('yes', 'middle bit 1', 4.1); S.tray(`${val('both', '–')} ${val('bit', '–')} ${val('team', '–')}`);
+    },
+    run(S) {
+      const { V, B } = this, bin = v => v.toString(2).padStart(3, '0'), ids = V.map((_, i) => `v${i}`), at = { 0: [], 1: [] }; let team = 0; const tray = (both, bit, t) => S.tray(`${val('both', both)} ${val('bit', bit)} ${val('team', t)}`);
+      S.step(); S.beat(0, 'In binary', `Two numbers have no partner. Write all of them in ${b('binary')}, with three bits.`, () => V.forEach((v, i) => S.label(`v${i}`, v, bin(v))));
+      S.step(); S.beat(1, 'XOR all', `XOR all of them. Every pair ${b('cancels out')}, so only the 3 and the 5 are left in it.`, () => { S.color('dim', 'v0', 'v1', 'v2', 'v4'); S.color('now', 'v3', 'v5'); });
+      S.beat(1, 'It’s 6', `3 ^ 5 = ${b(6)}, in binary 110. But how do we get the two numbers ${b('out of it')} again?`, [...S.sum([['v3', 'now', 3], '^', ['v5', 'now', 5], '=', 6]), () => { B.set(6); B.show(); tray(6, '–', '–'); }]);
+      S.step(); S.beat(2, 'The lowest 1', `A 1 in it means: here, the two numbers are ${b('different')}. Take the lowest 1. That’s the ${b('middle bit')}, with the value 2.`, () => { S.uncolor(...ids); S.color('dim', 'x2', 'x0'); S.color('now', 'x1'); S.lift('x1', .2); tray(6, 2, '–'); });
+      V.forEach((v, i) => {
+        const yes = (v >> 1) & 1, twin = at[yes].find(j => V[j] === v), k = at[yes].length; at[yes].push(i); const calm = () => { S.uncolor(...ids); S.color('now', 'x1'); S.color('now', `v${i}`); }; S.step();
+        S.beat(i ? [4, 5] : [3, 4, 5], yes ? 'To the right' : 'To the left', `The ${b(v)} is ${bin(v)}. Its middle bit is ${b(yes)}, so it goes to the ${yes ? 'right' : 'left'}.${twin === undefined ? '' : ` Its ${b('twin')} is there already.`}`, [calm, () => { S.move(`v${i}`, (yes ? 3.1 : -.1) + k, 0); if (!i) tray(6, 2, 0); }]);
+        if (yes) { const old = team; team ^= v; const now = team; S.beat(6, 'Into the team', `XOR it into the ${c('team')}: ${old} ^ ${v} = ${b(now)}.${twin === undefined ? '' : ` The two ${b(`${v}s`)} cancel out!`}`, [...S.sum([[null, 'a', old], '^', [`v${i}`, 'now', v], '=', now]), () => tray(6, 2, now)]); }
+      });
+      S.step(); S.beat(7, 'The first one', `On the right, the 2s are gone. So the team is ${b(3)}, the first number.`, () => { S.uncolor(...ids); S.color('dim', 'v1', 'v4'); S.color('done', 'v3'); });
+      S.beat(7, 'The other one', `Take the 3 out of the 6, and the ${b(5)} is left. Two pairs, two single numbers, and no extra memory. 🎉`, [...S.sum([[null, 'a', 6], '^', ['v3', 'done', 3], '=', 5]), () => { S.color('dim', 'v0', 'v2'); S.color('done', 'v5'); }]);
+    } },
+
   // ---------- Reverse Integer ----------
   'lc-7': { cam: [-.5, 4.5], high: 2.6, tilt: .05, slim: 1, pad: 36, head: 4, room: 275, pins: {},
     set(S) { this.X = i => 1 + i; S.shelf('x', -.45, 4.5, 1.6); S.shelf('result', -.45, 4.5, 0); S.row(['m', 'd1', 'd2', 'd3', 'd0'], 0, 1.6, { link: 0, labels: ['−', 1, 2, 3, 0] }); S.color('b', 'm'); S.mark('x', 'x', 2, 1.6); S.mark('result', 'result', 2); S.tray(val('x', -1230)); },

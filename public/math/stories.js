@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, up = v => ['up', v], val = (n, v) => `<span><code>${n}</code> <b>${v}</b></span>`;
@@ -12,6 +12,25 @@ const STORIES = (() => {
   };
 
   return {
+  // ---------- Count Primes ----------
+  'cross-out-from-the-square': { ...LAND, cam: [-.7, 6.65], high: 4.1, room: 285,
+    set(S) { this.T = grid(S, Array.from({ length: 5 }, (_, r) => Array.from({ length: 6 }, (_, k) => r * 6 + k)), .26); S.tray(val('left', 30)); },
+    run(S) {
+      const { T } = this, at = v => [Math.floor(v / 6), v % 6], id = v => T.id(at(v)), gone = new Set(), all = Array.from({ length: 30 }, (_, i) => i);
+      const paint = (old, o = {}) => { S.color('', ...all.map(id)); S.color('dim', ...old.map(id)); for (const k in o) S.color(k, ...o[k].map(id)); }, cross = l => { for (const v of l) { S.size(id(v), S.now.block[id(v)].w, .05); S.color('bad', id(v)); } }, left = () => { const t = val('left', 30 - gone.size); return () => S.tray(t); };
+      S.step(); S.beat(1, 'All numbers', `The numbers from 0 to 29. At first, we believe that ${b('all of them')} are primes.`);
+      gone.add(0).add(1); const first = left(); S.beat(2, '0 and 1', `The 0 and the 1 are ${b('no primes')}. So cross them out. 28 are left.`, () => { cross([0, 1]); first(); });
+      for (const p of [2, 3, 4, 5]) {
+        const old = [...gone]; S.step();
+        if (gone.has(p)) { S.beat([3, 4], `The ${p}`, `The ${b(p)} is crossed out already. Its multiples went away ${b('with the 2')}, too. So skip it.`, () => paint(old, { bad: [p] })); continue; }
+        const list = all.filter(v => v >= p * p && v % p === 0), again = list.filter(v => gone.has(v)), rows = [0, 1, 2, 3, 4].map(r => list.filter(v => at(v)[0] === r)).filter(l => l.length); for (const v of list) gone.add(v); const t = left(), n = 30 - gone.size;
+        S.beat([3, 4, 5], `The ${p}`, `${p === 2 ? `The ${b(2)} is still there, so it’s a prime. Its multiples begin at ${b('2 × 2 = 4')}.` : p === 3 ? `The ${b(3)} is a prime. Begin at ${b('3 × 3 = 9')}, because the 6 is gone already. The 2 did that.` : `The ${b(5)} is a prime. 10, 15 and 20 are gone already. So begin at ${b('5 × 5 = 25')}.`}`, [() => paint(old, { now: [p] }), ...S.sum([[id(p), 'now', p], '×', [id(p), 'now', p], '=', p * p]), () => S.color('a', id(p * p))]);
+        S.beat(6, 'Cross out', p === 5 ? `Only the ${b(25)} is new. ${n} are left.` : `Cross out every ${b(p === 2 ? 'second' : 'third')} number from there.${again.length ? ` Some were gone already, like the ${again[0]}.` : ''} ${n} are left.`, [...rows.map(l => () => cross(l)), t], .5);
+      }
+      const old = [...gone], primes = all.filter(v => !gone.has(v)); S.step(); S.beat(3, 'Stop here', `6 × 6 = 36, and that’s ${b('behind the end')}. Smaller multiples of 6 are gone already. So we can stop.`, [() => paint(old, { now: [6] }), ...S.sum([[id(6), 'now', 6], '×', [id(6), 'now', 6], '=', 36])]);
+      S.beat(7, 'Return', `What’s left are the ${b(primes.length)} primes. We only needed the 2, the 3 and the 5. 🎉`, () => paint(old, { done: primes }));
+    } },
+
   // ---------- Rotate Image ----------
   'lc-48': { ...LAND, cam: [-.65, 3.4], high: 2.7, room: 265,
     set(S) { this.T = grid(S, [[1, 2, 3], [4, 5, 6], [7, 8, 9]]); this.M = [['g00', 'g01', 'g02'], ['g10', 'g11', 'g12'], ['g20', 'g21', 'g22']]; },

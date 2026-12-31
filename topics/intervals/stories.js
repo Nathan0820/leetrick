@@ -1,4 +1,4 @@
-// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js.
+// The stories of the pictures made of blocks (book/blocks.js), one for each page. The steps are the same as in classics.js, and in lessons.js for the tricks.
 // S.beat(lines of code from 0, name of the move, what happens, what changes). A list of changes runs one after the other.
 const STORIES = (() => {
   const c = t => `<code>${t}</code>`, b = t => `<b>${t}</b>`, m = v => `${v}`.replace('-', '−'), range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i), val = (n, v) => `<span>${c(n)} ${b(m(v))}</span>`;
@@ -12,6 +12,55 @@ const STORIES = (() => {
   const LINE = { slim: 1, tilt: 0, pad: 46, head: 6, pins: {} };
 
   return {
+  // ---------- My Calendar III ----------
+  'plus-one-minus-one': { ...LINE, cam: [.35, 12.65], high: 5.95, room: 300,
+    set(S) {
+      const w = .84; this.P = [[2, 4], [10, 12], [2, 8], [1, 3], [1, 2], [5, 11]]; this.L = [0, 0, 1, 2, 0, 2]; this.y = r => 3.38 + (2 - r) * .8;
+      S.shelf('once', .4, 12.6, 0); S.shelf('change', .4, 12.6, 2.05); hours(S, 1, 12, 2.05); S.mark('at', 'at the same time', 6.5, 0);
+      for (const t of range(1, 12)) { S.row([`c${t}`], t, 2.05, { link: 0, w, h: .6, o: 0, labels: [''] }); S.row([`r${t}`], t, 0, { link: 0, w, h: .5, o: 0, c: 'a', labels: [''] }); }
+      this.P.forEach((p, i) => bar(S, `n${i}`, p, this.y(this.L[i]), { h: .66, o: 0, ...(S.narrow && p[1] - p[0] < 2 ? { labels: [''] } : {}) })); S.tray(`${val('most', 0)}`);
+    },
+    run(S) {
+      const { P } = this, change = {}, sign = v => v > 0 ? `+${v}` : m(v), tone = v => v > 0 ? 'done' : 'b', T = range(1, 12); let most = 0;
+      const put = (t, v) => () => { S.label(`c${t}`, sign(v)); S.show(`c${t}`); S.color('now', `c${t}`); };
+      const plain = () => { const now = { ...change }; return () => { for (const t in now) S.color(tone(now[t]), `c${t}`); }; };
+      S.step(); S.beat([1, 2], 'Two notes', `We only note ${b('changes')}: +1 where a booking begins, and −1 where it ends. Nothing in between.`);
+      P.forEach(([a, z], i) => {
+        S.step(); const calm = plain(), busy = change[a] !== undefined;
+        change[a] = (change[a] ?? 0) + 1; const va = change[a]; const calm2 = plain();
+        S.beat([4, 5], 'It begins', `The booking ${b(name([a, z]))}. At time ${b(a)}, one more comes in: ${b('+1')}.${busy ? ` So now it’s ${sign(va)} there.` : ''}`, [() => { for (const t of T) S.show(`r${t}`, 0); P.forEach((_, j) => S.uncolor(`n${j}`)); S.show(`n${i}`); S.color('now', `n${i}`); calm(); }, put(a, va)]);
+        const met = change[z] !== undefined; change[z] = (change[z] ?? 0) - 1; const vz = change[z], calm3 = plain();
+        S.beat(6, 'It ends', met ? `At time ${b(z)}, it goes out: ${b('−1')}. But two came in there, so ${b(sign(vz))} is left.` : `At time ${b(z)}, it goes out again: ${b('−1')}.`, [() => { calm2(); }, put(z, vz)]);
+        S.step(); let running = 0; const K = Object.keys(change).map(Number).sort((p, q) => p - q), R = K.map(t => running += change[t]), top = Math.max(...R), at = K.filter((_, k) => R[k] === top), old = most; most = Math.max(most, top);
+        S.beat([7, 8, 9], 'Add them up', `Go from left to right, and add up all the changes. That’s how many run ${b('at the same time')}.`, [() => { calm3(); S.uncolor(`n${i}`); }, ...K.map((t, k) => () => { if (k) S.color('a', `r${K[k - 1]}`); S.size(`r${t}`, .84, .5 + R[k] * .19); S.label(`r${t}`, R[k]); S.color('now', `r${t}`); S.show(`r${t}`); })], .5);
+        const now = most;
+        S.beat([10, 11], 'The most', `The highest one is ${b(top)}. ${now > old ? `That’s a new record!` : `So the most stays ${b(now)}.`}`, () => { S.color('a', `r${K.at(-1)}`); S.color(now > old ? 'done' : 'now', ...at.map(t => `r${t}`)); S.tray(val('most', now)); });
+      });
+      S.step(); S.beat(11, 'All answers', `After each booking, the most was ${b('1, 1, 2, 3, 3, 3')}. We never compared two bookings. 🎉`, () => { P.forEach((_, i) => S.uncolor(`n${i}`)); S.color('done', 'r2'); });
+    } },
+
+  // ---------- Count Days Without Meetings ----------
+  'the-furthest-end': { ...LINE, cam: [.3, 10.7], high: 4.6, room: 285, pins: { end: ['down', 'lo'] }, pad: 74,
+    set(S) {
+      const A = this.A = [[8, 9], [2, 6], [3, 4]]; this.y = r => 1.4 + (2 - r) * .96; S.shelf('days', .4, 10.6, 0);
+      S.row(range(1, 10).map(d => `d${d}`), 1, 0, { link: 0, w: .88, h: .66, labels: range(1, 10) });
+      A.forEach(([a, z], i) => S.row([`n${i}`], (a + z) / 2, this.y(i), { link: 0, w: z - a + .88, h: .72, labels: [name([a, z])] })); S.tray(`${val('free', 0)} ${val('end', 0)}`);
+    },
+    run(S) {
+      const { A } = this, order = [1, 2, 0]; let free = 0, end = 0; const tray = () => { const t = `${val('free', free)} ${val('end', end)}`; return () => S.tray(t); };
+      S.step(); S.beat(0, 'The meetings', `10 days, and 3 meetings. On which days is there ${b('no meeting')}?`);
+      S.beat([1, 2], 'Sort', `Sort the meetings by their ${b('start')}. We remember the ${b('furthest end')} so far. At first, that’s 0.`, () => order.forEach((i, r) => S.move(`n${i}`, (A[i][0] + A[i][1]) / 2, this.y(r))));
+      order.forEach((i, r) => {
+        const [a, z] = A[i], id = `n${i}`, hole = a - end - 1, was = end, days = range(end + 1, a - 1); S.step(); free += Math.max(0, hole); const t = tray();
+        S.beat([2, 3], hole > 0 ? 'A hole' : 'No hole', hole > 0 ? `This meeting begins on day ${b(a)}, and before it, we were busy until day ${b(was)}. So day ${b(days.join(', '))} is free.` : `This one begins on day ${b(a)}, but we’re busy until day ${b(was)} anyway. A minus counts as 0: ${b('no hole')}.`,
+          [() => { if (r) S.color('dim', `n${order[r - 1]}`); S.color('now', id); }, ...S.sum([[id, 'now', a], '−', [null, 'a', was], '−', 1, '=', m(hole)]), () => { if (hole > 0) S.color('done', ...days.map(d => `d${d}`)); t(); }]);
+        end = Math.max(end, z); const e = end, u = tray();
+        S.beat(4, z > was ? 'New end' : 'Same end', z > was ? `It goes until day ${b(z)}. So that’s the furthest end now.` : `It ends on day ${z}, but the first one goes until day ${b(was)}. So the furthest end ${b('stays')}.`, [...S.sum([[id, 'now', z], z > was ? '>' : '<', [null, 'a', was]], { bad: z > was ? 1 : 0 }), () => { S.color('a', ...range(a, e).map(d => `d${d}`)); S.pin({ end: `d${e}` }); u(); }]);
+      });
+      S.step(); S.beat(5, 'The last days', `After the furthest end, ${b('day 10')} is left. That one is free, too.`, [() => S.color('dim', 'n0'), ...S.sum([10, '−', [null, 'a', 9], '=', 1]), () => { S.color('done', 'd10'); free = 3; S.tray(`${val('free', 3)} ${val('end', 9)}`); }]);
+      S.beat(5, 'Return', `So ${b(3)} days are free: 1, 7 and 10. 🎉`, () => { S.hide(); S.uncolor('n0', 'n1', 'n2'); S.color('done', 'd1', 'd7', 'd10'); });
+    } },
+
   // ---------- Merge Intervals ----------
   'lc-56': { ...LINE, cam: [.3, 13.7], high: 6.2, room: 285, ran: { 6: '7|2' },
     set(S) { const A = this.A = [[8, 10], [1, 4], [2, 6], [9, 13]]; S.shelf('result', .4, 13.6); hours(S, 1, 13, 0); A.forEach((p, i) => bar(S, `n${i}`, p, lane(i, 4))); S.tray('one bar for every interval'); },
