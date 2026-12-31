@@ -106,6 +106,8 @@ The race (`#lc-1/race`) shows how many steps the slow way and the better way nee
 
 The wrong way (`#lc-11/wrong`) shows a mistake that sounds right: the same code with one wrong line, the wrong answer, and the move that lost the right one. `topics/*/wrong.js` has the texts, and `stories.js` the pictures. `build.js` stops if any other line is different, or if a step has no text. After a change, run `python3 practice/wrongways.py`: it runs both codes, and checks the answers, the lines and the values of every step.
 
+Build it (`#lc-167/build`) asks for the code line by line, and after every line the picture plays the move that it does. `topics/*/build.js` has one item for every move of the story, with a reason for every wrong line. `build.js` checks that the items fit the code and the story, and `python3 practice/buildit.py` runs all the lines.
+
 Then open `public/index.html` through any local web server, for example:
 
 ```bash

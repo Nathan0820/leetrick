@@ -79,13 +79,17 @@ for (const s of SITES) {
   html = swap(html, '<script src="lessons.js">', '<script>window.LEETRICK_HUB = "../"</script><script src="lessons.js">', s.slug);
   if (!read('app.js').includes(`key: '${s.key}'`)) throw Error(s.slug + ': progress key changed');
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js', 'stories.js'] : []), ...(fs.existsSync(path.join(from, 'wrong.js')) ? ['wrong.js'] : [])]) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  for (const f of ['app.js', 'game.js', 'lessons.js', 'notes.js', 'classics.js', 'basics.js', ...BOOK, ...(BLOCKY.includes(s.slug) ? ['blocks.js', 'stories.js'] : []), ...['wrong.js', 'build.js'].filter(f => fs.existsSync(path.join(from, f)))]) fs.copyFileSync(path.join(from, f), path.join(to, f));
   const { LESSONS, CLASSICS = [] } = require(path.join(from, 'lessons.js'));
   const [KIT, PAGES] = new Function(`${fs.readFileSync(book('kit.js'), 'utf8')}\n${read('classics.js')}\nreturn [KIT, CLASSIC_PAGES]`)();
   // The wrong ways: the same code as the better way, except for the lines with the mistake (and comments), and one text for every step of the story.
   if (fs.existsSync(path.join(from, 'wrong.js'))) { const [WRONG, STORIES, tell] = new Function(`${fs.readFileSync(book('blocks.js'), 'utf8')}\n${read('stories.js').replace(/^if \(typeof module.*$/m, '')}\n${read('wrong.js')}\nreturn [WRONG, STORIES, BLOCKS.tell]`)();
     for (const n in WRONG) { const W = WRONG[n], bugs = [W.bug].flat(), good = bareCode(PAGES[n].code), wrong = bareCode(W.code), off = wrong.flatMap((l, i) => l === good[i] ? [] : [i]), T = tell(STORIES[`lc-${n}/wrong`], false).steps.length;
       const same = W.moved ? good.includes(wrong[W.bug]) && good.filter(l => l !== wrong[W.bug]).join('\n') === wrong.filter((_, i) => i !== W.bug).join('\n') : off.join() === bugs.join(); if (!same || [W.ran, W.said, W.steps].some(l => l.length !== T)) throw Error(`${s.slug}/wrong.js: ${n} doesn’t fit its better way (lines ${off}, ${T} steps)`); } }
+  // Build it: one item for every move of the story. Its line has to be one that this move runs, and together the items make the whole code.
+  if (fs.existsSync(path.join(from, 'build.js'))) { const [BUILD, STORIES, tell] = new Function('md', `${fs.readFileSync(book('blocks.js'), 'utf8')}\n${read('stories.js').replace(/^if \(typeof module.*$/m, '')}\n${read('build.js')}\nreturn [BUILD, STORIES, BLOCKS.tell]`)(x => x);
+    for (const n in BUILD) { const code = bareCode(PAGES[n].code), moves = tell(STORIES[`lc-${n}/build`], false).steps.flat(), { items } = BUILD[n], got = items.flatMap(x => x.watch ? [] : [x.line, ...x.after || []]).sort((a, b) => a - b).join();
+      if (items.length !== moves.length || got !== code.map((_, i) => i).slice(1).join() || items.some((x, i) => !x.watch && (!moves[i].lines.includes(x.line) || x.wrong.length !== 2 || x.wrong.some(w => w[0] === code[x.line].trim())))) throw Error(`${s.slug}/build.js: ${n} doesn’t fit its code or its story`); } }
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
   { const B = basics(s.slug, KIT), said = md => (md.match(/`/g) || []).length % 2 || (md.match(/\*\*/g) || []).length % 2; B.run((tag, head, note) => { if (!head || !note || said(note)) throw Error(`${s.slug}/basics.js: ${head || note}`); });

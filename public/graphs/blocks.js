@@ -265,8 +265,8 @@ function film(id, view, ran, light, pace) {
     next() { clearTimeout(timer); pic.cut(); jump(steps[at][beat]); run(at, beat + 1); },
     // One beat back. At the first one, it's the page's turn: it goes to the step before.
     back() { if (!beat) return false; stay(beat - 1); return true; },
-    rewind() { jump(start); at = -1; },
-    busy: () => busy, steps: steps.length,
+    rewind() { pic.cut(); jump(start); at = -1; beat = 0; busy = false; },
+    busy: () => busy, at: () => beat, steps: steps.length,
   };
   return me;
 }
