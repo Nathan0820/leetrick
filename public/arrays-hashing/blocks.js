@@ -241,8 +241,8 @@ function film(id, view, ran, light, pace) {
     beat = b; const l = steps[i], did = j => j < b || j === b && !moving; saying.innerHTML = l[b].text; if (tray) tray.innerHTML = l[b].scenes.at(-1).tray; light(new Set(l[b].lines), new Set([...ran?.[i][1] || [], ...l.slice(0, b).flatMap(x => x.lines)].filter(x => !l[b].lines.includes(x))));
     const held = beats.contains(document.activeElement) && document.activeElement.dataset.b;
     beats.innerHTML = l.map((x, j) => `<button data-b="${j}" class="${did(j) ? 'did' : j === b ? 'does' : ''}"${j === b ? ' aria-current="step"' : ''}><i>${did(j) ? '✓' : j + 1}</i>${x.title}</button>`).join('') + '<button class="redo" aria-label="Play this step again" title="Play this step again">↻</button>';
-    // Many moves: without their numbers, they fit into one line.
-    beats.classList.remove('many'); if (beats.lastChild.offsetTop > beats.firstChild.offsetTop) beats.classList.add('many');
+    // The buttons stay in one row: first without their numbers, and then closer together.
+    beats.classList.remove('many', 'close'); for (const less of ['many', 'close']) if (beats.lastChild.offsetTop > beats.firstChild.offsetTop) beats.classList.add(less);
     if (held !== false) (held === undefined ? beats.lastChild : beats.querySelector(`[data-b="${held}"]`) || beats.lastChild).focus({ preventScroll: true });
     me.changed?.();
   }

@@ -12,7 +12,7 @@ const STORIES = (() => {
 
   return {
   // ---------- Exactly = at most − at most ----------
-  'exactly-k': { phone: { cam: [-.5, 7.35] }, cam: [-.5, 6.85], high: 2.95, tilt: .045, slim: 1, pad: 46, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') },
+  'exactly-k': { cam: [-.5, 7.35], high: 2.95, tilt: .045, slim: 1, pad: 46, head: 12, room: 275, pins: { left: up('lo'), right: up('hi') },
     set(S) {
       const A = this.A = [1, 2, 1, 3, 1], s = 1.75; S.shelf('nums', -.5, 4.6, s); S.shelf('total', -.5, 4.6); S.shelf('both', 5.15, 6.95); S.row(A.map((_, i) => `h${i}`), 0, s, { link: 0, w: .74, labels: A }); pane(S, s);
       // Below every number: how many subarrays end there. In the end, they all go into one block on the right.

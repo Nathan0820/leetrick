@@ -29,7 +29,7 @@ const STORIES = (() => {
 
   return {
   // ---------- The star stays ----------
-  'the-star-stays': { ...LAND, phone: { cam: [-.65, 8.15] }, cam: [-.65, 7.3], high: 5.15, room: 315,
+  'the-star-stays': { ...LAND, cam: [-.65, 8.15], high: 5.15, room: 315,
     set(S) { this.T = table(S, 5, 6, { top: ['–', ...'adceb'], left: ['–', ...'a*?b'] }); S.tray('✓: the pattern up to here fits the text up to here'); },
     run(S) {
       const { T } = this, text = 'adceb', put = (v, ...l) => () => { T.land(); for (const p of l) T.fill(p, v); }, heads = (r, ...k) => [`l${r}`, ...k.map(x => `u${x}`)];

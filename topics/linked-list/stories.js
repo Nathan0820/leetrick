@@ -92,7 +92,7 @@ const STORIES = (() => {
     } },
 
   // ---------- Add Two Numbers ----------
-  'lc-2': { cam: [-.35, 8.6], phone: { cam: [-1.35, 3.35] }, tilt: .07, slim: 1, pad: 46, pins: { l1: down('lo'), l2: down('hi'), tail: down('vi') },
+  'lc-2': { cam: [-.35, 8.85], phone: { cam: [-1.35, 3.35] }, tilt: .07, slim: 1, pad: 46, pins: { l1: down('lo'), l2: down('hi'), tail: down('vi') },
     set(S) {
       // On a phone, the sum stands below the two lists. On a large screen, it stands next to them.
       const l = S.narrow ? -1.5 : -.5, x = S.narrow ? 0 : 5.6, up = S.narrow ? 1.7 : 0, sum = S.narrow ? 0 : .3;
@@ -182,7 +182,7 @@ const STORIES = (() => {
         S.step(); const L = [...A], R = [...B], out = []; const take = (v, more = []) => { S.forget(); if (out.length) S.to[id(out.at(-1))] = id(v); out.push(v, ...more); [v, ...more].forEach((u, i) => { S.move(id(u), x(at + out.length - 1 - more.length + i), floor * .95, 0); S.color('done', id(u)); }); if (!more.length) S.to[id(v)] = null; };
         while (L.length && R.length) {
           const p = L[0], q = R[0], first = p <= q, v = first ? p : q, start = !out.length; (first ? L : R).shift();
-          S.beat([...(start ? [9] : []), 10, 11, ...(first ? [12, 13] : [14, 15, 16]), 17], S.narrow && A.length + B.length > 5 ? `${v}` : `Take ${v}`, `${start ? 'Compare the two front nodes' : 'Again'}: ${b(p)} or ${b(q)}? The ${b(v)} is smaller, so it goes ${start ? 'first' : `behind the ${out.at(-1)}`}.`, [...S.sum([[id(p), 'a'], first ? '<' : '>', [id(q), 'b']], { bad: first ? 1 : 0, first: () => { S.hide(); if (start) { S.uncolor(); S.color('a', ...A.map(id)); S.color('b', ...B.map(id)); } } }), () => take(v)]);
+          S.beat([...(start ? [9] : []), 10, 11, ...(first ? [12, 13] : [14, 15, 16]), 17], A.length + B.length > 5 ? `${v}` : `Take ${v}`, `${start ? 'Compare the two front nodes' : 'Again'}: ${b(p)} or ${b(q)}? The ${b(v)} is smaller, so it goes ${start ? 'first' : `behind the ${out.at(-1)}`}.`, [...S.sum([[id(p), 'a'], first ? '<' : '>', [id(q), 'b']], { bad: first ? 1 : 0, first: () => { S.hide(); if (start) { S.uncolor(); S.color('a', ...A.map(id)); S.color('b', ...B.map(id)); } } }), () => take(v)]);
         }
         const rest = [...L, ...R]; S.beat(18, 'Rest', `One list is empty. So the ${rest.length > 1 ? 'rest' : b(rest[0])} just goes behind it, ${b('without comparing')}.`, () => take(rest[0], rest.slice(1))); return out;
       };
