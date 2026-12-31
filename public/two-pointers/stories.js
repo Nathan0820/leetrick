@@ -9,6 +9,27 @@ const STORIES = (() => {
   const range = (a, z) => Array.from({ length: Math.max(0, z - a + 1) }, (_, i) => a + i);
 
   return {
+  // ---------- One reads, one writes ----------
+  'read-and-write': { cam: [-.45, 7.6], high: 1.95, tilt: .05, slim: 1, pad: 62, head: 18, room: 265, pins: { num: up('mid'), 'write − 2': up('lo'), read: down('hi'), write: down('lo') },
+    set(S) { const N = this.N = [1, 1, 1, 2, 2, 3, 3, 3]; S.shelf('nums', -.5, 7.6); S.row(N.map((_, i) => `h${i}`), 0, 0, { link: 0, w: .74, labels: N }); S.row(['k'], 0, 0, { link: 0, o: 0, w: .74, labels: [''] }); },
+    run(S) {
+      const { N } = this, A = [...N], n = A.length; let w = 0;
+      // Green is kept, faded is left over, and white is new.
+      const look = r => { for (let i = 0; i < n; i++) S.color(i < w ? 'done' : i < r ? 'dim' : '', `h${i}`); };
+      S.step(); S.beat(1, 'Start', `${c('write')} shows the next free place. Everything before it is kept, so that’s nothing yet.`, () => S.pin({ write: 'h0' }));
+      for (let r = 0; r < n; r++) {
+        const x = A[r], back = A[w - 2], room = w < 2 || x !== back, at = w; S.step();
+        S.beat(2, 'Read', `${c('read')} stands at index ${r}, and picks up a copy of the ${b(x)}. That’s ${c('num')}.`, [() => { look(r); S.hide('num', 'write − 2'); S.pin({ read: `h${r}` }); S.color('now', `h${r}`); S.show('k', 0); S.move('k', r, 0, 0); S.label('k', x); S.color('now', 'k'); }, () => { S.show('k'); S.move('k', r, 0, .95); S.pin({ num: 'k' }); }]);
+        if (w < 2) S.beat(3, 'Room?', w ? `Only ${b('one')} number is kept. Two are allowed, so there’s room.` : `Nothing is kept yet, so there’s room.`, S.sum([[null, 'now', w], '<', 2]));
+        else S.beat(3, 'Room?', room ? `Two places back is a ${b(back)}, and not a ${x}. So there aren’t two copies of the ${x} yet.` : `Two places back is a ${b(x)}, too. The kept part is sorted, so the one after it is also a ${x}. That’s two copies!`, [() => { S.pin({ 'write − 2': `h${w - 2}` }); S.color('a', `h${w - 2}`); }, ...S.sum([['k', 'now'], room ? '≠' : '==', [`h${w - 2}`, 'a']], { bad: room ? [] : 0 })]);
+        if (!room) { S.beat(3, 'Drop it', `The third copy is ${b('dropped')}. Nothing is written, so ${c('write')} waits at index ${w}.`, [() => { S.hide('num', 'write − 2'); S.color('bad', 'k'); }, () => { S.show('k', 0); look(r + 1); }]); continue; }
+        A[w] = x; w++;
+        S.beat(4, 'Write', at === r ? `${c('write')} stands at index ${at}, too. So the ${x} stays where it was.` : `Put the ${b(x)} down at index ${at}, where ${c('write')} stands. We’ve already read the old ${N[at]} there, so nothing is lost.`, [...(at === r ? [] : [() => { S.hide('num', 'write − 2'); S.color('done', `h${w - 3}`); S.move('k', at, 0, .95); }]), () => { S.hide('num', 'write − 2'); S.move('k', at, 0, 0); }, () => { S.show('k', 0); S.label(`h${at}`, x); look(r + 1); }]);
+        S.beat(5, 'Move write', `${c('write')} goes to the next free place, index ${w}.`, () => S.pin({ write: `h${w}` }));
+      }
+      S.step(); S.beat(6, 'Return', `${c('write')} is ${b(w)}, and that’s how many we kept. What’s behind them is only left over. 🎉`, () => { S.hide('read', 'num', 'write − 2'); look(n); });
+    } },
+
   // ---------- Valid Palindrome ----------
   'lc-125': { cam: [-.45, 6.6], high: 3.05, tilt: .06, slim: 1, pad: 26, head: 10, room: 250, pins: { left: up('lo'), right: up('hi') }, ran: { 2: '7,10|2,3,5' },
     set(S) {

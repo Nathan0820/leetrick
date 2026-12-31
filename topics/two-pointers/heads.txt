@@ -58,7 +58,8 @@ same: The letters match
 done: Both texts are the same
 #read-and-write
 init: Nothing kept yet
-keep: Keep it
+keep ~ so far: The first two always fit
+keep: There’s room, so write it
 skip: A third copy, so drop it
 done: The front is the answer
 #chase

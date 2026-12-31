@@ -430,7 +430,7 @@ const LESSONS = [
   signal: 'Remove or keep items in place', lc: [80, 'Remove Duplicates from Sorted Array II', 'remove-duplicates-from-sorted-array-ii', 'Medium'],
   idea: ['Deleting from the middle of an array is slow. So don’t delete. Let one pointer **read** everything, and another **write** only what you keep, packed at the front.',
     'The writer never overtakes the reader, so you never destroy something you haven’t read yet.',
-    'The clever bit is what you compare with. Look at the numbers you **kept**: if `nums[write - 2]` equals x, there are already two copies of x. That one test handles “at most two”, and with `write - k` it handles “at most k”.'],
+    'The clever bit is what you compare with. `nums[write - 2]` is the number you kept **two places back**. What you keep is sorted, so if that one equals the new number, the one after it does, too. That makes two copies, and the new one would be the third. With `write - k`, the same test handles “at most k”.'],
   start: 'Both at index 0.', move: 'Read moves every time. Write moves only when we keep something.', why: 'Everything before `write` is final, and everything the reader hasn’t seen is untouched.', cost: 'O(n) time and O(1) space.',
   problem: 'The array is sorted. Keep at most **two** copies of each number, in place, and return the new length. Here: `nums = [1,1,1,2,2,3,3,3]`.',
   trap: 'Compare with `nums[write - 2]`, not `nums[read - 2]`. The reader’s neighbors may include copies you’ve decided to drop.',
@@ -447,11 +447,12 @@ const LESSONS = [
     const view = (r, c) => row(a, { label: 'Green is kept', names: range(0, 7), cls: x => (x === c ? 'hit' : x < w ? 'g2' : x < r ? 'dim' : '') + (x === r ? ' ring' : '') + (x === w - 2 && c === undefined && r !== undefined ? ' edge' : ''), ptr: { write: w, read: r } });
     add('init', 'The writer starts at index 0. Everything before it is what we keep, so nothing yet.', view(), m());
     for (let r = 0; r < n; r++) {
-      const x = a[r];
-      if (w < 2 || x !== a[w - 2]) { const why = w < 2 ? 'The first two always fit' : `Two places back we kept ${a[w - 2]}, not ${x}`, mm = m(x); a[w] = x; w++; add('keep', `${why}. **Keep ${x}** at index ${w - 1}.`, view(r, w - 1), mm, { g: 1 }); }
-      else add('skip', `Two places back we already kept ${x}, so there are two copies. **Drop** this one.`, view(r), m(x), { g: 1 });
+      const x = a[r], back = a[w - 2], mm = m(x);
+      if (w < 2) { a[w] = x; w++; add('keep', `${w - 1 ? 'Only one number is' : 'Nothing is'} kept so far, so there’s **room**. The ${x} stays at index ${w - 1}.`, view(r, w - 1), mm, { g: 1 }); }
+      else if (x !== back) { const old = a[w]; a[w] = x; w++; add('keep', `Two places back is a ${back}, and not a ${x}. So there’s **room**: write the ${x} to index ${w - 1}, over the old ${old}.`, view(r, w - 1), mm, { g: 1 }); }
+      else add('skip', `Two places back is a ${x}, too. So we already have two copies, and this one would be the **third**. Nothing is written.`, view(r), mm, { g: 1 });
     }
-    add('done', `The first **${w}** cells are the answer. What’s behind them doesn’t matter. 🎉`, view(), panel('✍️', 'New length', chips([['write', w]])), { win: 1 });
+    add('done', `The first **${w}** places are the answer. What’s behind them is left over, and doesn’t matter. 🎉`, view(), panel('✍️', 'New length', chips([['write', w]])), { win: 1 });
     return a.slice(0, w);
   }, expect: [1, 1, 2, 2, 3, 3],
   quiz: [['How do you change the code to keep at most **four** copies?', ['Compare with `nums[write - 4]`', 'Add a hash map that counts every number', 'Run the same loop two times'], 0, 'And start with `write < 4`. The array is sorted, so equal numbers sit together.'],
