@@ -8,6 +8,9 @@ topics/*/blocks.js
 topics/*/heads.js
 topics/*/slow.js
 
+# The originals of the videos. The small copies are in the repository leetrick-videos
+videos/*.mp4
+
 node_modules/
 __pycache__/
 .env*

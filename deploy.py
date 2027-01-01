@@ -12,6 +12,13 @@ def call(path, body=None, missing=False):
         sys.exit(f'{e.code} {text[:600]}')
 names = ['vercel.json'] + [os.path.relpath(os.path.join(d, f), HERE) for d, _, fs in os.walk(os.path.join(HERE, 'public')) for f in fs]
 data = {f: open(os.path.join(HERE, f), 'rb').read() for f in names}; sha = {f: hashlib.sha1(data[f]).hexdigest() for f in names}
+# The videos are on GitHub Pages. Without them, the players on the site would be empty, so look first.
+films = json.load(open(os.path.join(HERE, 'videos', 'videos.json')))
+def there(film):
+    try: return int(urllib.request.urlopen(urllib.request.Request(films['at'] + film + '.mp4', method='HEAD', headers={'User-Agent': 'deploy-script'}), timeout=30).headers['Content-Length']) == films['films'][film]['small']
+    except Exception: return False
+with ThreadPoolExecutor(8) as pool: lost = [f for f, ok in zip(films['films'], pool.map(there, films['films'])) if not ok]
+if lost: sys.exit(f"Not deployed. These videos are not at {films['at']} yet, or an older version is: {', '.join(lost)}. Push leetrick-videos, and wait a minute or two.")
 def upload(f):
     for tries in range(4):
         req = urllib.request.Request('https://api.vercel.com/v2/files', data=data[f], headers={'Authorization': 'Bearer ' + os.environ.get('VERCEL_TOKEN', 'placeholder'), 'Content-Type': 'application/octet-stream', 'x-vercel-digest': sha[f], 'User-Agent': 'deploy-script'})

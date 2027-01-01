@@ -276,10 +276,10 @@ function explained(id, short) {
   const all = L => L.map(([kind, x]) => draw[kind](x)).join(''), k = E.findIndex(([kind, x]) => kind === 'h' && x === 'other');
   return `<div class="idea">${all(k < 0 ? E : E.slice(0, k))}${k < 0 ? '' : `<button class="again" aria-expanded="false"><span aria-hidden="true">🔄</span><span>Still unclear? <b>Explain it another way</b></span></button><div class="other" hidden>${all(E.slice(k))}</div>`}</div>`;
 }
-// The explainer video of a page. It loads when someone presses play, and never starts by itself.
+// The explainer video of a page. It comes from GitHub Pages, loads when someone presses play, and never starts by itself.
 function clip(id, title) {
-  const V = HUB && typeof VIDEOS !== 'undefined' && VIDEOS[id]; if (!V) return ''; const [name, seconds, w, h] = V, src = `${HUB}videos/${name}`, long = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-  return `<figure class="clip"><video controls playsinline preload="none" poster="${src}.jpg" src="${src}.mp4" width="${w}" height="${h}" aria-label="Video: ${safe(title)}, explained"><a href="${src}.mp4">Open the video</a></video><figcaption>🎥 <b>Watch it</b> in ${long} minutes, or read on below.</figcaption></figure>`;
+  const V = HUB && typeof VIDEOS !== 'undefined' && VIDEOS[id]; if (!V) return ''; const [name, seconds, w, h] = V, src = `${VIDEOS_AT}${name}.mp4`, long = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return `<figure class="clip"><video controls playsinline preload="none" poster="${HUB}videos/${name}.jpg" src="${src}" width="${w}" height="${h}" aria-label="Video: ${safe(title)}, explained"><a href="${src}">Open the video</a></video><figcaption>🎥 <b>Watch it</b> in ${long} minutes, or read on below.</figcaption></figure>`;
 }
 // Difficult words: the first time one comes up in a text, it gets a dotted line. A tap opens its card (words.txt).
 function wordy(box) {

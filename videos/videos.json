@@ -1,12 +1,15 @@
 {
-  "lc-1-two-sum": {"seconds": 184, "width": 1920, "height": 1080, "bytes": 17026062, "small": 7606029},
-  "lc-125-valid-palindrome": {"seconds": 188, "width": 1920, "height": 1080, "bytes": 12202989, "small": 6275603},
-  "lc-128-longest-consecutive": {"seconds": 180, "width": 1920, "height": 1080, "bytes": 13385168, "small": 6710961},
-  "lc-217-contains-duplicate": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 15575846, "small": 6982794},
-  "lc-238-product-except-self": {"seconds": 125, "width": 1920, "height": 1080, "bytes": 14232517, "small": 5891113},
-  "lc-242-valid-anagram": {"seconds": 165, "width": 1920, "height": 1080, "bytes": 14998017, "small": 6630861},
-  "lc-271-encode-decode": {"seconds": 118, "width": 1920, "height": 1080, "bytes": 11196283, "small": 5163646},
-  "lc-347-top-k-frequent": {"seconds": 127, "width": 1920, "height": 1080, "bytes": 12864794, "small": 5716462},
-  "lc-36-valid-sudoku": {"seconds": 135, "width": 1920, "height": 1080, "bytes": 9681362, "small": 5048238},
-  "lc-49-group-anagrams": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 17231973, "small": 7244340}
+  "at": "https://nathan0820.github.io/leetrick-videos/",
+  "films": {
+    "lc-1-two-sum": {"seconds": 184, "width": 1920, "height": 1080, "bytes": 17026062, "small": 7606029},
+    "lc-125-valid-palindrome": {"seconds": 188, "width": 1920, "height": 1080, "bytes": 12202989, "small": 6275603},
+    "lc-128-longest-consecutive": {"seconds": 180, "width": 1920, "height": 1080, "bytes": 13385168, "small": 6710961},
+    "lc-217-contains-duplicate": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 15575846, "small": 6982794},
+    "lc-238-product-except-self": {"seconds": 125, "width": 1920, "height": 1080, "bytes": 14232517, "small": 5891113},
+    "lc-242-valid-anagram": {"seconds": 165, "width": 1920, "height": 1080, "bytes": 14998017, "small": 6630861},
+    "lc-271-encode-decode": {"seconds": 118, "width": 1920, "height": 1080, "bytes": 11196283, "small": 5163646},
+    "lc-347-top-k-frequent": {"seconds": 127, "width": 1920, "height": 1080, "bytes": 12864794, "small": 5716462},
+    "lc-36-valid-sudoku": {"seconds": 135, "width": 1920, "height": 1080, "bytes": 9681362, "small": 5048238},
+    "lc-49-group-anagrams": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 17231973, "small": 7244340}
+  }
 }
