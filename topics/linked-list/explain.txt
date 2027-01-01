@@ -1,0 +1,487 @@
+# dummy-in-front
+In a linked list, each node only knows the next one. If you want to remove a node, you have to change the arrow of the node **before** it. But who stands before the very first node? Nobody. So you’d need an extra rule for it.
+Here’s a simple way out: put an extra node in front of the list, a **dummy**. It has no meaning. But now every real node has someone before it.
+@try
+The list is 1 → 1 → 2 → 3 → 3 → 4. Every number that appears more than once should go completely.
+1. Put a dummy in front: D → 1 → 1 → 2 → 3 → 3 → 4. Stand on D. It surely stays.
+2. Behind it there are two 1s. Both have to go. So point the arrow of D directly at the 2.
+3. The 2 appears only once. It stays. Step onto it.
+4. Behind it there are two 3s. So point the arrow of the 2 directly at the 4.
+5. The 4 stays. The answer begins behind the dummy: **2 → 4**.
+@why
+You always stand on the last node that **surely stays**. From there, you can jump over as many nodes as you like with one arrow. What you jump over isn’t part of the list anymore.
+After such a jump, stay where you are. The next node might belong to a group that has to go as well. Only when you know that it stays do you step onto it.
+And the first node? At the beginning it was a 1, and at the end it’s the 2. Since you return `dummy.next`, that doesn’t matter at all.
+
+# pull-to-the-front
+You want to turn around only a part in the middle of the list. You could cut it out, turn it around, and sew it in again at both ends. That works, but there are many arrows to get wrong.
+Here’s a calmer way. Imagine a row of cards on the table. You take the second card of the part and put it at the front of the part. Then you take the next one and put it at the front. And so on.
+@try
+The list is 1 → 2 → 3 → 4 → 5, and the part is 2, 3, 4.
+1. Stand on the 1. That’s the node before the part. You stay here the whole time.
+2. Take the 3 and pull it to the front of the part: 1 → **3** → 2 → 4 → 5.
+3. Take the 4 and pull it to the front of the part: 1 → **4** → 3 → 2 → 5.
+4. That’s it. The part is turned around.
+@why
+Each card that you pull goes in front of all the ones before it. So the last one ends up first, and that’s exactly what turning around means. For a part with 3 nodes, you need only 2 pulls, because the first one doesn’t have to move.
+The nice thing is that the list is **whole** after every pull. There’s never a loose end.
+@code
+`tail` is always the 2, which was the first node of the part. It moves further back with each pull, by itself. The node behind `tail` is the next one that you pull. And it always goes right behind `before`.
+
+# count-then-flip
+The list is cut into groups with 1, 2, 3, 4, … nodes. Groups with an even number of nodes get turned around. The annoying thing is the **last group**. Maybe it should have 4 nodes, but there are only 2 left. And you can’t see that in advance, because a list doesn’t tell you how long it is.
+So first look, then act: send someone ahead to count.
+@try
+The list is 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8.
+1. The first group is only the 1. Nothing to do.
+2. The next one should have 2 nodes. Count: 2, 3. There really are 2, so it’s even. Turn it around: 3, 2.
+3. The next one should have 3 nodes. Count: 4, 5, 6. That’s odd. Leave it as it is.
+4. The next one should have 4 nodes. Count: 7, 8, and then it’s over. There are only **2**. That’s even, so turn it around: 8, 7.
+5. The result is 1, 3, 2, 4, 5, 6, 8, 7.
+@why
+If you turned the group around first and then noticed that it’s too short, you’d have to undo everything. Counting before costs a second walk over the group, but each node is only walked over twice. That’s still fast.
+And what counts is the **real** number, and not the one it should have been. That’s the trap in this problem.
+For turning around, you stand on the node before the group and pull one node after the other to the front.
+
+# two-ropes
+All the nodes smaller than 3 should go to the front, and the others behind them. And in each part, the order should stay as it is. If you move nodes around inside of one list, you quickly lose track.
+So don’t do that. Take **two empty ropes**. Walk through the list, and tie each node to the end of one of them.
+@try
+The list is 1 → 4 → 3 → 2 → 5 → 2, and x is 3.
+1. 1 is smaller. Rope 1: 1.
+2. 4 isn’t smaller. Rope 2: 4.
+3. 3 isn’t smaller either. Rope 2: 4, 3.
+4. 2 is smaller. Rope 1: 1, 2. Then the 5 goes on rope 2, and the last 2 goes on rope 1.
+5. Now rope 1 is 1, 2, 2 and rope 2 is 4, 3, 5.
+6. Tie rope 2 to the end of rope 1: **1 → 2 → 2 → 4 → 3 → 5**.
+@why
+You always tie new nodes to the end. So on each rope, the order is the same as before.
+You don’t create any new nodes. They’re the same ones, only their arrows change. So you don’t need extra memory.
+At the end, you mustn’t forget one thing. The last node on rope 2 is the 5. It still has its **old arrow**, and that one points at the 2, which is on rope 1. If you leave it, the list goes around in a circle forever. So let it point to nothing.
+
+# close-the-ring
+The list should be moved 12 places to the right. Each time, the last node goes to the front. Doing that 12 times is annoying. And what if it’s 2 billion times?
+Imagine the list is a necklace. You **close it** into a ring. Now it has no beginning and no end. Then you just open it at another place.
+@try
+The list is 1 → 2 → 3 → 4 → 5, and we move it 12 places.
+1. After 5 moves, everything looks like before. After 10 as well. So 12 moves are the same as 12 − 10 = **2** moves.
+2. Two moves mean that the last two nodes come to the front: 4 and 5.
+3. So connect the 5 with the 1. Now it’s a ring.
+4. The new first node is the 4. So cut right before it, behind the 3.
+5. The result is **4 → 5 → 1 → 2 → 3**.
+@why
+Moving never changes who stands next to whom in the ring. It only changes where you start to read. So you don’t need to move any nodes. One cut at the right place is enough.
+How many rounds are unnecessary? You find out with the remainder: 12 % 5 = 2.
+And where do you cut? With 5 nodes and 2 moves, 5 − 2 = 3 nodes stay in front of the cut. So walk 3 steps from the old end: 1, 2, **3**. That’s the new end, and its arrow has to go.
+
+# become-your-neighbor
+To remove a node, you need the one **before** it, because its arrow has to change. But here, you only get the node that should go. You can’t walk backward. So it looks impossible.
+Look at the question again. Does this **box** really have to go? Or is it enough if its **value** is gone?
+@try
+The list is 4 → 5 → 1 → 9, and you’re standing on the 5. It should go.
+1. You can’t reach the 4. But you can reach the next node, the 1.
+2. Copy its value into your own box. Now it says 4 → **1** → 1 → 9. The 5 is already gone!
+3. But now the 1 is there twice. So remove the second one. You can do that, because you’re standing right before it. Point your arrow at the 9.
+4. The result is 4 → 1 → 9.
+@why
+Anyone who reads the list only sees the values. It doesn’t matter to them in which box a value is. So the list looks exactly as if the 5 had been removed.
+It’s a bit like swapping places: you can’t leave yourself, so you become your neighbor, and then your neighbor leaves.
+This doesn’t work if the node is the **last** one. There’s no neighbor whose value you could take. That’s why the problem promises that it’s never the last one.
+
+# stop-one-early
+You want to remove the node in the middle. First you have to find it. For that, you send off two walkers: one takes one step at a time, and the other one takes two. When the fast one is at the end, the slow one is in the middle.
+But there’s a catch. To remove a node, you have to stand **before** it. If you’re standing on it, you’re one step too far.
+@try
+The list is 1 → 3 → 4 → 7 → 1 → 2. The middle is the 7.
+1. Put a dummy in front. The slow one starts **there**, one place earlier than usual. The fast one starts at the first node.
+2. Step 1: slow goes to the 1, and fast goes to the 4.
+3. Step 2: slow goes to the 3, and fast goes to the second 1.
+4. Step 3: slow goes to the 4, and fast goes past the end. Stop.
+5. Slow stands on the 4, right before the 7. Point its arrow at the next node. The 7 is gone.
+@why
+If the slow one started at the first node, it would end on the 7. It always makes the same number of steps. So if it starts one place earlier, it also ends one place earlier. That’s all you have to change.
+You can use this whenever you need the node **before** something. First think about how to land on it. Then start one step further back.
+If the list has only one node, the dummy helps again: the slow one stands on it, and right behind it is the node that has to go.
+
+# keep-the-distance
+You need the second node from the front. That’s easy. And you need the second node from the **end**. That’s hard, because you only know where the end is when you’re there. And then you can’t go back.
+So two people walk with a rope between them that’s always tight. When the one in front reaches the end, the one behind is exactly one rope length away from it.
+@try
+The list is 1 → 2 → 3 → 4 → 5 → 6, and k is 2.
+1. The first one goes to the second node from the front. That’s the 2. Remember it, because we need it anyway.
+2. Now the second one starts at the 1. The distance between them is 1 step.
+3. Both walk on, always one step at a time: 3 and 2, 4 and 3, 5 and 4, 6 and 5.
+4. The first one is at the end. So the second one stands on the **5**. That’s the second node from the end.
+5. Swap the values: 1, 5, 3, 4, 2, 6.
+@why
+Both always take the same number of steps, so the distance stays the same. At the end, the first one is on the last node. One step behind it is the second one from the end.
+So for the k-th node from the end, you need a distance of **k − 1**. Try it with k = 1: the distance is 0, and both stand on the last node. That’s right.
+You only walk through the list once, and you never have to count how long it is.
+
+# fair-pieces
+You want to cut the list into 3 parts that are as fair as possible. To do that, you first have to know how long the list is. Some people try to do everything in one walk. But you may simply **walk twice**. That’s still fast, and it’s much easier.
+@try
+The list has 7 nodes, and you want 3 parts.
+1. 7 divided by 3 is 2, and **1** is left over. So each part gets at least 2 nodes.
+2. The one that’s left over goes to the first part. So the sizes are 3, 2, 2.
+3. Walk 3 nodes: 1, 2, 3. Remember that it goes on at the 4, and then cut behind the 3.
+4. Walk 2 nodes: 4, 5. Remember the 6, and cut.
+5. Walk 2 nodes: 6, 7. Done.
+@why
+It’s like sharing 7 cookies among 3 children. Everybody gets 2, and then you hand out the rest one by one. So nobody has more than one cookie more than the others.
+Before you cut, you have to **remember the next node**. When the arrow is gone, there’s no other way to get there, and the rest of the list would be lost.
+What if there are more parts than nodes? With 2 nodes and 5 parts, each part gets 0, and the first two get 1. The other three stay empty. So always check first whether there’s still a node.
+
+# cut-and-merge
+You want to sort a list. Many methods jump to some place in the middle, and a linked list can’t do that. But it’s very good at something else: putting **two sorted lists** together. You always look at the two front ones and take the smaller one.
+So how do you get sorted lists? You cut so often that each part has only one node. And a single node is always sorted.
+@try
+The list is 4 → 2 → 6 → 1 → 5 → 3.
+1. Cut in the middle: 4, 2, 6 and 1, 5, 3.
+2. Keep cutting until only single nodes are left.
+3. Put 4 and 2 together: 2, 4. Then add the 6: 2, 4, 6.
+4. Do the same with the others: 1, 3, 5.
+5. Put 2, 4, 6 and 1, 3, 5 together. Compare the front ones: 1, then 2, then 3, then 4, 5, 6. Done.
+@why
+Putting two sorted parts together is easy, because the smallest one is always at the front of one of them. You never have to look further back.
+How much work is it? With 1,000 nodes, you cut about 10 times until only single ones are left. And each time you put them together, you touch each node once. So that’s about 10 × 1,000 steps. If you compared each one with each other, it would be a million.
+To find the middle, two walkers help: one fast and one slow. And when you put them together, you only change arrows. So you don’t need a second list.
+
+# list-sets-the-pace
+From a sorted list, you want to build a search tree that’s not lopsided. Normally, you take the middle one as the root, then the middle ones of both halves, and so on. But in a list, you have to walk to the middle each time.
+There’s a nice detail: if you read a search tree from left to right, you get the numbers in **sorted order**. And the list is already in this order! So build the tree from left to right, and always take the next number from the list.
+@try
+The list is 1, 2, 4, 6, 7, 9. That’s 6 numbers.
+1. “I need a tree with 6 nodes.” So 3 go to the left, 1 is the root, and 2 go to the right.
+2. First the left one, with 3 nodes. It also begins with its left part. That’s only one node. Take the next number: **1**.
+3. Now its root. Take the next number: **2**. Then its right part: **4**.
+4. The left side is finished. Now comes the big root: **6**.
+5. On the right, there are 2 nodes: first the left one with **7**, and then its root with **9**.
+@why
+You only have to know how many nodes each part has. Then the shape of the tree is clear, even before you’ve seen a single number. And since each part is cut in half, the tree isn’t lopsided.
+Then the numbers fall into the right places in the right order, because both are read from left to right.
+The order in the code is important: first the left part, then the number for the root, then the right part. If you took the root first, it would get the 1, and that’s wrong.
+
+# build-from-the-back
+You want to add two numbers, and each digit is in a node. On paper, you begin on the **right**, because of the carry. But the lists begin on the left, and you can’t walk backward.
+So you need something that turns the order around. A **stack** does that by itself: what you put on last comes off first.
+@try
+9243 + 864.
+1. Put the digits on two piles. On top are the last ones: 3 and 4.
+2. 3 + 4 = 7. Write down the 7.
+3. 4 + 6 = 10. Write a 0 in front of it, and carry 1.
+4. 2 + 8 = 10, plus the carry is 11. Write a 1 in front, and carry 1.
+5. 9 + 1 = 10. Write a 0 in front, and carry 1.
+6. Both piles are empty, but there’s still a carry. Write a 1 in front: **10107**.
+@why
+It’s the same as on paper. You only need the piles to get to the last digits first.
+You get the digits of the answer from right to left as well. So always put the new one **in front** of the others. Then the answer is the right way around at once, and you don’t have to turn anything.
+It’s easy to forget the last carry. The loop has to go on as long as there’s a digit on one of the piles **or** a carry left.
+
+# peek-ahead
+You want to double a number, and each digit is in a node. That’s 62947 × 2. Again there’s a carry from the right, so it seems you have to begin at the back.
+But look more closely: **how large** can the carry be? Even a 9 makes only 18. So it’s 0 or 1, and never more. And you can see which one it is by looking at the next digit: if it’s 5 or more, a 1 comes over.
+@try
+1. The first digit is the 6. Doubled, it’s 12, so the number gets longer. Put a 0 in front: 0, 6, 2, 9, 4, 7.
+2. The 0: doubled it’s 0. The next digit is the 6, and that’s at least 5. So add 1: **1**.
+3. The 6: doubled it’s 12, so write the 2. The next digit is the 2, so nothing comes over: **2**.
+4. The 2: doubled it’s 4. The next one is the 9, so add 1: **5**.
+5. The 9: doubled it’s 18, so write the 8. The next one is the 4: **8**.
+6. The 4 becomes 8, and with the 7 behind it, that’s **9**. The 7 becomes 14, so write **4**. The result is 125894.
+@why
+Could a carry come from even further to the right? Say the next digit is a 4. Doubled it’s 8, and with a carry from behind, it’s 9. That’s still less than 10. So nothing comes over. And if the digit is a 5 or more, a 1 comes over anyway. So the digits further back don’t matter.
+That’s why you can go through the list once from left to right, without a stack and without turning it around. Before you build something big, always ask: how far does the information really travel?
+
+# reverse-solve-reverse
+A node should go if there’s a larger one somewhere behind it. When you stand on the 5, you can’t know that yet. You’d have to look ahead to the end, and do the same for each node.
+But from the **right**, it would be easy. You’d only have to remember the largest number so far. So turn the list around first.
+@try
+The list is 5 → 2 → 13 → 3 → 8.
+1. Turn it around: 8 → 3 → 13 → 2 → 5.
+2. The 8 is the first one, and it stays. The largest so far is 8.
+3. The 3 is smaller than 8. So it has a larger one on its right in the real list. Remove it.
+4. The 13 is larger. It stays, and it’s the new largest.
+5. The 2 and the 5 are smaller than 13. Remove both.
+6. 8 → 13 is left. Turn it around again: **13 → 8**.
+@why
+“Is there a larger one behind me?” becomes “has there been a larger one already?” You can answer the second question right away, with a single number that you remember.
+Turning a list around costs one walk, and you don’t need extra memory. So that’s two extra walks, and in exchange, the problem becomes really easy.
+Remember this way: if a list problem is hard from left to right, think about whether it would be easy from right to left.
+
+# same-total
+You want to remove all the pieces that add up to 0. They can be short or long, and one can be inside of another. Searching for them one by one is a lot of work.
+Running totals help. If the total is 5 at one place, and 5 again later, then everything in between was worth **0**. So that piece can go.
+@try
+The list is 5 → 2 → −3 → 1 → 4. Put a dummy with the value 0 in front.
+1. The running totals are 0 (dummy), 5, 7, 4, 5, 9.
+2. The 5 appears twice: at the node 5, and at the node 1.
+3. So 2, −3 and 1 in between are worth 0. Check it: 2 − 3 + 1 = 0. That’s right.
+4. Point the arrow of the 5 past the node 1, directly at the 4.
+5. The result is 5 → 4.
+@why
+Imagine walking on a mountain path. If you’re at the same height at two moments, you went up as much as you went down in between. You can leave out this part of the path, and nothing changes for the rest.
+You need two walks. In the first one, you write down for each total the **last** node where it appears. Newer ones simply overwrite older ones. In the second one, you jump at each node to the last place with the same total, and go on behind it. So you skip as much as possible at once.
+Why the dummy? If a piece at the very beginning adds up to 0, the total 0 appears again. Then the dummy jumps over it.
+
+# count-the-endings
+Some values of the list are marked. Marked nodes that stand next to each other are one group. How many groups are there? You could remember whether you’re inside of a group right now, and when it began and when it stopped. But it’s easier than that.
+Each group has exactly **one last node**. So just count these.
+@try
+The list is 4 → 0 → 2 → 5 → 1 → 3. Marked are 0, 3, 4 and 5.
+1. The 4 is marked. The next one, the 0, is marked as well. So the group goes on.
+2. The 0 is marked. The next one, the 2, isn’t. So a group ends here: **1**.
+3. The 2 isn’t marked. Go on.
+4. The 5 is marked, and the 1 behind it isn’t. A group ends here: **2**.
+5. The 3 is marked, and nothing comes after it. A group ends here: **3**.
+@why
+If you want to know how many trains pass by, you don’t have to count the cars. It’s enough to count the last cars. Each train has exactly one.
+So for each node, you only ask two questions: are you marked? And is the next one not marked? You don’t have to remember what was before.
+To find out quickly whether a value is marked, put the marked values into a **set**. Then each question takes one step. In a list, you’d have to search through all of them each time.
+
+# weave-the-copies
+Each node has a normal arrow and an extra one that points anywhere. You want to copy everything. The values are easy. But where should the extra arrow of a copy point? At a **copy**, and not at an original. So for each original, you have to be able to find its copy.
+You could write that down in a dictionary. But there’s a way to do it without one: put each copy **right behind its original**.
+@try
+The list is 7 → 3 → 9. The extra arrow of the 7 points to the 9.
+1. Put the copies in between: 7 → 7’ → 3 → 3’ → 9 → 9’.
+2. Now the 7’ needs its extra arrow. The 7 points to the 9. And the copy of the 9 stands right behind the 9. So 7’ points to **9’**.
+3. Do the same for the other two.
+4. Now pull both lists apart. The originals are 7 → 3 → 9 again, and the copies are 7’ → 3’ → 9’.
+@why
+If you stand on an original, its copy is simply the next node. So the question “where’s the copy of X?” always has the same answer: **one step behind X**. The list itself is the dictionary. That’s why you don’t need extra memory.
+You have to do it in three separate walks. In the second one, an extra arrow can point anywhere, also back to the beginning. If you’d already pulled the front part apart, the copy wouldn’t be right behind the original anymore.
+
+# pick-one-fairly
+You want to draw one node at random, and everyone should have the same chance. Normally, you’d count them first, and then draw a number. But what if you don’t know how many are coming, and you only see each one **once**?
+Imagine a chair. Whoever sits on it at the end has won. Everyone who comes by gets one roll to take the chair.
+@try
+1. The 10 comes first. It sits down right away.
+2. The 20 comes. It gets the chair with a chance of 1 in 2.
+3. The 30 comes. It gets the chair with a chance of 1 in 3.
+4. The 40 gets it with a chance of 1 in 4, and the 50 with 1 in 5.
+5. Whoever sits there at the end is the answer.
+@why
+Is that fair? It looks as if the early ones have an advantage. But they can also lose the chair again, and more often than the later ones.
+Let’s check it with three. The 30 gets the chair with a chance of 1/3. So with a chance of 2/3, the one before keeps it. Before that, the 10 and the 20 each had a chance of 1/2. So each of them now has 1/2 × 2/3, and that’s **1/3**. All three are equal.
+With each new one, it works the same way. The number that comes as number 50 takes the chair with 1 in 50, and the 49 others share the rest equally.
+So you only need one chair and one counter, whether 5 or 5 billion come by.
+
+# unfold-the-branches
+This list has several floors. Some nodes have a child, and that’s the start of another list one floor below. You want to have everything in **one** row, with each lower list right behind its parent.
+Imagine a text with footnotes. You’d like to put each footnote right at the place where it belongs, and then go on reading.
+@try
+The top row is 1, 2, 3, 4. The 2 has the lower row 7, 8, 9. And the 8 has the lower row 11.
+1. The 1 has no child. Go on.
+2. The 2 has one. Put the whole row 7, 8, 9 between the 2 and the 3: 1, 2, **7, 8, 9**, 3, 4.
+3. Go on to the 7. It has no child.
+4. The 8 has one. Put the 11 behind it: 1, 2, 7, 8, **11**, 9, 3, 4.
+5. Go on to the end. Nobody has a child anymore. Done.
+@why
+You don’t have to care about how deep it goes. If you put in a row, its nodes are now in front of you. You’ll come by them anyway, and then you take care of their children. So each time, you only have to do one simple thing.
+To put a row in, you have to find its last node and connect it with the node that came after the parent.
+The list has arrows in both directions. So with each connection, you have to set **two** arrows. And delete the arrow to the child at the end, because there isn’t a lower floor anymore.
+
+# list-without-nodes
+In each step, you take the two neighbors with the smallest sum and turn them into one number. You repeat this until the numbers never go down. In an array, that’s slow: if something disappears in the middle, all the others have to move up. And finding the smallest pair each time takes long as well.
+So nobody moves. Instead, each place remembers **who its neighbors are**.
+@try
+The numbers are 4, 5, 2, 3, 1.
+1. The sums of the neighbors are 9, 7, 5 and 4. The smallest is 3 + 1 = 4. Turn them into one number: 4, 5, 2, **4**.
+2. Now the sums are 9, 7 and 6. The smallest is 2 + 4 = 6. That makes 4, 5, **6**.
+3. The numbers don’t go down anymore. So it took **2** steps.
+@why
+If you write down “my next one” and “my previous one” for each place, you can remove a place by changing two notes. The two neighbors then simply know each other. That’s a linked list, only without real nodes.
+For the smallest pair, a heap helps. It always gives you the smallest sum. But it has a weakness: it doesn’t notice when something has changed. After the first step, there’s still the sum 2 + 3 = 5 in it, although the 3 doesn’t exist anymore. So when you take something out, check first **whether it’s still true**. If not, throw it away.
+How do you know when to stop? Count the places where it goes down. If that’s 0, you’re done.
+
+# list-for-every-count
+The cache has room for 3 things. When it’s full, the one that was used **least often** has to go. If several were used equally often, the one that has been waiting the longest goes. Searching through everything each time would be too slow.
+So sort them into shelves: one shelf for everything that was used once, one for twice, and so on. On each shelf, the one that has waited longest stands on the left.
+@try
+1. A, B and C are new. Shelf 1: A, B, C.
+2. A is used, and then B. Both move to shelf 2. Shelf 1: C. Shelf 2: A, B.
+3. D wants to come in, but it’s full. Look at the lowest shelf. Only the **C** is there, so it goes. Shelf 1: D.
+4. D is used and moves to shelf 2. Shelf 1 is empty. Shelf 2: A, B, D.
+5. E wants to come in. The lowest shelf is now shelf 2. On the left there’s the **A**, so it goes. Shelf 1: E.
+@why
+Whoever moves to a shelf goes to the right end. So the one on the left has always waited longest, and you never have to sort anything.
+You don’t have to search for the lowest shelf either. If something new comes in, it’s shelf 1. And if the lowest shelf gets empty because its last item moves up, then this item is now exactly one shelf higher. So the lowest shelf is one higher, too.
+
+# express-lanes
+In a sorted array, you find a number quickly with binary search. You jump to the middle. In a list you can’t jump. You have to walk from node to node.
+So build it like a highway. Below, there’s the normal road with all the exits. Above it, there’s a fast road that stops at only some of them. And above that, there’s an even faster one.
+@try
+You’re looking for the 14.
+1. Start on the very top. The next stop is the 9. That’s still smaller, so drive there.
+2. This road ends here. Go down one lane. The next stop is the 18. That’s too far.
+3. Go down again. Now you’re on the normal road. The next stop is the **14**. Found it.
+4. Now add the 12. Search in the same way. On the normal road, it belongs right behind the 9.
+5. Then toss a coin. Heads: the 12 also gets a stop one lane higher. Toss again. Tails: that’s it.
+@why
+On each lane, about half as many stops exist as on the one below. So with 1,000 nodes, there are about 10 lanes, and you only need a few steps on each of them.
+And why a coin? You could plan exactly who gets a stop above. But if nodes come and go, you’d have to rebuild everything again and again. With a coin, about half of them go up, all by themselves. It’s not perfect, but on average it’s just as fast.
+
+# lc-2
+Two numbers are stored as lists, and the **last digit comes first**. So 2, 4, 7 means 742. That looks strange, but it’s helpful. When you add on paper, you also begin with the last digit.
+@try
+742 + 465.
+1. The first digits are 2 and 5: 2 + 5 = 7. Write down 7.
+2. 4 + 6 = 10. That’s too much for one digit. Write down **0**, and carry 1.
+3. 7 + 4 = 11, and with the carry that’s 12. Write down 2, and carry 1.
+4. Both lists are over, but there’s still a carry. Write down 1.
+5. The result is 7, 0, 2, 1. Read it backward: **1207**. And 742 + 465 = 1207. That’s right.
+@why
+For each place, you only need three things: the two digits and the carry from the place before. You never have to look ahead or go back. That’s why one walk is enough, and the numbers can be as long as you like.
+If one number is shorter, just use 0 for the missing digits.
+And if both are over, check whether there’s still a carry. That’s what’s most often forgotten here.
+@code
+`total % 10` is the last digit, and that’s what you write down. `total // 10` is the carry. The dummy is there so that the first digit isn’t a special case.
+
+# lc-19
+You want to remove the second node from the end. But in a list, you can’t count from the end. And once you’re there, you can’t go back.
+You could count the nodes first, and then walk a second time. That’s fine, but it works in one walk, too. You send someone **ahead**.
+@try
+The list is 1 → 2 → 3 → 4 → 5, and the 4 has to go. Put a dummy D in front of it.
+1. The front one starts at the 1 and walks 2 steps ahead, to the 3. The back one stands on D.
+2. Now both walk together: front on 4, back on 1.
+3. Front on 5, back on 2.
+4. Front is past the end, and back is on the **3**. Stop.
+5. Right behind the 3 is the 4. Point the arrow of the 3 at the 5. The 4 is gone.
+@why
+The distance between the two never changes. When the front one is past the end, the back one is right before the node that has to go. And that’s just where you need to be. To remove a node, you have to change the arrow **before** it.
+Why the dummy? If you have 5 nodes and want to remove the 5th from the end, that’s the very first one. Then the back one still stands on the dummy, and everything works without an extra rule.
+
+# lc-21
+You have two sorted lists, and you want to make one out of them. Imagine two piles of cards. Each pile is sorted, and the smallest card is on top. What do you do? You look at the two top cards, take the smaller one, and put it on a new pile. And then again.
+@try
+The lists are 1, 4, 6 and 2, 3, 7.
+1. 1 or 2? Take the 1.
+2. 4 or 2? Take the 2.
+3. 4 or 3? Take the 3.
+4. 4 or 7? Take the 4. Then 6 or 7? Take the 6.
+5. The first list is empty. Hang on what’s left of the other one: 7.
+6. The result is 1, 2, 3, 4, 6, 7.
+@why
+The smallest of all the numbers that are left is always at the front of one of the two lists. Everything behind it is larger, because both are sorted. So you only ever have to compare two numbers.
+When one list is empty, you don’t have to go through the other one. It’s already sorted, and everything in it is at least as large as what you have. One arrow is enough.
+You need the dummy only at the beginning. Without it, you’d have to ask each time whether the new list already has a first node. With it, you just append.
+
+# lc-23
+With two sorted lists, you compare the two front numbers and take the smaller one. Now there are many lists. You can do the same: compare **all the front numbers** and take the smallest. But with 10,000 lists, you’d compare 10,000 numbers for each step. That’s too slow.
+So you need something that always knows the smallest one right away. That’s a **heap**.
+@try
+The lists are 1, 4 and 1, 3 and 2.
+1. Put the front number of each list into the heap: 1, 1, 2.
+2. Take out the smallest: the 1 from the first list. Behind it there’s the 4, so put that into the heap: 1, 2, 4.
+3. Take out the 1 from the second list. The 3 comes in: 2, 3, 4.
+4. Take out the 2. Its list is empty now, so nothing comes in: 3, 4.
+5. Take out the 3, and then the 4. The result is **1, 1, 2, 3, 4**.
+@why
+In each list, the front number is the smallest. So the smallest of all can only be one of the front numbers. That’s why the heap only ever needs one number from each list, and not all of them.
+When you take out a number, the next one has to come from the **same** list. So the heap has to know where a number came from. That’s why you store the number of the list next to it.
+With 10,000 lists, the heap needs only about 14 steps to find the next smallest one, and not 10,000.
+
+# lc-25
+Always k nodes are turned around together. With k = 2, it’s 2, 1, then 4, 3. If there aren’t enough at the end, they stay as they are. It’s the connections between the groups that are difficult. After you’ve turned around the first group, its last node has to point to the **new** front of the second group. But you don’t know that one yet.
+So begin at the back: first finish the rest, and then this group.
+@try
+The list is 1 → 2 → 3 → 4 → 5, and k is 2.
+1. Count: 1 and 2. That’s a full group. But it has to wait. First comes the rest.
+2. Count: 3 and 4. That’s a full group. It waits as well.
+3. Count: only the 5. That’s not enough, so it stays. This part is finished: 5.
+4. Now 3 and 4: the 3 points to the 5, and the 4 points to the 3. Finished: 4 → 3 → 5.
+5. Now 1 and 2: the 1 points to the 4, and the 2 points to the 1. Finished: **2 → 1 → 4 → 3 → 5**.
+@why
+When a group gets its turn, everything behind it is already right. So the first node of the group can point there immediately. It becomes the last one. And each further node points at the one before it. At the end, you’re left with no loose arrows.
+Why do you count first? If you turned the nodes around and then noticed that there are too few, you’d have to undo it.
+
+# lc-138
+Each node has two arrows: one to the next node, and one to any other node. You want a complete copy with new nodes. If you copy it node by node, you soon get stuck. The extra arrow of the first node points to the third one, and its copy **doesn’t exist yet**.
+So do it in two rounds: first create all the nodes, and then draw all the arrows.
+@try
+The list is 7 → 3 → 9. The extra arrows: 7 to 9, 3 to 7, and 9 to 3.
+1. Round 1: create three new nodes, 7’, 3’ and 9’. Write down who belongs to whom.
+2. Round 2, first node: the 7 points to the 3, so 7’ points to 3’. Its extra arrow goes to the 9, so 7’ gets an extra arrow to **9’**.
+3. Second node: 3’ points to 9’, and its extra arrow goes to 7’.
+4. Third node: 9’ points to nothing, and its extra arrow goes to 3’.
+@why
+In the second round, all the copies exist already. So it doesn’t matter anymore where an arrow points, forward or backward.
+The dictionary is the translator. You ask it: “I know the original. Who’s the copy?” So each arrow is translated in one step.
+Take care that no arrow of the copy leads to an original. Otherwise, both lists would be tangled together.
+@code
+`copy = {None: None}` is a small help. If an arrow points to nothing, the translation is also nothing. So you don’t need an extra `if`.
+
+# lc-141
+Does the list have a loop, so that you’d walk in circles forever? You could write down each node that you’ve visited. But it works without any notes, if you send off **two runners**.
+Imagine a running track. One of them is twice as fast. If the track goes in a circle, the fast one will catch up with the slow one from behind at some point. If the track has an end, the fast one just arrives there first.
+@try
+The list is 1 → 2 → 3 → 4 → 5, and the 5 points back to the 2. Both start at the 1.
+1. Slow goes to 2, and fast goes to 3.
+2. Slow goes to 3, and fast goes to 5.
+3. Slow goes to 4. Fast goes from the 5 over the 2 to the 3.
+4. Slow goes to 5. Fast goes from the 3 over the 4 to the **5**. They meet! So there’s a loop.
+@why
+Could the fast one jump over the slow one again and again, without ever meeting it? No. As soon as both are in the loop, look at the distance between them. In each round, the slow one runs one step away, and the fast one comes two steps closer. So the distance gets smaller by **exactly 1**: 3, 2, 1, 0. It can’t skip the 0.
+And without a loop, the fast one reaches the end after a few steps. Then the answer is no.
+You only need two pointers, no matter how long the list is.
+
+# lc-143
+The list should go: the first one, the last one, the second one, the second to last, and so on. So you’d like to walk from both ends at the same time. But a list only goes **forward**. From the last node, you can’t get back to the one before it.
+So prepare the back half so that it also goes forward, just in the other direction.
+@try
+The list is 1 → 2 → 3 → 4 → 5.
+1. Find the middle with a slow and a fast walker. That’s the 3.
+2. Cut behind it: 1, 2, 3 and 4, 5.
+3. Turn around the second half: 5, 4.
+4. Now put them together like a zipper: take one from the left, and then one from the right. **1, 5, 2, 4, 3**.
+@why
+After it’s been turned around, the second half begins with the last node. And behind it is the second to last. That’s just the order in which you need them. So now you can simply walk forward in both lists.
+The problem looks new, but it’s made of three small tools: find the middle, turn a list around, and put two lists together. That’s often the case with list problems. If you know the small tools well, you can build the large ones out of them.
+You only change arrows. So you don’t need extra memory.
+
+# lc-146
+The memory has only a few places. When it’s full, the thing that hasn’t been used for the **longest time** has to go. And everything has to be fast.
+Think of a pile of books next to your bed. Whenever you read in one, you put it on top afterward. So the book at the very bottom is the one you haven’t touched for the longest time. If there’s no more room, that one goes.
+@try
+There are 2 places. The oldest one is on the left.
+1. Store 1: the order is 1.
+2. Store 2: the order is 1, 2.
+3. Get 1: it was just used, so it moves to the right: 2, 1.
+4. Store 3: that’s too many. On the left there’s the **2**, so it goes: 1, 3.
+5. Get 2: it isn’t there anymore, so the answer is −1.
+@why
+You need two abilities, and no single structure has both.
+- **Finding** something quickly: a dictionary can do that. It leads you directly to the node.
+- **Keeping the order**, and moving things within it: a list can do that, if each node knows both of its neighbors. Then you can take it out by connecting the two neighbors with each other.
+Together, each request takes only a few steps, no matter how large the memory is.
+The two dummies at the ends make sure that each real node always has two neighbors. So you don’t need special cases for the first and the last one.
+
+# lc-206
+The list should go the other way around. You could take out all the values and put them in again in the opposite order. But it’s easier. The nodes stay where they are, and you only turn around **the arrows**.
+@try
+The list is 1 → 2 → 3 → 4.
+1. Stand on the 1. Its arrow should point to nothing, because it’ll be the last one.
+2. But careful: if you turn it around now, you lose the way to the 2. So first **remember the 2**, and then turn the arrow around.
+3. Go to the 2. Remember the 3. Turn the arrow around: the 2 points to the 1.
+4. Go to the 3. Remember the 4. The 3 points to the 2.
+5. Go to the 4. It points to the 3. Done: **4 → 3 → 2 → 1**.
+@why
+Each arrow has to point to the node that came before. So you always need to know who that was. That’s `prev`.
+At every moment, the list is in two parts. Behind you, everything is already turned around. In front of you, everything is still like before. With each step, one node changes from one part to the other.
+So you need three names: the one **behind** you, the one you’re **standing on**, and the one that comes **next**. If you forget to remember the next one, the rest of the list is gone.
+@code
+At the end, `head` is empty, and `prev` stands on the last node. That’s the new first one. So return `prev`.
+
+# lc-287
+In a list with 6 places, there are only the numbers 1 to 5. So at least one number appears twice. A set would find it, but you aren’t allowed to use extra memory. And you mustn’t change the list either.
+Now comes a surprising idea: read the list as a **map**. The number at a place tells you where to go next.
+@try
+|  place   0  1  2  3  4  5
+|  number  1  3  4  2  5  3
+1. Start at place 0. There’s a 1, so go to place 1. There’s a 3, so go to place 3.
+2. The path goes 0, 1, 3, 2, 4, 5, and then to **3** again. That’s a loop!
+3. Why does it begin at 3? Because two arrows lead there: one from place 1, and one from place 5. Both have the number 3.
+4. So the place where the loop begins is the number that appears twice.
+@why
+Now you only have to find the start of the loop. Send off a slow and a fast walker until they meet. Then put one of them back to the start, and let both go one step at a time. Where they meet again, the loop begins.
+Why does that work? When they meet for the first time, the fast one has walked twice as far as the slow one. So the slow one’s path is as long as some number of full rounds. If a new walker starts now, and the slow one goes on, the slow one is always **full rounds ahead**. So when the new one reaches the loop, the other one stands at exactly the same place.
