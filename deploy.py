@@ -1,5 +1,5 @@
 """Uploads public/ to Vercel. Set VERCEL_TOKEN in your shell first; never write the token in a file."""
-import hashlib, json, os, sys, time, urllib.request, urllib.error
+import hashlib, json, os, subprocess, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 HERE, NAME = os.path.dirname(os.path.abspath(__file__)), 'leetrick'
 def call(path, body=None, missing=False):
@@ -12,6 +12,10 @@ def call(path, body=None, missing=False):
         sys.exit(f'{e.code} {text[:600]}')
 names = ['vercel.json'] + [os.path.relpath(os.path.join(d, f), HERE) for d, _, fs in os.walk(os.path.join(HERE, 'public')) for f in fs]
 data = {f: open(os.path.join(HERE, f), 'rb').read() for f in names}; sha = {f: hashlib.sha1(data[f]).hexdigest() for f in names}
+# Someone else may have pushed in the meantime. Without their work, this deploy would take it off the site again.
+git = lambda *args: subprocess.run(['git', '-C', HERE, *args], capture_output=True, text=True)
+if git('fetch', 'origin', 'main').returncode: sys.exit('Not deployed. GitHub didn’t answer, so it’s unclear if origin/main has newer work.')
+if git('merge-base', '--is-ancestor', 'FETCH_HEAD', 'HEAD').returncode: sys.exit('Not deployed. origin/main has work that is missing here. Pull it, run node build.js, and try again.')
 # The videos are on GitHub Pages. Without them, the players on the site would be empty, so look first.
 films = json.load(open(os.path.join(HERE, 'videos', 'videos.json')))
 def there(film):
