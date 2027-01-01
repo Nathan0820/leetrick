@@ -62,7 +62,7 @@ const KEPT = stored('leetrick-sizes'), partOf = q => document.querySelector(q), 
   card: { say: 'Height of the text', now: () => partOf('.stepcard').offsetHeight, room: () => [130, partOf('#steps').clientHeight - 182], way: 1, down: 1 },
 };
 const grip = k => `<div class="grip" data-grip="${k}" role="separator" tabindex="0" aria-orientation="${GRIPS[k].down ? 'horizontal' : 'vertical'}" aria-label="${GRIPS[k].say}" aria-valuenow="50" title="Drag to change the size, double-click to reset"></div>`;
-const fit = () => { const html = document.documentElement, all = Object.keys(GRIPS).filter(k => KEPT[k] > 0); html.dataset.sizes = all.join(' '); for (const k in GRIPS) KEPT[k] > 0 ? html.style.setProperty(`--${k}`, KEPT[k] + 'px') : html.style.removeProperty(`--${k}`); };
+const fit = () => { const html = document.documentElement, all = Object.keys(GRIPS).filter(k => KEPT[k] > 0); html.dataset.sizes = all.join(' '); html.dataset.side = KEPT.hidden ? 'off' : 'on'; for (const k in GRIPS) KEPT[k] > 0 ? html.style.setProperty(`--${k}`, KEPT[k] + 'px') : html.style.removeProperty(`--${k}`); };
 if (typeof document !== 'undefined') fit(); // build.js reads this file, too
 function grips() {
   const of = e => e.target.closest?.('.grip'), percent = g => { const { now, room } = GRIPS[g.dataset.grip], [a, z] = room(); g.setAttribute('aria-valuenow', Math.round(100 * Math.max(0, Math.min(1, (now() - a) / Math.max(1, z - a))))); };
@@ -84,11 +84,15 @@ function frame(hub, tab, main, { me = '', inside = '', alone } = {}) {
   const links = [['learn', 'Learn', hub || './'], ['practice', 'Practice', hub + 'practice/'], ['nc', 'NeetCode 150', hub + 'neetcode/'], ['patterns', 'Patterns', hub + 'practice/#patterns']].map(([k, t, to]) => `<a href="${to}" data-nav="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}${t}</a>`).join('');
   // One level at a time: a lesson shows the list of its own chapter, every other page shows the chapters.
   const back = tab === 'nc' ? [`${hub}neetcode/`, following() === '?blind' ? 'Blind 75' : 'NeetCode 150'] : [hub, 'All chapters'];
-  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" aria-label="Chapters" aria-controls="side" aria-expanded="false">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><button class="look" id="find" aria-label="Search" aria-expanded="false">${icon('search')}${icon('close')}</button>`}${themeButton()}</header>
+  return `<a class="skip" href="#main">Skip to the content</a><header id="bar"><button id="menu" ${saying()} aria-controls="side">${icon('menu')}</button><a class="logo" href="${alone ? '#home' : hub || './'}"${alone ? '' : ' aria-label="Leetrick home"'}>Leetrick</a>${alone ? '' : `<nav aria-label="Main">${links}</nav><div class="search" role="search"><input id="look" type="search" autocomplete="off" placeholder="Search a trick or number" aria-label="Search a trick or number" aria-controls="hits" title="Press / to search"><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div></div><button class="look" id="find" aria-label="Search" aria-expanded="false">${icon('search')}${icon('close')}</button>`}${themeButton()}</header>
   <nav id="side" aria-label="Chapters">${alone ? '' : `<div class="links">${links}</div>${inside ? `<a class="all" href="${back[0]}"><span aria-hidden="true">←</span>${back[1]}</a>` : ''}`}${alone || inside ? '' : `<a class="${me === 'path' ? 'me' : ''}" href="${hub}path/"${me === 'path' ? ' aria-current="page"' : ''}><span aria-hidden="true">⭐</span>Must-know path<small>${pathDone()}/${STOPS.length}</small></a><a class="${me === 'plan' ? 'me' : ''}" href="${hub}plan/"${me === 'plan' ? ' aria-current="page"' : ''}><span aria-hidden="true">📅</span>Interview plan<small>${daysLeft()}</small></a>`}${CHAPTERS.filter(c => !(alone || inside) || c[0] === me).map(([slug, name, e, k, key, n]) => { const d = doneIn(key), on = slug === me;
     return `<a class="${on ? 'me' : ''}" href="${on ? '#home' : `${hub}${slug}/`}"><span aria-hidden="true">${e}</span>${safe(name)}<small>${d === n ? '✓' : `${d}/${n}`}</small></a>${on && inside ? `<div class="in" style="--k:${k}">${inside}</div>` : ''}`; }).join('')}</nav>${alone ? '' : grip('left')}<button class="veil" aria-label="Close the chapter list" tabindex="-1"></button>${main}${alone ? '' : `<nav class="dock" aria-label="Main, at the bottom">${links}</nav>`}`;
 }
-const menu = open => { document.body.classList.toggle('menu', open); document.getElementById('menu')?.setAttribute('aria-expanded', open); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
+// The list on the left. On a wide screen, the button hides it to make room, and that's remembered (KEPT.hidden). On other screens, the list slides in above the page.
+const WIDE = typeof matchMedia === 'undefined' ? {} : matchMedia('(min-width:1100px)'), saying = () => { const say = !WIDE.matches ? 'Chapters' : KEPT.hidden ? 'Show the list' : 'Hide the list'; return `aria-label="${say}" title="${say}" aria-expanded="${WIDE.matches ? !KEPT.hidden : document.body.classList.contains('menu')}"`; };
+const told = () => { const b = document.getElementById('menu'); if (b) for (const [, k, v] of saying().matchAll(/([\w-]+)="([^"]*)"/g)) b.setAttribute(k, v); };
+const fold = () => { if (KEPT.hidden) delete KEPT.hidden; else KEPT.hidden = 1; try { localStorage.setItem('leetrick-sizes', JSON.stringify(KEPT)); } catch {} fit(); told(); dispatchEvent(new Event('sizes')); if (!KEPT.hidden) dispatchEvent(new Event('unfold')); };
+const menu = open => { document.body.classList.toggle('menu', open); told(); if (open) document.querySelector('#side a')?.focus({ preventScroll: true }); };
 
 // You came from the NeetCode page (?nc in the address, or ?blind for the Blind 75): then “Next” follows that list, and so does the list on the left.
 const following = () => document.body.dataset.list || (/^\?(nc|blind)$/.test(location.search) ? location.search : ''), listed = n => following() !== '?blind' || BLIND.has(n);
@@ -110,7 +114,7 @@ function search(text) {
 }
 // The frame's own buttons. hub: the way to the home page.
 function wire(hub) {
-  grips();
+  grips(); WIDE.addEventListener('change', () => { menu(false); told(); });
   night().addEventListener('change', themeNow); addEventListener('storage', e => { if (e.key === THEME) themeNow(); }); addEventListener('pageshow', e => { if (e.persisted) themeNow(); });
   document.addEventListener('click', e => { if (!e.target.closest?.('#theme')) return; const dark = !isDark(); try { dark === night().matches ? localStorage.removeItem(THEME) : localStorage.setItem(THEME, dark ? 'dark' : 'light'); } catch {} setTheme(dark); });
   const hits = () => document.getElementById('hits'), close = () => { const h = hits(); if (h) h.hidden = true; }, TRY = '<p>Try a clue, like “exactly k” or “palindrome”, or a LeetCode number.</p>';
@@ -118,7 +122,7 @@ function wire(hub) {
   const finding = open => { document.body.classList.toggle('finding', open); const b = document.getElementById('find'); if (!b) return; b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close the search' : 'Search'); if (open) document.getElementById('look').focus(); else close(); };
   document.addEventListener('focusin', e => { if (e.target.id === 'look' && !e.target.value) { hits().hidden = false; hits().innerHTML = TRY; } });
   if (location.hash === '#stuck') document.getElementById('find').offsetParent ? finding(true) : document.getElementById('look').focus(); // the search used to be a part of the home page
-  document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); return; } if (e.target.closest('#menu')) return menu(!document.body.classList.contains('menu')); if (e.target.closest('#find')) return finding(!document.body.classList.contains('finding')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) finding(false); });
+  document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); return; } if (e.target.closest('#menu')) return WIDE.matches ? fold() : menu(!document.body.classList.contains('menu')); if (e.target.closest('#find')) return finding(!document.body.classList.contains('finding')); if (e.target.closest('.veil,#side a')) menu(false); if (!e.target.closest('.search') || e.target.closest('#hits a')) finding(false); });
   document.addEventListener('input', async e => { if (e.target.id !== 'look') return; const box = e.target; try { await withIndex(hub); } catch { hits().hidden = false; hits().innerHTML = '<p>The search didn’t load. Check your connection.</p>'; loading = null; return; }
     const list = search(box.value), h = hits(); h.hidden = false; h.innerHTML = !list ? TRY : list.slice(0, 40).map(x => `<a href="${hub}${x.href}"><span aria-hidden="true">${x.nc ? '✅' : x.t.emoji}</span><b>${safe(x.name)}</b><small>${safe(x.small)}</small></a>`).join('') || '<p>Nothing matches. Try a shorter word, like “sum” or “longest”.</p>'; });
   document.addEventListener('keydown', e => {
@@ -201,9 +205,13 @@ function put(main, open) {
   const top = $('#side')?.scrollTop, look = $('#look')?.value || '';
   const spot = inList() && theList().find(x => x[0] === site.slug && x[1] === open); if (spot) before = spot;
   app.innerHTML = frame(HUB, inList() ? 'nc' : 'learn', main, { me: site.slug, inside: open ? inside(open) : '', alone: !HUB }); if (look && $('#look')) $('#look').value = look;
-  countOf(); const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (top !== undefined) side.scrollTop = top;
-  const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
+  countOf(); if (top !== undefined) $('#side').scrollTop = top; spotted();
 }
+// The page that you're on is always visible in the list.
+const spotted = () => { const side = $('#side'), cur = $('#side [aria-current="page"]:not(.links *)') || $('#side .me'); if (!cur?.offsetParent) return;
+  const c = cur.getBoundingClientRect(), s = side.getBoundingClientRect(); if (c.top < s.top + 40 || c.bottom > s.bottom - 40) side.scrollTop += c.top - s.top - s.height / 3;
+};
+addEventListener('unfold', spotted);
 const ticked = () => { const a = $('#side .in [aria-current]'), d = a?.closest('details'), n = LESSONS.filter(isDone).length; if (!a) return; a.classList.add('ok'); if (d) d.querySelector('small').textContent = tally(groups[d.dataset.part]); $('#side .me small').textContent = n === LESSONS.length ? '✓' : `${n}/${LESSONS.length}`; countOf(); };
 
 // ---------- the chapter's first page ----------
