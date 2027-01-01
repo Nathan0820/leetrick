@@ -1,0 +1,409 @@
+# the-tie-decides
+An interval is a piece of a line, for example from 2 to 8. You want to throw away all the ones that lie completely inside another one. If you compare each with each, that’s a lot of work. So sort them by their **start** first. Then only the end is left to look at. But one question remains, and many bugs come from it: what if two begin at the same place?
+@try
+The intervals are [1, 4], [3, 6], [2, 8], [1, 6] and [7, 9].
+1. Sort by start. [1, 4] and [1, 6] both begin at 1. Put the **longer** one first: [1, 6], [1, 4], [2, 8], [3, 6], [7, 9].
+2. [1, 6]: the first one. It stays. The furthest end is 6.
+3. [1, 4]: ends at 4. That’s not further than 6. So it’s covered.
+4. [2, 8]: ends at 8. That’s further. It stays.
+5. [3, 6]: ends before 8. Covered. [7, 9]: ends after 8. It stays.
+6. **3** are left.
+@why
+After sorting, everyone who came before you begins further left, or at the same place. So they’ve already got your start covered. Now only the end counts. If one of them reaches at least as far as you, you’re inside. So you only have to remember the **furthest end**.
+Why the longer one first? If [1, 4] came first, it would be counted, because nobody has covered it yet. And then [1, 6] would be counted, too. So you’d have one too many.
+@code
+In `(pair[0], -pair[1])`, the minus sign turns the order of the ends around. So the start goes up, and the end goes down.
+
+# two-nails
+You want to hit each interval with two nails, and use as few nails as possible. One nail can hit several intervals at once. So where do you put them? Your first thought may be: in the middle. But it’s better to put them as far **right** as possible.
+@try
+The intervals are [1, 3], [3, 7], [8, 9] and [2, 5].
+1. Sort them by their **end**: [1, 3], [2, 5], [3, 7], [8, 9].
+2. [1, 3] has no nail yet. Put in two, as far right as possible: **2 and 3**.
+3. [2, 5]: 2 and 3 are both inside. Nothing to do.
+4. [3, 7]: only the 3 is inside. Add one, at the very end: **7**.
+5. [8, 9]: none is inside. Add two: **8 and 9**.
+6. Together, that’s **5** nails.
+@why
+The interval that ends first needs its nails in any case. You can only choose where they go. All the others end later. So if a nail is at the very end of the first one, it isn’t too far right for any of them. But it has the best chance of being **after their start**. If you moved it to the left, it could never hit more, only less.
+It’s like leaving your coat on the last possible hook: whoever comes later can still get to it.
+You don’t have to remember all the nails. Only the last two matter, because they’re the furthest to the right. If the next interval doesn’t contain them, it doesn’t contain any older ones either.
+
+# cover-the-line
+You have short clips and want to put together a film from 0 to 10, with as few clips as possible. Overlaps are fine, but there may be no hole. It looks like a puzzle with many combinations. But there’s only one question, again and again: my film is finished up to here. Who can go on from here, and who gets the **furthest**?
+@try
+The clips are [0, 2], [4, 6], [8, 10], [1, 9], [1, 5] and [5, 9].
+1. The film is at 0. Only [0, 2] begins there. Take it. Now you’re at **2**.
+2. Who begins at 2 or earlier? [1, 5] and [1, 9]. The second one gets further. Now you’re at **9**.
+3. Who begins at 9 or earlier? [4, 6], [5, 9] and [8, 10]. The last one gets the furthest. Now you’re at **10**.
+4. That’s **3** clips.
+@why
+Some clip has to cover the moment right after your end. So it has to begin there or earlier. Among all of these, it makes no difference where they begin, because that part is already covered. So only their **end** counts, and the furthest one is never worse than another.
+Whoever takes a shorter one has less film, and no advantage for it. After the next step, they’re behind you, or at the same place at best.
+If no clip gets further than where you already are, there’s a hole. Then it’s impossible.
+You only go through the sorted clips once. Each one is looked at, and after that it’s done.
+
+# grow-until-it-closes
+You cut pieces out of a text. But there’s a rule: if a letter is in your piece, then **all** the same letters have to be in it. You want as many pieces as possible, and they mustn’t overlap. Where may a piece begin and end? You can’t choose that freely. The letters decide it.
+@try
+The text is adefaddaccc, with the places 0 to 10.
+1. Begin with a at place 0. The last a is at place 7. In between, there are d, e and f. They all end before 7. So the piece is **adefadda**.
+2. Begin with d at place 1. The last d is at 6. But there’s an a in between, and it also appears further left. So no piece can begin here.
+3. Begin with e at place 2. There’s only one. The piece is **e**. It’s inside the first one and shorter. So take it instead.
+4. f: also only one. It’s a new piece: **f**.
+5. c: from 8 to 10. New: **ccc**.
+6. That’s **3** pieces.
+@why
+A piece grows like this: you begin with one letter and have to go to its last place. On the way, new letters come along. If one of them goes further, the end moves. At some point, everything is closed.
+If you meet a letter that also appears before your start, you’d have to grow to the left. But then it’s a different piece with a different start, and you look at that one anyway.
+Why does the small piece win? It counts exactly as much as the large one, but takes up **less space**. So there’s more room for others.
+
+# everything-is-an-interval
+You want to cut a list into parts. Equal numbers have to be in the same part. In how many ways can you do that? There isn’t a single interval in this problem. But you can find some: each number reaches from its **first place to its last one**. You may not cut inside it.
+@try
+The list is 1, 2, 1, 3, 4, 3, 5, with the places 0 to 6.
+1. The 1 reaches from 0 to 2. So no cut before place 3. The 2 is inside it.
+2. At place 3, nothing is open anymore. Here, you **may** cut.
+3. The 3 reaches from 3 to 5. The 4 is inside it. So no cut there.
+4. At place 6, nothing is open anymore. Here, you may cut, too.
+5. So there are two places for a cut. At each of them: yes or no. That’s 2 · 2 = **4** ways.
+@why
+Imagine that each number holds a string from its first place to its last one. Where a string is hanging, you mustn’t cut. You may only cut where **no string** is hanging.
+To find those places, you walk from left to right and remember how far the furthest string reaches. If you come to a place behind it, all the strings have ended.
+At each such place, you decide freely, and no decision influences another one. So each place doubles the number of ways.
+When a problem says “equal things have to stay together”, look for the first and the last place. Then it turns into intervals, and you know what to do with those.
+
+# the-furthest-end
+You work for 10 days and have meetings on some of them. How many days are free? You could tick off each day. But what if there are a billion days? There are far fewer meetings than days. So look at the **holes** between the meetings.
+@try
+The meetings are [8, 9], [2, 6] and [3, 4].
+1. Sort by start: [2, 6], [3, 4], [8, 9].
+2. Before day 2, there’s one free day: day 1. Now you’re busy up to day **6**.
+3. [3, 4] begins before 6. So there’s no hole. And you’re still busy up to 6, not up to 4.
+4. [8, 9] begins after 6. In between, there’s one free day: day 7. Now you’re busy up to **9**.
+5. After 9, there’s one more: day 10.
+6. Together **3** free days.
+@why
+When the meetings are sorted by start, they come to you one after the other. Only one thing matters: until when am I busy **at least**? If the next one begins after that, there’s a hole. All the later ones begin even later, so none of them can fill it.
+Why the furthest end? Because [3, 4] is completely inside [2, 6]. If you simply took the end of the last meeting, you’d think that day 5 is free. That’s the most common mistake here.
+And how many days are between 6 and 8? Only one, the 7. So it’s 8 − 6 − 1. For days, you always have to think about the one in between.
+
+# three-are-enough
+Your day goes from 0 to 10, with four meetings. You may move **one** of them somewhere else. How long can your longest break be? If you take a meeting out, the hole before it and the hole after it become one. And if the meeting fits into another hole, you even win its own time.
+@try
+The meetings are A [0, 1], B [3, 4], C [7, 8] and D [9, 10]. The holes are 0, 2, 3, 1 and 0 hours long.
+1. Take out B. The holes next to it have 2 and 3 hours.
+2. B itself takes 1 hour. Is there another hole for it? Yes, the one with 1 hour between C and D.
+3. So you win 2 + 3 + 1 = **6** free hours.
+4. Take out C. 3 + 1 + 1 = 5. It fits into the hole with 2 hours.
+5. A gives 3, and D gives 2. So the best is **6**.
+@why
+For each meeting, you need to know: is there a hole somewhere else that’s large enough? You could look through all of them. But only the largest one that’s **allowed** matters. And only two are forbidden: the ones right next to it, because those belong to the new break already.
+So remember the three largest holes. Even if two of them are forbidden, one is left. And this one is the largest allowed one. A fourth is never needed.
+If the meeting fits nowhere, you can still push it to the edge of its own hole. Then you win both holes, but not its time.
+This trick helps whenever you hear “the best one, except for these two”: remember the best three.
+
+# the-best-one-thats-over
+You may visit two events, and they mustn’t overlap. Each has a value. Which two are worth the most? If you try all the pairs, that takes too long. So go through the events by their start. For each one, only one thing is important: what’s the best event that’s **already over** now?
+@try
+The events are [1, 3] with 4, [2, 5] with 6, [4, 6] with 3, [5, 9] with 8 and [6, 8] with 5.
+1. At 1, the 4 begins. Nothing is over. Total 4.
+2. At 2, the 6 begins. Nothing is over. Total 6.
+3. At 4, the first one is over. So the best finished one is **4**. 4 + 3 = 7.
+4. At 5, the second one is just ending. That’s not over yet. So 4 + 8 = **12**.
+5. At 6, the second one is over. So the best finished one is **6**. 6 + 5 = 11.
+6. The best is **12**.
+@why
+When an event is over, it stays over. So it’s allowed for **everyone** who begins later. That’s why you don’t need a list of all the finished ones. One number is enough: the best value among them.
+How do you notice that an event has ended? While they’re running, they wait in a heap, and the one that ends next is at the top. When a new event begins, you take out everyone who has ended by now. Each event goes in once and comes out once.
+Why isn’t the 6 over at 5? Here, the last day still counts. So another event may not begin on the same day.
+
+# start-at-an-edge
+You have a carpet of length 6 and may put it anywhere. It should cover as many white tiles as possible. But the line can be a billion tiles long. Do you have to try out every place? No. Think about it: if the carpet begins in the middle of a white piece, you can push it a bit to the **left**.
+@try
+The white pieces are [1, 2], [5, 6], [8, 11] and [14, 14].
+1. Begin at 1. The carpet reaches to 6. White: 2 + 2 = 4.
+2. Begin at 5. It reaches to 10. White: 2, and 3 of the piece from 8 to 11. That’s **5**.
+3. Begin at 8. It reaches to 13. White: 4.
+4. Begin at 14. White: 1.
+5. The best is **5**.
+@why
+If you push the carpet one tile to the left, you get a new tile at the front and lose one at the back. If you began in the middle of a white piece, the new one is **surely white**. The one you lose is white at worst. So it doesn’t get worse. Keep pushing until you’re at the edge of the piece.
+And if it begins on a tile that isn’t white? Then push it to the right until the next white piece begins. At the front, you only lose tiles that don’t count.
+So the best place is always at the beginning of a white piece. Out of a billion places, only a few are left.
+To count quickly, you write down how many white tiles come before each piece. Then you only subtract two numbers, and take away what sticks out at the end.
+
+# plus-one-minus-one
+Meetings are booked one after the other. After each booking, you want to know: how many are running **at the same time** at most? You could compare each with each. But there’s an easier way. Stand at the door and count: someone comes in, plus one. Someone leaves, minus one.
+@try
+The bookings are 2 to 4, 10 to 12, 2 to 8 and 1 to 3.
+1. Write +1 at each start and −1 at each end.
+2. At 1: +1. Now **1** is inside.
+3. At 2: two begin, +2. Now **3** are inside.
+4. At 3: −1. That’s 2. At 4: −1. That’s 1. At 8: −1. That’s 0.
+5. At 10: +1. At 12: −1.
+6. The most was **3**.
+@why
+To know how many are inside, you don’t have to know **who** is inside. When someone leaves, the number gets smaller by one. It doesn’t matter which one it was. So you may tear each meeting apart into two little notes: one for the start, and one for the end.
+Between two notes, nothing changes. So you only have to look at the places with a note, and not at each minute.
+What if one ends at 4 and another one begins at 4? Then there’s +1 and −1 at the same place. Together that’s 0, so nothing changes. And that’s right, because the first one is already gone at 4.
+You can use this for everything that overlaps: guests in a hotel, people on a bus, or open files.
+
+# cut-at-every-edge
+Someone paints pieces of a line with different colors. Where they overlap, the colors mix. You should describe the result: from where to where, and which mix? If you compare the pieces with each other, there are many cases. But you can cut the line wherever something **begins or ends**.
+@try
+The pieces are 1 to 4 with color 1, 1 to 4 with 6, 4 to 8 with 2, 4 to 8 with 5, and 9 to 11 with 3.
+1. The edges are at 1, 4, 8, 9 and 11.
+2. From 1 to 4: 1 + 6 = **7**.
+3. From 4 to 8: 2 + 5 = **7**. It’s the same number, but a different mix. So it’s its own part.
+4. From 8 to 9: nothing. Leave it out.
+5. From 9 to 11: **3**.
+6. That’s 3 parts.
+@why
+Between two edges, no color begins, and no color ends. So the mix is the **same everywhere** in there. One number is enough for the whole part.
+You get the number by walking from left to right: when a color begins, add it. When it ends, subtract it.
+Now look at the 4. There, 1 and 6 leave, and 2 and 5 come. The change is −7 + 7 = 0. So the sum stays at 7, even though the colors are different. If you only cut where the sum changes, you’d miss this edge. So you keep every edge, even if its change is 0.
+
+# begun-minus-ended
+Many flowers bloom at different times, and several people come to look. How many flowers does each one see? You could go through all the flowers for each person. But ask two simple questions instead: how many have **begun** by now? And how many are already **over**?
+@try
+The flowers bloom from 1 to 6, 3 to 7, 9 to 12 and 4 to 13. So the starts are 1, 3, 4, 9, and the ends are 6, 7, 12, 13.
+1. Day 2: one has begun, and none is over. 1 − 0 = **1**.
+2. Day 3: two have begun, and none is over. 2 − 0 = **2**.
+3. Day 7: three have begun, and one is over (the one with 6). 3 − 1 = **2**.
+4. Day 11: four have begun, and two are over. 4 − 2 = **2**.
+@why
+Every flower that’s over has also begun at some point. So if you subtract the finished ones from the ones that have begun, exactly those that are **blooming right now** are left.
+For this, you don’t have to know which end belongs to which start. That’s surprising, but you only count. So you can make two separate lists and sort each one. Then you quickly find out how many are smaller than today, with binary search.
+It’s like in a museum: if 50 people went in today and 20 came out, 30 are inside. You don’t have to ask anyone’s name.
+On its last day, a flower is still blooming. So on day 7, the one that ends at 7 isn’t over yet.
+
+# ask-each-target
+In each pair, the two numbers are added up. In the end, all the pairs should have the **same sum**. But nobody tells you which one. In one move, you may replace a number by anything from 1 to 4. You could try each sum and calculate each pair for it. It’s easier the other way around: ask each pair what it can do.
+@try
+The list is 1, 2, 4, 3. The pairs are 1 and 3, and 2 and 4.
+1. Pair 1 and 3: the sum 4 costs nothing. If you replace one number, you get to anything from 2 to 7. So those cost 1. The 8 costs 2.
+2. Pair 2 and 4: the sum 6 costs nothing. With one move, you get to anything from 3 to 8. The 2 costs 2.
+3. Sum 4: 0 + 1 = **1**. Sum 6: 1 + 0 = **1**. Sum 5: 1 + 1 = 2.
+4. So **1** move is enough.
+@why
+For each pair, the sums fall into three parts: one that’s free, a range that costs one move, and the rest that costs two. So each pair gives you an **interval** on the line of all sums.
+With one move, the smallest sum is when the larger number becomes a 1. The largest one is when the smaller number becomes a 4. Everything in between works as well.
+Instead of writing the cost into each cell, you only write down where it changes: −1 where it gets cheaper, and +1 where it gets more expensive. At the end, you walk over the line once and add everything up.
+An interval doesn’t have to be a time or a place. Here, it’s a range of **possible answers**.
+
+# around-the-corner
+You may turn a list: the front numbers go to the back. After that, each number gives a point if it isn’t larger than its new place. How far should you turn? You could try each turn and count. But that’s the same work again and again. So ask each **number**: for which turns do you give me a point?
+@try
+The list is 2, 3, 1, 4, 0.
+1. The 2 is at place 0. After 1 turn, it’s at the very end, at place 4. Good. After 2 turns at 3, and after 3 turns at 2. Still good. So it likes the turns **1, 2, 3**.
+2. The 3 likes the turns **2, 3**.
+3. The 1 likes the turns **3, 4, 0, 1**.
+4. The 4 likes only the turn **4**. The 0 likes **all of them**.
+5. Count: turn 0 gets 2 points, 1 gets 3, 2 gets 3, 3 gets **4**, and 4 gets 3.
+6. So turn by **3**.
+@why
+With each turn, a number moves one place to the left. So its place gets smaller and smaller, until it’s too small for it. At some point, it jumps to the very end, and there, everything is good again. That’s why the good turns are always **in one piece**: an interval.
+For the 1, this piece goes from 3 over 4 to 0 and 1. So it goes around the corner, like a clock from 11 to 1. You split it into two pieces: from 3 to the end, and from 0 to 1.
+After that, you count as usual: plus one where a piece begins, minus one where it ends, and then walk along once.
+
+# only-when-you-need-it
+You have a list of numbers and some helpers. Each helper can lower a whole range by up to a certain amount. They come in a **fixed order**. How many of them do you need until every number can be 0? You don’t have to try it out for 1, 2, 3 helpers and so on. Be lazy: call the next one only when you can’t go on.
+@try
+The numbers are 2, 3, 1, 3. The helpers are: 0 to 1 by 1, 1 to 3 by 2, 0 to 2 by 1, 2 to 3 by 1, and 0 to 0 by 1.
+1. Place 0 needs 2. Nobody is here. Call the first one: strength 1. Not enough.
+2. Call the second one. They only begin at place 1. So note them for later.
+3. Call the third one: strength **2**. Enough.
+4. Place 1 needs 3. Here, the first, second and third one help: 1 + 2 + 1 = **4**. Enough. Place 2 has 3. Enough.
+5. Place 3 needs 3. Only the second one is still here: 2. Call the fourth one: **3**. Enough.
+6. You needed **4** helpers.
+@why
+If a place isn’t strong enough, you **have to** call someone. And because the order is fixed, it can only be the next one. So you never call one too early.
+What does a new one do? If their range is already behind you, they don’t help anymore, but they still count. If they cover your place, they help right now. If they only begin later, you note that.
+You never have to go back. All the places behind you are finished, and more helpers can’t make them worse. So you walk once through the numbers and once through the helpers.
+
+# keep-the-overlaps
+You take bookings. Two at the same time are fine, but **three** aren’t. For each new one, you could count through everything again. Here’s a nicer way: keep a second list, with all the places where there are already two.
+@try
+1. 2 to 5: take it. 8 to 10: take it.
+2. 4 to 9: it overlaps with the first one from 4 to 5, and with the second one from 8 to 9. Take it, and write into the second list: **4 to 5** and **8 to 9**.
+3. 3 to 6: in the second list, there’s 4 to 5. There, it would be the third one. So **refuse it**.
+4. 9 to 12: nothing in the second list is in the way. Take it. New in the second list: 9 to 10.
+5. 5 to 8: take it. New in the second list: 5 to 8.
+@why
+A third one would only be a problem where there are already two. And exactly these places are in the second list. So one look is enough: if the new one touches something in there, it isn’t possible. If not, everything is fine.
+Then you only have to keep the second list up to date. Where the new one overlaps with a normal booking, there are now two.
+How do you see whether two overlap? **Each begins before the other one ends.** And the overlap goes from the later start to the earlier end. You can remember these two sentences. Then you never have to draw all the cases again.
+Look first, and write afterward. Otherwise, a refused booking leaves something behind in your list.
+
+# one-list-of-edges
+You have an area, and you can add ranges to it, remove ranges, and ask: is this range completely inside? With a list of pairs, there are many cases: cut something off on the left, or on the right, or split it in the middle. It gets easier if you only write down the **edges**: in, out, in, out.
+@try
+1. Add 2 to 7. The edges are **2, 7**. At 2, you go in. At 7, you go out.
+2. Add 9 to 12. The edges are **2, 7, 9, 12**.
+3. Is 3 to 6 inside? Left of it, there’s one edge. So you’re inside. No edge up to 6. **Yes**.
+4. Add 5 to 10. 7 and 9 disappear, because everything in between is now filled. The edges are **2, 12**.
+5. Remove 4 to 6. The edges are **2, 4, 6, 12**.
+6. Is 5 to 8 inside? Left of it, there are two edges. So you’re outside. **No**.
+@why
+Imagine that you walk along the line from the left. At each edge, you go through a door: in, out, in, out. So you only have to **count the doors** you’ve already gone through. If the number is odd, you’re inside. If it’s even, you’re outside.
+When you change a range, all the edges in it are gone. Then you look at both ends: does something change here? If you add something and were already inside on the left, you don’t need a new edge there. If you were outside, you do.
+So instead of five cases, there are only two small questions. And you find the place with binary search.
+
+# only-the-ends-know
+Numbers come one by one, and neighbors should grow together. If you have 1 and 3, and the 2 comes, it becomes 1 to 3. With a sorted list, you’d have to search for the right place each time and push everything along. But think about it: where can an interval grow? Only at its **two ends**.
+@try
+1. The 1 comes. It’s alone: 1 to 1. The 3 comes: 3 to 3. The 7 comes: 7 to 7.
+2. The 2 comes. Does anyone end at 1? Yes, 1 to 1. Does anyone begin at 3? Yes, 3 to 3. So it joins both: **1 to 3**.
+3. The 6 comes. Does anyone end at 5? No. Does anyone begin at 7? Yes. So **6 to 7**.
+4. The 2 comes again. It’s already there. Ignore it.
+5. The result is 1 to 3 and 6 to 7.
+@why
+A new number only ever asks two questions: does someone **end right before me**? Does someone **begin right after me**? For that, it only has to know the ends. The numbers in the middle are surrounded and never get asked again.
+So write down two things: each left end knows its right end, and each right end knows its left one. When a new number comes, it takes the other ends over from its two neighbors. Then there’s just one new pair to write down.
+It’s like a chain of people holding hands. If someone wants to join, they only have to talk to the people at the ends.
+So each number takes only a few steps, no matter how long the intervals already are.
+
+# jump-over-the-paint
+Every day, you paint a piece of a wall. How much of it is **new** on each day? If you walk over each cell every day, you walk over the same painted cells again and again. That takes very long. So leave yourself a sign at each painted cell: “You can go on at this place.”
+@try
+1. Day 1, from 1 to 4. All **3** cells are new. Each one gets a sign: go on at 4.
+2. Day 2, from 5 to 7. **2** cells are new. Their sign says: go on at 7.
+3. Day 3, from 2 to 8. Cell 2 has a sign: go on at 4. Cell 4 is new. Cell 5 has a sign: go on at 7. Cell 7 is new. That’s **2** new ones.
+4. Each of the cells that you visited now gets a better sign: go on at 8.
+5. Day 4, from 3 to 9. Cell 3 says 4. Cell 4 says 8. Cell 8 is new. That’s **1**.
+@why
+Each cell can be new only **once**. So all the painting together takes at most as many steps as there are cells. The expensive part is walking over the old ones, and that’s what the signs are for.
+Why may you change a sign? When you’re done today, everything up to your end is painted. So whoever comes to this cell later can jump right up to there. The signs get better and better, and the jumps get longer.
+Be careful with the order: first read the old sign, and then write the new one. Otherwise, you’d jump right away to your end and miss the new cells in between.
+
+# look-from-one-side
+On a sheet, there are several rectangles. You want to cut it with two straight, parallel cuts so that no rectangle is hit, and each of the three parts has at least one rectangle in it. That sounds like a lot of geometry. But hold a **lamp** above the sheet: each rectangle throws a shadow onto the lower edge.
+@try
+There are five rectangles on a sheet of 5 by 5.
+1. Light from above. The shadows are 0 to 2, 0 to 3, 0 to 4, 2 to 4 and 4 to 5.
+2. The first four overlap or touch something that goes on. Only at 4, everything has ended. That’s **2** groups. Too few.
+3. Light from the side. The shadows are 0 to 2, 1 to 2, 2 to 3, 2 to 3 and 3 to 5.
+4. At 2, everything has ended. At 3 as well. That’s **3** groups.
+5. So you can cut at 2 and at 3. The answer is **yes**.
+@why
+For a cut from top to bottom, the height of a rectangle doesn’t matter at all. It only matters **from where to where** it goes from left to right. And that’s exactly its shadow. So a flat problem becomes a problem on a line, with intervals.
+You may cut where no shadow is. So you sort the shadows by their start, and remember the furthest end. If the next one only begins there or later, a new group begins. For three parts, you need three groups.
+For the other direction, you do the same again. So whenever you see rectangles, ask: is it enough to look at **one side**?
+
+# sweep-the-plane
+How large is the area that several rectangles cover together? If you add up all the areas, you count the overlaps twice. If you subtract them, it gets confusing as soon as three lie on top of each other. So cut everything into vertical **strips**, like a loaf of bread into slices.
+@try
+The rectangles are A from (0, 0) to (3, 2), B from (1, 1) to (4, 4), and C from (2, 3) to (6, 5).
+1. Cut wherever one begins or ends: at 0, 1, 2, 3, 4 and 6.
+2. Strip 0 to 1: only A. Height 2, width 1. That’s **2**.
+3. Strip 1 to 2: A and B. Together from 0 to 4. That’s **4**.
+4. Strip 2 to 3: all three. From 0 to 5. That’s **5**.
+5. Strip 3 to 4: B and C. From 1 to 5. That’s **4**.
+6. Strip 4 to 6: only C. Height 2, width 2. That’s **4**. Together **19**.
+@why
+Within a strip, nothing begins and nothing ends. Each rectangle goes all the way through, or it isn’t there at all. So the strip looks **the same everywhere** from left to right. Then its area is simply height times width.
+And how high is it covered? The heights are intervals again: A goes from 0 to 2, B from 1 to 4. Together they cover 0 to 4. That’s easy: sort them, and count each part only once.
+So a hard problem in two directions becomes a few easy ones in one direction. Nothing is counted twice, because the strips don’t overlap.
+
+# corners-cancel
+Do several small rectangles together make exactly one large one, without holes and without overlaps? First compare the areas. But that isn’t enough: if there’s a hole here and an overlap there, the area may still be right. So also look at the **corners**.
+@try
+There are five pieces with the areas 4, 1, 2, 1 and 1. Together **9**.
+1. Write down the 4 corners of each piece. If a corner is already there, cross it out instead.
+2. Piece 1: 4 new corners.
+3. Piece 2: 3 new ones, and 1 disappears.
+4. Piece 3: 2 new ones, and 2 disappear. Piece 4: 3 new ones, and 1 disappears.
+5. Piece 5: all 4 disappear.
+6. Exactly 4 corners are left. They form a rectangle of 3 · 3 = **9**. That fits.
+@why
+Where pieces fit together properly, corners always meet in **pairs**: two or four at the same point. So they cancel each other out. Only at the four outer corners is there just one piece. So exactly these are left.
+If a piece is missing or sticks out, some corner has no partner. It’s left over, and you notice the mistake.
+Why do you need the area as well? If two identical pieces lie on top of each other, all their corners cancel out, as if they weren’t there. The corners don’t notice that. But the area is then too large. So each test finds what the other one misses.
+
+# lc-56
+You have several intervals, and all the ones that overlap should be merged into one. In a mess, each one could overlap with any other. So you’d have to compare all the pairs, and after each merge, begin again. But if you **sort by start**, it becomes very simple.
+@try
+The intervals are 8 to 10, 1 to 4, 2 to 6 and 9 to 13.
+1. Sort: 1 to 4, 2 to 6, 8 to 10, 9 to 13.
+2. Begin with 1 to 4.
+3. 2 to 6 begins before 4 is over. So they overlap. Now it’s **1 to 6**.
+4. 8 to 10 begins after 6. So it’s a new one.
+5. 9 to 13 begins before 10 is over. So now it’s **8 to 13**.
+6. Two are left.
+@why
+After sorting, each new one begins further right than all the ones before. So if it doesn’t touch the last one in the result, can it touch an earlier one? No, because that one ended even before the last one began. So you only ever have to look at **the last one**.
+And if it begins after the end, the last one is finished for good. Everyone who comes now begins even later.
+When two overlap, you take the larger end. Don’t just take the end of the new one: with 1 to 10 and 2 to 3, the small one lies completely inside. Then the end has to stay at 10.
+
+# lc-57
+The intervals are already sorted and don’t overlap. Now a new one comes, and it should be merged with everything it touches. You might think of many cases: it touches the left edge, it lies in the middle, it covers several. But seen from the new one, there are only **three kinds**.
+@try
+The new one is 4 to 8. The others are 1 to 2, 3 to 5, 6 to 7, 8 to 10 and 12 to 14.
+1. 1 to 2: over before 4. That’s completely **before** it. Copy it.
+2. 3 to 5: touches it. Melt them together: 3 to 8.
+3. 6 to 7: touches it. It stays 3 to 8.
+4. 8 to 10: touches it at 8. Melt them together: **3 to 10**.
+5. 12 to 14: begins after 10. That’s completely **after** it. Copy it.
+6. The result is 1 to 2, 3 to 10 and 12 to 14.
+@why
+Each interval is either completely before the new one, completely after it, or touches it. There’s no fourth possibility. You recognize the first two with one comparison each. So everything else has to touch, and you don’t need to ask about it.
+When melting, you take the smaller start and the larger end. This always gives the right result, no matter how the two lie: next to each other, or one inside the other.
+Because the list is sorted, the ones before come first, then the ones that touch, and then the ones after. So at the end, you just put the three parts together. You don’t have to sort again.
+
+# lc-252
+Can one person go to all the meetings? They can, if no two overlap. You could compare each meeting with each other one. With 10,000 meetings, that’s 50 million pairs. But if you put them in order, like in a calendar, you see it right away.
+@try
+The meetings are 13 to 15, 8 to 10, 9 to 12 and 16 to 18.
+1. Sort by start: 8 to 10, 9 to 12, 13 to 15, 16 to 18.
+2. The first one ends at 10. When does the next one begin? At **9**. That’s too early.
+3. So they overlap. The answer is **no**.
+4. If the second one had begun at 10 or later, you’d have gone on with the next pair: 12 and 13. That would fit.
+@why
+Why is it enough to compare **neighbors**? Suppose each one begins only after the one before it has ended. Then the third one begins after the second one, and that one began after the first one ended. So the third one can’t overlap with the first one either. It goes on like that to the end.
+And the other way around: if any two overlap, there’s always a pair of neighbors that overlap, too. The ones in between begin before the second of the two. So at the latest there, you’d notice it.
+So you need one sort and one walk.
+If one ends at 10 and the next one begins at 10, that’s fine. You simply walk from one room to the other.
+
+# lc-253
+How many rooms do you need for all the meetings? You could try to give each meeting a room and keep track of when it’s free again. But which room it is doesn’t matter. Only one number matters: how many are running **at the same time** at most?
+@try
+The meetings are 0 to 6, 1 to 3, 2 to 5, 5 to 8 and 7 to 9.
+1. Time 0: one begins. That’s 1.
+2. Time 1: one begins. That’s 2.
+3. Time 2: one begins. That’s **3**.
+4. Time 3: one ends. That’s 2.
+5. Time 5: one ends, and one begins. It’s still 2.
+6. After that, there are never more than 2. So you need **3** rooms.
+@why
+If three are running at the same time, you need at least three rooms. That’s clear. But are three enough? Yes. When a meeting begins, at most two others are running. So at least one of the three rooms is **free**. You just take that one.
+To find the number, you only look at the moments when something changes. At each start, one more, and at each end, one fewer. Who it is doesn’t matter for counting.
+If one meeting ends at 5 and another one begins at 5, they can share a room. So at the same time, first count the **end**, and then the start. Otherwise, you’d think for a moment that you need one room more.
+
+# lc-435
+Some intervals overlap. How many do you have to remove so that none of them do anymore? It’s easier to turn the question around: how many can I **keep**? Think of a movie day: you want to see as many films as possible. Which one do you see first? The one that **ends first**.
+@try
+The intervals are 1 to 5, 2 to 4, 4 to 6, 5 to 9 and 7 to 8.
+1. Sort by the end: 2 to 4, 1 to 5, 4 to 6, 7 to 8, 5 to 9.
+2. 2 to 4 ends first. Keep it.
+3. 1 to 5 begins before 4. Remove it.
+4. 4 to 6 begins at 4. Keep it. 7 to 8 begins after 6. Keep it.
+5. 5 to 9 begins before 8. Remove it.
+6. You remove **2**.
+@why
+Why the one that ends first? After it, you have the **most time left** for all the others. Suppose someone has a better plan with a different first one. Then swap their first one for yours. Yours ends earlier, so it doesn’t get in the way of their next one. So their plan has just as many as before. So your choice is never wrong.
+Why not the one that begins first? It could last all day. And why not the shortest one? It could lie exactly between two others and block both.
+After the first one, you ask the same question again: who ends first among those who can still begin? That’s why one walk through the sorted list is enough.
+
+# lc-1851
+For each question, you’re looking for the **shortest** interval that contains a number. If you look at all the intervals for each question, that takes too long. But nobody says that you have to answer the questions in their order. So sort them. Then you only move from left to right, and much can be reused.
+@try
+The intervals are 1 to 4, 2 to 4, 3 to 6 and 4 to 4. The questions are 5, 2 and 4, so sorted: 2, 4, 5.
+1. Question 2: 1 to 4 and 2 to 4 have begun. The shortest one has the length **3**.
+2. Question 4: 3 to 6 and 4 to 4 have begun, too. The shortest one is 4 to 4, with the length **1**.
+3. Question 5: the shortest one is 4 to 4, but it’s already over. Throw it away. 2 to 4 is over, too, and so is 1 to 4. What’s left is 3 to 6, with the length **4**.
+4. Back in the old order: 4, 3, 1.
+@why
+An interval contains the question if it has begun and isn’t over yet. Because the questions get larger, you only have to let in **new ones** for each question: those that have begun by now.
+And those that are over? They’re over for all the later questions as well. So you may throw them away forever. But you don’t have to look for them. Only when one is on top and would be the answer do you check whether it’s still valid.
+That’s what a heap is good for: the shortest one is always on top. Each interval goes in once and comes out at most once.

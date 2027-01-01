@@ -1,0 +1,443 @@
+# swap-two-neighbors
+You have several tasks to do. Each one costs energy, and you may only begin it if you have a certain **minimum**. You have to do all of them, but you choose the order. With 10 tasks, there are more than 3 million orders. How do you find the best one?
+Don’t think about the whole order. Take just **two tasks** that are side by side, and ask: which one should go first?
+@try
+The tasks are [1, 3], [5, 6], [2, 7] and [3, 4]. The first number is the cost, and the second one is the minimum.
+1. Compare [2, 7] and [5, 6]. With [2, 7] first: you need 7 to begin. After it, you need 6. So 2 + 6 = 8 at the start.
+2. The other way around: after the cost of 5, you still need 7. So 5 + 7 = 12 at the start. So [2, 7] should go first.
+3. Why? After [2, 7], there are 5 left over. After [5, 6], only 1.
+4. So sort by what’s left over: [2, 7], [1, 3], [5, 6], [3, 4].
+5. If you go through them like that, you need **12** at the start.
+@why
+A task with a high minimum and a low cost is “picky”, but it gives you nearly everything back. So do it early, while you still have a lot. What’s left over then helps with the others.
+And why are two tasks enough? Imagine any order in which two neighbors stand the wrong way around. Swap them, and it doesn’t get worse. Do that again and again, and in the end, everything is sorted. So no order can be better than the sorted one.
+You can use this with many problems in which only the order is up to you: compare two neighbors, and the rule for sorting follows from that.
+
+# sort-by-the-difference
+Four people fly to city A or to city B, two to each. Everyone has a price for both. If you send everyone to where it’s cheaper for them, maybe three want to go to A. Then **one of them has to give in**. But who? It should be the one for whom it makes the smallest difference.
+@try
+The prices for A and B are [7, 3], [3, 8], [5, 6] and [4, 7].
+1. Calculate for each one: A minus B. That’s 4, −5, −1 and −3.
+2. −5 means: for this person, A is cheaper by 5. So A is important to them.
+3. −1 means: A is cheaper by only 1. They can also go to B without much harm.
+4. Sort: −5, −3, −1, 4. The first two go to A: 3 + 4 = 7.
+5. The last two go to B: 6 + 3 = 9. Together **16**.
+@why
+Imagine that everyone goes to B first. Then you have to send two of them to A. Each one changes the total by exactly their **difference**, A minus B. So you want the two smallest differences. It doesn’t matter who else is going, because each person changes the total by the same amount in any case.
+So the real prices aren’t important for the choice. Someone who pays 100 for A and 101 for B doesn’t care much. Someone who pays 3 and 8 does.
+You can use this whenever everyone has two possibilities, and a fixed number has to take one of them. Ask: what does it cost if this one **gives in**?
+
+# tallest-first
+People were standing in a line. Each one only knows their height and how many people in front of them are **at least as tall**. Now they’ve run around, and you have to put them back. If you begin with anyone, you don’t know how many others will come in front of them. So whom do you put in first?
+@try
+The people are [7, 0], [4, 4], [7, 1], [5, 0], [6, 1] and [5, 2].
+1. Begin with the tallest. 7 with nobody in front: place 0. Then 7 with one in front: place 1. The line is 7, 7.
+2. 6 with one in front: place 1. The line is 7, 6, 7.
+3. 5 with nobody in front: place 0. The line is 5, 7, 6, 7.
+4. 5 with two in front: place 2. The line is 5, 7, 5, 6, 7.
+5. 4 with four in front: place 4. The line is **5, 7, 5, 6, 4, 7**.
+@why
+When it’s someone’s turn, only people who are at least as tall are in the line. So **all of them count**. If someone says “two are in front of me”, they go exactly to place 2.
+And what happens when a small person squeezes in later? The tall ones move one place back. But their number doesn’t change, because it only counts people who are at least as tall as they are. So nobody who’s already standing is disturbed.
+That’s the question you should ask yourself: **who doesn’t disturb the others?** Those come last. Then you never have to correct anything.
+If two are equally tall, the one with the smaller number goes first. They do count for each other.
+
+# only-the-cuts-count
+You put a row of marbles into 3 bags, always neighbors together. A bag costs its first plus its last marble. What’s the difference between the most expensive way and the cheapest one? It looks as if you had to try all the ways. But write down once what a way costs. Then you see that most of it **falls away**.
+@try
+The marbles are 1, 3, 5, 1 and 4.
+1. The very first one (1) and the very last one (4) are always paid: 5.
+2. Say you cut between 3 and 5. Then one bag ends with 3, and the next one begins with 5. So this cut costs 3 + 5 = 8.
+3. Each possible cut has such a price: 1 + 3 = 4, 3 + 5 = 8, 5 + 1 = 6 and 1 + 4 = 5.
+4. For 3 bags, you need 2 cuts. The two most expensive ones: 8 + 6 = 14. The two cheapest ones: 4 + 5 = 9.
+5. The difference is 14 − 9 = **5**.
+@why
+The price of a cut only depends on the two marbles next to it. It doesn’t matter where you cut otherwise. So the cuts **don’t disturb each other**, and you may simply choose the best ones from a sorted list.
+Is a bag with only one marble a problem? No. It’s the first and the last one at the same time, so it’s paid twice: once for the cut on its left, and once for the cut on its right. That’s just what the rule says.
+The ends with the 5 are in both totals. So they disappear when you subtract, and you don’t even have to calculate them.
+When a problem looks complicated, write down the sum. Often you then see what you can really choose.
+
+# try-every-border
+You have to change each number by 2: up or down. After that, they should be as **close together** as possible. With 4 numbers, there are 16 ways, and with 100 numbers, far too many. But most of them are silly. Who’d push a large number further up while a small one goes down?
+@try
+The numbers are 1, 3, 6 and 9, already sorted.
+1. If all of them go in the same direction, the difference stays 9 − 1 = **8**.
+2. Only the 1 goes up: 3, 1, 4, 7. The difference is 6.
+3. The 1 and the 3 go up: 3, 5, 4, 7. The difference is **4**.
+4. The 1, the 3 and the 6 go up: 3, 5, 8, 7. The difference is 5.
+5. The best is **4**.
+@why
+Why do the small ones go up, and the large ones down? Imagine that it’s the other way around for two numbers: the small one goes down, and the large one goes up. Then they move apart. If you swap their directions, both end up **between** the places where they were before. So it can’t get worse.
+So in the best solution, there’s a border: everything on its left goes up, and everything on its right goes down. And there are only a few borders. You can try them all.
+For each border, you don’t have to look at all the numbers. The smallest one can only be the first one of a group, and the largest one can only be the last one of a group. That’s four numbers.
+
+# as-long-as-it-helps
+A cook serves dishes one after the other. The first one counts once, the second one twice, the third one three times. Some dishes taste bad and have a negative number. Should you leave those out? Not always! A bad dish at the beginning **moves all the others back** by one place, and then they count more.
+@try
+The dishes are −1, −8, 0, 5 and −9.
+1. The best one goes at the end, because there it counts the most. Begin with only the 5: **5**.
+2. Put the 0 in front of it. Now the 5 counts twice. That’s 5 more: **10**.
+3. Put the −1 in front. The 0 and the 5 count once more, and the −1 counts once: 5 + 0 − 1 = 4 more. That’s **14**.
+4. Put the −8 in front? 5 + 0 − 1 − 8 = −4. That would make it worse. So stop.
+5. The answer is **14**.
+@why
+When you put a dish in front, every dish behind it moves one place back. So each of them counts exactly **once more**. And the new one counts once. So the gain is the sum of all the dishes that are now on the table. You don’t have to calculate the whole total again.
+As long as this gain is positive, it’s worth it. When it becomes negative, you can stop right away. The next dishes are even worse, so they’d only make it smaller.
+You see: whether a dish is good isn’t decided by its own number, but by what it **changes**. The −1 tastes bad, but it’s still worth it.
+
+# only-the-climbs
+You begin with a row of zeros. In one step, you may choose a piece and raise everything in it by 1. How many steps do you need for 2, 3, 1, 4, 4, 2? You might look for the best pieces: first the whole row, then a part of it. But you don’t have to plan them at all.
+Imagine the numbers as **towers** and the steps as long boards that lie on top of each other.
+@try
+Walk over the towers from left to right.
+1. From the ground up to 2: **2** boards begin here.
+2. From 2 up to 3: **1** more board begins.
+3. From 3 down to 1: two boards end here. That costs nothing.
+4. From 1 up to 4: **3** new boards begin.
+5. The 4 stays a 4. Then down to 2. That costs nothing.
+6. Together 2 + 1 + 3 = **6** boards.
+@why
+If the next tower is higher, the boards from the left aren’t enough. New ones **have to begin** right here. There’s no other way. So you need at least as many boards as all the climbs together.
+And are that many enough? Yes. If it goes down, you let some boards end. If it goes up, you begin just as many as are missing. So at each place, there are exactly as many boards as the tower is high.
+So it can’t be done with less, and it’s possible with exactly this many. Then you’re done, without ever choosing the pieces.
+Don’t forget the first climb: the row begins on the ground.
+
+# only-the-largest-matters
+Each week, you work on a project, but never on the same one two weeks in a row. How many weeks can you keep going? You could plan week by week. But think about it: who can get you into trouble? Only the **largest** project. In between two of its weeks, there always has to be another one.
+@try
+The projects have 2, 5 and 1 weeks.
+1. The largest one is B with 5. The others have 2 + 1 = 3 together.
+2. Write down the B’s with gaps: B _ B _ B _ B _ B. There are 4 gaps to fill.
+3. But you only have 3 others. So you can only fill 3 gaps: B A B A B C B.
+4. That’s 4 times B and 3 others: **7** weeks. One B is left over.
+@why
+If you have 3 others, you can separate the B’s with them. They make room for 4 B’s: one before, one after, and the ones in between. So there can be at most **one more** B than others. That gives 2 · 3 + 1 = 7.
+And what if the largest one isn’t that large? Then you can do everything. The others can separate each other easily: put the projects one after the other into every second place, first 1, 3, 5, and so on, and then 2, 4, 6. Nobody gets next to themselves, if no project fills more than half of the places.
+So you only compare two numbers: the largest one, and the rest. You’ll see this idea again with schedulers, with strings without double letters, and with votes.
+
+# what-must-pass-through
+Washing machines stand in a row, and some have too many clothes. In one move, each machine may hand one piece to a neighbor, all at the same time. How many moves do you need until all have the same? If you try to play it through, you get confused quickly.
+So draw a **line** between two machines and ask: how much has to get across here?
+@try
+The machines have 0, 0, 8, 0 and 2. That’s 10, so each should have 2.
+1. Line after the first one: on the left, there’s 0, but there should be 2. So 2 pieces have to come across. That’s at least 2 moves.
+2. Line after the second one: on the left, there’s 0, but there should be 4. So at least **4** moves.
+3. The third machine has 8 and may only keep 2. So it has to give away 6. It can only give away one per move. So at least **6** moves.
+4. After that, no line needs more than 2.
+5. The largest number is **6**.
+@why
+Each line lets only **one piece across per move**, because only the two machines next to it can use it. So if 4 pieces have to cross, it takes 4 moves. You can’t get around that.
+It’s the same with a full machine: it can only give away one piece per move, even if it has neighbors on both sides. But an empty one may get two at once, one from each side. So the second rule only counts for those with too much.
+These are limits that you can’t go below. And it turns out that the machines can really do it in that time. So the narrowest place decides, and you never have to plan a single move.
+
+# collect-them-all
+Someone rolled a die with 4 sides many times. You’re looking for the shortest sequence that does **not** appear in the rolls. Others may come in between, but the order has to be right. There are 4, 16, 64 and so on. You can’t check them all.
+So play against it: how would you choose your numbers so that the other one has to search as long as possible?
+@try
+The rolls are 4, 2, 1, 2, 3, 3, 2, 4, 1.
+1. Which number comes the latest? 4, 2, 1, 2, and only then a **3**. So say “3”.
+2. Up to there, all four numbers have come. That’s one full round.
+3. Begin again after it: 3, 2, 4, and only then a **1**. So say “1”.
+4. That’s the second full round. Now the rolls are at their end.
+5. Whatever you say now isn’t there. So 3, 1 and one more number: the shortest length is **3**.
+@why
+In a full round, each number comes at least once. So whatever number you want, it’s in there. With 2 full rounds, you find the first number in the first round, and the second one in the second round. So **every** sequence of length 2 exists.
+But not every one with the length 3. If you always take the number that closes the round, you use up as many rolls as possible. After 2 rounds, not all the numbers are left. So say one that’s missing.
+That’s why it’s the number of full rounds plus 1. You don’t have to look at a single sequence, only collect the numbers and begin again.
+
+# the-middle-wins
+You have a row of 0s and 1s, and in one move, you may swap two neighbors. How many moves do you need until three 1s are side by side? First think about something easier: three friends live on a street and want to meet at **one house**. Which one is the best? The one of the friend in the middle.
+@try
+The row is 1 0 1 0 0 1 1 0 1. The 1s are at 0, 2, 5, 6 and 8.
+1. The 1s shouldn’t meet at one place, but side by side. So subtract 0, 1, 2, 3 and 4 from their places: 0, 1, 3, 3, 4. Now “side by side” means “at the same number”.
+2. Look at 0, 1, 3. They meet at the 1. The ways are 1 + 2 = 3.
+3. Look at 1, 3, 3. They meet at the 3. The ways are 2 + 0 = 2.
+4. Look at 3, 3, 4. They meet at the 3. The ways are 0 + 1 = **1**.
+5. So **1** move is enough: the last 1 goes one place to the left.
+@why
+Why the middle one? If you move the meeting point one step to the left, everyone on the left has one step less. But the middle one and everyone on the right have one step more. That’s more people. So it gets **worse**. It’s the same on the other side.
+Why may you subtract 0, 1, 2? If 1s are at the places 5, 6, 7, you get 5, 5, 5. So they’re at the same number exactly when they’re side by side.
+And why only look at neighbors in the list? A 1 in between would only be in the way. So it’s always better to take it along.
+
+# once-from-each-side
+Children stand in a row, and each has a grade. Everyone gets at least one candy. Whoever is better than a neighbor must get **more** than that neighbor. If you look at both neighbors at once, it gets difficult: you give one child more, and then the next one is no longer right, and then the one after it.
+So take the rule apart: first only the left neighbor, then only the right one.
+@try
+The grades are 2, 4, 3, 2, 5, 1. Everyone begins with 1 candy.
+1. From left to right: 4 is better than 2, so it gets 2. 5 is better than 2, so it gets 2. Now it’s 1, 2, 1, 1, 2, 1.
+2. From right to left: 5 is better than 1. It already has 2, so that’s enough.
+3. 3 is better than 2, so it needs 2.
+4. 4 is better than 3, so it needs **3**.
+5. Now it’s 1, 3, 2, 1, 2, 1. Together **10**.
+@why
+On the first walk, each child finds out how many candies it needs because of its left side. On the second walk, it finds out how many it needs because of its right side. It can’t have less than either of them. So it gets the **larger** one.
+Is the rule still right for the other side then? Yes. If a child is better than its left neighbor, its right-hand number doesn’t make the left rule wrong: it only gets more, and the neighbor gets more only if someone worse is on the neighbor’s right. But on the neighbor’s right is this child, and it’s better. So the neighbor doesn’t grow.
+Remember: if a rule goes in two directions, you can often do **one walk for each**.
+
+# go-backward
+Your calculator can only double a number or subtract 1. How do you get from 3 to 13 the fastest? If you begin at the 3, there are always two choices: double now, or first subtract something? You only notice much later whether it was right. So go **backward**, from 13 to 3.
+Backward, doubling becomes halving, and subtracting 1 becomes adding 1.
+@try
+1. 13 is odd. You can’t halve it. So add 1: **14**.
+2. 14 is even. Halve it: **7**.
+3. 7 is odd. Add 1: **8**.
+4. 8 is even. Halve it: **4**. Halve it again: **2**.
+5. Now you’re below 3. Only adding helps: **3**.
+6. That’s 6 steps. Forward: 3, 2, 4, 8, 7, 14, 13.
+@why
+With an odd number, you have **no choice**. It can’t have come from doubling. So the last step must have been “minus 1”.
+With an even number, there would be two choices. But halving is better. Suppose you first add 1 twice and then halve: from 14 to 15 to 16 to 8. That’s 3 steps. If you halve first and then add 1, it’s 14 to 7 to 8. That’s only 2 steps for the same number. So adding before halving never helps.
+So backward, there’s only one way. That’s the trick: if there are too many choices at the beginning, look at the problem from the end. Often there’s just one possibility left.
+
+# as-equal-as-possible
+You may split a number into two that add up to it. In the end, the list should be sorted, with as few steps as possible. If you begin on the left, you don’t know how large the numbers may be. But the **last** number is clear: leave it alone. If you split it, it only gets smaller, and then the others have it harder.
+@try
+The list is 5, 12, 9, 4. Go from right to left.
+1. The 4 stays. So nothing on its left may be larger than **4**.
+2. The 9 is too large. Two pieces aren’t enough, because one of them would be 5 or more. So three: 3, 3, 3. That’s 2 steps. The limit is now **3**.
+3. The 12 becomes 3, 3, 3, 3. That’s 3 steps. The limit stays 3.
+4. The 5 becomes 2, 3. That’s 1 step.
+5. Together 2 + 3 + 1 = **6** steps.
+@why
+You want two things: few pieces, and the smallest piece should be as **large** as possible, because it’s the limit for everything on its left.
+Few pieces: with a limit of 4, a 9 needs at least three, because two pieces only make 8.
+A large smallest piece: split it as evenly as possible. You could also cut the 9 into 1, 4, 4. But then the limit would be 1, and all the others would have to be cut into tiny pieces.
+Luckily, the two wishes don’t get in each other’s way. So you can do both at the same time.
+Why one step less than pieces? It’s like breaking a chocolate bar: for three pieces, you break it twice.
+
+# the-first-one-decides
+You have a row of lamps, and one button always flips **three neighbors** at once. In the end, all should be on. If you begin somewhere in the middle, there are three buttons that change each lamp, and every button messes up the others. But look at the very first lamp. How many buttons can change it? Only one!
+@try
+The lamps are 0 1 1 1 0 0.
+1. Lamp 0 is off. Only the button for 0, 1, 2 can change it. So you **have to** press it: 1 0 0 1 0 0.
+2. Lamp 1 is off. The button for 0, 1, 2 is used up. So press the one for 1, 2, 3: 1 1 1 0 0 0.
+3. Lamp 2 is on. Leave it.
+4. Lamp 3 is off. Press the button for 3, 4, 5: 1 1 1 1 1 1.
+5. All are on, with **3** moves.
+@why
+At each place, there’s nothing to decide. Everything on the left is finished and mustn’t be touched anymore. So only the button that **begins here** can still change this lamp. If it’s off, you press it. If it’s on, you don’t.
+Pressing a button twice never makes sense, because then everything is as before. And the order doesn’t matter either. So you may go from left to right.
+For the last two lamps, there’s no button anymore that begins there. So you just look at whether they’re on. If not, it’s impossible. You had no choice at any step, so there can’t be another solution.
+Look for such a place in other problems: a corner, an edge, the smallest number. Begin where there’s **only one possibility**.
+
+# close-the-first-gap
+You have the coins 1, 2, 9 and 10, each only once. You’d like to be able to pay every amount from 1 to 30. Which coins are missing? You could write down all the sums. But it’s easier if you always ask just one question: what’s the **smallest amount** that I can’t pay yet?
+@try
+1. Without coins, you can’t pay 1. The coin 1 fits. Now everything up to 1 works.
+2. The gap is at 2. The coin 2 fits. Now everything up to **3** works.
+3. The gap is at 4. The next coin is 9. It’s too large. So you need a new one: the **4**. Now everything up to 7 works.
+4. The gap is at 8. The 9 is still too large. New: the **8**. Now everything up to 15 works.
+5. The 9 fits now: up to 24. The 10 fits: up to 34. That’s enough.
+6. You needed **2** new coins.
+@why
+Suppose you can pay everything from 1 to 7, and you get an 8. Then 8 works, and 8 + 1, 8 + 2, up to 8 + 7 = 15. So there’s **no gap**. With a 5, it would go up to 12, also without a gap.
+But with a 9, the 8 would stay missing forever, because all the later coins are even larger. So you need a new coin that’s at most 8.
+Which one is the best? The **8 itself**. It closes the gap, and it gets you the furthest. So the reach doubles each time. That’s why you only need very few new coins.
+
+# extend-before-you-start
+You have sorted numbers and want to split them into runs like 3, 4, 5. Each run needs **at least three**. If a 4 comes, it often has two choices: join a run that ends with 3, or begin a new one. Which one is better? Think about the risk: a new run needs two more numbers, and maybe they don’t come.
+@try
+The numbers are 1, 2, 3, 4, 4, 5, 6.
+1. The 1 can’t join anyone. So begin a run, and reserve the 2 and the 3 right away: **1, 2, 3**.
+2. The 2 and the 3 are already taken.
+3. The first 4 can join the run that ends with 3: **1, 2, 3, 4**. That doesn’t need anything else.
+4. The second 4 finds no run that ends with 3. So begin one, and reserve the 5 and the 6: **4, 5, 6**.
+5. Everyone has a place. So the answer is **yes**.
+@why
+If someone joins, no new promise is made. The run was already long enough. If they begin a new one instead, two others have to come and help. So joining is never worse: if it would work with a new run, you could also hang that run’s later numbers onto the **old** one.
+But if nobody is there to join, you have no choice. Then you reserve the next two right away, so that no other number takes them. If one of them is missing, it’s impossible.
+This rule helps in many situations: first take the option that **doesn’t cost anything later**.
+
+# the-next-free-place
+All the numbers should be different, and you may only make them larger, one step at a time. If you have 1, 1, 2, 2, one of the 1s has to go to 2. But there are already two there. So everyone pushes the next one further. Who should move, and how far?
+Imagine a row of **seats**. Everyone has a ticket, but sometimes several have the same one.
+@try
+The numbers are 1, 1, 2, 2, 3, 7, already sorted.
+1. The first 1 sits on seat 1. The next free one is 2.
+2. The second 1 has to go to seat **2**. That’s 1 step.
+3. The first 2 has to go to seat **3**. That’s 1 step.
+4. The second 2 has to go to seat **4**. That’s 2 steps.
+5. The 3 has to go to seat **5**. That’s 2 steps.
+6. The 7 can sit on its own seat. Together 1 + 1 + 2 + 2 = **6** steps.
+@why
+Isn’t it unfair that the 2 has to get up because of the second 1? You could also send the second 1 past everyone to the end. But then it walks alone as far as all the others do together. If two people swap their seats, one walks more and the other one walks just as much less. The total **stays the same**.
+So it doesn’t matter who sits where. It only matters which seats are taken. And those are always the first free ones.
+That’s why you may sort and seat everyone in order. You only have to remember one number: the next free seat. But if someone has a ticket further back, like the 7, they just sit there.
+
+# fill-it-up
+You know the sum of each row and the sum of each column. But the table is empty. You should find **any** table that fits. Many people try to spread the numbers evenly, and then they get stuck in the last corner. Do it the simple way: put as much as possible into each cell.
+@try
+The rows need 5, 7 and 10. The columns need 8, 6 and 8.
+1. First cell: the row needs 5, the column needs 8. Put in **5**. Row 1 is finished, and the column still needs 3.
+2. Go down. The row needs 7, the column needs 3. Put in **3**. Column 1 is finished, and the row still needs 4.
+3. Go right. The row needs 4, the column needs 6. Put in **4**. Row 2 is finished, and the column still needs 2.
+4. Go down. The row needs 10, the column needs 2. Put in **2**. Go right, and put in **8**.
+5. Everything is 0. The other cells get a 0.
+@why
+In each step, you take the smaller one of the two numbers. So exactly this one becomes 0. That means a whole row or a whole column is **finished**, and you never have to look at it again.
+What’s left is the same problem with a smaller table. Do the sums still fit? Yes. You’ve taken the same number away from the rows and from the columns. So both together are still equal. That’s why it always works out at the end.
+If a problem says “find any solution”, don’t look for a beautiful one. Look for one that makes the problem **smaller** with each step.
+
+# one-big-beats-all-small
+In a table, each row is a binary number. You may flip whole rows and whole columns. The sum should be as large as possible. Every flip changes many cells, so where do you begin? Ask what’s **worth the most**. In a row with 4 places, the first place is worth 8. All the others together are only worth 7.
+@try
+|  0 0 1 1
+|  1 0 1 0
+|  1 1 0 0
+1. Row 1 begins with 0. Flip it: 1 1 0 0. Now all the rows begin with 1. That’s 3 · 8 = **24**.
+2. Column 2 has two 1s. That’s more than half. Leave it: 2 · 4 = **8**.
+3. Column 3 has one 1. Flip it, and it has two: 2 · 2 = **4**.
+4. Column 4 has no 1. Flip it, and it has three: 3 · 1 = **3**.
+5. Together 24 + 8 + 4 + 3 = **39**.
+@why
+The first place is worth more than all the others in its row **together**. So no matter what you lose in the others, it’s always worth it to have a 1 in front.
+When the rows are fixed, only the columns are left. You don’t touch the first one anymore. And the others don’t influence each other. So you look at each one alone: if there are more 0s than 1s, flip it.
+Think of it like money: whoever can pick up a 10 note doesn’t care about a few coins.
+So whenever something is worth more than everything after it together, decide it **first**. Then go on to the next most important one.
+
+# swap-with-the-last-one
+You may swap two digits of a number once, and it should become as large as possible. The further to the left a digit is, the more it’s worth. So look from left to right for the **first** place where a larger digit comes later. That’s where a swap brings the most.
+@try
+The number is 98638.
+1. Write down where each digit is the last time: 9 at place 0, 6 at place 2, 3 at place 3, and 8 at place **4**.
+2. Place 0 is a 9. Nothing is larger. Go on.
+3. Place 1 is an 8. Only a 9 would be larger, and there’s none behind it. Go on.
+4. Place 2 is a 6. Is there a 9 behind it? No. An 8? Yes, at place 4.
+5. Swap them: **98836**.
+@why
+Why the first place where it works? If you make a place further left larger, that’s worth more than anything you could do further right. If you can’t make the 9 and the first 8 larger, leave them.
+Why the largest digit? It should be as large as possible there.
+And why the **last** one, if there are several? The small digit goes to where the large one was. It makes the number smaller there. At the very back, it does the least harm. With 1993, you get 9913 if you take the last 9. With the first 9, you’d only get 9193.
+So decide in order of importance: first where, then what, and then where the small one goes.
+
+# remove-as-little-as-possible
+You have digits and want to use them to make the largest number that’s divisible by 3. Should you try out all the ways? You don’t need to. Write down what matters, in order. First: the number should have as **many digits** as possible, because 1000 is larger than 999. Second: the digits themselves should be large.
+@try
+The digits are 8, 6, 7, 1 and 0.
+1. Add them up: 8 + 6 + 7 + 1 + 0 = 22. Divided by 3, there’s **1** left over.
+2. So you have to remove something that also has a remainder of 1. Then it fits.
+3. Which digits have the remainder 1? The 1 and the 7.
+4. Remove the smaller one: the **1**.
+5. Sort the rest from large to small: **8760**. Its sum is 21, and that’s divisible by 3.
+@why
+A number is divisible by 3 exactly when the **sum of its digits** is. So the order of the digits doesn’t matter for that. You may sort them as you like.
+If the remainder is 1, it’s best to remove one digit with the remainder 1. If there’s none, two digits with the remainder 2 work as well, because 2 + 2 = 4, and that has the remainder 1. But then you lose two digits. So that’s only the second choice.
+If you have to remove something, take the smallest one that fits. Then the large digits stay.
+If only zeros are left at the end, the answer is “0”, and not “000”.
+
+# lc-45
+Each number says how far you may jump from there. What’s the smallest number of jumps to the end? If you always jump as far as possible, you can land on a place with a 1, while right next to it there was a 4. So don’t think about single places. Think in **rounds**: where can I be after one jump? Where after two?
+@try
+The list is 2, 3, 1, 1, 4, 1, with the places 0 to 5.
+1. At the beginning, you’re at place 0. From there, you can get to place 2.
+2. Jump 1: now you’re somewhere in **1 to 2**. From place 1, you get to 4. From place 2, you get to 3. The best is 4.
+3. Jump 2: now you’re somewhere in **3 to 4**. From place 4, you get past the end.
+4. Jump 3: you’re at the end. So **3** jumps.
+@why
+Isn’t it strange not to know exactly where you are? It doesn’t matter. “Somewhere in 1 to 2” means that you could be at any of these places after one jump. For the next round, you look at which of them gets you the **furthest**. You don’t have to decide that earlier.
+It’s like a wave that moves forward. Each jump is one wave. It covers all the places you can get to with this many jumps, and no place could be reached with fewer.
+So you walk through the list once and remember two numbers: where the current round ends, and how far the next one can go. When you arrive at the end of the round, you count one jump.
+
+# lc-53
+You’re looking for the piece of the list with the largest sum. If all the numbers are positive, take everything. But with negative ones in between, it’s difficult: does it pay to go through a −1 to get to a 4? You could try all the pieces. But it’s enough to ask one question at each number: **does what I’ve got so far help me?**
+@try
+The list is −2, 3, −1, 4, −6, 2.
+1. −2: begin. Sum −2.
+2. 3: the old sum is −2. It would only pull you down. Throw it away and begin again: **3**.
+3. −1: the 3 helps. 3 − 1 = **2**.
+4. 4: the 2 helps. 2 + 4 = **6**. That’s the best so far.
+5. −6: 6 − 6 = **0**. 2: 0 + 2 = **2**.
+6. The best was **6**: 3, −1, 4.
+@why
+Each piece ends somewhere. So ask for each number: what’s the best piece that **ends here**? It either consists of the number alone, or of the number plus the best piece that ended just before it. If that one was negative, leave it out.
+Why do you go on after the −1? Because there are still 2 left. That’s more than nothing. So it’s worth taking them along, even if the last number was bad.
+And why do you need a second number? The best piece may have been somewhere in the middle. So you remember the best sum that you’ve ever seen.
+This is called Kadane’s algorithm. You go through the list just once.
+
+# lc-55
+Each number says how far you may jump from there at most. Can you get to the end? If you try out all the jumps, there are very many ways. But you don’t have to know **how** you jump. Just ask: how far can I get at all?
+@try
+The list is 2, 1, 1, 0, 4, with the places 0 to 4.
+1. Place 0: 0 + 2 = 2. You can get to place **2**.
+2. Place 1: 1 + 1 = 2. That doesn’t bring you further.
+3. Place 2: 2 + 1 = 3. Now you can get to place **3**.
+4. Place 3: 3 + 0 = 3. That doesn’t bring you further.
+5. Place 4: you only get to 3. It’s **out of reach**. So the answer is no.
+@why
+If you can get to place 5, you can also get to all the places before it. Just jump a bit shorter. So there are no holes: everything up to the furthest place is within reach. That’s why **one number** is enough.
+Imagine that you’re walking over a bridge, and you build it at the same time. Each place gives you a few boards that reach a little further. As long as there are boards in front of you, you can go on. If you come to a place without boards, it’s over.
+It’s never a mistake to look at every place on the way, because you can stop at any of them. So you don’t have to choose, and you don’t have to go back.
+
+# lc-134
+Gas stations stand in a circle. At each one, you get some gas, and the way to the next one costs some. Where do you have to start so that the tank is never empty? You could try out each station. But then you drive nearly the same way again and again. If it goes wrong once, you already know more than you think.
+@try
+You get 1, 5, 2, 3, 4, and the ways cost 4, 1, 3, 4, 2.
+1. Together, you get 15 and need 14. So it’s possible somewhere.
+2. Start at station 0: 1 − 4 = **−3**. It doesn’t work.
+3. Start at station 1: 5 − 1 = 4.
+4. Station 2: 4 + 2 − 3 = 3. Station 3: 3 + 3 − 4 = 2. Station 4: 2 + 4 − 2 = 4.
+5. You’ve come to the end without ever being empty. So the answer is station **1**.
+@why
+Suppose you start at A and get stuck after D. Could you have started at B or C? No! When you came to B, you had **at least 0** in the tank. If you start at B, you have exactly 0. So you have less than before, or the same, and you get stuck, too. So you can skip all of them and go on behind D.
+And why don’t you have to drive the whole circle at the end? Together, there’s enough gas. Each part that you gave up had too little. So the last part has more than enough to make up for it. This extra amount gets you through the parts at the beginning.
+So you only drive past each station once.
+
+# lc-678
+The text has brackets and stars. A star can be an open bracket, a closing one, or nothing. Can the text be valid? With 10 stars, there are 59,000 ways to choose. Without stars, you’d simply count how many brackets are open. With stars, you don’t know exactly. But you can say: **at least this many, and at most that many**.
+@try
+The text is ( * ) * ( *.
+1. Open bracket: exactly 1 is open.
+2. Star: it can be anything. So between **0 and 2** are open.
+3. Closing bracket: one fewer. So between 0 and **1**. Less than 0 isn’t possible.
+4. Star: between 0 and 2.
+5. Open bracket: between 1 and 3.
+6. Star: between **0** and 4.
+7. At the end, 0 is possible. So the answer is **yes**.
+@why
+Is really every number in the range possible? Yes. A star can add one, take one away, or leave it as it is. So the range gets wider on both sides, and there are no holes.
+If even the **largest** number falls below 0, there are too many closing brackets, no matter what the stars do. Then it’s over.
+If the **smallest** number falls below 0, that’s not a problem. You just used the stars as closing brackets too often. Nobody forces you to. So set it back to 0.
+At the end, all the brackets should be closed. So 0 has to be in the range. That way, you follow all the possibilities at once, with just two numbers.
+
+# lc-763
+You want to cut a text into as many pieces as possible. But each letter may appear in only **one** piece. So if there’s an a at the beginning and another one at the end, everything has to stay in one piece. So for each letter, you have to know where it appears **for the last time**.
+@try
+The text is abacdcee, with the places 0 to 7.
+1. Write down the last places: a 2, b 1, c 5, d 4, e 7.
+2. Begin with a. The piece has to go to at least place **2**.
+3. b: last place 1. That’s inside. At place 2, you’ve arrived. Cut: **3** letters.
+4. c: it has to go to at least place **5**. d: last place 4. That’s inside. At place 5, you’ve arrived. Cut: **3** letters.
+5. e: it has to go to place **7**. Cut: **2** letters.
+@why
+The end of a piece is like a promise. Each letter in it says: you may not stop before my last place. So you take the furthest of these places. When new letters come along, they may push the end **further back**.
+When you arrive at the end, all the letters in the piece are satisfied. None of them appears later. So you may cut here. And you should, because you want as many pieces as possible. An earlier cut wouldn’t be allowed, and a later one would only make the piece longer than necessary.
+So you walk through the text twice: once to write down the last places, and once to cut. You never have to go back.
+
+# lc-846
+You have cards and want to split them into groups of 3 that each form a row, like 3, 4, 5. If you begin with any card, there are several possibilities. The 3 could be the first, the second or the third card of its group. So begin with a card that **doesn’t have a choice**: the smallest one.
+@try
+The cards are 1, 2, 2, 3, 3, 4, 6, 7, 8.
+1. The smallest one is the 1. It has to begin a group: **1, 2, 3**. Take them away.
+2. Left are 2, 3, 4, 6, 7, 8. The smallest one is the 2: **2, 3, 4**. Take them away.
+3. Left are 6, 7, 8. The smallest one is the 6: **6, 7, 8**.
+4. No card is left. So the answer is **yes**.
+@why
+The smallest card can’t be in the middle or at the end of a group, because then there’d have to be a smaller one. So it’s the first one, and it needs exactly the next two. There’s nothing to decide. If one of them is missing, it’s **impossible**, no matter how you divide the rest.
+After that, you have fewer cards, and there’s a new smallest one. So you can say the same thing again.
+If there are three 1s, three groups have to begin with a 1. So you need three 2s and three 3s. In the code, they’re all taken away at once.
+Remember this way of thinking: look for the one that only has a **single possibility**, and begin there.
+
+# lc-1899
+You have several triplets. You may merge two of them: at each place, the larger number wins. Can you get exactly to 5, 5, 5? You could try out which ones to merge. But with many triplets, there are far too many ways. So ask: which ones **hurt**, and which ones don’t?
+@try
+The triplets are [2, 5, 3], [5, 7, 5], [1, 2, 5] and [5, 2, 3].
+1. [2, 5, 3]: no number is larger than 5. So it’s allowed. It brings the 5 for the second place.
+2. [5, 7, 5]: there’s a **7**. It’s too large, and you’d never get rid of it. Leave it out.
+3. [1, 2, 5]: allowed. It brings the 5 for the third place.
+4. [5, 2, 3]: allowed. It brings the 5 for the first place.
+5. All three places have their 5. So the answer is **yes**.
+@why
+When you merge, numbers can only get **larger**, never smaller. So a number that’s too large is like poison. If you touch this triplet once, the 7 stays in there forever.
+All the other triplets are harmless. Their numbers are at most 5. So merging them can never go wrong: you don’t get above 5. So you may simply merge **all of them**. You don’t have to choose anymore.
+Then only one question is left for each place: did anyone bring exactly the number you need? If nobody has a 5 at some place, you can’t get there.
+This idea helps often: throw away what hurts, and take everything else.
