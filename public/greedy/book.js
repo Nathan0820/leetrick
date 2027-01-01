@@ -262,7 +262,7 @@ const headlines = (id, steps) => steps.forEach(s => { const text = s.note.replac
 const pace = cost => cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[0]}</b><span>${cost[1].replace(/((?:[a-z], )*[a-z]) ≤ ([\d,]*\d)/g, '<span class="nb">$&</span>')} <b>${cost[2]}</b></span></p>` : '';
 // The switch between the slow way and the better way. SLOW_WAYS has the numbers of the problems with a slow way.
 const canBuild = n => typeof BUILD !== 'undefined' && BUILD[n];
-const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Ways to solve it">${[['/slow', '🐢 Slow way'], ['', '🐇 Better way'], ...typeof WRONG !== 'undefined' && WRONG[n] ? [['/wrong', '💥 Wrong way']] : [], ...RACES[n] ? [['/race', '🏁 Race']] : [], ...canBuild(n) ? [['/build', '🧩 Build it']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}><i aria-hidden="true">${t.split(' ')[0]}</i> ${t.slice(t.indexOf(' ') + 1)}</a>`).join('')}</nav>` : '';
+const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Ways to solve it">${[['/slow', '🐢 Slow <b>way</b>'], ['', '🐇 Better <b>way</b>'], ...typeof WRONG !== 'undefined' && WRONG[n] ? [['/wrong', '💥 Wrong <b>way</b>']] : [], ...RACES[n] ? [['/race', '🏁 Race']] : [], ...canBuild(n) ? [['/build', '🧩 Build <b>it</b>']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}><i aria-hidden="true">${t.split(' ')[0]}</i> <span>${t.slice(t.indexOf(' ') + 1)}</span></a>`).join('')}</nav>` : '';
 function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
@@ -363,18 +363,21 @@ function race(c) {
 
 // ---------- build it: you add the next line, and the picture runs it. build.js has the questions ----------
 // Without spaces, without a comment, and without needless brackets.
+const words = s => s.replace(/#.*$/, '').match(/\w+/g) || [];
 const bare = s => s.replace(/#.*$/, '').replace(/[–−]/g, '-').replace(/\s+/g, '').replace(/^(if|elif|while)\((.*)\):$/, '$1$2:');
 function building(c) {
-  const n = c.p[0], id = `${c.href}/build`, { items, tip } = BUILD[n], X = c.X, code = X.code.split('\n').map(l => l.split('¤')[0].trimEnd()), deep = l => l.search(/\S/), page = `${HUB || 'https://leetrick.vercel.app/'}practice/#code/${site.slug}/${c.href}/3`;
+  const n = c.p[0], id = `${c.href}/build`, { tip, names } = BUILD[n], X = c.X, code = X.code.split('\n').map(l => l.split('¤')[0].replace(/\s+#.*$/, '').trimEnd()), deep = l => l.search(/\S/), page = `${HUB || 'https://leetrick.vercel.app/'}practice/#code/${site.slug}/${c.href}/3`;
+  // A watch item has one turn for each of its moves. mine: the line in one piece, even if the page has it in two. past: how many moves are over before item k.
+  const items = BUILD[n].items.flatMap(x => x.watch ? Array.from({ length: x.watch }, (_, j) => ({ ...x, nth: j + 1, yes: j === x.watch - 1 && x.yes })) : [x]), mine = x => [x.line, ...x.with || []].map(i => code[i].trim()).join(' '), past = k => items.slice(0, k).filter(x => !x.quiet).length;
   const above = code.map((l, i) => { const out = []; for (let j = i - 1, d = deep(l); j >= 0 && d; j--) if (deep(code[j]) < d) { out.push(j); d = deep(code[j]); } return out; }), jobs = items.filter(x => !x.watch).length;
   document.title = `${c.p[1]}: build it | Leetrick`;
   put(`<main class="lesson building" data-tab="steps"><div class="lmid"><div class="ttl"><div><p class="kick"><a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, build the code</p><h1>${c.p[1]}</h1></div><p class="pills">${problem(c.p)}</p></div>${ways(n, c.href, '/build')}<p class="prob"><b>The problem:</b> ${md(X.ask)}</p><div class="panel stage"><div id="view"></div></div></div>
   <div class="lright">${grip('right')}<div class="tabs" role="group" aria-label="How much help do you want?"><button data-lv="1">🧩 Pick it</button><button data-lv="2">⌨️ Type it</button><a href="${page}"${HUB ? '' : ' target="_blank" rel="noopener"'}>📄 Empty page</a></div>
     <section class="pane" id="steps"><div class="panel stepcard" aria-live="polite"><p class="kick" id="nth"></p><h2 id="head" tabindex="-1"></h2><p id="note"></p><div class="q lines" id="choose" role="group" aria-label="Lines"></div><div id="why"></div></div>
       <div class="panel codebox"><header>Your code<span id="many"></span></header><pre tabindex="0" aria-label="Your code so far"></pre></div></section>
-    <div class="goes"><button id="back">← Back</button><button id="again" hidden aria-label="See this move again" title="See this move again">↻</button><button id="fwd" class="main"></button></div></div></main>`, c.href);
+    <div class="goes"><button id="back">← Back</button><button id="again" hidden aria-label="See this move again" title="See this move again">↻</button><button id="on" hidden>⏭ Skip</button><button id="fwd" class="main"></button></div></div></main>`, c.href);
   // k: which item, done: its line is in the code, bad: wrong lines you picked, own: what you typed, help: items where you took a hint
-  const fresh = () => ({ k: 0, done: false, bad: {}, own: {}, help: {}, mix: items.map(x => x.watch ? [] : [code[x.line].trim(), ...x.wrong.map(w => w[0])].map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1])) }), plays = { 1: fresh(), 2: fresh() };
+  const fresh = () => ({ k: 0, done: false, bad: {}, own: {}, help: {}, mix: items.map(x => x.watch ? [] : [mine(x), ...x.wrong.map(w => w[0])].map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1])) }), plays = { 1: fresh(), 2: fresh() };
   let lv = 1, P = plays[1], lit = [], word = null, seen = 0; const pre = $('pre'), view = $('#view'), rows = {}, typing = () => lv === 2 && !P.done && P.k < items.length && !items[P.k].watch && !P.help[P.k];
   const film = BLOCKS.film(id, view, null, on => { lit = [...on]; paint(); }, () => 1), moves = Array.from({ length: film.steps }, (_, i) => BLOCKS.tell(STORIES[id], false).steps[i].map((_, b) => [i, b])).flat();
   // Shows the picture after m moves. The next one moves, and all others are there at once.
@@ -385,13 +388,13 @@ function building(c) {
   }
   function paint() {
     const x = items[P.k], asks = x && !x.watch && !P.done, there = new Set([0]), hole = asks ? x.line : -1;
-    items.slice(0, P.k + (P.done ? 1 : 0)).forEach(y => { if (!y.watch) [y.line, ...y.after || []].forEach(i => there.add(i)); }); if (asks) (x.after || []).forEach(i => there.add(i));
+    items.slice(0, P.k + (P.done ? 1 : 0)).forEach(y => [...y.watch ? [] : [y.line], ...y.after || [], ...y.also || [], ...P.own[y.line] ? [] : y.with || []].forEach(i => there.add(i))); if (asks) (x.after || []).forEach(i => there.add(i));
     let last = null; code.forEach((l, i) => {
       const on = there.has(i) || i === hole; if (!on) { rows[i]?.remove(); delete rows[i]; return; }
       const r = rows[i] ||= document.createElement('div'), kind = i === hole ? typing() ? 'input' : 'hole' : 'line', text = P.own[i] || l.trim(), was = r.dataset.kind + r.dataset.text, d = above[i].filter(j => there.has(j)).length;
       r.style.setProperty('--in', d * 4); r.style.setProperty('--sm', d * 2);
       if (was !== kind + text) { r.dataset.kind = kind; r.dataset.text = text; r.innerHTML = kind === 'line' ? paintCode(text) : kind === 'hole' ? '<b class="hole"><span class="sr">The next line goes here</span></b>' : `<input id="line" aria-label="Type the next line" placeholder="type this line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">`; }
-      r.className = kind !== 'line' ? 'gap' : P.done && lit.includes(i) ? 'on' : ''; r.classList.toggle('fresh', P.done && !x.watch && i === x.line);
+      r.className = kind !== 'line' ? 'gap' : P.done && !x.quiet && lit.includes(i) ? 'on' : ''; r.classList.toggle('fresh', P.done && !x.watch && i === x.line);
       if (last ? last.nextSibling !== r : pre.firstChild !== r) last ? last.after(r) : pre.prepend(r); last = r;
     });
     $('#many').textContent = `${items.slice(0, P.k + (P.done ? 1 : 0)).filter(y => !y.watch).length} of ${jobs} lines`;
@@ -400,34 +403,34 @@ function building(c) {
   function fill() {
     const x = items[P.k], f = $('#fwd'), say = t => { f.innerHTML = `<span>${t}</span><span aria-hidden="true">→</span>`; }, end = !x;
     app.querySelectorAll('.tabs button').forEach(b => b.dataset.lv == lv ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-    seek(P.k + (P.done && !end ? 1 : 0)); if (!P.done || end) lit = []; paint(); $('#back').disabled = !P.k && !P.done; $('#again').hidden = !P.done || end; f.disabled = false; $('#choose').innerHTML = ''; $('#why').innerHTML = '';
+    seek(past(P.k) + (P.done && !x.quiet ? 1 : 0)); paint(); $('#back').disabled = !P.k && !P.done; $('#again').hidden = !P.done || end || x.quiet; $('#on').hidden = !x?.watch || x.watch - x.nth < (P.done ? 2 : 1) || x.watch < 3; f.disabled = false; $('#choose').innerHTML = ''; $('#why').innerHTML = '';
     if (end) {
       const wrong = Object.values(P.bad).reduce((n, l) => n + l.length, 0), hints = Object.keys(P.help).length; $('#nth').textContent = 'Done'; $('#head').textContent = 'You built it! 🎉';
       $('#note').innerHTML = `All ${jobs} lines are there${lv === 1 ? wrong ? `, after ${wrong} wrong ${wrong === 1 ? 'pick' : 'picks'}` : ', without a wrong pick' : hints ? `, with ${hints} ${hints === 1 ? 'hint' : 'hints'}` : ', and you typed them all without a hint'}. ${lv === 1 ? 'Now try it without the choices.' : 'Now try it without the picture, too.'}`;
       $('#why').innerHTML = `<p class="tell"><b>🎤 One more thing</b> ${md(tip)}</p>`; return say(lv === 1 ? 'Now type it yourself ⌨️' : 'Write it on an empty page 📄');
     }
-    const at = items.slice(0, P.k + 1).filter(y => !y.watch).length; $('#nth').textContent = x.watch ? 'No new line' : `Line ${at} of ${jobs}`; $('#head').innerHTML = md(x.ask); $('#note').innerHTML = md(x.more); $('#note').hidden = P.done;
-    if (P.done) { $('#why').innerHTML = `<p class="yes">✓ ${md(x.yes)}</p>`; return say(P.k < items.length - 1 ? 'Go on' : 'Finish'); }
+    const at = items.slice(0, P.k + 1).filter(y => !y.watch).length; $('#nth').textContent = x.watch ? x.watch > 1 ? `Your code runs: move ${x.nth} of ${x.watch}` : 'No new line' : `Line ${at} of ${jobs}`; $('#head').innerHTML = md(x.ask); $('#note').innerHTML = md(x.more); $('#note').hidden = P.done && !(x.watch && !x.yes);
+    if (P.done) { $('#why').innerHTML = x.yes ? `<p class="yes">✓ ${md(x.yes)}</p>` : ''; return say(P.k === items.length - 1 ? 'Finish' : x.nth < x.watch ? 'Next move' : 'Go on'); }
     if (x.watch) return say('Run it');
     if (typing()) { $('#why').innerHTML = word ? `<p class="no">${word}</p>` : ''; $('#choose').innerHTML = '<button class="hint" id="hint">💡 Show me some lines to pick from</button>'; $('#hint').onclick = () => { P.help[P.k] = 1; word = null; draw(); }; say('Check my line'); if (matchMedia('(pointer:fine)').matches) $('#line').focus({ preventScroll: true }); return; }
     const bad = P.bad[P.k] || []; $('#choose').innerHTML = P.mix[P.k].map((l, i) => `<button data-i="${i}"${bad.includes(l) ? ' class="w" disabled' : ''}><span><code>${paintCode(l)}</code></span></button>`).join('');
     if (bad.length) $('#why').innerHTML = `<p class="no">${md(x.wrong.find(w => w[0] === bad.at(-1))[1])}</p>`;
-    $('#choose').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; const l = P.mix[P.k][b.dataset.i]; if (l === code[x.line].trim()) return right(); (P.bad[P.k] ||= []).push(l); draw(); }; $('#note').hidden = innerWidth >= 900 && bad.length > 0; f.innerHTML = '<span>Pick a line first</span>'; f.disabled = true;
+    $('#choose').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; const l = P.mix[P.k][b.dataset.i]; if (l === mine(x)) return right(); (P.bad[P.k] ||= []).push(l); draw(); }; $('#note').hidden = innerWidth >= 900 && bad.length > 0; f.innerHTML = '<span>Pick a line first</span>'; f.disabled = true;
   }
   // Keeps the new line in sight, once the card above has its new height.
   function follow() { const at = pre.querySelector('.gap,.fresh'); if (at) pre.scrollTo({ top: at.offsetTop - pre.clientHeight / 2 + 14, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); }
   const show = () => { if (innerWidth < 900) scrollTo({ top: $('.stage').getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 8, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); };
   function right(text) { const i = items[P.k].line; if (text) P.own[i] = text; else delete P.own[i]; word = null; P.done = true; draw(); $('#fwd').focus({ preventScroll: true }); show(); }
   function check() {
-    const x = items[P.k], raw = $('#line').value.trim(), v = bare(raw), good = [code[x.line], ...x.same || []].map(bare), no = [...x.wrong, ...x.near || []].find(([l]) => [bare(l), bare(l).replace(/:$/, '')].includes(v)), keep = t => { word = md(t); const s = $('#line').value; draw(); $('#line').value = s; };
+    const x = items[P.k], raw = $('#line').value.trim(), v = bare(raw), all = [mine(x), ...x.same || []], good = all.map(bare), no = [...x.wrong, ...x.near || []].find(([l]) => [bare(l), bare(l).replace(/:$/, '')].includes(v)), keep = t => { word = md(t); const s = $('#line').value; draw(); $('#line').value = s; };
     if (!v) return keep('Type the line into the dashed box first, or take a hint.');
-    if (good.includes(v)) { const glued = raw.match(/^(while|elif|if)(?=\w)/); return glued ? keep(`Nearly! There’s a space missing after \`${glued[0]}\`.`) : right(raw.replace(/\s+/g, ' ')); }
+    if (good.includes(v)) { const real = words(all[good.indexOf(v)]), glued = words(raw).find(w => !real.includes(w)); return glued ? keep(`Nearly! There’s a space missing in \`${glued}\`.`) : right(raw.replace(/\s+/g, ' ')); }
     if (good.includes(v + ':')) return keep('Nearly! In Python, a line like this ends with a colon.');
     if (no) return keep(no[1]); if (good.some(g => g.toLowerCase() === v.toLowerCase())) return keep('Nearly! Look at the capital letters. In Python, they matter.');
-    keep('That’s not the line I’m looking for. Read the question again, and use the names `left`, `right`, `total`, `numbers` and `target`.');
+    keep('That’s not the line I’m looking for. Read the question again, and use the names ' + names + '.');
   }
-  const go = () => { const x = items[P.k]; if (!x) { if (lv === 2) return $('.building .tabs a').click(); lv = 2; P = plays[2]; word = null; draw(); return show(); } if (P.done) { P.k++; P.done = false; draw(); return show(); } if (x.watch) { P.done = true; draw(); return show(); } if (typing()) check(); };
-  $('#fwd').onclick = go; $('#back').onclick = () => { word = null; if (P.done) P.done = false; else { P.k--; P.done = true; } draw(); }; $('#again').onclick = () => { view.querySelector('.beats [aria-current]').click(); show(); };
+  const go = () => { const x = items[P.k]; if (!x) { if (lv === 2) return $('.building .tabs a').click(); lv = 2; P = plays[2]; word = null; draw(); return show(); } if (P.done) { P.done = x.nth < x.watch; P.k++; draw(); return show(); } if (x.watch) { P.done = true; draw(); return show(); } if (typing()) check(); };
+  $('#fwd').onclick = go; $('#back').onclick = () => { const x = items[P.k]; word = null; if (P.done && x?.nth > 1) P.k--; else if (P.done) P.done = false; else { P.k--; P.done = true; } draw(); }; $('#on').onclick = () => { while (items[P.k]?.watch) P.k++; P.done = false; draw(); show(); }; $('#again').onclick = () => { view.querySelector('.beats [aria-current]').click(); show(); };
   app.querySelector('.building .tabs').onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; lv = +b.dataset.lv; P = plays[lv]; word = null; draw(); };
   pre.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'line') { e.preventDefault(); check(); } };
   keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight' && !$('#fwd').disabled) go(); if (e.key === 'ArrowLeft' && !$('#back').disabled) $('#back').click(); };
