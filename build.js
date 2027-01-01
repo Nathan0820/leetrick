@@ -38,6 +38,7 @@ const BOOK = ['book.css', 'path.js', 'book.js', 'motion.js', 'kit.js', 'shapes.j
 for (const f of BOOK) for (const to of [out, ...SITES.map(s => path.join(__dirname, 'topics', s.slug))]) if (to !== out || !CHAPTER_ONLY.includes(f)) fs.copyFileSync(book(f), path.join(to, f));
 // The pictures made of blocks only go to the chapters that load them.
 const BLOCKY = SITES.map(s => s.slug).filter(s => fs.readFileSync(path.join(__dirname, 'topics', s, 'index.html'), 'utf8').includes('blocks.js'));
+fs.copyFileSync(book('blocks.js'), path.join(out, 'blocks.js')); // the home page has one, too
 for (const s of BLOCKY) fs.copyFileSync(book('blocks.js'), path.join(__dirname, 'topics', s, 'blocks.js'));
 // heads.txt has a short headline for every step: "tag: Headline", or "tag ~ words in the step's text: Headline". The first match counts.
 function heads(slug, LESSONS, KIT, PAGES) {

@@ -124,8 +124,31 @@ const board = (svg, story) => {
   // Draws the moment between two scenes: e = 0 is A, and e = 1 is Z.
   // Of the blocks that are drawn, the lower ones come first. So in a pile, every block covers the one below it.
   // Where a place in the picture is on the screen, and how large a block of size 1 is.
-  const lens = (A, Z, e) => { const [w, h] = box, cam = [0, 1].map(i => mix((A.cam || story.cam)[i], (Z.cam || story.cam)[i], e)), k = Math.min(w / wide(cam), (h - PAD) / units(cam)), whole = w / k > wide(story.cam) ? story.cam : cam, mid = (whole[0] + whole[1]) / 2;
-    const ox = w / 2 - (mid + .1) * k, oy = h / 2 - mid * EX[1] * k + (high + (story.air || 0) - (story.below || 0)) / 2 * k - (PAD - 16) / 2 + (story.head || 0);
+  // On a low screen, the blocks are as large as the space allows. `tight` has their size, and where the ground is.
+  let tight = null;
+  // From where to where a scene reaches, if a block of size 1 has K pixels: blocks, shelves, arrows, pointers and signs. 0 is the ground in the middle.
+  function reach(s, K) {
+    const cam = s.cam || story.cam, w = box[0], k = Math.min(w / wide(cam), K), all = w / k > wide(story.cam) ? story.cam : cam, mid = (all[0] + all[1]) / 2, Y = (x, y, z) => ((x - mid) * EX[1] + y * EY[1] - z) * k; let up = 1e9, low = -1e9, side = 0; const X = (x, y) => (x - mid - .1 + y * EY[0]) * k, out = (...q) => { if (!s.cam || wide(s.cam) >= wide(story.cam)) side = Math.max(side, ...q.map(Math.abs)); }, see = (a, b) => { up = Math.min(up, a); low = Math.max(low, b); };
+    for (const id in s.shelf) { const a = s.shelf[id]; if (!a.o) continue; out(X(a.a, a.f ?? F), X(a.b, a.k ?? B)); see(Math.min(Y(a.a, a.k ?? B, a.s), Y(a.b, a.k ?? B, a.s)), Math.max(Y(a.a, a.f ?? F, a.s - T), Y(a.b, a.f ?? F, a.s - T))); }
+    for (const id in s.mark) { const m = s.mark[id]; if (m.o) { const y = Y(m.x, m.y ?? F, m.s - T) + 16; see(y - 11, y + 4); } }
+    for (const id of ids) { const b = s.block[id], y = b.y || 0, v = b.s + b.z; if (!b.o) continue; see(Math.min(Y(b.x - b.w / 2, y + (b.d || D), v + b.h), Y(b.x + b.w / 2, y + (b.d || D), v + b.h)), Math.max(Y(b.x - b.w / 2, y, v), Y(b.x + b.w / 2, y, v)));
+      const to = s.to[id] && s.block[s.to[id]], under = story.lows && s.low[id] && s.block[s.low[id]], far = o => Math.max(0, Math.abs(o.x - b.x) - 1); if (to?.o && Math.abs(to.s - b.s) < .9) { const z = Math.max(v + b.h, to.s + to.z + to.h); const y = Y((b.x + to.x) / 2, D / 2, z + (.42 + Math.min(.95, far(to) * .3)) * .55); see(y, y); } if (under?.o) { const y = Y((b.x + under.x) / 2, 0, Math.min(v, under.s + under.z) - (.62 + far(under) * .2) * .55); see(y, y); } }
+    const done = []; for (const n of Object.keys(pins).filter(n => s.pin[n]).sort((a, b) => s.lane[a] - s.lane[b])) {
+      const m = s.block[s.pin[n]], p = pins[n], lane = (s.lane[n] || 0) * 30; if (p.side) { const y = Y(m.x + m.w / 2 * (m.away || 1), (m.y || 0) + D / 2 * ((m.away || 1) > 0), m.s + m.z + m.h / 2); see(y - 14, y + 14); continue; }
+      const x = X(m.x, 0); let y = p.up ? Y(m.x, (m.y || 0) + D * .8, m.s + m.z + m.h) - Math.max(story.slim ? 32 : 38, k * .4) - (story.rise || 0) - lane : Y(m.x, F, m.s - T) + (story.slim ? 16 : 19) + lane;
+      // A pointer that has no room next to another one goes one row further, like in pushes().
+      for (let i = 0; i < 4; i++) { const q = done.find(q => q.up === p.up && (q.w + p.w) / 2 + 3 - Math.abs(q.x - x) > 16 && Math.abs(q.y - y) < 27); if (!q) break; y = q.y + (p.up ? -28 : 28); } done.push({ x, y, w: p.w, up: p.up }); see(y - 14, y + 14);
+    }
+    if (s.flag) { const m = s.block[s.flag.id], y = Y(m.x, (m.y || 0) + D / 2, m.s + m.z + m.h) - Math.max(story.slim ? 38 : 46, k * .62); see(y - 15, y); }
+    return [up - (s.sum ? 43 : 0), low, side];
+  }
+  // The largest size at which every scene of the story fits, and then it stands in the middle.
+  function snug() {
+    const all = [first, ...story.steps.flat().flatMap(b => b.scenes)], whole = K => all.reduce(([a, b, c], s) => { const [u, l, x] = reach(s, K); return [Math.min(a, u), Math.max(b, l), Math.max(c, x)]; }, [1e9, -1e9, 0]), h = box[1] - 8; let a = 12, b = 92;
+    for (let i = 0; i < 12; i++) { const m = (a + b) / 2, [u, l, x] = whole(m); l - u <= h && x < box[0] / 2 - 1 ? a = m : b = m; } const [u, l] = whole(a); return [a, 4 + (h - (l - u)) / 2 - u];
+  }
+  const lens = (A, Z, e) => { const [w, h] = box, cam = [0, 1].map(i => mix((A.cam || story.cam)[i], (Z.cam || story.cam)[i], e)), k = Math.min(w / wide(cam), tight ? tight[0] : (h - PAD) / units(cam)), whole = w / k > wide(story.cam) ? story.cam : cam, mid = (whole[0] + whole[1]) / 2;
+    const ox = w / 2 - (mid + .1) * k, oy = tight ? tight[1] - mid * EX[1] * k : h / 2 - mid * EX[1] * k + (high + (story.air || 0) - (story.below || 0)) / 2 * k - (PAD - 16) / 2 + (story.head || 0);
     return [k, (x, y, z) => [ox + (x * EX[0] + y * EY[0]) * k, oy + (x * EX[1] + y * EY[1] - z) * k]]; };
   // ---------- the sum above the picture ----------
   const HIGH = 30, chips = [[], []], G5 = el('g'), chip = (pool, i) => pool[i] ||= (g => ({ g, side: el('path', 'side', g), top: el('path', 'top', g), front: el('path', 'front', g), text: label(g, '') }))(el('g', 'block', G5)); let up = 0;
@@ -226,7 +249,7 @@ const board = (svg, story) => {
     frame = requestAnimationFrame(tick);
   }
   // On a phone, the picture is as high as it has to be. On a large screen, it takes the space that's left.
-  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; svg.style.clipPath = `inset(${-Math.max(60, m + 6)}px 0)`; } } if (last) draw(...last); else draw(now, now, 1); };
+  const size = () => { const { width } = svg.getBoundingClientRect(); if (!width) return; const c = story.start.cam || story.cam; svg.style.height = innerWidth < 900 ? Math.round(Math.max(200, Math.min(400, width / wide(c) * units(c) + PAD + 6))) + 'px' : ''; box = [width, svg.getBoundingClientRect().height]; svg.setAttribute('viewBox', `0 0 ${box.join(' ')}`); tight = story.snug || innerWidth >= 900 && innerHeight < 1040 ? snug() : null; if (story.sums) { const m = Math.max(0, Math.round(47 - spare())); if (Math.abs(m - up) > 1) { up = m; svg.style.marginTop = m + 'px'; svg.style.clipPath = `inset(${-Math.max(60, m + 6)}px 0)`; } } if (last) draw(...last); else draw(now, now, 1); };
   if (story.room) svg.style.setProperty('--room', story.room + 'px'); size(); return { go, cut, size, calm };
 };
 // ---------- the film: plays a step, one beat at a time. Then it waits for the next tap ----------

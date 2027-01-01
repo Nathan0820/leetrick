@@ -17,7 +17,15 @@ function map() {
   $('pathsay').textContent = !stop ? 'You’ve learned all 60. 🎉 Now pick from the others whatever you like.' : k ? `${k} of 60 learned. You’re in stage ${leg + 1} of 8: ${PATH[leg].name} ${PATH[leg].emoji}` : 'These 60 tricks help the most in interviews. Learn them first, in 8 stages.';
   $('pathbar').innerHTML = legs.map((l, i) => { const d = l.filter(G.done).length; return `<li class="${d === l.length ? 'ok' : i === leg ? 'now' : ''}"><span class="sr">Stage ${i + 1}: ${d} of ${l.length}</span></li>`; }).join('');
   $('intro').textContent = `${TRICKS.length} tricks and all of the NeetCode 150. Each one is explained in simple words, and then you see it work, step by step.${done ? ` You’ve finished ${done} ${done === 1 ? 'trick' : 'tricks'} so far. 🎉` : ''}`;
-  $('go').href = stop ? `${stop.site}/?path#${stop.id}` : next ? link(next) : 'arrays-hashing/'; $('go').textContent = !next ? 'Visit them again →' : done ? `Next: ${next.emoji} ${next.name} →` : 'Start the first trick →';
+  // The large card: where you stopped, or else what comes next.
+  const card = (kick, head, say, button, href, part = -1) => { $('nextkick').textContent = kick; $('nexthead').textContent = head; $('nextsay').textContent = say; $('go').textContent = button; $('go').href = href; $('nextbar').hidden = part < 0; $('nextbar').firstChild.style.width = `${Math.round(part * 100)}%`; $('go').onclick = part < 0 ? null : () => { try { sessionStorage.setItem('leetrick-back', 1); } catch {} }; };
+  const last = stored('leetrick-last'), at = last.id && [...TRICKS, ...PROBLEMS].find(t => t.site === last.site && t.id === last.id), name = s => CHAPTERS.find(c => c[0] === s)[1], list = /^\?(nc|blind)$/.test(last.q || ''), skipped = stored('leetrick-skip');
+  const open = at ? !(at.id.startsWith('lc-') ? G.seen(at) : G.done(at)) : last.id === 'basics' && ![0, 1].every(i => stored(CHAPTERS.find(c => c[0] === last.site)[4])[`basics${i}`]), problem = list && !open && PROBLEMS.find(c => !G.seen(c) && !skipped[`${c.site}/${c.id}`] && (last.q === '?nc' || BLIND.has(+c.lc[0])));
+  if (open) card('Go on where you stopped', at ? `${at.emoji} ${at.name}` : '🌱 The basics', `${name(last.site)}, ${last.tab === 'learn' ? 'the explanation' : last.tab === 'more' ? at?.id.startsWith('lc-') ? 'after the steps' : 'the quiz' : `step ${last.at + 1} of ${last.n}`}`, 'Continue →', `${last.site}/${last.q || ''}#${last.id}`, last.tab === 'learn' ? 0 : last.tab === 'more' ? 1 : (last.at + 1) / last.n);
+  else if (problem) card(`Next in the ${last.q === '?nc' ? 'NeetCode 150' : 'Blind 75'}`, `${FACE[problem.lc[3]]} ${problem.lc[1]}`, name(problem.site), 'Start this problem →', `${problem.site}/${last.q}#${problem.id}`);
+  else if (stop) card(done ? 'Next on the must-know path' : 'New here? Start with this one', `${stop.emoji} ${stop.name}`, `${name(stop.site)}, trick ${stops.indexOf(stop) + 1} of 60 on the must-know path`, done ? 'Start this trick →' : 'Start the first trick →', `${stop.site}/?path#${stop.id}`);
+  else if (next) card('Next trick', `${next.emoji} ${next.name}`, name(next.site), 'Start this trick →', link(next));
+  else card('All done', '🎉 You’ve learned every trick', 'Come back to them whenever you like.', 'Visit them again →', 'arrays-hashing/');
 }
 // The practice page's own notes: today's practice, and what's due again.
 function practice() {
@@ -32,21 +40,17 @@ function practice() {
 }
 // Your interview plan. Today's practice is a part of it, so then it doesn't need its own box.
 function plan() {
-  const p = PLAN.load(), left = p ? p.date - dayNo() : -1, on = left >= 0; $('myplan').hidden = !on; $('daily').hidden = $('toplan').hidden = on; if (!on) return;
+  const p = PLAN.load(), left = p ? p.date - dayNo() : -1, on = left >= 0; $('myplan').hidden = !on; $('daily').hidden = $('noplan').hidden = on; if (!on) return;
   const now = PLAN.count(p), n = now.filter(Boolean).length, done = n === now.length; $('planhead').textContent = left ? left === 1 ? 'Your interview is tomorrow 📅' : `${left} days to your interview 📅` : 'Your interview is today 🍀';
   $('plansay').textContent = !left ? 'You’ve prepared for this. Good luck!' : done ? 'You’ve done everything for today. 🎉' : `${n} of ${now.length} things done today.`; $('planned').textContent = !left ? 'Five last tips →' : done ? 'See the plan →' : n ? 'Go on with today →' : 'Start today’s plan →';
-  if (left && !done) { $('go').href = 'plan/'; $('go').textContent = `${n ? 'Go on with' : 'Start'} today’s plan →`; }
+  if (left && !done) { $('nextkick').textContent = $('planhead').textContent; $('nexthead').textContent = '📋 Today’s plan'; $('nextsay').textContent = $('plansay').textContent; $('nextbar').hidden = false; $('nextbar').firstChild.style.width = `${Math.round(n / now.length * 100)}%`; $('go').onclick = null; $('go').href = 'plan/'; $('go').textContent = `${n ? 'Go on with' : 'Start'} today’s plan →`; }
   $('planbar').innerHTML = now.map((x, i) => `<li class="${x ? 'ok' : i === now.indexOf(false) ? 'now' : ''}"><span class="sr">${i + 1}: ${x ? 'done' : 'open'}</span></li>`).join('');
 }
-// The small animation at the top: the longest part of “abcbade” without a repeated letter.
+// The small animation at the top (story.js), with the same blocks as in the lessons. It waits while you can't see it, and begins again after a while.
 function demo() {
-  const T = [...'abcbade'], steps = []; let l = 0, best = 0;
-  const add = (r, say, bad = -1) => steps.push([l, r, bad, say, best]);
-  T.forEach((c, r) => { const old = T.slice(l, r).indexOf(c); if (old >= 0) { add(r, `Another ${c}! The window may only have one.`, l + old); l += old + 1; add(r, 'So the left side moves up until the old one is out.'); } const more = r - l + 1 > best; best = Math.max(best, r - l + 1); if (old < 0) add(r, `${c} is new, so the window grows.${more ? ` Best so far: ${best}.` : ''}`); });
-  add(T.length - 1, `The longest part without a repeat has ${best} letters. 🎉`); let i = 0;
-  const draw = () => { const [a, b, bad, say, top] = steps[i]; MOTION.change($('demo'), `<div class="facts" style="justify-content:flex-start"><span>Window <b>${b - a + 1}</b></span><span>Best <b>${top}</b></span></div><div class="row" style="grid-template-columns:repeat(7,minmax(0,56px))">${T.map((c, x) => `<div class="cell ${x < a ? 'dim' : x === bad ? 'bad' : x === b ? 'now' : x < b ? 'hit' : ''}">${c}</div>`).join('')}${T.map((_, x) => `<div class="ptrs">${x === a ? '<i class="p0">left</i>' : ''}${x === b ? '<i class="p1">right</i>' : ''}</div>`).join('')}<i class="frame" style="grid-area:1/${a + 1}/2/${b + 2}"></i></div>`); $('say').textContent = say; };
-  if (MOTION.calm.matches) { i = steps.length - 1; return draw(); }
-  draw(); setInterval(() => { if (document.hidden || $('demo').getBoundingClientRect().bottom < 0) return; i = (i + 1) % steps.length; draw(); }, 1900);
+  const box = $('demo'), F = BLOCKS.film('home', box, null, () => {}, () => 1.1), end = F.steps - 1; let at = 0, rest = 0;
+  if (MOTION.calm.matches) return F.show(end, true);
+  F.show(0); setInterval(() => { if (document.hidden || box.getBoundingClientRect().bottom < 0 || F.busy()) return; if (F.more()) F.next(); else if (at < end) F.show(++at); else if (++rest > 15) { rest = at = 0; F.rewind(); F.show(0); } }, 200);
 }
 const all = () => { G = progress(); map(); practice(); plan(); };
 if (location.hash === '#nc') location.replace('neetcode/'); // the checklist used to be here

@@ -10,7 +10,8 @@ const CHAPTERS = [
   ['advanced-graphs', 'Advanced Graphs', '🗺️', '#636710', 'adv-tricks', 22], ['bits', 'Bit Manipulation', '🔢', '#8039b5', 'bit-tricks', 22], ['math', 'Math & Geometry', '📐', '#0f6f7b', 'math-tricks', 22]];
 const FACE = { Easy: '🟢', Medium: '🟡', Hard: '🔴' }, safe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // The example of a question: input, output, and why.
-const example = (e, note) => e ? `<dl class="eg"><div><dt>Input</dt><dd>${e[0].map(([k, v]) => `<code>${k ? `<b>${k}</b> = ` : ''}${safe(v)}</code>`).join(' ')}</dd></div><div><dt>Output</dt><dd><code>${safe(e[1])}</code></dd></div><div class="ex"><dt>Explanation:</dt><dd>${safe(e[2])}</dd></div>${note ? `<div class="ex"><dd>${note}</dd></div>` : ''}</dl>` : '';
+// fold: on a low screen, the explanation waits behind a button, so the picture below fits (book.css).
+const example = (e, note, fold) => e ? `<dl class="eg"><div><dt>Input</dt><dd>${e[0].map(([k, v]) => `<code>${k ? `<b>${k}</b> = ` : ''}${safe(v)}</code>`).join(' ')}</dd></div><div><dt>Output</dt><dd><code>${safe(e[1])}</code></dd></div><div class="ex"><dt><span>Explanation:</span>${fold ? '<button class="fold" aria-expanded="false">Why?</button>' : ''}</dt><dd>${safe(e[2])}</dd></div>${note ? `<div class="ex"><dd>${note}</dd></div>` : ''}</dl>` : '';
 const stored = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 // A problem that has moved to another chapter: [from, to, page]. What you've saved comes along, and an old address leads to the new one.
 const MOVED = [['stack', 'backtracking', 'lc-22']];
@@ -239,7 +240,7 @@ const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" ${AWAY} tit
 const RUNS = '<span><i></i>runs now</span><span><i class="by"></i>ran on the way</span>';
 function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, eg, egNote, ways = '', whatif = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
-  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>${example(eg, egNote)}
+  put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>${example(eg, egNote, 1)}
     <div class="panel stage"><div class="tools${eg && !egNote && /^<code>\w+\([^]*<\/code>$/.test(fig) ? ' call' : ''}"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
     <div class="panel track"><div><button id="play">▶ Play</button><output id="count" class="sr" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
@@ -501,6 +502,8 @@ function play(L, steps, lines, glow) {
   const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = film ? setInterval(() => film.busy() || ahead(), 150) : setInterval(ahead, 3600 / (1 + speed * .5)); };
   // A tap on a line of the explanation plays its moves, one after another. Later, the steps still begin at the first one.
   let toured = false;
+  // The home page brings you back to where you stopped. The slow ways, races and wrong ways don't count.
+  const place = () => { if (HUB && !toured && !L.id.includes('/')) try { localStorage.setItem('leetrick-last', JSON.stringify({ site: site.slug, id: L.id, at, n: steps.length, tab, q: location.search })); } catch {} };
   const untap = () => app.querySelectorAll('.see.cur').forEach(x => x.classList.remove('cur'));
   function tour(li) {
     const moves = li.dataset.moves.split(' ').map(m => m.split('.').map(Number)), again = li.classList.contains('cur'), small = innerWidth < 900; stop(); untap(); toured = true;
@@ -510,7 +513,7 @@ function play(L, steps, lines, glow) {
     go(); if (moves.length > 1) timer = setInterval(() => { if (film?.busy()) return; n < moves.length ? go() : stop(); }, film ? 150 : 1900);
   }
   function show(i, still) {
-    at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at: toured ? 0 : at, tab }; asked = -1; $('#quiz').textContent = '';
+    at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at: toured ? 0 : at, tab }; place(); asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`; $('.stepcard').scrollTop = 0;
@@ -535,7 +538,7 @@ function play(L, steps, lines, glow) {
     if (t !== 'steps') stop(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
     app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
-    if (view.offsetParent && (!sized || t === 'steps' && sized < 2)) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
+    if (view.offsetParent && (!sized || sized !== (t === 'steps' ? 2 : 1) && (!film || t === 'steps') && t !== 'more')) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab }; place();
     if (innerWidth < 900 && quiet !== 2) scrollTo({ top: t === 'learn' ? 0 : $('.tabs').offsetTop - $('#bar').offsetHeight - 6, behavior: 'instant' });
     // On a large screen, the picture moves up if it sticks out at the bottom.
     if (quiet !== 2) rise();
@@ -543,7 +546,7 @@ function play(L, steps, lines, glow) {
   const rise = now => { if (innerWidth < 900 || tab !== 'steps' && now !== true) return; const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); };
   // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
   function size() {
-    if (!view.offsetParent) { sized = 0; return; } sized = note.offsetParent ? 2 : 1; // the text next to the picture can only be measured while it's open
+    if (!view.offsetParent) { sized = 0; return; } sized = note.offsetParent ? 2 : 1; // the text next to the picture can only be measured while it's open, and the example above it takes room only in the first tab
     const all = f => steps.reduce((h, _, i) => Math.max(h, f(i)), 0), near = el => { const p = [...el.querySelectorAll('.ptrs,.kp')].flatMap(x => [...x.children]).map(e => e.getBoundingClientRect()); return p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.top - b.top) < 8 && a.left < b.right + 1 && b.left < a.right + 1)); },
       // Pointers that touch become plain words. If even the words touch, each pointer gets a line of its own.
       touch = el => { for (const c of ['slimptr', 'stair']) if (!el.classList.contains(c) && near(el)) el.classList.add(c); }, hold = (el, html) => { el.style.minHeight = ''; const h = all(i => { el.innerHTML = html(i); touch(el); return el.getBoundingClientRect().height; }); return h; };
@@ -552,11 +555,14 @@ function play(L, steps, lines, glow) {
     if (film) return show(at, true);
     view.style.flex = 'none';
     let wide = 0, high = 0; const box = view.getBoundingClientRect(), measure = () => { wide = high = 0; steps.forEach((s, i) => { MOTION.change(view, s.view, 0); high = Math.max(high, view.getBoundingClientRect().height); let l = 1e9, r = 0; view.querySelectorAll('.cell,.chip,svg,.hill,i,small').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); wide = Math.max(wide, r - l); touch(view); }); };
-    measure(); if (view.classList.contains('stair')) measure(); let z = 1;
-    if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
-    view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
+    measure(); if (view.classList.contains('stair')) measure(); let z = 1, held = 0;
+    if (innerWidth >= 900) { const mid = $('.lmid'), least = tab === 'learn' ? .85 : 1, room = parseFloat(getComputedStyle(mid).minHeight) - mid.offsetHeight + stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - (innerHeight < 1040 ? 21 : 34); z = Math.max(least, Math.min(1.6, Math.max(1, box.width / wide), room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / Math.max(z, z < 1 ? .87 : 1)); measure(); }; if (z !== 1) { grow(); if (high > room + 1 && z > least) { z = Math.max(least, Math.floor(z * room / high * 20) / 20); grow(); } }
+      // In the first tab, a later step may be taller than the space: the frame grows then. But the first picture has to fit, so for that one, everything gets a little smaller.
+      if (least < 1 && high > room + 1) { const one = () => { MOTION.change(view, steps[0].view, 0); return view.getBoundingClientRect().height; }; for (let h = one(); h > room + 1 && z > .75; h = one()) { z = Math.max(.75, Math.min(z - .05, Math.floor(z * room / h * 20) / 20)); grow(); } held = Math.min(high, room); } }
+    view.style.flex = ''; view.style.setProperty('--up', Math.min(1.2, Math.max(1, 1 / z))); view.style.minHeight = Math.floor((held || Math.ceil(high)) / z) + 'px'; show(at, true);
   }
   root.querySelectorAll('.see').forEach(li => li.onclick = e => { if (!e.target.closest('.defn') && !getSelection().toString()) tour(li); });
+  root.querySelectorAll('.fold').forEach(b => b.onclick = () => { const on = b.closest('.eg').classList.toggle('open'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Close' : 'Why?'; size(); });
   root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
@@ -601,7 +607,7 @@ function route() {
   k >= 0 ? lesson(LESSONS[k], k) : made ? building(made) : w ? slowly(w) : oops ? wrongly(oops) : both ? race(both) : location.hash === '#basics' ? basics() : c ? classic(c) : home(); scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route); wire(HUB);
-function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; route(); }
+function boot(d) { site.deal(d?.game); speed = d?.speed || speed; resume = d?.here || null; try { if (sessionStorage.getItem('leetrick-back')) { sessionStorage.removeItem('leetrick-back'); const l = stored('leetrick-last'); if (l.site === site.slug && `#${l.id}` === location.hash) resume = l; } } catch {} route(); }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ game: site.game(), speed, here }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
