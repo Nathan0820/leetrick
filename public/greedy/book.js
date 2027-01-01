@@ -248,7 +248,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
     <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>${grip('card')}
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
-    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="skip" hidden></button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]);
+    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="skip" hidden></button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]); wordy($('main.lesson'));
 }
 // The question itself. If its last sentence only repeats the input, the example already says it.
 const asks = t => md(t.replace(/ Here: (.+)\.$/, (all, x) => /\d\)/.test(x) || x.replace(/`[^`]*`|\w+ (?:=|is) [−-]?\d+/g, '').replace(/\b(?:and|with|plus|into)\b|[\s,]/g, '') ? all : ''));
@@ -264,11 +264,34 @@ const pace = cost => cost ? `<p class="pace${cost[3] ? ' fine' : ''}"><b>${cost[
 const canBuild = n => typeof BUILD !== 'undefined' && BUILD[n];
 const ways = (n, id, on = '') => SLOW_WAYS.includes(n) ? `<nav class="ways" aria-label="Ways to solve it">${[['/slow', '🐢 Slow <b>way</b>'], ['', '🐇 Better <b>way</b>'], ...typeof WRONG !== 'undefined' && WRONG[n] ? [['/wrong', '💥 Wrong <b>way</b>']] : [], ...RACES[n] ? [['/race', '🏁 Race']] : [], ...canBuild(n) ? [['/build', '🧩 Build <b>it</b>']] : []].map(([to, t]) => `<a href="#${id}${to}"${to === on ? ' aria-current="page"' : ''}><i aria-hidden="true">${t.split(' ')[0]}</i> <span>${t.slice(t.indexOf(' ') + 1)}</span></a>`).join('')}</nav>` : '';
 // The long explanation of a page (topics/*/explain.txt), before the animation. Without one, the short idea has to do.
-const PART = { try: '👣 Try it by hand', why: '🔑 Why it works', code: '🐍 In the code' };
+const PART = { try: '👣 Try it by hand', why: '🔑 Why it works', code: '🐍 In the code', other: '🔄 Another way to see it' };
+// A line with moves can be tapped: [text, [[step, move], …]]. The picture then plays these moves.
+const tapped = ([text, moves]) => `<li class="see" data-moves="${moves.map(m => m.join('.')).join(' ')}"><span>${md(unbroken(text))}</span> <button aria-label="Show this line in the picture" title="Show it in the picture">▶</button></li>`;
+// A short sum stays on one line.
+const unbroken = t => t.replace(/−?\d+ [+−×÷] −?\d+ = (?:\*\*)?−?\d+/g, x => x.replace(/ /g, '\u00a0'));
 function explained(id, short) {
-  const E = typeof EXPLAIN !== 'undefined' && EXPLAIN[id], list = x => x.map(t => `<li>${md(t)}</li>`).join(''), draw = { p: x => `<p>${md(x)}</p>`, h: x => `<h3>${PART[x]}</h3>`, ol: x => `<ol>${list(x)}</ol>`, ul: x => `<ul>${list(x)}</ul>`, pic: x => `<pre class="sketch">${safe(x.join('\n'))}</pre>` };
-  return `<div class="idea">${E ? E.map(([kind, x]) => draw[kind](x)).join('') : short.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
+  const E = typeof EXPLAIN !== 'undefined' && EXPLAIN[id]; if (!E) return `<div class="idea">${short.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
+  const list = x => x.map(t => Array.isArray(t) ? tapped(t) : `<li>${md(unbroken(t))}</li>`).join(''), some = x => x.some(Array.isArray), draw = { p: x => `<p>${md(unbroken(x))}</p>`, h: x => `<h3>${PART[x]}</h3>`, ol: x => `${some(x) ? '<p class="taphint">Tap a line, and the picture shows it.</p>' : ''}<ol${some(x) ? ' class="taps"' : ''}>${list(x)}</ol>`, ul: x => `<ul>${list(x)}</ul>`, pic: x => `<pre class="sketch">${safe(x.join('\n'))}</pre>` };
+  const all = L => L.map(([kind, x]) => draw[kind](x)).join(''), k = E.findIndex(([kind, x]) => kind === 'h' && x === 'other');
+  return `<div class="idea">${all(k < 0 ? E : E.slice(0, k))}${k < 0 ? '' : `<button class="again" aria-expanded="false"><span aria-hidden="true">🔄</span><span>Still unclear? <b>Explain it another way</b></span></button><div class="other" hidden>${all(E.slice(k))}</div>`}</div>`;
 }
+// Difficult words: the first time one comes up in a text, it gets a dotted line. A tap opens its card (words.txt).
+function wordy(box) {
+  if (typeof WORDS === 'undefined' || !box) return; const left = new Map(WORDS.flatMap((w, i) => w[0].map(n => [n.toLowerCase(), i]))), used = new Set(), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const any = new RegExp(`(?<![\\w-])(${[...left.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\w²-])`, 'gi'), walk = document.createTreeWalker(box, 4, n => n.parentElement.closest('code,pre,button,a,summary,h1,h2,h3,[data-q]') ? 2 : 1), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
+  for (const n of texts) { const out = []; let from = 0; for (const m of n.data.matchAll(any)) { const i = left.get(m[0].toLowerCase()); if (used.has(i)) continue; used.add(i); const b = document.createElement('button'); b.className = 'word'; b.dataset.word = i; b.textContent = m[0]; b.setAttribute('aria-haspopup', 'dialog'); out.push(n.data.slice(from, m.index), b); from = m.index + m[0].length; } if (out.length) n.replaceWith(...out, n.data.slice(from)); }
+}
+let card = null, from = null, was = 0;
+const shut = back => { if (!card) return; card.remove(); card = null; from?.classList.remove('open'); if (back) from?.focus({ preventScroll: true }); from = null; };
+function openWord(b) {
+  const same = from === b; shut(); if (same) return; const [names, says, eg] = WORDS[b.dataset.word]; from = b; b.classList.add('open');
+  card = document.createElement('div'); card.className = 'wordcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', names[0]); card.tabIndex = -1;
+  card.innerHTML = `<b>${safe(names[0])}</b><button aria-label="Close">✕</button><p>${md(says)}</p><p class="forx"><i>For example:</i> ${md(eg)}</p>`; document.body.append(card);
+  const r = [...b.getClientRects()][0]; was = r.top; const w = card.offsetWidth, h = card.offsetHeight, low = innerHeight - (innerWidth < 900 ? 86 : 12); card.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; card.style.top = (r.bottom + 9 + h <= low ? r.bottom + 9 : Math.max(8, r.top - h - 9)) + 'px'; card.focus({ preventScroll: true });
+}
+addEventListener('click', e => { const b = e.target.closest?.('.word'); if (b) return openWord(b); if (card && (!card.contains(e.target) || e.target.closest('button'))) shut(card.contains(e.target)); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && card) { e.stopImmediatePropagation(); shut(true); } }, true);
+addEventListener('scroll', e => { if (card && !card.contains(e.target) && Math.abs(from.getClientRects()[0].top - was) > 40) shut(); }, true); addEventListener('resize', () => shut()); addEventListener('hashchange', () => shut());
 function simple(n, idea, id) {
   const [way, waste, cost] = SIMPLE[n] || []; if (!way) return idea;
   return waste ? `<h2>🐢 The simple way first</h2><p>${md(way)}</p>${pace(cost)}<p>${md(waste)}</p>${SLOW_WAYS.includes(n) ? jumpto(`#${id}/slow`, '🎬', 'Watch the slow way', 'Step by step, with its code') : ''}<h2>🐇 The better way</h2>${idea}` : `<h2>🐢 No slow way here</h2><p>${md(way)}</p><h2>💡 The idea</h2>${idea}`;
@@ -476,8 +499,18 @@ function play(L, steps, lines, glow) {
   const ahead = () => { if (film?.more()) film.next(); else if (!quiz()) show(at + 1); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = '▶ Play'; };
   const start = () => { clearInterval(timer); $('#play').textContent = '⏸ Pause'; timer = film ? setInterval(() => film.busy() || ahead(), 150) : setInterval(ahead, 3600 / (1 + speed * .5)); };
+  // A tap on a line of the explanation plays its moves, one after another. Later, the steps still begin at the first one.
+  let toured = false;
+  const untap = () => app.querySelectorAll('.see.cur').forEach(x => x.classList.remove('cur'));
+  function tour(li) {
+    const moves = li.dataset.moves.split(' ').map(m => m.split('.').map(Number)), again = li.classList.contains('cur'), small = innerWidth < 900; stop(); untap(); toured = true;
+    if (again && small && root.classList.contains('onshow')) return root.classList.remove('onshow');
+    li.classList.add('cur'); root.classList.add('onshow'); if (small) { scrollTo({ top: stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 6, behavior: 'instant' }); const p = $('#learn'); p.scrollTop += li.getBoundingClientRect().top - p.getBoundingClientRect().top - 12; } else rise(true);
+    let n = 0; const go = () => { const [i, b] = moves[n++]; if (!film) return show(i); if (!i && !b) { film.rewind(); return show(0); } if (b) { if (at !== i || film.at() !== b - 1) { show(i, true); film.stay(b - 1); } return film.next(); } if (at !== i - 1 || film.more()) { show(i - 1, true); film.stay(); } show(i); };
+    go(); if (moves.length > 1) timer = setInterval(() => { if (film?.busy()) return; n < moves.length ? go() : stop(); }, film ? 150 : 1900);
+  }
   function show(i, still) {
-    at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at, tab }; asked = -1; $('#quiz').textContent = '';
+    at = Math.max(0, Math.min(end, i)); const s = steps[at]; here = { id: L.id, at: toured ? 0 : at, tab }; asked = -1; $('#quiz').textContent = '';
     const settle = L.nc ? null : site.keep?.($), ms = still ? 0 : timer ? Math.min(340, 1800 / (1 + speed * .5)) : 340;
     if (!film) MOTION.change(view, s.view, ms); MOTION.change(mem, memOf(at), ms); settle?.(s);
     head.textContent = s.head; note.innerHTML = md(s.note); if (delta) delta.innerHTML = s.delta; $('#nth').textContent = `Step ${at + 1} of ${steps.length}`; $('.stepcard').scrollTop = 0;
@@ -499,7 +532,7 @@ function play(L, steps, lines, glow) {
     f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = !skipTo || tab === 'more';
   }
   function open(t, quiet) {
-    if (t !== 'steps') stop(); tab = root.dataset.tab = t;
+    if (t !== 'steps') stop(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
     app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
     if (view.offsetParent && (!sized || t === 'steps' && sized < 2)) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab };
@@ -507,7 +540,7 @@ function play(L, steps, lines, glow) {
     // On a large screen, the picture moves up if it sticks out at the bottom.
     if (quiet !== 2) rise();
   }
-  const rise = () => { if (innerWidth < 900 || tab !== 'steps') return; const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); };
+  const rise = now => { if (innerWidth < 900 || tab !== 'steps' && now !== true) return; const up = Math.min(document.documentElement.scrollHeight - innerHeight, stage.getBoundingClientRect().top + scrollY - $('#bar').offsetHeight - 10); if (up > scrollY + 4) scrollTo({ top: up, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); };
   // Makes the picture as large as the space allows, and keeps the tallest step's height, so nothing jumps around.
   function size() {
     if (!view.offsetParent) { sized = 0; return; } sized = note.offsetParent ? 2 : 1; // the text next to the picture can only be measured while it's open
@@ -523,6 +556,8 @@ function play(L, steps, lines, glow) {
     if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
     view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
   }
+  root.querySelectorAll('.see').forEach(li => li.onclick = e => { if (!e.target.closest('.word') && !getSelection().toString()) tour(li); });
+  root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
   // In the NeetCode list, you can skip a problem that you already know. The NeetCode page marks it, and doesn't suggest it again.

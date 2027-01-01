@@ -1,0 +1,26 @@
+// Words that a beginner may not know. Tap one in an explanation, and this card opens.
+// # the word | its other forms. Then what it means, and after > a tiny example.
+
+# subarray | subarrays
+A piece of the list without gaps. You may cut it out anywhere, but you can't skip anything in the middle.
+> In [1, 2, 3], the piece [2, 3] is a subarray. [1, 3] isn't, because the 2 is missing.
+
+# contiguous
+Without gaps: everything stands right next to each other.
+> In [5, 6, 7], the 5 and the 6 are contiguous. The 5 and the 7 aren't.
+
+# running total | running totals | prefix sum | prefix sums
+The sum of everything up to here. You write it down after each number. It's also called a prefix sum.
+> The numbers 2, 5, 1 have the running totals 2, 7, 8.
+
+# hash map | hash maps
+A notebook with pairs: you give a key, and you get its value at once, without searching. In Python, it's a `dict`.
+> With `ages = {"Ann": 20}`, `ages["Ann"]` gives 20.
+
+# O(n)
+The work grows along with the input: twice as many numbers, twice as much work. The n is how many there are.
+> One walk through a list of 1,000 numbers takes about 1,000 steps.
+
+# O(n²)
+For each number, you go through all the others again. Twice as many numbers, four times as much work.
+> For 1,000 numbers, that's about 1,000,000 steps.

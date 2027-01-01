@@ -146,20 +146,32 @@ for (const part of slowCode.trim().split('\n\n')) {
 // limits.txt: how large the input of each NeetCode problem can be. Our solution must be fast enough for it.
 const LIMIT = Object.fromEntries(rows('limits.txt').map(line => { const [n, t, c, w, ...more] = line.split(' | '), two = w?.split(' ~ '), lim = c.startsWith('= ') ? { t, x: c.slice(2) } : { t, c, ...w && { w: two } };
   if (more.length || two && two.length !== 2 || lim.x && w || !lim.x && !STEPS.fits(STEPS.count(c, STEPS.read(t))) || two && STEPS.count(two[1], STEPS.read(t)) <= STEPS.count(c, STEPS.read(t))) wrong.push('limits.txt: ' + line); return [n, lim]; }));
-// explain.txt: the long explanation of every page, before its animation. # id, then paragraphs, "1. " steps, "- " points, "| " a small sketch, and the headings @try, @why and @code.
+// words.txt: the cards for difficult words.
+const curly = t => t.split(/(`[^`]*`)/).map((x, i) => i % 2 ? x : x.replace(/(\w)'/g, '$1’')).join('');
+const WORDS = fs.readFileSync(book('words.txt'), 'utf8').split(/^# /m).slice(1).map(b => { const [names, ...rest] = b.trim().split('\n'), eg = rest.find(l => l.startsWith('> ')), says = rest.filter(l => l !== eg).join(' ').trim(); if (!eg || !says || rest.length !== 2) throw Error(`words.txt: ${names}`); return [names.split(' | '), curly(says), curly(eg.slice(2))]; });
+// explain.txt: the long explanation of every page, before its animation. # id, then paragraphs, "1. " steps, "- " points, "| " a small sketch, and the headings @try, @why, @code and @other (the same idea with another picture).
+// "1. [2.1 3.2] text": a tap on this line plays move 1 of step 2 and move 2 of step 3 in the picture.
 // Every sum in it has to be right, and no page of the chapter may be missing.
 const calc = said => { const [left, right] = said.split('='), run = s => Function(`return ${s.replace(/,/g, '').replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/--/g, '+')}`)(); return Math.abs(run(left) - run(right)) < 1e-9; };
+function movesOf(slug) { // how many moves each step of a page has
+  const at = f => path.join(__dirname, 'topics', slug, f); if (!fs.existsSync(at('stories.js'))) return {};
+  const [STORIES, tell] = new Function(`${fs.readFileSync(path.join(__dirname, 'book/blocks.js'), 'utf8')}\n${fs.readFileSync(at('stories.js'), 'utf8').replace(/^if \(typeof module.*$/m, '')}\nreturn [STORIES, BLOCKS.tell]`)();
+  return new Proxy({}, { get: (_, id) => STORIES[id] && tell(STORIES[id], false).steps.map(s => s.length) });
+}
 function explained(slug) {
+  const moves = movesOf(slug);
   const file = path.join(__dirname, 'topics', slug, 'explain.txt'), out = {}, off = []; if (!fs.existsSync(file)) return out;
   const KINDS = [['ol', /^\d+\. /], ['ul', /^- /], ['pic', /^\| ?/]]; let id;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line.trim()) continue; if (line.startsWith('# ')) { id = line.slice(2).trim(); if (out[id]) off.push(`${id} is there twice`); out[id] = []; continue; }
-    if (line[0] === '@') { const h = line.slice(1).trim(); if (!['try', 'why', 'code'].includes(h)) off.push(`${id}: ${line}`); out[id].push(['h', h]); continue; }
+    if (line[0] === '@') { const h = line.slice(1).trim(); if (!['try', 'why', 'code', 'other'].includes(h)) off.push(`${id}: ${line}`); out[id].push(['h', h]); continue; }
     const [kind, mark] = KINDS.find(([, m]) => m.test(line)) || ['p'], last = out[id].at(-1); if (kind === 'p') out[id].push(['p', line.trim()]); else if (last?.[0] === kind) last[1].push(line.replace(mark, '')); else out[id].push([kind, [line.replace(mark, '')]]);
   }
+  for (const k in out) for (const [kind, x] of out[k]) if (kind === 'ol') x.forEach((t, i) => { const [, at] = t.match(/^\[([\d. ]+)\] /) || []; if (!at) return;
+    const list = at.split(' ').map(m => m.split('.').map(Number)), have = moves[k]; if (!have || list.some(([s, m]) => !(m >= 1 && m <= have[s - 1]))) off.push(`${k}: no such move in [${at}]`); x[i] = [t.slice(at.length + 3), list.map(([s, m]) => [s - 1, m - 1])]; });
   const all = ['basics', ...Object.keys(texts).filter(k => k.startsWith(slug + '/')).map(k => k.split('/')[1])];
   for (const k of all) if (!out[k]) off.push(`${k} is missing`); for (const k in out) if (!all.includes(k)) off.push(`${k} isn’t a page`);
-  for (const k in out) { const lines = out[k].flatMap(([h, x]) => h === 'h' ? [] : x), said = lines.join('\n'), words = said.split(/\s+/).length, heads = out[k].filter(([h]) => h === 'h').map(x => x[1]);
+  for (const k in out) { const text = L => L.flatMap(([h, x]) => h === 'h' ? [] : h === 'ol' ? x.map(t => Array.isArray(t) ? t[0] : t) : x), other = out[k].findIndex(([h, x]) => h === 'h' && x === 'other'), lines = text(out[k]), said = lines.join('\n'), words = text(other < 0 ? out[k] : out[k].slice(0, other)).join('\n').split(/\s+/).length, heads = out[k].filter(([h]) => h === 'h').map(x => x[1]);
     if (!heads.includes('try') || !heads.includes('why') || words < 80 || words > 380) off.push(`${k}: ${words} words, ${heads}`);
     for (const l of lines) { if ((l.match(/`/g) || []).length % 2 || (l.match(/\*\*/g) || []).length % 2) off.push(`${k}: open mark in ${l}`); if (/[a-z]['"][a-z]/.test(l.replace(/`[^`]*`/g, '')) && !l.includes('|')) off.push(`${k}: straight quote in ${l}`); }
     for (const [sum] of said.replace(/\*\*|`/g, '').matchAll(/(?<![\w.^)\]] ?[+−×·÷/-] ?|[\w.^])[−-]?\d[\d,]*(?:\.\d+)?(?: [+−×·÷/-] [−-]?\d[\d,]*(?:\.\d+)?)+ = [−-]?\d+(?:,\d{3})*(?:\.\d+)?(?! ?[\w^]| [+−×·÷/])/g)) if (!calc(sum)) off.push(`${k}: ${sum}`); }
@@ -258,7 +270,7 @@ for (const s of SITES) {
   for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
   // Some slow ways are animated with a smaller example than the question has. The page says so.
   for (const n of has) { const e = EG[`${s.slug}/lc-${n}`], tight = t => t.replace(/\s/g, '').replace(/'/g, '"'), fig = tight(slow[n].fig); if (e && n !== 141 && (/^`\w+\(/.test(fig) ? !e.in.every(x => fig.includes(tight(x[1]).replace(/∞/g, 'inf'))) : [207, 210, 211, 2013].includes(n))) slow[n].other = 1; }
-  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\n`); }
+  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\nconst WORDS = ${JSON.stringify(WORDS)};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 if (new Set(MOCK.map(m => m.n)).size !== Object.keys(CODE).length || MOCK.length !== Object.keys(CODE).length) throw Error('mock.txt: every problem needs exactly one interview');
