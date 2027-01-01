@@ -6,6 +6,8 @@
     "lc-125-valid-palindrome": {"seconds": 188, "width": 1920, "height": 1080, "bytes": 12202989, "small": 6275603},
     "lc-128-longest-consecutive": {"seconds": 180, "width": 1920, "height": 1080, "bytes": 13385168, "small": 6710961},
     "lc-15-three-sum": {"seconds": 183, "width": 1920, "height": 1080, "bytes": 18706075, "small": 8579924},
+    "lc-150-reverse-polish-notation": {"seconds": 184, "width": 1920, "height": 1080, "bytes": 21394964, "small": 9095113},
+    "lc-155-min-stack": {"seconds": 177, "width": 1920, "height": 1080, "bytes": 13128125, "small": 6622786},
     "lc-167-two-sum-ii": {"seconds": 199, "width": 1920, "height": 1080, "bytes": 12469599, "small": 6606579},
     "lc-20-valid-parentheses": {"seconds": 175, "width": 1920, "height": 1080, "bytes": 13337713, "small": 6682731},
     "lc-217-contains-duplicate": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 15575846, "small": 6982794},
@@ -15,6 +17,9 @@
     "lc-347-top-k-frequent": {"seconds": 127, "width": 1920, "height": 1080, "bytes": 12864794, "small": 5716462},
     "lc-36-valid-sudoku": {"seconds": 135, "width": 1920, "height": 1080, "bytes": 9681362, "small": 5048238},
     "lc-42-trapping-rain-water": {"seconds": 177, "width": 1920, "height": 1080, "bytes": 14463714, "small": 7114942},
-    "lc-49-group-anagrams": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 17231973, "small": 7244340}
+    "lc-49-group-anagrams": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 17231973, "small": 7244340},
+    "lc-739-daily-temperatures": {"seconds": 177, "width": 1920, "height": 1080, "bytes": 17880199, "small": 8294258},
+    "lc-84-largest-rectangle": {"seconds": 192, "width": 1920, "height": 1080, "bytes": 15961863, "small": 7948778},
+    "lc-853-car-fleet": {"seconds": 196, "width": 1920, "height": 1080, "bytes": 18605380, "small": 8755446}
   }
 }

@@ -6,11 +6,16 @@ lc-20-valid-parentheses 10
 lc-36-valid-sudoku 7
 lc-42-trapping-rain-water 12
 lc-49-group-anagrams 18
+lc-84-largest-rectangle 11
 lc-125-valid-palindrome 18
 lc-128-longest-consecutive 14
+lc-150-reverse-polish-notation 9
+lc-155-min-stack 10
 lc-167-two-sum-ii 16
 lc-217-contains-duplicate 10
 lc-238-product-except-self 13
 lc-242-valid-anagram 12
 lc-271-encode-decode 10
 lc-347-top-k-frequent 13
+lc-739-daily-temperatures 9
+lc-853-car-fleet 9
