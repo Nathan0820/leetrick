@@ -7,15 +7,21 @@ So ask for **two answers**: what’s the best if you’re taken, and what’s th
 |     4     5
 |    / \     \
 |   1   3     1
-1. Begin at the bottom. The leaf 1 says: taken 1, skipped 0. The leaf 3 says: taken 3, skipped 0.
-2. The 4: if it’s taken, its children have to be skipped. That’s 4 + 0 + 0 = 4. If it’s skipped, both children may be taken: 1 + 3 = 4.
-3. The 5: taken 5. Skipped 1.
-4. The 3 at the top: taken, its children are skipped: 3 + 4 + 1 = 8. Skipped: take the better answer from each child: 4 + 5 = 9.
-5. The better one is **9**: the 4 and the 5.
+1. [2.1 2.2 2.3 3.1 3.2 3.3] Begin at the bottom. The leaf 1 says: taken 1, skipped 0. The leaf 3 says: taken 3, skipped 0.
+2. [4.1 5.1 5.2 5.3] The 4: if it’s taken, its children have to be skipped. That’s 4 + 0 + 0 = 4. If it’s skipped, both children may be taken: 1 + 3 = 4.
+3. [6.1 6.2 6.3 7.1 8.1 8.2] The 5: taken 5. Skipped 1.
+4. [9.1 10.1 10.2 10.3] The 3 at the top: taken, its children are skipped: 3 + 4 + 1 = 8. Skipped: take the better answer from each child: 4 + 5 = 9.
+5. [11.1] The better one is **9**: the 4 and the 5.
 @why
 With two answers, the parent can choose freely. If it’s taken, it uses the “skipped” answers of its children. If it’s skipped, each child may do whatever is best for it.
 So each node is only visited once. If you tried everything again for each case, the same small trees would be calculated many times.
 When a node is skipped, its children don’t **have to** be taken. They may be skipped as well. So always use the better one of both answers.
+@other
+A company plans a party. Nobody wants to be there together with their direct boss. And every guest brings a certain amount of fun.
+Each team leader hands in a note with **two numbers**: how much fun does my team bring if I come, and how much if I don’t? The boss above them needs nothing else. If the boss comes, they add up the “without me” numbers. If not, they may pick the better number from each team.
+- **A team leader** is a node, and their team is everything below.
+- **The two numbers** are the answers “taken” and “skipped”.
+- **The fun** is the value of a node.
 
 # count-the-crossings
 The nodes have different numbers of coins, and everyone should end up with exactly one. In each move, one coin goes to a neighbor. Which coin should go where? There are so many ways that you’d get lost.
@@ -26,11 +32,11 @@ So don’t follow the coins. Look at a **line** between two nodes and ask: how m
 |     3     0
 |    / \
 |   0   2
-1. The left leaf has 0 coins, but it needs 1. So one coin has to come in over its line. That’s 1 move.
-2. The leaf with 2 coins has one too many. It gives one away. That’s 1 move.
-3. Now look at the whole left part: 0 + 3 + 2 = 5 coins for 3 nodes. 2 are too many, so they have to go up. That’s 2 moves.
-4. The node on the right needs 1. That’s 1 move.
-5. Together: 1 + 1 + 2 + 1 = **5** moves.
+1. [2.1 3.1] The left leaf has 0 coins, but it needs 1. So one coin has to come in over its line. That’s 1 move.
+2. [4.1 5.1] The leaf with 2 coins has one too many. It gives one away. That’s 1 move.
+3. [6.1 7.1] Now look at the whole left part: 0 + 3 + 2 = 5 coins for 3 nodes. 2 are too many, so they have to go up. That’s 2 moves.
+4. [8.1 9.1] The node on the right needs 1. That’s 1 move.
+5. [12.1] Together: 1 + 1 + 2 + 1 = **5** moves.
 @why
 A line cuts the tree into two parts. If there are two coins too many in the lower part, two coins have to go over this line, because there’s no other way. Which ones they are doesn’t matter at all.
 So for each node, you only need one number: the coins in its whole part, minus the number of nodes there. A plus means “too many”, and a minus means “too few”.
@@ -47,11 +53,11 @@ So look at a **leaf**. Somebody has to see it. Either there’s a camera on the 
 |      D     E
 |     / \    |
 |    F   G   H
-1. F and G are leaves. Nobody sees them yet. They rely on their parent.
-2. So D needs a camera. Now D sees F, G and B.
-3. H is a leaf and isn’t seen yet. So E needs a camera. It sees H and C.
-4. B and C are already seen. They don’t need a camera.
-5. Nobody sees A. And A has no parent that could help. So A gets its own camera. That makes **3**.
+1. [2.1 3.1] F and G are leaves. Nobody sees them yet. They rely on their parent.
+2. [4.1] So D needs a camera. Now D sees F, G and B.
+3. [6.1 7.1] H is a leaf and isn’t seen yet. So E needs a camera. It sees H and C.
+4. [5.1 8.1] B and C are already seen. They don’t need a camera.
+5. [9.1 10.1 11.1] Nobody sees A. And A has no parent that could help. So A gets its own camera. That makes **3**.
 @why
 Always wait as long as possible. A camera further up sees a parent and maybe more children. If you put it on a leaf, half of it is wasted. So a node only gets a camera if one of its children would otherwise stay in the dark.
 That’s why each node needs only one of three answers for its parent: “Nobody sees me”, “I’m seen”, or “I have a camera”. The parent then knows right away what it has to do.
@@ -62,10 +68,10 @@ In this tree, some parts are search trees. That means: everything on the left is
 Think of a boss and the people below. The boss doesn’t check everything personally. Everyone hands in a **short report**, and the boss works with that.
 @try
 Look at the node 3. On its left there’s the 2, and on its right there’s the 5 with the children 4 and 6.
-1. The 2 reports: “I’m a search tree, from 2 to 2, and my sum is 2.”
-2. The 4 and the 6 report the same kind of thing.
-3. The 5 compares: 4 is smaller than 5, and 6 is larger. So it reports: “Search tree, from 4 to 6, sum 15.”
-4. The 3 compares: the left side goes up to 2, and that’s smaller than 3. The right side begins at 4, and that’s larger. So it’s a search tree as well, with the sum 2 + 3 + 15 = **20**.
+1. [5.1] The 2 reports: “I’m a search tree, from 2 to 2, and my sum is 2.”
+2. [6.1 7.1] The 4 and the 6 report the same kind of thing.
+3. [8.1] The 5 compares: 4 is smaller than 5, and 6 is larger. So it reports: “Search tree, from 4 to 6, sum 15.”
+4. [9.1 11.1] The 3 compares: the left side goes up to 2, and that’s smaller than 3. The right side begins at 4, and that’s larger. So it’s a search tree as well, with the sum 2 + 3 + 15 = **20**.
 @why
 What does a node need to know? Whether both sides are search trees. And the **largest** value on the left, and the **smallest** on the right. If those two fit, all the others fit, too.
 It’s not enough to look at the two children. Deeper on the left, there could be a value that’s too large, although the child itself is fine.
@@ -76,11 +82,11 @@ You’re looking for two nodes that differ as much as possible. But one of them 
 Imagine hiking down a mountain with a notebook. You write down the smallest and the largest number you’ve come by.
 @try
 The tree begins with 8. One way down goes 8, 3, 6, 4.
-1. At the 8: smallest 8, largest 8.
-2. At the 3: smallest 3, largest 8.
-3. At the 6 and the 4, nothing changes: smallest 3, largest 8. The difference is 5.
-4. Another way goes 8, 3, 1: smallest 1, largest 8. The difference is **7**.
-5. On the right, the way 8, 10, 14, 13 gives 14 − 8 = 6. So 7 is the best.
+1. [2.1] At the 8: smallest 8, largest 8.
+2. [3.1] At the 3: smallest 3, largest 8.
+3. [6.1 7.1 8.1] At the 6 and the 4, nothing changes: smallest 3, largest 8. The difference is 5.
+4. [4.1 5.1] Another way goes 8, 3, 1: smallest 1, largest 8. The difference is **7**.
+5. [11.1 12.1 13.1 14.1 15.1] On the right, the way 8, 10, 14, 13 gives 14 − 8 = 6. So 7 is the best.
 @why
 For the largest difference on one way, only two numbers matter: the smallest and the largest one. And one of them is always above the other, because both are on the same way. So you don’t have to compare any pairs.
 At each fork, both sides get their **own copy** of the notebook. What you write down on the left doesn’t change anything on the right. That happens by itself if you pass the two numbers on as arguments.
@@ -97,14 +103,20 @@ Look at just one way from the root down. That’s like a list. And for a list, r
 |       3           11
 |      /           /
 |     3           5
-1. On the left, the totals are 10, 15, 18, 21.
-2. At 18, you need an earlier 18 − 8 = 10. It’s there! That’s the piece 5, 3.
-3. Now go back and to the right. The totals are 10, 7, 18, 23.
-4. At 18, the 10 is there again. That’s the piece −3, 11.
-5. At 23, you’d need a 23 − 8 = 15. There was a 15 on the **left**. But it’s not on this way, so it mustn’t count. The answer is 2.
+1. [2.1 3.1 4.1] On the left, the totals are 10, 15, 18, 21.
+2. [4.2] At 18, you need an earlier 18 − 8 = 10. It’s there! That’s the piece 5, 3.
+3. [9.1 10.1] Now go back and to the right. The totals are 10, 7, 18, 23.
+4. [10.2] At 18, the 10 is there again. That’s the piece −3, 11.
+5. [11.2] At 23, you’d need a 23 − 8 = 15. There was a 15 on the **left**. But it’s not on this way, so it mustn’t count. The answer is 2.
 @why
 That’s exactly the point: your notes may only have the totals from the root to where you stand. So when you leave a node and go back up, **cross out** its total again. Then the 15 is gone when you get to the right side.
 The 0 stands in your notes from the beginning. It’s for ways that start at the root itself.
+@other
+You’re hiking, and the path keeps splitting. At each signpost, you write down how high you are. At one point, you ask: on my way here, was there a place exactly 8 meters lower than this?
+You only want to know that about **your own way** up. So when you walk back from a side path, you cross out everything that you wrote there. Otherwise, you’d find a height from a path that doesn’t lead to where you are now.
+- **The height** is the running total.
+- **Your notebook** is the map.
+- **Crossing out** is the line after the two calls: the count goes down by one.
 
 # who-hears-both
 You’re looking for the lowest node that has both p and q below it. From the top, you don’t know where they are. So let it come from below: p and q **call out their names**, and each node passes on what it hears from its children.
@@ -117,13 +129,19 @@ We’re looking for the 6 and the 4.
 |     6   2   0   8
 |        / \
 |       7   4
-1. The 6 calls out “6”. The 4 calls out “4”. The others have nothing to say.
-2. The 2 hears nothing from the 7, and “4” from the 4. So it passes on “4”.
-3. The 5 hears “6” from the left and “4” from the right. **Both!** So the 5 is the answer.
-4. From now on, the 5 passes on its own name. The 3 hears “5” from the left and nothing from the right. So it passes on “5”.
+1. [2.1 2.2 4.1 4.2] The 6 calls out “6”. The 4 calls out “4”. The others have nothing to say.
+2. [5.1] The 2 hears nothing from the 7, and “4” from the 4. So it passes on “4”.
+3. [6.1] The 5 hears “6” from the left and “4” from the right. **Both!** So the 5 is the answer.
+4. [10.1] From now on, the 5 passes on its own name. The 3 hears “5” from the left and nothing from the right. So it passes on “5”.
 @why
 Only at one single node do the two ways come together. Below it, you only ever hear one name. Above it, both names come from the same side. So whoever hears something from **both sides** is the lowest common one.
 What if q is below p? Then p calls out its name right away and doesn’t look any further. Above it, nobody hears a second name. So p itself comes out as the answer, and that’s right, because a node counts as its own ancestor here.
+@other
+Small streams flow together into larger ones, and in the end, everything flows into the sea. At one spring, somebody pours in red paint, and at another one, blue paint. Where does the water turn **purple** for the first time?
+Above that place, a stream is red, blue or clear. At exactly one meeting point, red comes from one side and blue from the other. From there on, it’s purple all the way to the sea.
+- **The two springs** are p and q.
+- **The sea** is the root.
+- **The first purple place** is the lowest common ancestor.
 
 # walk-in-all-directions
 You’re standing on some node in the middle of the tree, and you want to find all the nodes that are exactly 3 steps away. Going down is easy. But you can also go **up**, and then down on the other side. The problem: a node doesn’t know its parent.
@@ -137,13 +155,19 @@ So first draw in the ways up. After that, it’s not really a tree anymore, just
 |        / \
 |       7   4
 Start at the 5.
-1. After 1 step, you’re at the 6, the 2 or the 3.
-2. After 2 steps, you’re at the 7, the 4 or the 1. The 5 doesn’t count again, because you come from there.
-3. After 3 steps, you’re at the **0** or the **8**.
+1. [2.1 2.2 2.3 3.1 4.1 4.2] After 1 step, you’re at the 6, the 2 or the 3.
+2. [5.1 5.2] After 2 steps, you’re at the 7, the 4 or the 1. The 5 doesn’t count again, because you come from there.
+3. [6.1 7.1] After 3 steps, you’re at the **0** or the **8**.
 @why
 It’s like a stone that you throw into water. The waves go in all directions, one ring after the other. In ring 3, there’s everything that’s 3 steps away.
 To get from one ring to the next, look at all the neighbors of the nodes in it: the parent and the children. Leave out those where you’ve already been. Otherwise the wave would run back to where it came from.
 The preparation is one walk through the tree: write down for each node who its neighbors are. After that, “up” and “down” don’t matter anymore.
+@other
+Someone at work has a secret. Every day, whoever has just heard it tells their boss and the people who work for them. Who hears it on **day 3**?
+It doesn’t only go down, and it doesn’t only go up. Sometimes it goes up to the boss and then down to another team. And nobody passes it back to the person who told them, because they already know it. So each day, there’s a new group of people who just heard it. The group of day 3 is the answer.
+- **The person with the secret** is the node where you start.
+- **A day** is one step.
+- **“They already know it”** is the set of visited nodes.
 
 # three-regions
 Two players color nodes. Each one may only go on next to their own color. The opponent has already taken the node 3. Where do you begin, so that you get more than half of the nodes?
@@ -156,10 +180,10 @@ Imagine the 3 is taken out of the tree. What falls apart? At most **three parts*
 |      4     5  6   7
 |     / \   / \
 |    8   9 10  11
-1. Below the 3, there’s the 6 on the left. That’s 1 node.
-2. On the right, there’s the 7. That’s 1 node.
-3. Above it, there’s everything else: 11 − 1 − 1 − 1 = **8** nodes.
-4. More than half of 11 is 6 or more. So take the 1, right next to the 3.
+1. [5.1] Below the 3, there’s the 6 on the left. That’s 1 node.
+2. [6.1] On the right, there’s the 7. That’s 1 node.
+3. [8.1] Above it, there’s everything else: 11 − 1 − 1 − 1 = **8** nodes.
+4. [9.1] More than half of 11 is 6 or more. So take the 1, right next to the 3.
 5. The opponent can’t get past you anymore. 8 nodes are yours. You win.
 @why
 If you stand right next to the 3, you block the way into one part. The opponent can’t jump over you. So this part belongs to you completely, and the other two belong to the opponent.
@@ -175,11 +199,11 @@ But two neighbors see nearly the same. Imagine you move to the house next door. 
 |   1   2
 |      /|\
 |     3 4 5
-1. From the 0: the 1 and the 2 are 1 step away, and 3, 4 and 5 are 2 steps away. 1 + 1 + 2 + 2 + 2 = 8.
-2. Now go from the 0 to the 2. Who gets closer? The 2, 3, 4 and 5. Those are **4** nodes.
-3. Who gets further away? The 0 and the 1. Those are **2** nodes.
-4. So for the 2, it’s 8 − 4 + 2 = **6**.
-5. Check it: 1, 1, 1 for 3, 4, 5, then 1 for the 0, and 2 for the 1. That’s 6.
+1. [2.1 3.1 4.1 5.1 6.1 7.1] From the 0: the 1 and the 2 are 1 step away, and 3, 4 and 5 are 2 steps away. 1 + 1 + 2 + 2 + 2 = 8.
+2. [9.1] Now go from the 0 to the 2. Who gets closer? The 2, 3, 4 and 5. Those are **4** nodes.
+3. [9.1] Who gets further away? The 0 and the 1. Those are **2** nodes.
+4. [9.1] So for the 2, it’s 8 − 4 + 2 = **6**.
+5. [13.1] Check it: 1, 1, 1 for 3, 4, 5, then 1 for the 0, and 2 for the 1. That’s 6.
 @why
 When you go over a line, everyone behind the line gets one step closer, and everyone else gets one step further away. So you only have to know **how many nodes** are in the part that you walk into.
 That’s why there are two walks. The first one goes from the bottom up and counts the nodes in each part. Along the way, it also calculates the answer for the root. The second one goes from the top down and turns the answer of each parent into the answers of its children.
@@ -191,10 +215,10 @@ Think of an onion, or of a candle that burns at both ends. If you take something
 |  0 - 1 - 2 - 3 - 4 - 5
 |          |   |
 |          6   7
-1. The outer ends are the 0, the 5, the 6 and the 7. They have only one neighbor each. Take them all away at the same time.
-2. Left over is 1 - 2 - 3 - 4.
-3. Now the 1 and the 4 are the ends. Take them away.
-4. Left over is 2 - 3. Two nodes, so stop. Both are good roots.
+1. [1.1 2.1] The outer ends are the 0, the 5, the 6 and the 7. They have only one neighbor each. Take them all away at the same time.
+2. [3.1] Left over is 1 - 2 - 3 - 4.
+3. [3.1 4.1] Now the 1 and the 4 are the ends. Take them away.
+4. [5.1 6.1] Left over is 2 - 3. Two nodes, so stop. Both are good roots.
 @why
 Each time you peel, all the longest ways get shorter by one at both ends. The middle of a way stays the same. So at the end, the middle of the longest way is left.
 Why can there be two? If the longest way has an even number of nodes, like 0, 1, 2, 3, 4, 5, there are two in the middle. And there can’t be three, because then the outer ones would still be ends.
@@ -205,10 +229,10 @@ Someone asks: who’s the ancestor 5 steps above this node? You could go up step
 So write down only a few: who’s 1 step above, who’s 2, who’s 4, who’s 8, and so on.
 @try
 8 nodes stand in one long line. The 0 is at the top, and the 7 is at the bottom. We’re looking for the one 5 steps above the 7.
-1. 5 is 4 + 1. So we only need two jumps.
-2. Jump 1 step from the 7: now you’re on the 6.
-3. Jump 4 steps from the 6: now you’re on the **2**.
-4. That’s right, because 7 − 5 = 2.
+1. [4.1] 5 is 4 + 1. So we only need two jumps.
+2. [5.1] Jump 1 step from the 7: now you’re on the 6.
+3. [7.1] Jump 4 steps from the 6: now you’re on the **2**.
+4. [8.1] That’s right, because 7 − 5 = 2.
 @why
 You can build every number from 1, 2, 4, 8, 16 and so on, and you need each of them at most once. That’s what the binary number tells you: 5 is 101, so a jump with 4 and a jump with 1. Even for a million steps, you need at most 20 jumps.
 And how do you fill in the table? You don’t have to walk for that either. 2 steps are 1 step and then 1 step again. 4 steps are 2 steps and then 2 steps again. So each row comes from the one before it.
@@ -225,10 +249,10 @@ It would be easier if it were a list. And you can make one: go through the tree 
 |     2     6   5
 |                \
 |                 7
-1. The order is 1, 3, 2, 4, 6, 5, 7. The depths are 0, 1, 2, 1, 2, 2, 3.
-2. Cut off the 4. Below it are the 6, the 5 and the 7. In the list, they’re one block: 4, 6, 5, 7.
-3. So 1, 3, 2 is left. The largest depth is **2**.
-4. Cut off the 3. The block is 3, 2. What’s left is the 1 before it, and 4, 6, 5, 7 behind it. The largest depth is **3**.
+1. [2.1 3.1 4.1 6.1 7.1 8.1 9.1] The order is 1, 3, 2, 4, 6, 5, 7. The depths are 0, 1, 2, 1, 2, 2, 3.
+2. [11.1] Cut off the 4. Below it are the 6, the 5 and the 7. In the list, they’re one block: 4, 6, 5, 7.
+3. [14.1] So 1, 3, 2 is left. The largest depth is **2**.
+4. [15.1] Cut off the 3. The block is 3, 2. What’s left is the 1 before it, and 4, 6, 5, 7 behind it. The largest depth is **3**.
 @why
 When you walk into a part of the tree, you stay in it until you’ve seen everything. Only then do you go on. So there can’t be a strange node in between, and each part is one block without gaps.
 For each node, write down where its block begins and where it ends. What’s left after the cut is then everything **before** the block and everything **behind** it.
@@ -242,10 +266,10 @@ So imagine a theater. Each floor has all its seats, and some of them are empty. 
 |  floor 2:  seats 0, 1
 |  floor 3:  seats 0, 3
 |  floor 4:  seats 0, 6
-1. The root sits on seat 0. Its children sit on seats 0 and 1.
-2. Whoever sits on seat 1 has children on the seats 2 and 3. There’s only the one on the right, so it’s seat 3.
-3. That one has a child on the left. 2 × 3 = 6, so it’s seat 6.
-4. On the last floor, the first one sits on seat 0, and the last one on seat 6. So the width is 6 − 0 + 1 = **7**.
+1. [1.1 3.1] The root sits on seat 0. Its children sit on seats 0 and 1.
+2. [5.1] Whoever sits on seat 1 has children on the seats 2 and 3. There’s only the one on the right, so it’s seat 3.
+3. [7.1] That one has a child on the left. 2 × 3 = 6, so it’s seat 6.
+4. [8.1 9.1] On the last floor, the first one sits on seat 0, and the last one on seat 6. So the width is 6 − 0 + 1 = **7**.
 @why
 Each node has room for two children. So before the children of seat 3, there are the children of the seats 0, 1 and 2. That’s 6 places. That’s why the left child gets 2 times the number, and the right one gets 1 more.
 Empty seats don’t need any nodes. They’re just numbers that are missing.
@@ -262,10 +286,10 @@ Look closely: as soon as a floor is connected, you can walk along it, from neigh
 |      4     5      7
 |     /              \
 |    8                9
-1. The top floor has only the 1. It’s finished.
-2. From there, connect its children: 2 → 3.
-3. Now walk along 2 → 3 and collect the children: 4, 5 and 7. Connect them: 4 → 5 → 7.
-4. Walk along 4 → 5 → 7. The 4 has the 8, the 5 has nobody, and the 7 has the 9. Connect them: **8 → 9**.
+1. [1.1] The top floor has only the 1. It’s finished.
+2. [2.1 3.1 4.1] From there, connect its children: 2 → 3.
+3. [5.1 6.1 7.1 8.1 9.1] Now walk along 2 → 3 and collect the children: 4, 5 and 7. Connect them: 4 → 5 → 7.
+4. [10.1 11.1 12.1 13.1 14.1] Walk along 4 → 5 → 7. The 4 has the 8, the 5 has nobody, and the 7 has the 9. Connect them: **8 → 9**.
 @why
 The 8 and the 9 are far apart. They have different parents and even different grandparents. If you tried to work out who’s next to whom, it would get complicated. But if you walk along the floor above from left to right, the children come in the right order by themselves. You only hang each one behind the last one.
 Who’s the first child of a floor? You don’t know in advance. So put a dummy in front and hang everyone behind it. When the floor is done, the next one begins behind the dummy.
@@ -282,11 +306,11 @@ The tree has the numbers 1 to 10.
 |      4     5    6   7
 |     / \   /
 |    8   9 10
-1. Stand on the 1. Go from the 2 always to the left: 2, 4, 8. That’s 3 floors. Go from the 3 always to the left: 3, 6. That’s 2 floors.
-2. They’re different. So the last floor ends somewhere on the left, and the **right part is full**: 3 nodes. Together with the 1, that’s 4.
-3. Go to the 2. Below it, on the left there are the 4 and the 8, so 2 floors. On the right there are the 5 and the 10, so 2 floors.
-4. They’re equal. So the **left part is full**: 3 nodes. Together with the 2, that’s 4.
-5. Go to the 5, and then to the 10. Each of them adds 1. 4 + 4 + 1 + 1 = **10**.
+1. [2.1] Stand on the 1. Go from the 2 always to the left: 2, 4, 8. That’s 3 floors. Go from the 3 always to the left: 3, 6. That’s 2 floors.
+2. [3.1] They’re different. So the last floor ends somewhere on the left, and the **right part is full**: 3 nodes. Together with the 1, that’s 4.
+3. [4.1] Go to the 2. Below it, on the left there are the 4 and the 8, so 2 floors. On the right there are the 5 and the 10, so 2 floors.
+4. [5.1] They’re equal. So the **left part is full**: 3 nodes. Together with the 2, that’s 4.
+5. [6.1 7.1 8.1 9.1 10.1] Go to the 5, and then to the 10. Each of them adds 1. 4 + 4 + 1 + 1 = **10**.
 @why
 If both sides are equally high, the last floor reaches over to the right side. So there can’t be a gap on the left. If the right side is lower, the last floor doesn’t reach it, so it’s full up to there.
 Either way, one of the two sides is full, and you never have to look into it. You only go on in the other one. So with a million nodes, you only go down about 20 times.
@@ -295,12 +319,12 @@ Either way, one of the two sides is full, and you never have to look into it. Yo
 In a search tree, two values were swapped by mistake. You should put them back. But in a tree, you can’t see easily what’s wrong.
 There’s a helpful fact: if you read a search tree from left to right, the numbers go **up**. So write them down like that. Then the mistake is easy to spot.
 @try
-1. Read from left to right, and you get 1, 6, 3, 4, 5, 2, 7.
-2. Where does it go down? From the 6 to the 3. That’s the first dip.
-3. And from the 5 to the 2. That’s the second dip.
-4. At the first dip, the **larger** one is wrong: the 6 stands too far to the front.
-5. At the second dip, the **smaller** one is wrong: the 2 stands too far to the back.
-6. Swap the 6 and the 2: 1, 2, 3, 4, 5, 6, 7. That’s right.
+1. [1.1] Read from left to right, and you get 1, 6, 3, 4, 5, 2, 7.
+2. [2.1 3.1 4.1] Where does it go down? From the 6 to the 3. That’s the first dip.
+3. [5.1 6.1 7.1] And from the 5 to the 2. That’s the second dip.
+4. [4.1] At the first dip, the **larger** one is wrong: the 6 stands too far to the front.
+5. [7.1] At the second dip, the **smaller** one is wrong: the 2 stands too far to the back.
+6. [9.1] Swap the 6 and the 2: 1, 2, 3, 4, 5, 6, 7. That’s right.
 @why
 A large number that’s too far to the front is followed by a smaller one. So it goes down right behind it. And a small number that’s too far to the back comes after a larger one. So it goes down right before it. That’s why there are two dips.
 If the two are neighbors, there’s only **one** dip, like in 1, 3, 2, 4. Then both are right there. That’s why the code remembers both at the first dip: the larger one as the first, and the smaller one as the second. If another dip comes, only the second one is replaced.
@@ -311,11 +335,11 @@ You want to delete a node from a search tree, and the order has to stay right. I
 So leave the node where it is, and only change its **value**. Who can take over the job?
 @try
 The 10 should go. On its left there’s the 5. On its right there’s the 15, with the 12 and the 18 below it. And below the 12, there’s the 13.
-1. The new one has to be larger than the 5 and smaller than everything on the right.
-2. So take the **smallest** one on the right. Go one step to the right, to the 15. Then always go left: to the 12. Nothing comes after that.
-3. Write the 12 into the place of the 10.
-4. Now the 12 is there twice. Delete the old one. It has only one child, the 13, and that one moves up.
-5. Read from left to right: 5, 12, 13, 15, 18. Everything is in order.
+1. [2.1] The new one has to be larger than the 5 and smaller than everything on the right.
+2. [3.1] So take the **smallest** one on the right. Go one step to the right, to the 15. Then always go left: to the 12. Nothing comes after that.
+3. [4.1] Write the 12 into the place of the 10.
+4. [5.1 6.1] Now the 12 is there twice. Delete the old one. It has only one child, the 13, and that one moves up.
+5. [7.1] Read from left to right: 5, 12, 13, 15, 18. Everything is in order.
 @why
 If you read the tree from left to right, the 12 comes right after the 10. So if the 10 disappears, the 12 can take its place without breaking anything: everything smaller stays on the left, and everything larger stays on the right.
 And why is it easy to delete the old 12? It was the smallest one over there, so it can’t have a left child. With at most one child, deleting is always easy.
@@ -331,11 +355,11 @@ And you’re not supposed to write down all the values in advance. So you need a
 |       3     15
 |      / \   /  \
 |     1   5 9    20
-1. Go left as far as you can, and put everyone on a pile: 7, 3, 1. Now wait.
-2. “Next, please!” Take the 1 from the top. It has nothing on its right.
-3. “Next, please!” Take the 3. On its right there’s the 5. Put it on the pile. Now it’s 7, 5.
-4. “Next, please!” Take the 5. Then the **7**. On the right of the 7 there’s the 15, and from there it goes left to the 9. Put both on the pile.
-5. Go on like this: 9, 15, 20.
+1. [1.1] Go left as far as you can, and put everyone on a pile: 7, 3, 1. Now wait.
+2. [2.1] “Next, please!” Take the 1 from the top. It has nothing on its right.
+3. [3.1 4.1] “Next, please!” Take the 3. On its right there’s the 5. Put it on the pile. Now it’s 7, 5.
+4. [5.1 6.1 7.1] “Next, please!” Take the 5. Then the **7**. On the right of the 7 there’s the 15, and from there it goes left to the 9. Put both on the pile.
+5. [8.1 9.1 10.1 11.1] Go on like this: 9, 15, 20.
 @why
 On the pile are the nodes that you’ve walked past, but haven’t read yet. The one on top is always the smallest of them. So it’s the next one.
 After a node, everything in its right part has its turn, before the one below it on the pile. So from the right child, you go left again as far as you can.
@@ -350,11 +374,11 @@ Think of someone who walks into a maze and ties a **thread** at the entrance.
 |       2     6
 |      / \   / \
 |     1   3 5   7
-1. You’re standing on the 4 and want to go left. Who’s the last one you’ll read over there? The 3: one step to the left, and then right as far as you can.
-2. The 3 has nothing on its right. So there’s a free arrow. Point it at the **4**. That’s your thread.
-3. Go to the 2. Tie a thread from the 1 to the 2 as well. Go to the 1 and read it.
-4. Follow its thread back to the 2. Cut it, and read the 2. Then go right and read the 3.
-5. Follow the thread from the 3 back to the **4**. Cut it, and read the 4. Then it goes on at the right.
+1. [2.1] You’re standing on the 4 and want to go left. Who’s the last one you’ll read over there? The 3: one step to the left, and then right as far as you can.
+2. [2.1] The 3 has nothing on its right. So there’s a free arrow. Point it at the **4**. That’s your thread.
+3. [3.1 4.1] Go to the 2. Tie a thread from the 1 to the 2 as well. Go to the 1 and read it.
+4. [5.1 6.1] Follow its thread back to the 2. Cut it, and read the 2. Then go right and read the 3.
+5. [7.1 8.1] Follow the thread from the 3 back to the **4**. Cut it, and read the 4. Then it goes on at the right.
 @why
 Many nodes have a free place on the right. You borrow it for a short time, and that’s why you don’t need your own memory.
 How do you know whether you’re coming or going? Look for the last one in the left part again. If its arrow is still free, you haven’t been there yet. If it already points to you, you’ve just come back, so the left part is done. Then you cut the thread, and the tree looks like before.
@@ -364,11 +388,11 @@ Someone walked through a search tree and wrote down each node before its childre
 The first number is the root. But where does the left part stop? You could look for that each time, but that’s slow. It’s easier if each place knows **which numbers it may take**.
 @try
 The list is 8, 5, 1, 7, 10, 12.
-1. Take the 8. It’s the root. Everything on its left has to be smaller than 8.
-2. Next is the 5. It’s smaller than 8, so it goes to the left. On its left, only numbers below 5 are allowed.
-3. Next is the 1. It goes to the left of the 5.
-4. Next is the 7. To the left of the 1? No, too large. To its right? There, only numbers up to 5 are allowed. So no. To the right of the 5? There, up to 8 is allowed. **Yes.**
-5. Next is the 10. It’s too large for every place on the left. So it goes to the right of the 8. The 12 goes to the right of the 10.
+1. [2.1] Take the 8. It’s the root. Everything on its left has to be smaller than 8.
+2. [3.1] Next is the 5. It’s smaller than 8, so it goes to the left. On its left, only numbers below 5 are allowed.
+3. [4.1] Next is the 1. It goes to the left of the 5.
+4. [5.1 6.1 7.1] Next is the 7. To the left of the 1? No, too large. To its right? There, only numbers up to 5 are allowed. So no. To the right of the 5? There, up to 8 is allowed. **Yes.**
+5. [8.1 9.1 10.1 11.1 12.1] Next is the 10. It’s too large for every place on the left. So it goes to the right of the 8. The 12 goes to the right of the 10.
 @why
 You always look at the next number only. Each place asks: “Is it small enough for me?” If not, the place stays empty, and the next one is asked. So you never have to search for where a part ends. The limit notices it.
 Why don’t you need a lower limit? If a number were too small for a place on the right, it would have been taken by a place on the left before, because those are asked first.
@@ -384,12 +408,12 @@ Some parts of the tree appear more than once, with exactly the same shape and th
 |     4     2   4
 |          /
 |         4
-1. Begin at the bottom. The 4 without children is new. Call it #1.
-2. The 2 with #1 on its left is new. Call it #2.
-3. On the right side, there’s a 4 without children again. You know that one: #1, for the second time.
-4. Then there’s a 2 with #1 on its left. You know that as well: **#2**, for the second time.
-5. The other 4 is #1 again. Then come the 3 and the 1, and both are new.
-6. Twice or more: the 4, and the 2 with the 4 below it.
+1. [2.1] Begin at the bottom. The 4 without children is new. Call it #1.
+2. [3.1] The 2 with #1 on its left is new. Call it #2.
+3. [4.1] On the right side, there’s a 4 without children again. You know that one: #1, for the second time.
+4. [5.1] Then there’s a 2 with #1 on its left. You know that as well: **#2**, for the second time.
+5. [6.1 7.1 8.1] The other 4 is #1 again. Then come the 3 and the 1, and both are new.
+6. [9.1] Twice or more: the 4, and the 2 with the 4 below it.
 @why
 What makes up a part of the tree? Its value, its left part and its right part. The two parts already have names, because you come from below. So you only need three small things: the value, and two numbers. If all three are equal, the whole parts are equal.
 So you never have to walk into a part again to compare it. Its name says everything.
@@ -399,12 +423,12 @@ Why numbers, and not long texts? You could also write down the whole part as a t
 A tree was written down as a text. Each `#` stands for an empty place. You should check whether the text can be a real tree. You don’t have to build the tree for that. It’s enough to count how many places are **still free**.
 @try
 The text is `9,3,#,#,2,#,6,#,#`.
-1. At the beginning, there’s one free place, for the root: 1.
-2. The 9 takes one place, but it brings two new ones for its children: 1 − 1 + 2 = 2.
-3. The 3 takes one and brings two: 3.
-4. Then there are two #. Each one takes a place and brings nothing: 2, and then 1.
-5. The 2 makes it 2. The # makes it 1. The 6 makes it 2. Two more #: 1, and then **0**.
-6. The text is over, and no place is free. So it fits.
+1. [1.1] At the beginning, there’s one free place, for the root: 1.
+2. [2.1] The 9 takes one place, but it brings two new ones for its children: 1 − 1 + 2 = 2.
+3. [3.1] The 3 takes one and brings two: 3.
+4. [4.1 5.1] Then there are two #. Each one takes a place and brings nothing: 2, and then 1.
+5. [6.1 7.1 8.1 9.1 10.1] The 2 makes it 2. The # makes it 1. The 6 makes it 2. Two more #: 1, and then **0**.
+6. [11.1] The text is over, and no place is free. So it fits.
 @why
 It’s like a table with reserved seats. A `#` sits down and comes alone. A number sits down and reserves two more seats.
 Two things can go wrong. If there are still free places at the end, something is missing. And if no place is free **before the text is over**, there’s too much. For example, in `1,#,#,1`, the tree is finished after three entries, and the last 1 has no place to go.
@@ -418,10 +442,10 @@ In a search tree, everything on the left of a node has to be smaller, and everyt
 |    2     8
 |         / \
 |        4   9
-1. The 2 is smaller than 5. Good. The 8 is larger than 5. Good.
-2. Below the 8 there’s the 4. It’s smaller than 8, so it looks fine at first.
-3. But the 4 is also on the **right of the 5**. So it would have to be larger than 5. It isn’t.
-4. So that’s not a valid search tree.
+1. [2.1 3.1 3.2 4.1 4.2] The 2 is smaller than 5. Good. The 8 is larger than 5. Good.
+2. [5.1] Below the 8 there’s the 4. It’s smaller than 8, so it looks fine at first.
+3. [5.2] But the 4 is also on the **right of the 5**. So it would have to be larger than 5. It isn’t.
+4. [5.3] So that’s not a valid search tree.
 @why
 Each node has to fit everyone above it. But you don’t have to compare it with all of them. Two numbers are enough: a lower limit and an upper limit.
 Imagine you go down and a sign gets passed on. At the root, it says “anything goes”. If you go to the left from the 5, it says “smaller than 5”. If you go to the right, it says “larger than 5”. And from the 8 to the left, it says “larger than 5 **and** smaller than 8”. The 4 doesn’t fit that.
@@ -431,10 +455,10 @@ Each step makes the range narrower, because one of the two limits is replaced. S
 Are two trees exactly the same? They need the same shape and the same values. You could write down both trees and compare the texts. But it’s easier to walk through both **at the same time**, with one finger on each tree.
 @try
 The trees are 1 with the children 2 and 3, and 1 with the children 2 and 4.
-1. Both fingers are on the root: 1 and 1. They’re equal.
-2. Both go to the left: 2 and 2. They’re equal. Below them, both are empty. That’s equal as well.
-3. Both go to the right: 3 and 4. They’re **different**.
-4. So the trees aren’t the same, and you can stop.
+1. [2.1] Both fingers are on the root: 1 and 1. They’re equal.
+2. [2.2 3.1 3.2] Both go to the left: 2 and 2. They’re equal. Below them, both are empty. That’s equal as well.
+3. [4.1 4.2] Both go to the right: 3 and 4. They’re **different**.
+4. [4.2] So the trees aren’t the same, and you can stop.
 @why
 At each place, there are only three cases.
 - Both are empty: that fits.
@@ -452,9 +476,9 @@ Imagine a line of people waiting. Whoever comes first is served first, and then 
 |    9    20
 |        /  \
 |       15   7
-1. In the line there’s only the 3. So the first floor has 1 node. Take it out: [3]. Its children line up: 9, 20.
-2. Now there are 2 in the line. So the second floor has 2 nodes. Take out both: [9, 20]. The 9 has no children. The 20 has the 15 and the 7.
-3. There are 2 in the line: [15, 7]. Nobody has children anymore. Done.
+1. [2.1 2.2 2.3 2.4] In the line there’s only the 3. So the first floor has 1 node. Take it out: [3]. Its children line up: 9, 20.
+2. [3.1 3.2 3.3 3.4 3.5] Now there are 2 in the line. So the second floor has 2 nodes. Take out both: [9, 20]. The 9 has no children. The 20 has the 15 and the 7.
+3. [4.1 4.2 4.3 4.4 5.1] There are 2 in the line: [15, 7]. Nobody has children anymore. Done.
 @why
 How do you know where a floor ends? Count once, **before** you begin with it. At this moment, exactly this floor is in the line, and nobody else. Take out as many as you’ve counted. Everyone who lines up meanwhile belongs to the next floor.
 If you don’t count first, old and new nodes get mixed up, and you can’t tell them apart.
@@ -468,9 +492,9 @@ How many floors does the tree have? You could follow each way down and measure i
 |    9    20
 |        /  \
 |       15   7
-1. The 9 has nothing below it. So its height is 1. It’s the same for the 15 and the 7.
-2. The 20 asks its children. Both say 1. So the 20 has the height 1 + 1 = 2.
-3. The 3 asks its children. The left one says 1, and the right one says 2. The **larger** one counts: 2 + 1 = **3**.
+1. [2.1 2.2 4.1 4.2] The 9 has nothing below it. So its height is 1. It’s the same for the 15 and the 7.
+2. [3.1 5.1 5.2] The 20 asks its children. Both say 1. So the 20 has the height 1 + 1 = 2.
+3. [6.1 6.2] The 3 asks its children. The left one says 1, and the right one says 2. The **larger** one counts: 2 + 1 = **3**.
 @why
 Each node does the same small job: ask left, ask right, take the larger number, and add 1 for itself. And an empty place says 0. That’s all.
 You don’t have to follow in your head how the calls go deeper and deeper. Just ask yourself: if both children give the right answer, is mine right, too? If yes, and the empty place is right as well, then everything is right.
@@ -481,11 +505,11 @@ Someone went through the same tree twice and wrote down the values each time. Th
 Each list alone isn’t enough. But together, they tell you everything.
 @try
 The first list is 3, 9, 20, 15, 7. The second list is 9, 3, 15, 20, 7.
-1. In the first list, the root comes first. So it’s the **3**.
-2. Look for the 3 in the second list. On its left there’s 9. That’s the left part. On its right there are 15, 20 and 7. That’s the right part.
-3. The next one in the first list is the 9. It’s the root of the left part. There’s nothing else.
-4. The next one is the 20. It’s the root of the right part. In the second list, there’s the 15 on its left and the 7 on its right.
-5. So the 15 goes to the left and the 7 to the right. Done.
+1. [2.1 2.2] In the first list, the root comes first. So it’s the **3**.
+2. [2.3] Look for the 3 in the second list. On its left there’s 9. That’s the left part. On its right there are 15, 20 and 7. That’s the right part.
+3. [3.1 3.2 3.3 3.4] The next one in the first list is the 9. It’s the root of the left part. There’s nothing else.
+4. [4.1 4.2 4.3] The next one is the 20. It’s the root of the right part. In the second list, there’s the 15 on its left and the 7 on its right.
+5. [5.1 5.2 5.3 5.4 6.1 6.2 6.3 6.4 7.1] So the 15 goes to the left and the 7 to the right. Done.
 @why
 The first list tells you **who** is next. The second list tells you **what’s on the left and on the right** of it.
 After the root, the whole left part comes first in the first list, and then the right part. So if you always build the left side first, you can just read on in the list. The next number is always the right one.
@@ -502,10 +526,10 @@ It’s better to begin at the bottom. Then everyone gets the heights from their 
 |   3
 |  /
 | 4
-1. The 4 has nothing below it. Its height is 1.
-2. The 3 has the height 1 on its left and 0 on its right. That’s a difference of 1, so it’s fine. Its height is 2.
-3. The 2 on the left has 2 and 0. That’s a difference of **2**. That’s too much! So the tree isn’t balanced.
-4. The others don’t matter anymore.
+1. [2.1 2.2 2.3] The 4 has nothing below it. Its height is 1.
+2. [3.1 3.2 3.3] The 3 has the height 1 on its left and 0 on its right. That’s a difference of 1, so it’s fine. Its height is 2.
+3. [4.1 4.2 4.3 4.4] The 2 on the left has 2 and 0. That’s a difference of **2**. That’s too much! So the tree isn’t balanced.
+4. [7.1] The others don’t matter anymore.
 @why
 There are two different things here, and it’s easy to mix them up.
 - What a node **tells its parent** is its height, because the parent needs it to go on calculating.
@@ -522,10 +546,10 @@ But each way has one **highest point**. From there, it goes down on the left and
 |     9    20
 |         /  \
 |        15   7
-1. The 15 tells its parent: “My arm is worth 15.” The 7 says 7.
-2. For the 20, a way with both arms is worth 15 + 20 + 7 = **42**. That’s the best so far.
-3. But the 20 tells its parent something else: 20 + 15 = 35. Only the better arm counts.
-4. For the −10, it’s 9 − 10 + 35 = 34. That’s less than 42. So the answer is 42.
+1. [3.1 3.2 3.3 3.4 4.1 4.2 4.3 4.4] The 15 tells its parent: “My arm is worth 15.” The 7 says 7.
+2. [5.1 5.2 5.3 5.4] For the 20, a way with both arms is worth 15 + 20 + 7 = **42**. That’s the best so far.
+3. [5.5] But the 20 tells its parent something else: 20 + 15 = 35. Only the better arm counts.
+4. [6.1 6.2 6.3 6.4 6.5] For the −10, it’s 9 − 10 + 35 = 34. That’s less than 42. So the answer is 42.
 @why
 Why may the 20 pass up only one arm? If the way goes on upward, it comes from below on one side and goes on to the parent. If it used both arms, it would have to go through the 20 twice.
 So each node has two numbers. The one with **both arms** is a finished way, and you compare it with the best one. The one with the **better arm** gets passed up, because it can still become longer.
@@ -542,10 +566,10 @@ Your first idea might be: just always go to the right child. But that’s wrong,
 |       5     4
 |      /
 |     6
-1. On the first floor, you see the 1.
-2. On the second floor there are the 2 and the 3. You see the **3**.
-3. On the third floor there are the 5 and the 4. You see the **4**.
-4. On the fourth floor there’s only the 6. It’s on the left side, but nobody hides it. You see the **6**.
+1. [2.1 2.2] On the first floor, you see the 1.
+2. [3.1 3.2] On the second floor there are the 2 and the 3. You see the **3**.
+3. [4.1 4.2] On the third floor there are the 5 and the 4. You see the **4**.
+4. [5.1 5.2 6.1] On the fourth floor there’s only the 6. It’s on the left side, but nobody hides it. You see the **6**.
 5. If you’d only gone right, you would have stopped at the 4.
 @why
 So it’s about floors, and not about following the right side. Go through the tree floor by floor, with a queue, like people standing in line. Each floor lines up from left to right. So the **last one** in the line is the one you see.
@@ -560,10 +584,10 @@ That looks like a lot of work. But a tree is a node with two smaller trees. So: 
 |     2     7        7     2
 |    / \   / \      / \   / \
 |   1   3 6   9    9   6 3   1
-1. The 4 swaps its two children. The 7 goes to the left, and the 2 goes to the right. Everything below them **comes along**.
-2. The 7 swaps its children: 9 and 6.
-3. The 2 swaps its children: 3 and 1.
-4. The leaves have nothing to swap. Done.
+1. [2.1 2.2] The 4 swaps its two children. The 7 goes to the left, and the 2 goes to the right. Everything below them **comes along**.
+2. [3.1 3.2] The 7 swaps its children: 9 and 6.
+3. [4.1 4.2 4.3] The 2 swaps its children: 3 and 1.
+4. [4.3] The leaves have nothing to swap. Done.
 @why
 Is it enough if each node only swaps its own two children? Yes. Take the 1. It was on the far left at the bottom. The 4 moves it over to the right half, and the 2 moves it to the right again. So now it’s on the far right. Each floor above it turned it around once.
 The order doesn’t matter. You can begin at the top or at the bottom. It’s only important that each node gets its turn exactly once. If you swapped twice, everything would be back where it was.
@@ -579,10 +603,10 @@ You could write down all of them and take the third. But if the tree has a milli
 |     2   4
 |    /
 |   1
-1. Go left as far as you can, and put everyone on a pile: 5, 3, 2, 1.
-2. Take the 1 from the top. That’s the **first**.
-3. It has nothing on its right. So take the next one, the 2. That’s the **second**.
-4. It has nothing on its right either. Take the 3. That’s the **third**, so the answer is 3.
+1. [2.1 2.2] Go left as far as you can, and put everyone on a pile: 5, 3, 2, 1.
+2. [3.1 3.2 3.3] Take the 1 from the top. That’s the **first**.
+3. [4.1 4.2 4.3] It has nothing on its right. So take the next one, the 2. That’s the **second**.
+4. [5.1 5.2 5.3 5.4] It has nothing on its right either. Take the 3. That’s the **third**, so the answer is 3.
 5. The 4, the 5 and the 6 never got their turn.
 @why
 Why do you go left first? Everything that’s smaller than a node is on its left. So before a node can have its turn, all of these have to be done.
@@ -601,9 +625,9 @@ Imagine two friends who walk from the same place to two different houses. For a 
 |        / \
 |       3   5
 We’re looking for the 3 and the 5.
-1. At the 6: both are smaller. So both go to the left.
-2. At the 2: both are larger. So both go to the right.
-3. At the 4: the 3 is smaller, and the 5 is larger. They part ways. So it’s the **4**.
+1. [2.1 2.2] At the 6: both are smaller. So both go to the left.
+2. [3.1 3.2 3.3] At the 2: both are larger. So both go to the right.
+3. [4.1 4.2 4.3] At the 4: the 3 is smaller, and the 5 is larger. They part ways. So it’s the **4**.
 @why
 As long as both go the same way, there’s a lower node that also has both below it. So you aren’t at the lowest one yet.
 Once they part ways, one is on the left and the other one is on the right. If you went on to one side, you’d lose the other one. So it can’t get any lower.
@@ -618,11 +642,11 @@ What’s missing are the **empty places**. If you write them down as well, every
 |   2     3
 |        / \
 |       4   5
-1. Write down the node, then its left part, then its right part. For an empty place, write #.
-2. The 1, then the 2. Below the 2, both places are empty: `1 2 # #`.
-3. Then comes the right part: 3, then 4 with two empty places, then 5 with two empty places.
-4. The text is `1 2 # # 3 4 # # 5 # #`.
-5. Now read it. The 1 is the root. The next one is its left child, the 2. Then there are two #, so the 2 has no children. So the next one, the 3, has to be the right child of the 1.
+1. [1.1] Write down the node, then its left part, then its right part. For an empty place, write #.
+2. [2.1 2.2] The 1, then the 2. Below the 2, both places are empty: `1 2 # #`.
+3. [3.1 4.1 4.2 5.1 5.2] Then comes the right part: 3, then 4 with two empty places, then 5 with two empty places.
+4. [6.1] The text is `1 2 # # 3 4 # # 5 # #`.
+5. [7.1 7.2 7.3 8.1 8.2 8.3 9.1 9.2 9.3 10.1 10.2] Now read it. The 1 is the root. The next one is its left child, the 2. Then there are two #, so the 2 has no children. So the next one, the 3, has to be the right child of the 1.
 @why
 When you read, you do the same as when you wrote: first the node, then the left part, then the right part. So each word meets exactly the place that it was written for.
 How do you know that the left part is over? You don’t have to count anything. Each branch ends with #. When all the places on the left are filled, it goes on at the right by itself.
@@ -638,10 +662,10 @@ Each way has a **highest point**. From there, one arm goes down on the left, and
 |    4   5
 |   /
 |  6
-1. The 6 has no arms. The 4 has an arm with 1 line on the left.
-2. The 2 has an arm with 2 lines on the left, to the 6. On the right, it has one with 1 line, to the 5. Together, that’s 3.
-3. The 1 has an arm with 3 lines on the left, to the 6. On the right, it has one with 1 line. Together, that’s **4**.
-4. So the longest way goes 6, 4, 2, 1, 3.
+1. [2.1 2.2 2.3 3.1 3.2 3.3] The 6 has no arms. The 4 has an arm with 1 line on the left.
+2. [4.1 4.2 4.3 5.1 5.2 5.3] The 2 has an arm with 2 lines on the left, to the 6. On the right, it has one with 1 line, to the 5. Together, that’s 3.
+3. [6.1 6.2 6.3 7.1 7.2 7.3] The 1 has an arm with 3 lines on the left, to the 6. On the right, it has one with 1 line. Together, that’s **4**.
+4. [8.1] So the longest way goes 6, 4, 2, 1, 3.
 @why
 Each node has two different numbers, and that’s what makes this problem interesting.
 - For the **answer**, both arms together count. That’s the way that turns around at this node.
@@ -653,9 +677,9 @@ Is the small tree hidden somewhere in the large one? It has to fit completely: t
 Split the problem into two easy questions. First: are two trees **the same**? And second: at which node of the large tree should I try it? You simply try all of them.
 @try
 The large tree is a 3 with the children 4 and 5. Below the 4 are the 1 and the 2. The small tree is a 4 with the children 1 and 2.
-1. Try it at the 3: the small one begins with a 4. 3 and 4 are different. No.
-2. Try it at the 4: 4 and 4 are equal. Go on comparing: 1 and 1 are equal, and 2 and 2 are equal. Below them, everything is empty in both trees.
-3. It fits completely. **Yes!**
+1. [2.1] Try it at the 3: the small one begins with a 4. 3 and 4 are different. No.
+2. [3.1 3.2 4.1 4.2 5.1 5.2] Try it at the 4: 4 and 4 are equal. Go on comparing: 1 and 1 are equal, and 2 and 2 are equal. Below them, everything is empty in both trees.
+3. [5.3] It fits completely. **Yes!**
 @why
 For “the same”, walk through both trees at the same time. At each place, both have to be empty, or both need the same value. As soon as something is different, the answer for this place is no, and you try the next one.
 Most of the time, you notice after one look that it doesn’t fit. So it’s usually faster than it seems.
@@ -669,11 +693,11 @@ A node is good if nobody above it is larger. So for each node, you’d have to l
 |       1     4
 |      /     / \
 |     3     1   5
-1. At the 3, the root: there’s nobody above it. It’s **good**. The largest so far is 3.
-2. At the 1: the largest above it is 3. So it’s not good. The largest stays 3.
-3. At the 3 below it: the largest above it is 3. It’s not larger than that, but equal. That’s allowed, so it’s **good**.
-4. At the 4: the largest above it is 3. **Good.** The largest is now 4.
-5. At the 1 below it: not good. At the 5: **good**. That’s 4 good nodes.
+1. [2.1] At the 3, the root: there’s nobody above it. It’s **good**. The largest so far is 3.
+2. [3.1 3.2] At the 1: the largest above it is 3. So it’s not good. The largest stays 3.
+3. [4.1 4.2] At the 3 below it: the largest above it is 3. It’s not larger than that, but equal. That’s allowed, so it’s **good**.
+4. [5.1 5.2 5.3] At the 4: the largest above it is 3. **Good.** The largest is now 4.
+5. [6.1 6.2 7.1 7.2 7.3 8.1] At the 1 below it: not good. At the 5: **good**. That’s 4 good nodes.
 @why
 Imagine you walk down and carry a note with you. It has one number: the largest you’ve seen. At each node, you compare and change the note if you need to.
 If a node is at least as large as the note, it’s at least as large as all the others above it. So you don’t have to compare it with each of them.
@@ -689,11 +713,11 @@ What’s the sum of all the values?
 |     2   7
 |    / \
 |   1   3
-1. The 4 doesn’t add everything up itself. It asks its two children: what’s your sum?
-2. The 2 asks its children. The 1 has no children, so its sum is 1. The 3 says 3.
-3. Now the 2 can answer: 2 + 1 + 3 = **6**.
-4. The 7 has no children: **7**.
-5. Now the 4 can answer: 4 + 6 + 7 = **17**.
+1. [1.1 1.2] The 4 doesn’t add everything up itself. It asks its two children: what’s your sum?
+2. [2.1 3.1 3.2] The 2 asks its children. The 1 has no children, so its sum is 1. The 3 says 3.
+3. [4.1 4.2] Now the 2 can answer: 2 + 1 + 3 = **6**.
+4. [5.1 5.2] The 7 has no children: **7**.
+5. [6.1 6.2] Now the 4 can answer: 4 + 6 + 7 = **17**.
 @why
 Each node does only a tiny bit of work: it asks left, it asks right, and adds itself. It doesn’t need to know **how** the children find their answer. It just trusts them. That’s called recursion: a function that calls itself for a smaller tree.
 Why does it ever end? The trees get smaller and smaller. At some point, there’s no node at all. An empty tree has the sum 0, and you don’t need to ask anyone for that.

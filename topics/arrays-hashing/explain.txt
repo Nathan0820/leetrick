@@ -26,10 +26,10 @@ You want the longest piece with as many 0s as 1s. Counting both again for each p
 Imagine a staircase. Each 1 is a step **up**, and each 0 is a step **down**. If a piece has as many 1s as 0s, you end up at the same height where you began.
 @try
 The list is 0, 1, 1, 1, 1, 0, 0.
-1. We start at height 0. The heights after each number are −1, 0, 1, 2, 3, 2, 1.
-2. Look at height 1. We reach it for the first time at index 2, and then again at index 6.
-3. Between these two places, we went up as often as down. So there are as many 1s as 0s: the piece 1, 1, 0, 0.
-4. Its length is 6 − 2 = **4**. That’s the longest one.
+1. [2.1 4.1 6.1 8.1 10.1 12.1 14.1] We start at height 0. The heights after each number are −1, 0, 1, 2, 3, 2, 1.
+2. [7.1 15.1] Look at height 1. We reach it for the first time at index 2, and then again at index 6.
+3. [15.1] Between these two places, we went up as often as down. So there are as many 1s as 0s: the piece 1, 1, 0, 0.
+4. [16.1] Its length is 6 − 2 = **4**. That’s the longest one.
 @why
 The same height twice means that everything in between canceled out. So you only have to remember where you’ve been at which height.
 Why only the **first** time? Because you want a long piece. Say you’ve been at height 1 at index 2, and again later. The earlier place always gives the longer piece. So never overwrite it.
@@ -40,11 +40,11 @@ This is the same idea as with the running total, but now the sum doesn’t have 
 But they have something in common. Think of a clock: 3 o’clock today and 3 o’clock tomorrow look the same, because a full round lies in between. We only care about **what’s left over** after full rounds of 5.
 @try
 The list is 4, 5, 0, −2, −3, 1, and `k` is 5.
-1. The running totals are 0, 4, 9, 9, 7, 4, 5.
-2. Divide by 5, and only keep the remainder: 0, 4, 4, 4, 2, 4, 0.
-3. Take two totals with the same remainder, like 4 and 9. Their difference is 9 − 4 = 5. That can be divided by 5!
-4. Remainder 4 appears 4 times. That gives 3 + 2 + 1 = 6 pairs. Remainder 0 appears twice, and that gives 1 pair.
-5. Together, that’s 6 + 1 = **7** pieces.
+1. [2.1 5.1 8.1 11.1 14.1 17.1] The running totals are 0, 4, 9, 9, 7, 4, 5.
+2. [4.1 7.1 10.1 13.1 16.1 19.1] Divide by 5, and only keep the remainder: 0, 4, 4, 4, 2, 4, 0.
+3. [6.1] Take two totals with the same remainder, like 4 and 9. Their difference is 9 − 4 = 5. That can be divided by 5!
+4. [15.1 18.1] Remainder 4 appears 4 times. That gives 3 + 2 + 1 = 6 pairs. Remainder 0 appears twice, and that gives 1 pair.
+5. [20.1] Together, that’s 6 + 1 = **7** pieces.
 @why
 Two numbers with the same remainder are always a few full rounds apart. 9 is one round and 4, and 4 is zero rounds and 4. If you subtract them, the 4 disappears, and only full rounds are left.
 So for every running total, ask: how many earlier ones had the **same remainder**? Each of them is the start of a good piece. And there are only `k` different remainders, so a small list with `k` boxes is enough.
@@ -54,12 +54,12 @@ You need a piece where each of the five vowels appears an even number of times. 
 But the exact numbers don’t matter. Only **even or odd** does. So give each vowel a light switch. Every time you read the vowel, you flip its switch. On means odd, and off means even.
 @try
 Read `icecream`.
-1. At the start, all the switches are off.
-2. Read i: the switch for i goes on. Now only **i** is on (index 0).
-3. Read c: that’s no vowel, so nothing changes.
-4. Read e: the switch for e goes on. Now i and e are on. Then c and r change nothing.
-5. Read e again: its switch goes off. Now only **i** is on (index 5). That’s exactly how it looked at index 0!
-6. So between these two places, every vowel came an even number of times. The piece is `cecre`, and it’s 5 − 0 = 5 long.
+1. [1.1] At the start, all the switches are off.
+2. [2.1 3.1] Read i: the switch for i goes on. Now only **i** is on (index 0).
+3. [4.1] Read c: that’s no vowel, so nothing changes.
+4. [6.1 8.1 10.1] Read e: the switch for e goes on. Now i and e are on. Then c and r change nothing.
+5. [12.1 13.1] Read e again: its switch goes off. Now only **i** is on (index 5). That’s exactly how it looked at index 0!
+6. [13.1 18.1] So between these two places, every vowel came an even number of times. The piece is `cecre`, and it’s 5 − 0 = 5 long.
 @why
 If all the switches look the same at two moments, each of them was flipped an **even** number of times in between: on and off again, or not at all. So the piece in between is a good one.
 Now it’s the trick with the first visit again: for each pattern of switches, remember the first place where you saw it.
@@ -71,11 +71,11 @@ Sometimes two things look different, but they count as the same. Comparing every
 The hard part is to find a good label. So let’s look at what belongs together here.
 @try
 You may flip whole columns. When can two rows become all 0s or all 1s at the same time?
-1. Take the row 0110. If you flip the two middle columns, it becomes 0000. Good.
-2. What happens to the row 1001 when you flip the same columns? It becomes 1111. That’s good, too!
-3. So 0110 and 1001 belong together. They’re exact **opposites**.
-4. Now give them the same label: if a row starts with 1, flip the whole row first. 1001 becomes 0110.
-5. Count the labels. The one that appears most often is the answer.
+1. [2.1] Take the row 0110. If you flip the two middle columns, it becomes 0000. Good.
+2. [4.1] What happens to the row 1001 when you flip the same columns? It becomes 1111. That’s good, too!
+3. [1.1] So 0110 and 1001 belong together. They’re exact **opposites**.
+4. [4.1 5.1] Now give them the same label: if a row starts with 1, flip the whole row first. 1001 becomes 0110.
+5. [12.1] Count the labels. The one that appears most often is the answer.
 @why
 Which rows become uniform with the same flips? Only those that are equal to each other, or the exact opposite. In all the other rows, at least one column doesn’t fit.
 “Equal or opposite” is hard to look up. But if every row starts with 0 in its label, both cases turn into “equal”. And equal things are easy for a hash map.
@@ -86,11 +86,11 @@ You need pairs where `x + rev(y)` is the same as `y + rev(x)`. Both numbers are 
 Before you do that, try to sort the formula, like you learned it in school: everything about x to one side, and everything about y to the other.
 @try
 1. Start with `x + rev(y) = y + rev(x)`.
-2. Subtract `rev(x)` and `rev(y)` on both sides. Then it says `x - rev(x) = y - rev(y)`.
-3. Now each side is about only **one** number! So calculate this value for every number.
-4. 13 − 31 = −18. 35 − 53 = −18. 24 − 42 = −18.
-5. 10 − 1 = 9. 76 − 67 = 9.
-6. Three numbers have −18, so they make 3 pairs. Two numbers have 9, so they make 1 pair. That’s 3 + 1 = **4**.
+2. [1.1] Subtract `rev(x)` and `rev(y)` on both sides. Then it says `x - rev(x) = y - rev(y)`.
+3. [2.1] Now each side is about only **one** number! So calculate this value for every number.
+4. [2.1 8.1 11.1] 13 − 31 = −18. 35 − 53 = −18. 24 − 42 = −18.
+5. [5.1 14.1] 10 − 1 = 9. 76 − 67 = 9.
+6. [17.1] Three numbers have −18, so they make 3 pairs. Two numbers have 9, so they make 1 pair. That’s 3 + 1 = **4**.
 @why
 At first, the question was: does this number fit to that one? You can only answer it with both numbers in your hand. Now each number has a value of its own, and two numbers fit if their values are **equal**. You don’t have to compare them anymore. You only count how many times you’ve already seen the value.
 Remember this step. Whenever a condition mixes two places `i` and `j`, try to bring them to different sides first.
@@ -100,11 +100,11 @@ You pick one number from each of four lists, and together they should make 0. Wi
 Imagine a tunnel through a mountain. If you dig from one side only, it takes very long. If two teams dig from **both sides**, they meet in the middle.
 @try
 A is 1, 2. B is −2, −1. C is −1, 1. D is 1, 2.
-1. The first team only looks at A and B, and writes down all the sums: −1, 0, 0, 1. So 0 is there **two times**.
-2. The second team looks at C and D. The first sum is −1 + 1 = 0. What does it need from the other side? A 0. There are two of them, so that’s 2 ways.
-3. The next sum is −1 + 2 = 1. It needs −1. There’s one, so that’s 1 way.
-4. 1 + 1 = 2 needs −2, and 1 + 2 = 3 needs −3. Both aren’t there.
-5. Together, that’s 2 + 1 = **3** ways.
+1. [2.1 3.1 4.1 5.1] The first team only looks at A and B, and writes down all the sums: −1, 0, 0, 1. So 0 is there **two times**.
+2. [6.1] The second team looks at C and D. The first sum is −1 + 1 = 0. What does it need from the other side? A 0. There are two of them, so that’s 2 ways.
+3. [7.1] The next sum is −1 + 2 = 1. It needs −1. There’s one, so that’s 1 way.
+4. [8.1 9.1] 1 + 1 = 2 needs −2, and 1 + 2 = 3 needs −3. Both aren’t there.
+5. [10.1] Together, that’s 2 + 1 = **3** ways.
 @why
 The four numbers make 0 exactly when the sum of the first two is the **opposite** of the sum of the last two. So you can look at each half on its own. The choice in one half doesn’t change what you may choose in the other one.
 With 200 numbers per list, each half has 40,000 sums. Two times 40,000 is a lot less than 1.6 billion. That only works with two equal halves. One list against three would leave you with 8 million sums on the large side.
@@ -114,11 +114,11 @@ A hash map is great at finding **equal** numbers. But here you look for numbers 
 So let’s sort the numbers into boxes. If two numbers may differ by 3, one box holds 4 neighboring numbers: 0 to 3, 4 to 7, 8 to 11, and so on. Then close numbers land in the same box, or right next to each other.
 @try
 The numbers are 8, 20, 3, 15, 27, 17. Both limits are 3.
-1. 8 goes into the box 8 to 11. 20 goes into 20 to 23, and 3 into 0 to 3.
-2. 15 goes into the box 12 to 15. In the box on its left there’s the 8, but 15 − 8 = 7 is too much.
-3. Now the 8 is more than 3 places away for the next number. So take it out.
-4. 27 goes into 24 to 27. Its neighbor is the 20, and 27 − 20 = 7 is too much.
-5. 17 goes into 16 to 19. In the box on its left there’s the **15**. 17 − 15 = 2. That’s close enough!
+1. [2.1 6.1 10.1] 8 goes into the box 8 to 11. 20 goes into 20 to 23, and 3 into 0 to 3.
+2. [14.1 16.1] 15 goes into the box 12 to 15. In the box on its left there’s the 8, but 15 − 8 = 7 is too much.
+3. [18.1] Now the 8 is more than 3 places away for the next number. So take it out.
+4. [19.1 21.1] 27 goes into 24 to 27. Its neighbor is the 20, and 27 − 20 = 7 is too much.
+5. [24.1 26.1] 17 goes into 16 to 19. In the box on its left there’s the **15**. 17 − 15 = 2. That’s close enough!
 @why
 Two numbers in the **same** box can’t differ by more than 3. So that’s a match right away. Numbers in neighboring boxes may be close, so you have to compare them. And if there’s a whole box in between, they’re too far apart.
 So you look at three boxes for each number, however many numbers there are. And each box only holds one number, because with a second one, you’d already have found your answer.
@@ -128,11 +128,11 @@ You want to know whether a piece of text appears twice. The pieces all have the 
 The problem: building a new number for every piece also takes time. But two neighboring pieces are nearly the same. One letter leaves on the left, and one comes in on the right.
 @try
 A is 1, C is 2, G is 3, T is 4. We read `GACGACGT` in pieces of 3.
-1. `GAC` becomes 312, as if the letters were digits.
-2. Now slide on to `ACG`. First take away the G in front: 312 − 300 = 12.
-3. Then make room at the end: 12 × 10 = 120.
-4. Then add the new letter G: 120 + 3 = **123**. And that’s exactly `ACG`.
-5. Two slides later, you get 312 again. That number has been there before. So `GAC` appears twice.
+1. [2.1 3.1 4.1] `GAC` becomes 312, as if the letters were digits.
+2. [6.1] Now slide on to `ACG`. First take away the G in front: 312 − 300 = 12.
+3. [7.1] Then make room at the end: 12 × 10 = 120.
+4. [7.1] Then add the new letter G: 120 + 3 = **123**. And that’s exactly `ACG`.
+5. [14.1] Two slides later, you get 312 again. That number has been there before. So `GAC` appears twice.
 @why
 Each slide takes only three small calculations, whether the piece has 3 letters or 10,000. You never read the piece again.
 Why 300, and not just 3? Because the first letter stands in the hundreds place. So it’s worth 3 × 100. In a piece of 10 letters, it would be worth even more.
@@ -143,11 +143,11 @@ Some fractions never end as a decimal, like 7 ÷ 22. That gives 0.3181818, and s
 The answer is in how you divide by hand. In each step, the next digit depends only on **what’s left over**.
 @try
 Divide 7 by 22 on paper.
-1. 7 is smaller than 22, so you write 0 and a point. The rest is 7.
-2. Add a zero: 70 ÷ 22 is 3, and the rest is **4**.
-3. Add a zero: 40 ÷ 22 is 1, and the rest is 18.
-4. Add a zero: 180 ÷ 22 is 8, and the rest is **4** again!
-5. We’ve had the rest 4 before. So from here on, the same digits come again: 1, 8, 1, 8. The answer is 0.3(18).
+1. [1.1 2.1] 7 is smaller than 22, so you write 0 and a point. The rest is 7.
+2. [3.1] Add a zero: 70 ÷ 22 is 3, and the rest is **4**.
+3. [5.1] Add a zero: 40 ÷ 22 is 1, and the rest is 18.
+4. [7.1] Add a zero: 180 ÷ 22 is 8, and the rest is **4** again!
+5. [8.1 9.1] We’ve had the rest 4 before. So from here on, the same digits come again: 1, 8, 1, 8. The answer is 0.3(18).
 @why
 If the rest is the same, the next step is the same as well, and the one after that, too. So everything repeats, and it can’t stop anymore.
 And there has to be an end to the search: the rest is always smaller than 22. So after 22 steps at the latest, one rest comes a second time, or it becomes 0 and the division is finished.
@@ -158,10 +158,10 @@ Someone took a list, added the double of each number, and mixed it all up. Now y
 But there’s one number where you don’t have to guess: the **smallest** one. It can’t be the double of anything, because its half would be even smaller, and that isn’t there.
 @try
 Think of a shelf with the sorted numbers: 1, 2, 2, 3, 4, 6.
-1. The smallest is 1. So it’s an original. Its double is 2. Take both off the shelf. Left: 2, 3, 4, 6.
-2. Now the smallest is 2. So it’s an original, and its double is 4. Take both. Left: 3, 6.
-3. The smallest is 3, and its double is 6. Take both. The shelf is empty.
-4. The original list was 1, 2, 3.
+1. [2.1 3.1] The smallest is 1. So it’s an original. Its double is 2. Take both off the shelf. Left: 2, 3, 4, 6.
+2. [4.1 5.1] Now the smallest is 2. So it’s an original, and its double is 4. Take both. Left: 3, 6.
+3. [7.1 8.1] The smallest is 3, and its double is 6. Take both. The shelf is empty.
+4. [11.1] The original list was 1, 2, 3.
 @why
 In each round, the smallest number on the shelf **has to be** an original. And then its partner is clear, too. So there’s never a choice, and you never have to go back. If the partner isn’t there, no other way could have helped. The answer is “impossible”.
 You don’t really need to take things off a shelf. It’s enough to count how many there are of each number, and to count down. If the count of a number is 0, it’s already been used, so skip it.
@@ -171,10 +171,10 @@ You have the numbers 3, 30, 34, 5, 9, and you want to put them side by side so t
 Comparing only the first digit doesn’t help either. What about 3 and 30?
 @try
 Don’t think about a rule. Just try out both orders.
-1. 3 and 30: you can make 330 or 303. 330 is larger, so the **3 goes first**.
-2. 34 and 3: you can make 343 or 334. 343 is larger, so the **34 goes first**.
-3. 9 and 5: 95 is more than 59, so the 9 goes first.
-4. So the order is 9, 5, 34, 3, 30. Together that’s 9534330.
+1. [2.1] 3 and 30: you can make 330 or 303. 330 is larger, so the **3 goes first**.
+2. [5.1 6.1] 34 and 3: you can make 343 or 334. 343 is larger, so the **34 goes first**.
+3. [12.1 13.1] 9 and 5: 95 is more than 59, so the 9 goes first.
+4. [14.1] So the order is 9, 5, 34, 3, 30. Together that’s 9534330.
 @why
 Every sorting method only asks one question, again and again: **which of these two goes first?** Usually, the smaller one does. But you can give your own answer, and the sorting method does the rest. That’s the whole trick.
 Is it enough to look at only two numbers at a time? Yes. Imagine a finished order in which two neighbors stand the wrong way around. If you swap them, the whole number gets larger. So it wasn’t the best order. In the best one, no two neighbors want to swap.
@@ -186,14 +186,20 @@ Each booking adds seats to a whole row of flights. If a booking goes from flight
 But inside of the row, nothing interesting happens. It only **begins** somewhere and **ends** somewhere. So only write down these two moments. It’s like people getting on and off a bus: you don’t count everybody at each stop, only who gets on and who gets off.
 @try
 The bookings are 10 seats for flights 1 to 2, 20 seats for flights 2 to 3, and 25 seats for flights 2 to 5.
-1. First booking: +10 at flight 1, and −10 at flight 3, because there it’s over.
-2. Second booking: +20 at flight 2, and −20 at flight 4.
-3. Third booking: +25 at flight 2. It ends behind flight 5, so −25 comes after the last one.
+1. [2.1 3.1] First booking: +10 at flight 1, and −10 at flight 3, because there it’s over.
+2. [4.1 5.1] Second booking: +20 at flight 2, and −20 at flight 4.
+3. [6.1 7.1] Third booking: +25 at flight 2. It ends behind flight 5, so −25 comes after the last one.
 4. Now your notes say +10, +45, −10, −20, 0.
-5. Walk through them and keep a running total: **10, 55, 45, 25, 25**. That’s the answer.
+5. [8.2 9.2 10.2 11.2 12.2] Walk through them and keep a running total: **10, 55, 45, 25, 25**. That’s the answer.
 @why
 The running total carries each +10 along, from flight to flight, until the −10 takes it away again. So every flight gets the right amount, although you only wrote down two numbers per booking.
 Why does the minus stand one place **after** the last flight? Because the last flight is still part of the booking. That’s also why the list needs one extra place at the end.
+@other
+A whole family shares one thermostat. Everybody wants it warmer at some point: “3 degrees more, from 8 to 12 o’clock.” Nobody writes that down for each hour. There are only two notes: at 8 o’clock, **+3**. At 12 o’clock, **−3**.
+In the evening, you read all the notes from morning to night and turn the wheel along with them. So you know the temperature at every hour, no matter how many wishes there were.
+- **A wish** is a booking.
+- **The two notes** are the two numbers you write.
+- **Turning the wheel along** is the running total.
 
 # rectangles
 Someone asks you for the sum of a rectangle in a grid, and then for another one, thousands of times. Adding up all the cells each time is slow.
@@ -219,10 +225,10 @@ The list is a ring: after the last number comes the first one again. You want th
 There are two kinds of pieces. Some lie normally in the list. You can find the best one of them with Kadane’s algorithm: walk through the list, and at each number decide whether to go on with the piece or to start a new one. But others go **over the end** and continue at the front. How do you find those?
 @try
 The list is 4, −1, −6, 2, −3, 5.
-1. The best normal piece is just the 5.
-2. Now look at the piece that goes over the end: 5, and then 4. What does it leave out? −1, −6, 2, −3. That’s one normal piece in the middle!
-3. So turn the question around: which piece in the middle should you **leave out**? The one with the smallest sum. That’s −8.
-4. All the numbers together make 1. Without the −8, you have 1 − (−8) = **9**. And that’s 5 + 4.
+1. [12.1] The best normal piece is just the 5.
+2. [14.1] Now look at the piece that goes over the end: 5, and then 4. What does it leave out? −1, −6, 2, −3. That’s one normal piece in the middle!
+3. [11.1] So turn the question around: which piece in the middle should you **leave out**? The one with the smallest sum. That’s −8.
+4. [15.1] All the numbers together make 1. Without the −8, you have 1 − (−8) = **9**. And that’s 5 + 4.
 @why
 Everything together always stays the same. So if you take as much as possible, you leave out as little as possible. Instead of a complicated piece that goes over the end, you look for the worst normal one. That’s the same walk as for the best one, only with the smallest instead of the largest.
 Then take the better one of the two cases.
@@ -233,11 +239,11 @@ For every piece of the text, you’d have to count how many letters appear only 
 So turn the question around. Don’t ask a piece which letters it has. Ask a **letter** in how many pieces it counts. There are only 100,000 letters.
 @try
 Take `LEETCODE`, and look at the T at index 3. It’s the only T.
-1. A piece with this T can begin at L, E, E or at the T itself. That’s **4** possible starts.
-2. It can end at T, C, O, D or E. That’s **5** possible ends.
-3. You can combine each start with each end. So the T counts in 4 × 5 = 20 pieces.
-4. Now the first E at index 1. Right behind it there’s another E. A piece with both wouldn’t count, so it has to end right here. That’s 2 starts and 1 end: 2 × 1 = 2.
-5. Do that for each letter and add it all up: 92.
+1. [10.1] A piece with this T can begin at L, E, E or at the T itself. That’s **4** possible starts.
+2. [10.1] It can end at T, C, O, D or E. That’s **5** possible ends.
+3. [11.1] You can combine each start with each end. So the T counts in 4 × 5 = 20 pieces.
+4. [4.1 5.1] Now the first E at index 1. Right behind it there’s another E. A piece with both wouldn’t count, so it has to end right here. That’s 2 starts and 1 end: 2 × 1 = 2.
+5. [18.1] Do that for each letter and add it all up: 92.
 @why
 Every piece counts once for each letter that’s alone in it. Whether you go through the pieces or through the letters, you count the same thing. It’s like counting the guests at many parties: you can go from party to party, or you can ask each guest how many parties they went to.
 For each letter, you only need to know where the **same** letter stands before it and after it. The piece has to fit between these two.
@@ -247,12 +253,12 @@ You want to cut the list into as many pieces as possible. Then each piece gets s
 Imagine a wall at the cut. No number may have to cross it. So everything on the left has to be at most as large as everything on the right.
 @try
 The list is 2, 1, 3, 6, 4, 5, 7.
-1. Cut behind the 2? On the right there’s a 1, and that would have to cross the wall. So no.
-2. Cut behind the 1? On the left, the largest is 2. On the right, the smallest is 3. That’s fine!
-3. Cut behind the 3? The largest on the left is 3, and the smallest on the right is 4. That’s fine, too.
-4. Cut behind the 6? On the right there’s still a 4. So no. Behind the 4, it’s the same problem with the 5.
-5. Cut behind the 5? The largest on the left is 6, and the smallest on the right is 7. That’s fine.
-6. Three cuts make **4** pieces.
+1. [9.1] Cut behind the 2? On the right there’s a 1, and that would have to cross the wall. So no.
+2. [10.1 11.1] Cut behind the 1? On the left, the largest is 2. On the right, the smallest is 3. That’s fine!
+3. [12.1 13.1] Cut behind the 3? The largest on the left is 3, and the smallest on the right is 4. That’s fine, too.
+4. [14.1 15.1] Cut behind the 6? On the right there’s still a 4. So no. Behind the 4, it’s the same problem with the 5.
+5. [16.1 17.1] Cut behind the 5? The largest on the left is 6, and the smallest on the right is 7. That’s fine.
+6. [20.1] Three cuts make **4** pieces.
 @why
 You don’t have to compare all the numbers with each other. If the **largest** on the left is at most the **smallest** on the right, it’s true for all the others as well. So two numbers are enough for each cut.
 How do you get them quickly? The largest on the left is easy: you remember it while you walk. But you can’t know the smallest on the right, because you haven’t been there. So walk through the list once from the right **before**, and write it down for each place.
@@ -263,28 +269,34 @@ Here’s the first idea. With 7 numbers, the answer can only be from 1 to 8. Eve
 The second idea: the list itself has 7 places. That’s just enough to give each number from 1 to 7 its **own seat**.
 @try
 The list is 4, 1, 7, −2, 3, 2, 1.
-1. The 4 belongs in seat 4. There’s the −2, so the two swap. The −2 has no seat, so it stays where it is.
-2. The 1 belongs in seat 1. It swaps with the −2.
-3. The 7 goes to seat 7, the 3 to seat 3, and the 2 to seat 2.
-4. In the end, the list is 1, 2, 3, 4, 1, −2, 7.
-5. Walk through it once: seat 1, 2, 3 and 4 are right. In seat 5 there’s a 1. So the **5** is missing.
+1. [2.1 3.1 4.1] The 4 belongs in seat 4. There’s the −2, so the two swap. The −2 has no seat, so it stays where it is.
+2. [5.1 6.1] The 1 belongs in seat 1. It swaps with the −2.
+3. [8.1 9.1 12.1 13.1 15.1 16.1] The 7 goes to seat 7, the 3 to seat 3, and the 2 to seat 2.
+4. [18.1] In the end, the list is 1, 2, 3, 4, 1, −2, 7.
+5. [19.1 20.1 21.1 22.1 23.1] Walk through it once: seat 1, 2, 3 and 4 are right. In seat 5 there’s a 1. So the **5** is missing.
 @why
 Is it still fast, with a loop inside of a loop? Yes. Every swap brings at least one number to its final seat, and it never leaves it again. So there can’t be more than 7 swaps in total.
 Take care with equal numbers. If the seat already holds the right number, leave it. Otherwise two equal numbers would swap places forever.
 @code
 Seat 1 is index 0. So the number `x` belongs at index `x - 1`.
+@other
+In a hotel, there’s a board with hooks for the keys 1 to 7. Somebody has hung up all the keys in the wrong places, and a few of them don’t even belong to this hotel.
+Take a key and hang it on **its own hook**. You get the key that was hanging there, so you go on with that one. If a key has no hook here, or its hook already has the right key, leave it. In the end, you look from left to right: the first hook without its own key shows which one is missing.
+- **The hooks** are the places in the list.
+- **Keys from another hotel** are negative numbers, zeros, and numbers that are too large.
+- **The first wrong hook** is the answer.
 
 # voting
 Which numbers appear more than n/3 times? You could count them all in a hash map. But you’re supposed to use only very little memory.
 First think about how many such numbers there can be. If three numbers each filled more than a third, there would be more than one whole list. So there are **at most two**. That means that two places are enough, if you fill them cleverly.
 @try
 The list is 1, 1, 2, 1, 3, 2, 3, 4. We have two places, and each one counts its votes.
-1. The 1 takes the first place, and the next 1 gives it a second vote. The 2 takes the second place.
-2. Another 1: now 1 has 3 votes, and 2 has 1 vote.
-3. The 3 fits neither place. So it takes one vote away from **both**: 1 has 2 votes, and 2 has 0.
-4. The next 2 gives its place 1 vote. The next 3 takes one from both again: 1 has 1 vote, and 2 has 0.
-5. The 4 finds a place with 0 votes and takes it. In the end, 1 and 4 are left.
-6. Now really count them: the 1 appears 3 times, and that’s enough. The 4 appears only once. So the answer is 1.
+1. [2.1 3.1 4.1] The 1 takes the first place, and the next 1 gives it a second vote. The 2 takes the second place.
+2. [5.1] Another 1: now 1 has 3 votes, and 2 has 1 vote.
+3. [6.1] The 3 fits neither place. So it takes one vote away from **both**: 1 has 2 votes, and 2 has 0.
+4. [7.1 8.1] The next 2 gives its place 1 vote. The next 3 takes one from both again: 1 has 1 vote, and 2 has 0.
+5. [9.1] The 4 finds a place with 0 votes and takes it. In the end, 1 and 4 are left.
+6. [10.1 11.1 12.1] Now really count them: the 1 appears 3 times, and that’s enough. The 4 appears only once. So the answer is 1.
 @why
 When a 3 takes away a vote from both places, three **different** numbers disappear together. How often can that happen? With n numbers, at most n/3 times. A number that appears more often than that can’t be wiped out completely. So it’s still there at the end.
 The other way around, it isn’t true. The 4 survived only because it came last. So both survivors are just suspects, and you have to count them once more.
@@ -294,38 +306,50 @@ There are only three kinds of numbers: 0, 1 and 2. You could count them and writ
 Imagine you’re sorting a pile of laundry into three places. Everything that’s surely a 0 goes to the far left, and everything that’s surely a 2 goes to the far right. The 1s stay in the middle by themselves.
 @try
 The list is 1, 2, 0, 1, 2, 0, 1, 0.
-1. Look at the first one: a 1. It can stay in the middle. Go on.
-2. Next is a 2. It belongs on the right, so swap it with the last number. Now there’s a 0 in front of you.
-3. That 0 belongs on the left. Swap it with the first number, the 1. Now the list begins with 0, 1.
-4. Go on like this. The unknown part in the middle gets smaller with every step.
-5. When nothing is unknown anymore, the list is sorted: 0, 0, 0, 1, 1, 1, 2, 2.
+1. [2.1 3.1] Look at the first one: a 1. It can stay in the middle. Go on.
+2. [4.1 5.1 5.2] Next is a 2. It belongs on the right, so swap it with the last number. Now there’s a 0 in front of you.
+3. [6.1 7.1 7.2] That 0 belongs on the left. Swap it with the first number, the 1. Now the list begins with 0, 1.
+4. [8.1 9.1 9.2 10.1] Go on like this. The unknown part in the middle gets smaller with every step.
+5. [18.1] When nothing is unknown anymore, the list is sorted: 0, 0, 0, 1, 1, 1, 2, 2.
 @why
 At any moment, there are four zones: the 0s, the 1s, the unknown numbers, and the 2s. You always look at the first unknown number, and then it goes into the right zone. So with each step, the unknown zone loses one place.
 There’s one point where many people make a mistake. After a swap to the **right**, you get a number that you haven’t seen yet. So you have to look at it before you go on. After a swap to the **left**, you get a 1, because that’s what was lying there. So you can go on right away.
+@other
+A photographer wants the children on the left, the grown-ups in the middle, and the grandparents on the right. They walk along the row and look at one person at a time.
+It’s a child? They swap places with someone on the left. It’s a grandparent? They swap with someone on the far right. But careful: that person comes from the far right, and **nobody has looked at them yet**. So the photographer stays and looks again. A grown-up stays where they are.
+- **Children, grown-ups, grandparents** are the 0s, 1s and 2s.
+- **The photographer** is the pointer in the middle.
+- **Staying after a swap to the right** is why `i` doesn’t move there.
 
 # next-order
 The same numbers in another order make a larger or a smaller number. You want the **next** larger one, so the smallest possible change upward. Think of the kilometer counter in a car: when it goes up by one, the digits at the back change, and the ones in front stay the same for as long as possible.
 So look at the numbers from the right.
 @try
 Take 2, 3, 6, 5, 4, 1.
-1. Look at the end: 6, 5, 4, 1. It only goes down. That’s already the **largest** order of these four. So you can’t make it larger on its own.
-2. In front of it, there’s the 3. That’s the first number from the right that’s smaller than its neighbor. So this one has to get larger.
-3. Which number should replace it? From 6, 5, 4, 1, take the smallest one that’s larger than 3. That’s the 4. Swap them: 2, **4**, 6, 5, 3, 1.
-4. The front got larger. So now the rest should be as **small** as possible. 6, 5, 3, 1 still goes down, so turn it around: 1, 3, 5, 6.
-5. The result is 2, 4, 1, 3, 5, 6.
+1. [2.1 2.2 3.1 3.2 4.1 4.2] Look at the end: 6, 5, 4, 1. It only goes down. That’s already the **largest** order of these four. So you can’t make it larger on its own.
+2. [5.1] In front of it, there’s the 3. That’s the first number from the right that’s smaller than its neighbor. So this one has to get larger.
+3. [8.1 9.1] Which number should replace it? From 6, 5, 4, 1, take the smallest one that’s larger than 3. That’s the 4. Swap them: 2, **4**, 6, 5, 3, 1.
+4. [10.1 11.1 11.2 12.1 12.2] The front got larger. So now the rest should be as **small** as possible. 6, 5, 3, 1 still goes down, so turn it around: 1, 3, 5, 6.
+5. [13.1] The result is 2, 4, 1, 3, 5, 6.
 @why
 You change a place as far right as possible, and you only replace it with the next larger number. So the step is as small as it can be. And behind it, you begin again with the smallest order, just like a counter goes from 199 to 200.
 Why is turning around enough to sort the rest? Because it still goes down, even after the swap. The 3 takes the place of the 4, and it fits in between just as well.
+@other
+You have four cards with the letters b, d, c, a. You want to know which “word” comes right after “bdca” in a dictionary, if you use all the cards.
+The end, d c a, can’t get any later. It already goes backward through the alphabet. So the b has to change. What comes next after b, among the cards behind it? The **c**. Put it in front. And behind it, start again with the earliest order: a, b, d. The next word is “cabd”.
+- **The word** is the list of numbers.
+- **The end that already goes backward** is the part that only goes down.
+- **Starting again behind it** is turning the rest around.
 
 # two-in-one
 In the Game of Life, all the cells change at the same moment. But your code goes from cell to cell. If you change the first cell right away, its neighbor sees the **new** value, although it should still see the old one.
 You could copy the whole board. But there’s a way to keep both versions in the same cell.
 @try
 A cell is 0 or 1. But it’s a whole number, so it has room for more.
-1. Say the old state is 1, and the new one will be 1, too. Then write down 1 + 2 = **3**.
-2. Old 0 and new 1 becomes 0 + 2 = **2**. Old 1 and new 0 stays 1, and old 0 and new 0 stays 0.
-3. If a neighbor wants to know the old state, it asks: is the number odd? 3 and 1 are odd, so that cell was alive. 2 and 0 are even, so it was dead.
-4. When all the cells are done, divide each by 2 and round down. 3 and 2 become 1, and 1 and 0 become 0. Now only the new state is left.
+1. [10.1 11.1] Say the old state is 1, and the new one will be 1, too. Then write down 1 + 2 = **3**.
+2. [8.1 9.1] Old 0 and new 1 becomes 0 + 2 = **2**. Old 1 and new 0 stays 1, and old 0 and new 0 stays 0.
+3. [12.1] If a neighbor wants to know the old state, it asks: is the number odd? 3 and 1 are odd, so that cell was alive. 2 and 0 are even, so it was dead.
+4. [20.1] When all the cells are done, divide each by 2 and round down. 3 and 2 become 1, and 1 and 0 become 0. Now only the new state is left.
 @why
 It’s like a sheet of paper with two lines. In the lower line you write the old state, and in the upper line the new one. Nobody gets confused, because everyone knows which line they have to read.
 This works whenever your values are small. There’s always some space in a number that you don’t use.
@@ -339,25 +363,31 @@ You need a collection that can do three things, and each one in a single step: a
 So use both. The list holds the values, and the map knows **at which place** each one stands.
 @try
 The list is 10, 20, 30, 40, and you want to remove the 20.
-1. Ask the map: where’s the 20? At place 1. You didn’t have to search.
-2. If you simply took it out, there would be a hole. So take the **last** value, the 40, and put it there. Now the list is 10, 40, 30, 40.
-3. Delete the last place. Removing something at the end is easy, because nothing has to move. Now it’s 10, 40, 30.
-4. Tell the map that the 40 stands at place 1 now, and forget the 20.
-5. Pick at random: draw a place from 0 to 2.
+1. [7.1] Ask the map: where’s the 20? At place 1. You didn’t have to search.
+2. [7.2 8.1] If you simply took it out, there would be a hole. So take the **last** value, the 40, and put it there. Now the list is 10, 40, 30, 40.
+3. [10.1] Delete the last place. Removing something at the end is easy, because nothing has to move. Now it’s 10, 40, 30.
+4. [9.1 10.2] Tell the map that the 40 stands at place 1 now, and forget the 20.
+5. [17.1] Pick at random: draw a place from 0 to 2.
 @why
 The order in the list doesn’t matter to anybody. So you may fill the hole with any value, and the last one is the cheapest. That way, there’s never a hole, and each place holds exactly one value. So every value gets picked equally often.
+@other
+In a waiting room, the chairs are numbered, and nobody should leave a gap. The receptionist has a list: who sits on which chair?
+Someone in the middle leaves. Should everybody behind them move up by one chair? That’s a lot of trouble. Instead, the person on the **last chair** sits down in the gap. The receptionist only corrects one line in the list. And to call someone at random, they just roll a chair number, because every chair is taken.
+- **The chairs** are the list.
+- **The receptionist’s list** is the map from a value to its place.
+- **The last person moving** is the swap before you delete.
 
 # piles
 You want a stack that always gives you the value that appears **most often**. If two appear equally often, the newer one comes first. The counts change all the time. So how do you find the right value quickly?
 Think of piles. When a value arrives for the first time, it goes onto pile 1. When it arrives a second time, a second copy goes onto pile 2. The third one goes onto pile 3, and so on.
 @try
 Push 5, 7, 5, 7, 4, 5.
-1. The 5 and the 7 come for the first time: pile 1 is 5, 7.
-2. Both come a second time: pile 2 is 5, 7.
-3. The 4 comes for the first time: pile 1 is 5, 7, 4.
-4. The 5 comes a third time: pile 3 is 5.
-5. Now take from the top of the highest pile. That’s the **5** from pile 3. Now pile 3 is empty.
-6. Next is pile 2, and on top there’s the **7**. Then comes the **5**. Then pile 1, with the **4** on top.
+1. [2.1 3.1 4.1 5.1] The 5 and the 7 come for the first time: pile 1 is 5, 7.
+2. [6.1 7.1 8.1 9.1] Both come a second time: pile 2 is 5, 7.
+3. [10.1 11.1] The 4 comes for the first time: pile 1 is 5, 7, 4.
+4. [12.1 13.1] The 5 comes a third time: pile 3 is 5.
+5. [14.1 15.1] Now take from the top of the highest pile. That’s the **5** from pile 3. Now pile 3 is empty.
+6. [16.1 18.1 20.1] Next is pile 2, and on top there’s the **7**. Then comes the **5**. Then pile 1, with the **4** on top.
 @why
 In the highest pile, there are only values that appear most often. And in each pile, the newest one lies on top. So the top of the highest pile is always the right answer, and you don’t have to search.
 What if the highest pile gets empty? Then the next one is exactly one lower. The value that you’ve just taken also lies there, from the time before. So you never have to look for the next pile.
@@ -366,10 +396,10 @@ What if the highest pile gets empty? Then the next one is exactly one lower. The
 Don’t look for a **pair**. Go through the list and look at one number at a time. If you stand at the 7 and the target is 9, you know exactly which partner you need: 9 − 7 = 2. So the only question is: has a 2 already come by?
 @try
 The list is 3, 8, 2, 7, and the target is 9.
-1. 3 needs a 6. Nothing came before it. Write down: 3 is at place 0.
-2. 8 needs a 1. It hasn’t come yet. Write down: 8 is at place 1.
-3. 2 needs a 7. It hasn’t come yet. Write down: 2 is at place 2.
-4. 7 needs a 2. That’s in your notes, at place 2! So the answer is 2 and 3.
+1. [2.1 2.2 2.3 2.4] 3 needs a 6. Nothing came before it. Write down: 3 is at place 0.
+2. [3.1 3.2 3.3 3.4] 8 needs a 1. It hasn’t come yet. Write down: 8 is at place 1.
+3. [4.1 4.2 4.3 4.4] 2 needs a 7. It hasn’t come yet. Write down: 2 is at place 2.
+4. [5.1 5.2 5.3 5.4] 7 needs a 2. That’s in your notes, at place 2! So the answer is 2 and 3.
 @why
 The notes are a hash map. You ask it for a number, and it tells you at once where it stood. You don’t have to go through the list again.
 You may wonder: at the 2, the 7 hadn’t come yet. Did we miss the pair? No. When the first one of a pair comes by, you write it down. When the **second** one comes, it finds the first one. So each pair gets found by its later number.
@@ -379,10 +409,10 @@ That’s also why you look first, and write down afterward. With the target 6, a
 Each digit may appear only once in its row, in its column, and in its box. You could check all the rows first, then all the columns, and then all the boxes. But it works in one walk, if you write down for each digit where you’ve seen it.
 @try
 Look at an 8 in row 0 and column 0.
-1. Write three notes: “8 in row 0”, “8 in column 0”, and “8 in the top-left box”.
-2. Go on to the next digits, and write three notes for each one.
-3. Later you find an 8 in row 2 and column 2. You want to write “8 in row 2”: that’s new. “8 in column 2”: that’s new as well.
-4. “8 in the top-left box”: that note is **already there**. So there are two 8s in one box, and the board isn’t valid.
+1. [2.1 2.2 2.3] Write three notes: “8 in row 0”, “8 in column 0”, and “8 in the top-left box”.
+2. [3.1 3.2 3.3] Go on to the next digits, and write three notes for each one.
+3. [10.1] Later you find an 8 in row 2 and column 2. You want to write “8 in row 2”: that’s new. “8 in column 2”: that’s new as well.
+4. [10.2 10.3] “8 in the top-left box”: that note is **already there**. So there are two 8s in one box, and the board isn’t valid.
 @why
 Two digits only get in each other’s way if they’re equal and stand in the same row, the same column or the same box. In each of these cases, they’d write the same note. So if a note is there twice, you’ve found a mistake. If not, everything is fine.
 How do you find the right box? Divide the row and the column by 3 and round down. Rows 0, 1 and 2 become 0, rows 3, 4 and 5 become 1, and rows 6, 7 and 8 become 2. So row 2 and column 2 belong to box (0, 0), and row 4 and column 7 belong to box (1, 2).
@@ -391,11 +421,11 @@ How do you find the right box? Divide the row and the column by 3 and round down
 Anagrams are words with the same letters in another order, like `eat` and `tea`. You could compare each word with every other one, but that takes long. It would be easier if each word could tell you **on its own** which group it belongs to.
 @try
 Sort the letters of each word.
-1. `eat` becomes `aet`. That’s a new group.
-2. `tan` becomes `ant`. That’s a new group, too.
-3. `tea` becomes `aet`. That group already exists, so `tea` joins `eat`.
-4. `ant` becomes `ant`, so it joins `tan`.
-5. `bat` becomes `abt`. That’s a new group. So there are three groups.
+1. [2.1 2.2 2.3] `eat` becomes `aet`. That’s a new group.
+2. [3.1 3.2 3.3] `tan` becomes `ant`. That’s a new group, too.
+3. [4.1 4.2 4.3] `tea` becomes `aet`. That group already exists, so `tea` joins `eat`.
+4. [5.1 5.2 5.3] `ant` becomes `ant`, so it joins `tan`.
+5. [6.1 6.2 6.3] `bat` becomes `abt`. That’s a new group. So there are three groups.
 @why
 Anagrams differ only in the order of their letters. If you sort them, this difference is gone, and the same letters always give the same result. Two words that aren’t anagrams have different letters, so their sorted letters are different, too. So the sorted letters are a perfect **name for the group**.
 Then you need a dictionary: the name is the key, and the list of words is the value. Each word goes straight into its drawer, and you never compare two words.
@@ -405,11 +435,11 @@ You want to know how long the longest chain is, like 1, 2, 3, 4. Sorting would h
 So you could start at any number and ask for the next one, and the next one. But if you do that from 1, from 2, from 3 and from 4, you count the same chain four times.
 @try
 The numbers are 10, 4, 20, 1, 3, 2.
-1. Take the 4. Is there a 3? Yes. So the 4 is somewhere in the middle of a chain. Skip it.
-2. Take the 1. Is there a 0? No. So the 1 is the **beginning** of a chain.
-3. Now count: there’s a 2, a 3 and a 4, but no 5. So this chain has 4 numbers.
-4. 10 and 20 are also beginnings, but their chains have only one number.
-5. The longest chain has **4** numbers.
+1. [7.1] Take the 4. Is there a 3? Yes. So the 4 is somewhere in the middle of a chain. Skip it.
+2. [2.1] Take the 1. Is there a 0? No. So the 1 is the **beginning** of a chain.
+3. [3.2 4.1 5.1 6.1 6.2] Now count: there’s a 2, a 3 and a 4, but no 5. So this chain has 4 numbers.
+4. [8.1 8.2 9.1 9.2] 10 and 20 are also beginnings, but their chains have only one number.
+5. [10.1] The longest chain has **4** numbers.
 @why
 Every chain has exactly one beginning. So if you only count from there, each chain gets counted once. A train works the same way: only the locomotive counts its cars. The cars don’t do anything.
 That’s why it’s fast, although there’s a loop inside of a loop. Each number gets counted at most once in the inner loop, and once more when you ask whether it’s a beginning.
@@ -418,10 +448,10 @@ That’s why it’s fast, although there’s a loop inside of a loop. Each numbe
 To find a number that appears twice, you could compare each one with all the others. With 100,000 numbers, that’s about 5 billion comparisons. But what would you do with a guest list at a party? You wouldn’t compare the guests with each other. You’d check off each name, and if a name is already checked off, you’d notice right away.
 @try
 The list is 4, 1, 7, 1.
-1. 4: not seen yet. Write it down.
-2. 1: not seen yet. Write it down.
-3. 7: not seen yet. Write it down.
-4. 1: that’s already in your notes! So there’s a duplicate, and you can stop.
+1. [2.1 2.2 2.3] 4: not seen yet. Write it down.
+2. [3.1 3.2 3.3] 1: not seen yet. Write it down.
+3. [4.1 4.2 4.3] 7: not seen yet. Write it down.
+4. [5.1 5.2 5.3] 1: that’s already in your notes! So there’s a duplicate, and you can stop.
 @why
 The notes are a **set**. That’s a collection that can answer one question very quickly: “is this in there?” It takes one step, whether there are 10 numbers in it or 10 million. A list would have to look at all of them, one by one.
 So you walk through the numbers once and ask once for each. In exchange, you need some memory for the notes. You’ll see this deal again and again: **a little more memory, and a lot less time**.
@@ -431,11 +461,11 @@ For each place, you want the product of all the **other** numbers. With division
 So look at what “all the others” means. It’s everything on the **left** of you, and everything on the **right** of you.
 @try
 The list is 2, 3, 4, 5. Look at the 4.
-1. On its left are 2 and 3. That’s 2 × 3 = 6.
-2. On its right there’s only the 5.
-3. Together, that’s 6 × 5 = 30.
-4. Do the same for all of them. What’s on the left makes 1, 2, 6, 24. What’s on the right makes 60, 20, 5, 1.
-5. Multiply both: **60, 40, 30, 24**.
+1. [4.1] On its left are 2 and 3. That’s 2 × 3 = 6.
+2. [7.1] On its right there’s only the 5.
+3. [7.2] Together, that’s 6 × 5 = 30.
+4. [2.1 3.1 4.1 5.1] Do the same for all of them. What’s on the left makes 1, 2, 6, 24. What’s on the right makes 60, 20, 5, 1.
+5. [6.1 7.2 8.2 9.2] Multiply both: **60, 40, 30, 24**.
 @why
 If you calculated the left side again for each place, it would be slow. But from one place to the next, only **one** number is added. So walk from left to right, and keep the product so far. First write it down for the current place, and only then multiply by the current number. That way, a number never counts for itself.
 Then do the same from the right. The first number has nothing on its left, so you write a 1 there. That doesn’t change a product.
@@ -444,10 +474,10 @@ Then do the same from the right. The first number has nothing on its left, so yo
 Are two words made of the same letters? The order doesn’t matter at all. So don’t look for each letter in the other word. Just ask: **how often** does each letter appear?
 @try
 Take `tea` and `eat`.
-1. Both have three letters. If one were longer, you’d be done already.
-2. Go through the first word and count up: t is 1, e is 1, a is 1.
-3. Go through the second word and count **down**: e is 0, a is 0, t is 0.
-4. Everything is at 0. So the letters are exactly the same.
+1. [1.1] Both have three letters. If one were longer, you’d be done already.
+2. [2.1 3.1 4.1] Go through the first word and count up: t is 1, e is 1, a is 1.
+3. [5.1 6.1 7.1] Go through the second word and count **down**: e is 0, a is 0, t is 0.
+4. [8.1] Everything is at 0. So the letters are exactly the same.
 @why
 Think of letters on a table. With the first word you put them down, and with the second one you take them away. If the table is empty at the end, both words had the same letters.
 If they were different, you’d notice. With `tea` and `tee`, there would be an a left over, and the e would be at −1, because you’ve taken away more than there was.
@@ -458,10 +488,10 @@ You want to send a list of words as one long text, and the other side has to get
 So don’t say where a word ends. Say at the beginning **how long** it is.
 @try
 The words are `we`, `4#` and `say`.
-1. In front of each word, write its length and a #. That gives `2#we`, `2#4#` and `3#say`. All together: `2#we2#4#3#say`.
-2. Now read it. First comes 2, and then a #. So take the next 2 letters: `we`.
-3. Then there’s 2 and a # again. Take the next 2 letters: `4#`. There’s a # in the word, but that doesn’t matter. You only count.
-4. Then there’s 3 and a #. Take 3 letters: `say`. Done.
+1. [1.1] In front of each word, write its length and a #. That gives `2#we`, `2#4#` and `3#say`. All together: `2#we2#4#3#say`.
+2. [3.1 3.2 4.1] Now read it. First comes 2, and then a #. So take the next 2 letters: `we`.
+3. [5.1 5.2 6.1] Then there’s 2 and a # again. Take the next 2 letters: `4#`. There’s a # in the word, but that doesn’t matter. You only count.
+4. [7.1 7.2 8.1] Then there’s 3 and a #. Take 3 letters: `say`. Done.
 @why
 When you read, you always know what comes next. It’s either a number that ends with a #, or a word whose length you already know. So you never have to guess whether a sign belongs to the word. The word can be anything, even something that looks like a length.
 Why do you need the # at all? Because the length can have more than one digit. In `12#`, the # tells you that the number is 12, and not 1.
@@ -471,11 +501,11 @@ First you count how often each number appears. That’s quick with a dictionary.
 Think about how large a count can be. In a list with 6 numbers, nothing can appear more than **6 times**. So there are only 7 possible counts, from 0 to 6.
 @try
 The list is 5, 5, 5, 2, 2, 9, and we want the 2 most frequent ones.
-1. Count: the 5 appears 3 times, the 2 appears 2 times, and the 9 once.
-2. Put up 7 buckets, with the labels 0 to 6.
-3. The 5 goes into bucket 3, the 2 into bucket 2, and the 9 into bucket 1.
-4. Now look into the buckets, **from the highest one down**. Buckets 6, 5 and 4 are empty. In bucket 3 there’s the 5, and in bucket 2 there’s the 2.
-5. That’s two numbers. Done: 5 and 2.
+1. [1.1] Count: the 5 appears 3 times, the 2 appears 2 times, and the 9 once.
+2. [2.1] Put up 7 buckets, with the labels 0 to 6.
+3. [3.1 4.1 5.1] The 5 goes into bucket 3, the 2 into bucket 2, and the 9 into bucket 1.
+4. [6.1 6.2 7.1] Now look into the buckets, **from the highest one down**. Buckets 6, 5 and 4 are empty. In bucket 3 there’s the 5, and in bucket 2 there’s the 2.
+5. [8.1 8.2 8.3] That’s two numbers. Done: 5 and 2.
 @why
 The buckets already stand in the right order. So by throwing each number into its bucket, you’ve sorted them, without comparing any two of them. That only works because the counts are small whole numbers.
 Each number gets counted once and thrown into a bucket once. Then you look at each bucket at most once. So the time only grows with the length of the list.
@@ -485,10 +515,10 @@ An array (a list in Python) is a row of numbered boxes. If you know the **number
 A hash map (a `dict` in Python) works like a coat check. You give a key, and you get back what belongs to it. You don’t walk past all the coats. A **set** is the same without values: it only knows whether something is there.
 @try
 Which letter in “abcab” comes only once?
-1. Walk through the word and keep a counter for each letter: a has 1, b has 1, c has 1.
-2. The next a: look up its counter, and make it **2**. The next b: 2 as well.
-3. Walk through the word again. a has 2. b has 2. c has **1**.
-4. So it’s the c, at index 2.
+1. [2.1 3.1 4.1] Walk through the word and keep a counter for each letter: a has 1, b has 1, c has 1.
+2. [5.1 6.1] The next a: look up its counter, and make it **2**. The next b: 2 as well.
+3. [7.1 8.1 9.1] Walk through the word again. a has 2. b has 2. c has **1**.
+4. [9.2] So it’s the c, at index 2.
 @why
 Without the map, you’d compare each letter with all the others. With 5 letters, that’s nothing. With 100,000 letters, it’s 10 billion looks. With the map, each letter asks only **one question**: what’s my counter? So you walk through the word twice, and you’re done.
 How does the map find the key so quickly? It calculates a box number from the key itself. So it knows right away in which box to look. That’s why it doesn’t matter how many things are in there.

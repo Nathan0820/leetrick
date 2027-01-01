@@ -5,42 +5,54 @@ You **put everything back** when you return. Then the cave looks as if nobody ha
 |  0  6  0
 |  5  8  7
 |  0  9  0
-1. Begin at the 6. Take it and write a 0 there. Go to the 8, then to the 9. The bag holds 6 + 8 + 9 = 23.
-2. There’s nothing left around the 9. Put the 9 back and return to the 8.
-3. From there, go to the 7: 6 + 8 + 7 = 21. Put the 7 back. Go to the 5: 19. Put the 5 back.
-4. Put the 8 back, and then the 6. The cave is complete again.
-5. Now begin somewhere else. From the 7 you get 7 + 8 + 9 = **24**. That’s the best.
+1. [2.1 2.2 3.1 3.2 4.1 4.2] Begin at the 6. Take it and write a 0 there. Go to the 8, then to the 9. The bag holds 6 + 8 + 9 = 23.
+2. [5.1 5.2 5.3] There’s nothing left around the 9. Put the 9 back and return to the 8.
+3. [6.1 6.2 7.1 7.2 7.3 8.1 8.2 9.1 9.2 9.3] From there, go to the 7: 6 + 8 + 7 = 21. Put the 7 back. Go to the 5: 19. Put the 5 back.
+4. [10.1 10.2 10.3 11.1 11.2] Put the 8 back, and then the 6. The cave is complete again.
+5. [12.3 12.4 13.1] Now begin somewhere else. From the 7 you get 7 + 8 + 9 = **24**. That’s the best.
 @why
 The 0 has two jobs. It shows that the gold is gone. And it’s like a wall, because you never walk onto a 0. So you can’t walk in a circle, and you don’t need an extra list of visited cells.
 But another path may need this cell. That’s why the gold has to come back. Think of borrowing a book: you take it, you read it, and you put it back in the same place for the next person.
 So it’s always the same three steps: **do it, go on, undo it**. Nearly every problem in this chapter works like this.
+@other
+You’re in a fitting room and want to try every outfit. You put on a shirt, then the first pair of pants, and look in the mirror. Then you take the pants **off** and try the next pair, still with the same shirt.
+When all the pants are done, the shirt comes off, too, and the next one goes on. If you forgot to take something off, you’d be wearing two pairs of pants at some point, and nothing you see in the mirror would be right anymore.
+- **Putting something on** is doing a step.
+- **Looking in the mirror** is checking the result.
+- **Taking it off** is undoing it. You always undo the last step first.
 
 # twins-stand-in-line
 You want all the orders of 1, 1, 2. There are two equal numbers, like twins. Call them 1a and 1b. If you swap them, the order is a new one for the computer. For you, it looks the same. So you’d get each result twice.
 You could throw out the copies at the end. But it’s better if they **never come to exist**.
 @try
 Here’s the rule: 1b may only come in when 1a is already there.
-1. Begin with 1a. Then 1b may come, and then the 2: **1 1 2**.
-2. Begin with 1a, then the 2, then 1b: **1 2 1**.
-3. Begin with 1b? 1a isn’t there yet. So it’s **not allowed**.
-4. Begin with the 2. Then 1a, and then 1b: **2 1 1**. The other way around isn’t allowed.
-5. That’s 3 results instead of 6, and none of them is a copy.
+1. [2.1 3.1 3.2 4.1 4.2] Begin with 1a. Then 1b may come, and then the 2: **1 1 2**.
+2. [5.1 5.2 6.1 6.2] Begin with 1a, then the 2, then 1b: **1 2 1**.
+3. [7.1 7.2 7.3] Begin with 1b? 1a isn’t there yet. So it’s **not allowed**.
+4. [8.1 9.1 10.1 10.2] Begin with the 2. Then 1a, and then 1b: **2 1 1**. The other way around isn’t allowed.
+5. [12.1] That’s 3 results instead of 6, and none of them is a copy.
 @why
 Without the rule, there were always two ways to each result: 1a before 1b, or 1b before 1a. With the rule, only the first way is left. So you don’t lose any result, and you don’t get any twice.
 It’s like two twins who always have to stand in line in the same order. Then there’s only one photo of each group.
 @code
 To make the twins stand side by side, you sort first. Then `nums[i - 1] == num` means: the one before me is my twin. And `not used[i - 1]` means: my twin isn’t in yet. If both are true, I have to wait.
+@other
+You’re making a necklace with two red beads and one blue bead. The red ones look exactly the same. If you treat them as two different beads, you make each necklace twice and don’t even notice at first.
+So write a tiny 1 and 2 on the red ones, and make a rule: the red 2 only gets used if the red 1 is **already on the string**. Now there’s only one way to make each necklace: red red blue, red blue red, or blue red red.
+- **The beads** are the numbers, and the red ones are equal.
+- **The rule** is the check whether the equal number before it is already used.
+- **A necklace** is one order.
 
 # a-list-per-floor
 You’re looking for all the different sequences that never go down. There are two 7s in the list, so copies can appear. Usually you’d sort, so that equal numbers stand side by side. But here you **mustn’t sort**, because the order of the list is part of the question.
 So you need another way to spot a copy. Ask yourself: when do two paths become the same?
 @try
 The list is 4, 7, 6, 7.
-1. Begin with the 4. What can come next? The first 7, the 6 or the second 7.
-2. Take the first 7: 4 7. After that, the second 7 may come: 4 7 7.
-3. Take the 6: 4 6. After that, the 7 may come: 4 6 7.
-4. Take the second 7? That would be 4 7 again. You’ve **already tried a 7 at this place**. Skip it.
-5. In the same way, you find 7 7 and 6 7. That’s **6** results.
+1. [2.1] Begin with the 4. What can come next? The first 7, the 6 or the second 7.
+2. [3.1 5.1] Take the first 7: 4 7. After that, the second 7 may come: 4 7 7.
+3. [6.1 7.1] Take the 6: 4 6. After that, the 7 may come: 4 6 7.
+4. [8.1] Take the second 7? That would be 4 7 again. You’ve **already tried a 7 at this place**. Skip it.
+5. [11.1 13.1 15.1] In the same way, you find 7 7 and 6 7. That’s **6** results.
 @why
 A copy appears when you choose the same value **at the same place, after the same beginning**. The first 7 has more numbers behind it than the second one. So it finds everything that the second one would find. You don’t need the second one there.
 But 4 7 7 is fine. There are two 7s in it, but the second one comes at another place, one floor deeper.
@@ -51,11 +63,11 @@ You have the tiles A, A, B and want to know how many different words you can lay
 So ask a different question: “which **letter** do I take?” Now there are only two choices: A or B.
 @try
 Write down how many you have: A twice, B once.
-1. Take an A. That’s the word **A**. Left: A once, B once.
-2. Take another A: **AA**. Left: B once. Take the B: **AAB**.
-3. Put the last two back. After the first A, take the B: **AB**. Then the A: **ABA**.
-4. Put everything back. Begin with the B: **B**. Then A: **BA**. Then A: **BAA**.
-5. That’s **8** words.
+1. [2.1] Take an A. That’s the word **A**. Left: A once, B once.
+2. [3.1 4.1] Take another A: **AA**. Left: B once. Take the B: **AAB**.
+3. [5.1 6.1 7.1] Put the last two back. After the first A, take the B: **AB**. Then the A: **ABA**.
+4. [9.1 10.1 11.1 12.1] Put everything back. Begin with the B: **B**. Then A: **BA**. Then A: **BAA**.
+5. [15.1] That’s **8** words.
 @why
 Think of two boxes, one with A tiles and one with B tiles. You only decide which **box** you reach into. Which tile you get doesn’t matter. So you can’t make a copy at all, and you don’t need any rule against them.
 To take something, make the number in the box smaller by one. To put it back, make it larger by one.
@@ -65,13 +77,13 @@ Each time you take a letter, a new word comes to exist, because words may have a
 In ()())() there’s something wrong. You should remove as few brackets as possible, so that it’s right again. Would you try out every bracket, then every pair, and so on? That takes forever.
 Do it like a mechanic: first **find out what’s broken**, and then repair just that.
 @try
-1. Read from left to right, and count the open ones. ( makes 1, ) makes 0, ( makes 1, ) makes 0.
-2. Now there’s another ). But nothing is open! So there’s **one ) too many**.
-3. Then ( and ). That fits again. Nothing is left open at the end.
-4. So the plan is: remove exactly **one )** and no (.
-5. Remove the first ): that leaves (())(). That’s right.
-6. Remove one of the two ) in the middle: that leaves ()()(). That’s right, too.
-7. Remove the last one: that leaves ()())(. That’s wrong.
+1. [1.1] Read from left to right, and count the open ones. ( makes 1, ) makes 0, ( makes 1, ) makes 0.
+2. [2.1] Now there’s another ). But nothing is open! So there’s **one ) too many**.
+3. [3.1] Then ( and ). That fits again. Nothing is left open at the end.
+4. [3.1] So the plan is: remove exactly **one )** and no (.
+5. [4.1 5.1] Remove the first ): that leaves (())(). That’s right.
+6. [6.1 7.1] Remove one of the two ) in the middle: that leaves ()()(). That’s right, too.
+7. [9.1 10.1] Remove the last one: that leaves ()())(. That’s wrong.
 @why
 Each ) without a partner has to go, or another ) before it. So you need at least as many removals as you counted. And more aren’t needed. So you know the number **before** you start, and the search never tries too few or too many.
 In the middle there are two ) side by side. It doesn’t matter which of them you remove, because what’s left looks the same. So only take the first one of such a group. That way, you don’t get copies.
@@ -81,11 +93,11 @@ At the end, you check each result once more, because the right number doesn’t 
 You’re looking for 3 different digits that add up to 22. You could build each group and then check the sum. But many groups have no chance from the beginning. If you take the 1, the best you can add are the 9 and the 8. That’s 18. So nobody has to look at any group with a 1 as the smallest digit.
 So ask **before** each choice: can this still work at all?
 @try
-1. Take the 1? The largest possible sum is 1 + 9 + 8 = 18. Too small. The 2, 3 and 4 don’t make it either.
-2. Take the 5? The smallest is 5 + 6 + 7 = 18, and the largest is 5 + 9 + 8 = 22. The 22 is in there, so take it.
-3. Now 17 are missing, with two digits. The 6 and the 7 get too little. The 8 and the 9 fit: **5, 8, 9**.
-4. Take the 6? The largest is 23, so it can work. You find **6, 7, 9**.
-5. Take the 7? The smallest sum is already 7 + 8 + 9 = 24. Too large. And everything after it is even larger. So stop.
+1. [2.1 3.1 4.1 5.1] Take the 1? The largest possible sum is 1 + 9 + 8 = 18. Too small. The 2, 3 and 4 don’t make it either.
+2. [6.1] Take the 5? The smallest is 5 + 6 + 7 = 18, and the largest is 5 + 9 + 8 = 22. The 22 is in there, so take it.
+3. [7.1 8.1 9.1 10.1 11.1] Now 17 are missing, with two digits. The 6 and the 7 get too little. The 8 and the 9 fit: **5, 8, 9**.
+4. [13.1 14.1 15.1 16.1 17.1] Take the 6? The largest is 23, so it can work. You find **6, 7, 9**.
+5. [19.1] Take the 7? The smallest sum is already 7 + 8 + 9 = 24. Too large. And everything after it is even larger. So stop.
 @why
 You calculate two numbers: what can I get **at least**, and what **at most**? If the goal isn’t in between, you don’t have to go in there.
 The two cases mean different things. If it’s too small, a larger digit may help. So try the next one. If it’s too large, larger digits only make it worse. So you can stop completely.
@@ -95,12 +107,12 @@ It’s like planning a trip: if you can’t catch the last train even when every
 You want to split numbers into 3 buckets, and each one should hold exactly 7. You put the 6 into bucket A. Later you see that it doesn’t work. Would you now try the 6 in bucket B? Think for a moment: both buckets were **empty**. The only difference is the name on it. So it will fail in exactly the same way.
 @try
 The numbers are 6, 4, 4, 4, 2, 1.
-1. The 6 goes into A. The first 4 goes into B, and the second 4 goes into C.
-2. The third 4 doesn’t fit anywhere. Go back.
-3. Take the second 4 out of C. There’s no other bucket for it. Go back.
-4. Take the first 4 out of B. Would C be better? C is just as empty as B was. **Skip it**.
-5. Take the 6 out of A. B and C are just as empty as A. **Skip them**.
-6. Nothing is left to try. The answer is **no**, after only 3 numbers that you placed.
+1. [2.1 3.1 4.1] The 6 goes into A. The first 4 goes into B, and the second 4 goes into C.
+2. [5.1] The third 4 doesn’t fit anywhere. Go back.
+3. [6.1] Take the second 4 out of C. There’s no other bucket for it. Go back.
+4. [7.1 8.1] Take the first 4 out of B. Would C be better? C is just as empty as B was. **Skip it**.
+5. [9.1 10.1] Take the 6 out of A. B and C are just as empty as A. **Skip them**.
+6. [11.1] Nothing is left to try. The answer is **no**, after only 3 numbers that you placed.
 @why
 What matters for the rest is only **how full** the buckets are, and not what they’re called. If two buckets are equally full, they’re the same for everything that comes. If one of them failed, the other one fails, too.
 This works for empty ones, but also for any two with the same sum.
@@ -111,11 +123,11 @@ You have 8 sticks and want to lay a square with them. Each side should be 6 long
 Think of packing a car. You begin with the **big suitcases**. The socks fit in anywhere later.
 @try
 The sticks are 5, 5, 4, 3, 3, 2, 1, 1.
-1. The first 5 goes on side one. The second 5 doesn’t fit there anymore, so it goes on side two.
-2. The 4 needs a new side, too: side three. The 3 takes side four.
-3. The second 3 only fits with the other 3. Side four is done.
-4. The 2 only fits with the 4. Side three is done.
-5. The two 1s go to the 5s. Done, and you **never had to go back**.
+1. [3.1 4.1] The first 5 goes on side one. The second 5 doesn’t fit there anymore, so it goes on side two.
+2. [5.1 6.1] The 4 needs a new side, too: side three. The 3 takes side four.
+3. [7.1] The second 3 only fits with the other 3. Side four is done.
+4. [8.1] The 2 only fits with the 4. Side three is done.
+5. [9.1 10.1 11.1] The two 1s go to the 5s. Done, and you **never had to go back**.
 @why
 A long stick has only a few places where it fits. So there’s hardly anything to choose, and you don’t make many mistakes. If you begin with the short ones, they fit everywhere. You have many choices, and at the end there’s a 5 that doesn’t fit anywhere anymore. Then you have to go back a long way, and the mistake was somewhere at the beginning.
 In other words: with the large ones first, you notice **early** if something doesn’t work. Here it’s 8 moves instead of 94.
@@ -125,10 +137,10 @@ In the code, that’s just one line: sort with the largest first. All the rest s
 You hand out 5 bags of cookies to 2 children. The one with the most should have as few as possible. You could try all the ways to hand them out. But once you’ve found a solution with 17, you don’t care about solutions with 18 anymore. So you can give up early: as soon as a child has 17 or more, **this path can’t win anymore**.
 @try
 The bags are 8, 7, 6, 5, 4. The children are Ada and Ben.
-1. Always give to the one who has less: Ada 8, Ben 7, Ben 6, Ada 5, Ada 4. Ada has 17, and Ben has 13. The best is now **17**.
-2. Go back a little. Should Ben get the 5? He’d have 13 + 5 = 18. That’s more than 17, so **stop**.
-3. Go back further: Ada gets the 6 and has 14. Ben gets the 5 and the 4, and has 16. The best is now **16**.
-4. Go back further: Ada gets 8 and 7, and has 15. Ben gets 6, 5 and 4, and has 15. The best is now **15**.
+1. [2.1 3.1 4.1 5.1 6.1 7.1] Always give to the one who has less: Ada 8, Ben 7, Ben 6, Ada 5, Ada 4. Ada has 17, and Ben has 13. The best is now **17**.
+2. [8.1 9.1 10.1 11.1] Go back a little. Should Ben get the 5? He’d have 13 + 5 = 18. That’s more than 17, so **stop**.
+3. [12.1 13.1 14.1 15.1 16.1] Go back further: Ada gets the 6 and has 14. Ben gets the 5 and the 4, and has 16. The best is now **16**.
+4. [17.1 18.1 19.1 20.1 21.1 22.1] Go back further: Ada gets 8 and 7, and has 15. Ben gets 6, 5 and 4, and has 15. The best is now **15**.
 @why
 Nobody gives cookies back later. So a child’s pile can only grow. If it’s too large now, it will be too large at the end as well. That’s why you may stop right away.
 The better your best solution is, the earlier you can stop with the others. So you want to find a **good one quickly**. That’s why each bag first goes to the child who has the fewest. That’s how you’d do it in real life, too.
@@ -138,11 +150,11 @@ And if it’s exactly equal to the best, you also stop. You don’t need the sam
 You want to solve a sudoku. A simple program begins at the top left, guesses a digit, and goes on. If it gets stuck, it goes back. But you wouldn’t do it like that. You’d look for a cell where **only one digit fits**. Then you don’t have to guess at all.
 @try
 Ten cells are still empty.
-1. Look at the first one in row 4. Two digits fit there. You’d have to guess, so leave it for now.
-2. Look for a cell with fewer. In row 4, column 9, only the **3** fits. Write it in.
-3. Now count again. In row 5, column 4, only the **8** fits. Write it in.
-4. Because of that, only the **7** fits in row 4, column 4. And so on.
-5. After 10 steps it’s finished, and you never had to guess.
+1. [1.1] Look at the first one in row 4. Two digits fit there. You’d have to guess, so leave it for now.
+2. [2.1 3.1] Look for a cell with fewer. In row 4, column 9, only the **3** fits. Write it in.
+3. [4.1 5.1] Now count again. In row 5, column 4, only the **8** fits. Write it in.
+4. [6.1] Because of that, only the **7** fits in row 4, column 4. And so on.
+5. [14.1] After 10 steps it’s finished, and you never had to guess.
 @why
 Each digit that you write makes it easier for its neighbors, because they have one less to choose from. So after each step, there’s often a new cell with only one possibility.
 If there’s no such cell, take the one with the **fewest** choices. With two, you guess right half of the time. With six, only one time in six.
@@ -153,11 +165,11 @@ Counting costs some time at each step. But each guess that you save would have b
 You want to cover a floor that’s 5 high and 6 wide with as few squares as possible. You can choose the size **and** the place of each square. That’s an awful lot of ways. And most of them only differ in which square you laid first. In the end, the floor looks the same.
 So get rid of one choice. The lowest hole on the left has to be covered **at some point** anyway. So cover it right now.
 @try
-1. The first hole is at the bottom left. Try the largest one, a 5. Then a strip stays that’s only 1 wide. You need five more little ones there. That’s **6** tiles.
-2. Take it back and try a 4. It doesn’t get better than 6.
-3. Take it back and try a 3. Next to it, another 3 fits. Now it’s 3 high everywhere.
-4. 2 rows are left. Three squares with the size 2 fit there.
-5. That’s **5** tiles. That’s the best.
+1. [2.1 3.1 4.1] The first hole is at the bottom left. Try the largest one, a 5. Then a strip stays that’s only 1 wide. You need five more little ones there. That’s **6** tiles.
+2. [5.1] Take it back and try a 4. It doesn’t get better than 6.
+3. [6.1 7.1] Take it back and try a 3. Next to it, another 3 fits. Now it’s 3 high everywhere.
+4. [8.1] 2 rows are left. Three squares with the size 2 fit there.
+5. [9.1] That’s **5** tiles. That’s the best.
 @why
 Each finished floor has a tile in the first hole. So you don’t miss any solution if you begin there. You only have to ask **how big**, and not where.
 Since you always fill the lowest hole, there are never any gaps below. So for each column, one number is enough: how high is it already?
@@ -168,11 +180,11 @@ You’re looking for the **largest** sequence that follows the rules. Do you hav
 If you always try the largest first, the **first** solution is the best one.
 @try
 The numbers go from 1 to 5. Each one except the 1 appears twice, and the two 3s are 3 places apart.
-1. Place 0: the 5. Its twin goes to place 5.
-2. Place 1: the 4 would need place 5, but it’s taken. So the 3. Its twin goes to place 4.
-3. Place 2: the 4 fits. But later you get stuck. So go back and take it out.
-4. Place 2: the 2 doesn’t fit, so take the 1. Place 3: the 4. Its twin goes to place 7. Place 6: the 2. Its twin goes to place 8.
-5. Everything is full: **5 3 1 4 3 5 2 4 2**. Done.
+1. [2.1] Place 0: the 5. Its twin goes to place 5.
+2. [3.1 4.1] Place 1: the 4 would need place 5, but it’s taken. So the 3. Its twin goes to place 4.
+3. [5.1 9.1 12.1] Place 2: the 4 fits. But later you get stuck. So go back and take it out.
+4. [13.1 14.1 15.1 16.1] Place 2: the 2 doesn’t fit, so take the 1. Place 3: the 4. Its twin goes to place 7. Place 6: the 2. Its twin goes to place 8.
+5. [17.1] Everything is full: **5 3 1 4 3 5 2 4 2**. Done.
 @why
 Could there be a larger one? It would have to have a larger number at some place. But you tried all the larger ones there first, and none of them led to a solution. So there can’t be one.
 That’s why you stop right away and don’t search any further.
@@ -182,10 +194,10 @@ It also helps that each number fills **two places** at once. So you often notice
 You should cut 1121315 into numbers, and each one should be the sum of the two before it. There are 64 ways to cut it. But most of them aren’t a real choice. If you know the first two numbers, the third one is **already fixed**: it’s their sum. And then the fourth one, and so on.
 So you only have to try the first two numbers.
 @try
-1. 1 and 1: then a 2 has to come. It’s there. Then 1 + 2 = 3 has to come. But there’s 1315. No.
-2. 1 and 12: then a 13 has to come. It’s there. Then 25 has to come. But there’s 15. No.
-3. 1 and 121: then 122 has to come. But there’s 315. No.
-4. 11 and 2: then a 13 has to come. It’s there. Then 2 + 13 = 15 has to come. It’s there, and nothing is left over. **11, 2, 13, 15**.
+1. [2.1 3.1 4.1] 1 and 1: then a 2 has to come. It’s there. Then 1 + 2 = 3 has to come. But there’s 1315. No.
+2. [5.1 6.1 7.1] 1 and 12: then a 13 has to come. It’s there. Then 25 has to come. But there’s 15. No.
+3. [8.1 9.1] 1 and 121: then 122 has to come. But there’s 315. No.
+4. [11.1 12.1 13.1 14.1] 11 and 2: then a 13 has to come. It’s there. Then 2 + 13 = 15 has to come. It’s there, and nothing is left over. **11, 2, 13, 15**.
 @why
 It’s like dominoes: you push the first two, and all the others fall by themselves. You can’t decide anything anymore. You can only watch whether it works out.
 So there are just two questions: where does the first number end, and where does the second one end? That’s two loops. Everything after that is just calculating and comparing.
@@ -196,11 +208,11 @@ With other problems, ask yourself the same thing: **after which choice is everyt
 You’re looking for the 9th order of 1, 2, 3, 4, if you sort all of them. You could write them down one after the other: 1234, 1243, and so on. But with 9 numbers there are already 362,880 orders. So you want to **jump** there.
 For that, you need to know how many orders begin with the same number.
 @try
-1. How many begin with the 1? Behind it, the other three can stand in 3 · 2 · 1 = 6 ways. So numbers 1 to 6 begin with the 1.
-2. You want the 9th. So it doesn’t begin with the 1. Skip these 6. You’re now looking for the 3rd one that begins with the **2**.
-3. Left are 1, 3, 4. Each one has 2 orders behind it. The 3rd one isn’t among the first 2. Skip them. You’re now looking for the 1st one with the **3**.
-4. Left are 1 and 4. The 1st one is **1**, then **4**.
-5. The answer is **2314**.
+1. [1.1 2.1] How many begin with the 1? Behind it, the other three can stand in 3 · 2 · 1 = 6 ways. So numbers 1 to 6 begin with the 1.
+2. [2.1 3.1] You want the 9th. So it doesn’t begin with the 1. Skip these 6. You’re now looking for the 3rd one that begins with the **2**.
+3. [4.1 5.1] Left are 1, 3, 4. Each one has 2 orders behind it. The 3rd one isn’t among the first 2. Skip them. You’re now looking for the 1st one with the **3**.
+4. [6.1 7.1 8.1] Left are 1 and 4. The 1st one is **1**, then **4**.
+5. [9.1] The answer is **2314**.
 @why
 It’s like looking for a page in a book: you don’t turn every page. You look at the table of contents and see that chapter 1 has 6 pages. So page 9 is page 3 of chapter 2.
 Each time, you need just one division: how many whole groups can I skip, and how many steps are left within the group?
@@ -212,10 +224,10 @@ You put +, − or × between the digits, and you want to calculate along the way
 How do you get it out again? You have to remember **what you added last**.
 @try
 The digits are 2, 3, 2, and the goal is 8.
-1. Begin with the 2. The sum is 2.
-2. Add the 3. The sum is 5, and the last one was the **3**.
-3. Now × 2. Take the 3 out: 5 − 3 = 2. Multiply it: 3 × 2 = 6. Put that back: 2 + 6 = **8**. It fits!
-4. Another way: 2 × 3 = 6. Here the whole 6 is the last part. Then + 2 makes **8**. That fits, too.
+1. [1.1] Begin with the 2. The sum is 2.
+2. [2.1] Add the 3. The sum is 5, and the last one was the **3**.
+3. [4.1 5.1] Now × 2. Take the 3 out: 5 − 3 = 2. Multiply it: 3 × 2 = 6. Put that back: 2 + 6 = **8**. It fits!
+4. [7.1 8.1] Another way: 2 × 3 = 6. Here the whole 6 is the last part. Then + 2 makes **8**. That fits, too.
 @why
 Think of a shopping list. You’ve already put “3 apples” on the bill. Then you hear: “no, double the apples”. You take the apples off the bill, double them, and put them back. You don’t have to touch the rest.
 So for each step, you carry two numbers: the **sum** and the **last part**. That’s enough to multiply at any time, and you never have to calculate from the beginning.
@@ -226,10 +238,10 @@ You place queens on a board, one in each row. For each row, you need to know whi
 You need three rows of lamps: one for the columns, and one for each kind of diagonal.
 @try
 The board is 4 wide. We count the places from the right.
-1. All the lamps are off. Put a queen on place **0001**.
-2. Go to the next row. The column stays where it is: 0001. One diagonal moves one to the left: 0010. The other one leaves the board on the right.
-3. Put them together: 0011 are blocked. So 0100 and 1000 are free.
-4. Take 0100. Now every place is blocked in the third row. Go back, and try 1000.
+1. [1.1 2.1] All the lamps are off. Put a queen on place **0001**.
+2. [2.1] Go to the next row. The column stays where it is: 0001. One diagonal moves one to the left: 0010. The other one leaves the board on the right.
+3. [2.1] Put them together: 0011 are blocked. So 0100 and 1000 are free.
+4. [3.1 4.1 5.1] Take 0100. Now every place is blocked in the third row. Go back, and try 1000.
 @why
 Why do the diagonals move? Draw one on paper: with each row that you go down, it’s one place further to the side. So you don’t have to calculate anything. You only push the lamps one to the left or to the right.
 A row of lamps is just a **number** for the computer. Pushing them or putting them together is a single step, no matter how wide the board is.
@@ -240,11 +252,11 @@ You want to join words so that no letter appears twice. So for two words, you ke
 Now two words share a letter if the same lamp is on in both of them.
 @try
 The words are see, cha, r, act, ers.
-1. “see” has the e twice. It’s already no good by itself. Leave it out.
-2. Begin a list with nothing in it. “cha” fits with nothing: cha.
-3. “r” fits with nothing and with cha: r, char.
-4. “act” fits with nothing and with r: act, ract. With cha, the c and the a are double.
-5. “ers” fits with cha and with act, but not with the ones that already have an r: chaers and acters, with **6** letters.
+1. [2.1] “see” has the e twice. It’s already no good by itself. Leave it out.
+2. [3.1] Begin a list with nothing in it. “cha” fits with nothing: cha.
+3. [4.1] “r” fits with nothing and with cha: r, char.
+4. [5.1 6.1] “act” fits with nothing and with r: act, ract. With cha, the c and the a are double.
+5. [7.1 8.1 9.1] “ers” fits with cha and with act, but not with the ones that already have an r: chaers and acters, with **6** letters.
 @why
 A row of lamps is a single number for the computer. So comparing two words is one step: `a & b` shows the lamps that are on in both. If that’s 0, they fit together. And `a | b` turns on the lamps of both.
 How long is the new word? Just count the lamps that are on.
@@ -256,11 +268,11 @@ You should walk from the start to the exit and step on **every** free cell exact
 Here’s an easier way: take a number with you, and count down.
 @try
 There are 8 cells without a wall, including the start and the exit.
-1. You stand on the start. 7 are still missing.
-2. The exit is right next to it. But 7 are missing, so 6 more than just the exit. That’s too early. Go back.
-3. Take another way and count down with each step: 6, 5, 4, 3, 2, 1.
-4. Now you reach the exit, and it’s the only one that’s missing. This way **counts**.
-5. All the other ways get to the exit too early. So there’s exactly **1** way.
+1. [2.1] You stand on the start. 7 are still missing.
+2. [3.1] The exit is right next to it. But 7 are missing, so 6 more than just the exit. That’s too early. Go back.
+3. [4.1 5.1 7.1 8.1 9.1 10.1] Take another way and count down with each step: 6, 5, 4, 3, 2, 1.
+4. [11.1] Now you reach the exit, and it’s the only one that’s missing. This way **counts**.
+5. [14.1] All the other ways get to the exit too early. So there’s exactly **1** way.
 @why
 You never step on a cell twice, because you mark it while you’re on the path. So each step is a new cell. That means that the number tells you exactly how many are left. You don’t need to know **which** ones.
 It’s like a shopping list with 8 things. You don’t read the whole list at the checkout. You count down with each thing, and if it says 0, you have everything.
@@ -271,9 +283,9 @@ You need 3 apples and 2 pears, and there are some offers. You can take the offer
 So ask: does it matter how I got here? Or only what I **still need**?
 @try
 An apple costs 3, and a pear costs 4. Offer P is one of each for 6. Offer Q is two apples for 4.
-1. Without offers, it costs 3 · 3 + 2 · 4 = 17.
-2. Take P for 6. Then you still need 2 apples and 1 pear. For that, take Q for 4, and then 1 pear for 4. That’s 8. Together: 6 + 8 = **14**.
-3. Take Q first for 4. Then you still need 1 apple and 2 pears. Take P for 6, and then 1 pear for 4. But wait, you **already know** what 1 pear costs. Together that’s 14, too.
+1. [1.1] Without offers, it costs 3 · 3 + 2 · 4 = 17.
+2. [2.1 3.1 4.1 5.1 6.1 7.1 8.1] Take P for 6. Then you still need 2 apples and 1 pear. For that, take Q for 4, and then 1 pear for 4. That’s 8. Together: 6 + 8 = **14**.
+3. [9.1 10.1 11.1 12.1 13.1] Take Q first for 4. Then you still need 1 apple and 2 pears. Take P for 6, and then 1 pear for 4. But wait, you **already know** what 1 pear costs. Together that’s 14, too.
 @why
 “1 pear” costs the same, no matter what’s already in your basket. So calculate it once, and write it down. Next time, you just look it up.
 This works only if the answer depends on nothing but what’s still missing. So don’t put into the question how much you’ve **already spent**. Otherwise every question looks new, and you never find anything in your notes.
@@ -283,10 +295,10 @@ In Python, `@cache` writes the notes for you. You only have to use something tha
 Two people take turns with the cards 1 to 4. Whoever gets the sum to 7 wins. Can you win if you begin? You have to think about what the other one does, and then what you do, and so on. That sounds complicated. But there’s one sentence that’s enough: you win if you can make a move after which **the other one loses**.
 @try
 You begin with the 1. 6 are still missing. What can your friend do?
-1. They take the 2. 4 are missing. You take the 4 and win.
-2. They take the 3. 3 are missing. You take the 4 and win.
-3. They take the 4. 2 are missing. You take the 2 and win.
-4. There’s nothing else. So whatever your friend does, they lose. So the 1 is a **good first move**, and the answer is yes.
+1. [3.1 4.1 5.1 6.1] They take the 2. 4 are missing. You take the 4 and win.
+2. [7.1 8.1 9.1] They take the 3. 3 are missing. You take the 4 and win.
+3. [10.1 11.1 12.1] They take the 4. 2 are missing. You take the 2 and win.
+4. [13.1 14.1] There’s nothing else. So whatever your friend does, they lose. So the 1 is a **good first move**, and the answer is yes.
 @why
 The question “do I win from here?” is the same for both players. Only the person changes. So you need just one function. It asks: is there a move after which the same function says “no” for the other one?
 If there’s one such move, you win. If all your moves are good for the other one, you lose.
@@ -297,26 +309,32 @@ The cards that are gone fit into a single number: one lamp for each card. If it�
 You want to cut “catsanddog” into words, and you want **all** the sentences. You begin at the front: “cat” or “cats”. With both ways, you get to “dog” at some point. Should you search again what’s possible from there? You already did that the first time.
 So ask the question from the other side: what are all the possible **endings** from this place on?
 @try
-1. At the beginning, “cat” and “cats” fit. Take “cat”. What can come after that, from “sanddog”?
-2. There, “sand” fits. What can come after that, from “dog”?
-3. There, “dog” fits, and then it’s over. So from “dog”, there’s one ending: **dog**. Write it down.
-4. So from “sanddog” there’s one ending: sand dog. And at the beginning: **cat sand dog**.
-5. Now take “cats”. After that, there’s “anddog”. There, “and” fits. Then “dog” again. You **already know** that.
-6. So you get **cats and dog**.
+1. [2.1] At the beginning, “cat” and “cats” fit. Take “cat”. What can come after that, from “sanddog”?
+2. [3.1] There, “sand” fits. What can come after that, from “dog”?
+3. [4.1 5.1 6.1 6.2] There, “dog” fits, and then it’s over. So from “dog”, there’s one ending: **dog**. Write it down.
+4. [7.1 7.2] So from “sanddog” there’s one ending: sand dog. And at the beginning: **cat sand dog**.
+5. [8.1 9.1 9.2] Now take “cats”. After that, there’s “anddog”. There, “and” fits. Then “dog” again. You **already know** that.
+6. [10.1 10.2 11.1] So you get **cats and dog**.
 @why
 What can come after a place doesn’t depend on how you got there. “dog” has the same endings after “sand” as after “and”. So one search for each place in the text is enough.
 This is especially good for dead ends. If nothing fits from some place on, the list is empty. You remember that as well, and never try it again.
 @code
 At the very end of the text, there’s exactly one ending: nothing at all. So the code returns a list with an **empty text** in it, `['']`. An empty list would mean “it doesn’t work”, and then no sentence would ever be finished.
+@other
+You’re looking for all the train trips from your town to the sea. Many of them go through the same station. The first time you get there, you search for every way from that station to the sea. That takes a while.
+But then you write them on a **board at the station**. When you come there again by another route, you just read the board and put your own way in front. And if the board says “no way from here”, you turn around at once.
+- **A station** is a place in the text.
+- **The board** is the memory with all the endings.
+- **Your way to the station** is the words so far. It changes nothing about what comes after.
 
 # meet-in-the-middle
 You may take any numbers from the list, and the sum should be as close as possible to −5. Each number is either in or out. With 40 numbers, that’s 2⁴⁰ choices, about a trillion. That’s far too many. But with 20 numbers, there are only about a million. So **cut the list in half** and solve both halves separately.
 @try
 The list is 7, −9, 15, −2.
-1. Left half, 7 and −9: the possible sums are 0, 7, −9 and −2. Sorted: −9, −2, 0, 7.
-2. Right half, 15 and −2: the sums are 0, 15, −2 and 13. Sorted: −2, 0, 13, 15.
-3. Begin with the smallest left and the largest right: −9 + 15 = 6. Too large. Go down on the right: −9 + 13 = 4. Too large. −9 + 0 = −9. Too small.
-4. Go up on the left: −2 + 0 = −2. Too large. Go down on the right: −2 + (−2) = **−4**. That’s only 1 away from −5.
+1. [2.1] Left half, 7 and −9: the possible sums are 0, 7, −9 and −2. Sorted: −9, −2, 0, 7.
+2. [3.1] Right half, 15 and −2: the sums are 0, 15, −2 and 13. Sorted: −2, 0, 13, 15.
+3. [4.1 5.1 6.1 7.1 8.1 9.1 10.1] Begin with the smallest left and the largest right: −9 + 15 = 6. Too large. Go down on the right: −9 + 13 = 4. Too large. −9 + 0 = −9. Too small.
+4. [11.1 12.1 13.1 14.1] Go up on the left: −2 + 0 = −2. Too large. Go down on the right: −2 + (−2) = **−4**. That’s only 1 away from −5.
 @why
 Each choice from the whole list has a part in the left half and a part in the right half. So each sum is **one number from the left list plus one from the right list**. You don’t miss anything.
 Now you only have to find the best pair. Since both lists are sorted, you can do it with two fingers. If the sum is too large, only a smaller one on the right helps. If it’s too small, only a larger one on the left helps. So each list is read just once.
@@ -326,11 +344,11 @@ Two times a million instead of a trillion: that’s a few seconds instead of day
 You dial 23 on an old phone. The 2 can be a, b or c, and the 3 can be d, e or f. Which texts are possible? With two digits, you could write two loops. But with five digits, you’d need five loops. And you don’t know in advance how many digits there will be.
 So write only **one step**: choose a letter for this digit, and leave the rest to the next call.
 @try
-1. For the 2, take the a. Now it’s the 3’s turn.
-2. For the 3, take the d: **ad**. That’s finished. Take the d away again.
-3. Take the e: **ae**. Take it away. Take the f: **af**. Take it away.
-4. The 3 is through. Go back to the 2. Take the a away, and take the b.
-5. Then come bd, be, bf, and then cd, ce, cf. Together, that’s **9**.
+1. [2.1] For the 2, take the a. Now it’s the 3’s turn.
+2. [3.1 3.2 4.1] For the 3, take the d: **ad**. That’s finished. Take the d away again.
+3. [4.2 4.3 5.1 5.2 5.3] Take the e: **ae**. Take it away. Take the f: **af**. Take it away.
+4. [6.1 6.2] The 3 is through. Go back to the 2. Take the a away, and take the b.
+5. [7.1 7.2 8.1 8.2 8.3 9.1 9.2 9.3 10.1 10.2 11.1 11.2 12.1 12.2 12.3 13.1 13.2 13.3 14.1] Then come bd, be, bf, and then cd, ce, cf. Together, that’s **9**.
 @why
 It’s like a combination lock. You keep the first wheel where it is and turn the second one all the way around. Then you turn the first one by one step, and the second one goes around again. That way, you don’t miss anything.
 Each digit has its own floor. On each floor, there’s a loop over 3 or 4 letters. The number of floors is as large as the number of digits, so it works for any length.
@@ -341,11 +359,11 @@ You want to write down all the valid texts with 3 pairs of brackets. You could w
 It’s better if you **never write anything wrong**. For that, you have to know at each place what’s allowed.
 @try
 There are two rules. You may open one if you have any left. You may close one if there’s an open one.
-1. Open as often as you can: (((. Now you can only close: **((()))**.
-2. Go back to ((. Now close once: ((). Then open: (()(. Then close: **(()())**.
-3. Go back to ((). Close once more: (()). Then open and close: **(())()**.
-4. Go back to (. Close it: (). Then the same game with the other two pairs: **()(())** and **()()()**.
-5. That’s **5**.
+1. [2.1 3.1 4.1 5.1 6.1 7.1 8.1] Open as often as you can: (((. Now you can only close: **((()))**.
+2. [9.1 9.2 10.1 10.2] Go back to ((. Now close once: ((). Then open: (()(. Then close: **(()())**.
+3. [11.1 11.2 12.1 12.2] Go back to ((). Close once more: (()). Then open and close: **(())()**.
+4. [13.1 13.2 14.1 14.2 15.1 15.2 16.1 16.2] Go back to (. Close it: (). Then the same game with the other two pairs: **()(())** and **()()()**.
+5. [17.2] That’s **5**.
 @why
 A text is wrong for only two reasons: there’s a closing bracket without an open one, or there are too many open ones. The two rules prevent exactly that. So each text that gets finished is right, and you don’t have to check it.
 You don’t miss anything either, because at each place, you try everything that’s allowed.
@@ -355,11 +373,11 @@ To apply the rules, two numbers are enough: how many have I opened, and how many
 You want to get to the sum 7 with the numbers 2, 3, 6, 7, and you may use each one as often as you like. So how do you find all the ways without getting any twice? 2 + 2 + 3 and 3 + 2 + 2 are the same for us.
 Agree on an order: **never go back to a smaller number**. Then there’s only one way to write each group.
 @try
-1. Take the 2. 5 are missing. Take the 2 again. 3 are missing. Take the 2 again. 1 is missing, and nothing fits. Go back.
-2. 3 are missing. Take the 3. 0 are missing: **2 + 2 + 3**.
-3. Go back: after the first 2, 5 are missing. Take the 3. 2 are missing. You could use the 2 now, but you may **not go back**. So that’s a dead end.
-4. Begin with the 3. 4 are missing. Another 3, and 1 is missing. Dead end.
-5. Begin with the 6. 1 is missing. Dead end. Begin with the 7: **7**. Done.
+1. [2.1 2.2 3.1 3.2 4.1 4.2 5.1 5.2] Take the 2. 5 are missing. Take the 2 again. 3 are missing. Take the 2 again. 1 is missing, and nothing fits. Go back.
+2. [6.2 6.3 7.1] 3 are missing. Take the 3. 0 are missing: **2 + 2 + 3**.
+3. [9.1 9.2 9.3 10.1 10.2] Go back: after the first 2, 5 are missing. Take the 3. 2 are missing. You could use the 2 now, but you may **not go back**. So that’s a dead end.
+4. [12.1 12.2 12.3 13.1 13.2 14.1 14.2] Begin with the 3. 4 are missing. Another 3, and 1 is missing. Dead end.
+5. [16.1 16.2 16.3 17.1 17.2 18.1 18.2 18.3 19.1] Begin with the 6. 1 is missing. Dead end. Begin with the 7: **7**. Done.
 @why
 Without the rule, you’d find 2 2 3, 2 3 2 and 3 2 2. Only the first one goes up. So with the rule, just this one is left, and each group has exactly one such order.
 You may use the same number again, so the next step begins at **the same** number and not behind it.
@@ -370,11 +388,11 @@ This time, you may use each number only once. But there are equal ones in the li
 Sort first, so that equal numbers stand side by side. Then there’s a simple rule: **at the same place, take a value only once**.
 @try
 The sorted list is 1, 2, 2, 2, 5, and the sum should be 5.
-1. Take the 1. 4 are missing. Take the first 2. 2 are missing. Take the second 2: **1 + 2 + 2**.
-2. Go back to 1 + 2. Could the third 2 come instead of the second one? That would be the same place and the same value. **Skip it**.
-3. Go back to the 1. Could the second 2 come instead of the first one? Same place, same value. **Skip it**.
-4. Begin with a 2. 2 + 2 makes 4, and 1 is missing. Dead end.
-5. Begin with the **5**. It fits. That’s 2 groups.
+1. [2.1 3.1 4.1 5.1] Take the 1. 4 are missing. Take the first 2. 2 are missing. Take the second 2: **1 + 2 + 2**.
+2. [6.1 6.2] Go back to 1 + 2. Could the third 2 come instead of the second one? That would be the same place and the same value. **Skip it**.
+3. [8.1 8.2] Go back to the 1. Could the second 2 come instead of the first one? Same place, same value. **Skip it**.
+4. [10.2 11.1 11.2] Begin with a 2. 2 + 2 makes 4, and 1 is missing. Dead end.
+5. [14.1 14.2 15.1 16.1 17.1] Begin with the **5**. It fits. That’s 2 groups.
 @why
 The first of the equal ones has all the others behind it. So it finds everything that the second or third would find. You don’t need to try them at the same place.
 But 1 + 2 + 2 has two 2s, and that’s allowed. The second one stands at **another place**, one step deeper. There it’s the first of its kind.
@@ -384,11 +402,11 @@ But 1 + 2 + 2 has two 2s, and that’s allowed. The second one stands at **anoth
 # lc-46
 You want to write down all the orders of 1, 2, 3. Imagine three empty chairs. You fill the chairs from left to right. Anyone may sit on the first one. On the second one, anyone who **isn’t sitting yet**. And on the third one, whoever is left.
 @try
-1. The 1 sits on the first chair. The 2 on the second, and the 3 on the third: **1 2 3**.
-2. The 3 gets up. Nobody else is free for the third chair. So the 2 gets up, too. Now the 3 sits on the second chair, and the 2 on the third: **1 3 2**.
-3. All of them get up, back to the first chair. Now the 2 sits there: **2 1 3** and **2 3 1**.
-4. Then the 3: **3 1 2** and **3 2 1**.
-5. That’s **6**, because 3 · 2 · 1 = 6.
+1. [2.1 3.1 4.1 5.1] The 1 sits on the first chair. The 2 on the second, and the 3 on the third: **1 2 3**.
+2. [6.1 7.1 8.1 9.1] The 3 gets up. Nobody else is free for the third chair. So the 2 gets up, too. Now the 3 sits on the second chair, and the 2 on the third: **1 3 2**.
+3. [10.1 11.1 11.2 11.3 11.4 12.1 13.1 13.2 13.3] All of them get up, back to the first chair. Now the 2 sits there: **2 1 3** and **2 3 1**.
+4. [14.1 15.1 15.2 15.3 15.4 16.1 17.1 17.2 17.3] Then the 3: **3 1 2** and **3 2 1**.
+5. [18.1] That’s **6**, because 3 · 2 · 1 = 6.
 @why
 On each chair, you try everyone who’s free. And you do that for every possible beginning. So no order is missing.
 Two things change when someone sits down: they’re in the row, and they’re no longer free. When you go back, you have to **undo both**. If you forget one of them, this number is missing for all the orders that come later.
@@ -399,12 +417,12 @@ You place 4 queens on a 4 × 4 board, and none of them may attack another one. T
 And if there’s no place in a row, the mistake was further up. Go back and move the queen there.
 @try
 Rows and columns are counted from 0.
-1. Row 0: put the queen on column 0.
-2. Row 1: columns 0 and 1 are attacked. Take column 2.
-3. Row 2: everything is attacked. Go back to row 1 and take column 3.
-4. Row 2: column 1 is free. Row 3: everything is attacked. Go back.
-5. Nothing is left in rows 2 and 1. So go back to row 0, and take column **1**. Now it works: 1, 3, 0, 2.
-6. The second solution is its mirror image: 2, 0, 3, 1.
+1. [2.1 2.2] Row 0: put the queen on column 0.
+2. [3.1 3.2] Row 1: columns 0 and 1 are attacked. Take column 2.
+3. [4.1 5.1 5.2 5.3] Row 2: everything is attacked. Go back to row 1 and take column 3.
+4. [6.1 6.2 7.1] Row 2: column 1 is free. Row 3: everything is attacked. Go back.
+5. [8.1 8.2 8.3 9.1 9.2 10.1 10.2 11.1 11.2 12.1] Nothing is left in rows 2 and 1. So go back to row 0, and take column **1**. Now it works: 1, 3, 0, 2.
+6. [13.1 13.2 13.3] The second solution is its mirror image: 2, 0, 3, 1.
 @why
 How do you quickly check if a cell is attacked? For the column it’s easy. For the diagonals, there’s a trick. If you go one down and one to the right, the row and the column both get larger by 1. So **row − column** stays the same. In the other direction, one gets larger and the other one smaller. So **row + column** stays the same.
 So each diagonal has a number. Write down the numbers that are attacked, and then three quick looks are enough for each cell.
@@ -413,11 +431,11 @@ When you take a queen away, you also have to take away its three notes.
 # lc-78
 You want to write down all the subsets of 1, 2, 3. If you just begin writing, you quickly lose track and forget one. So you need a plan. Ask **one simple question** for each number: does it come into the bag, or does it stay outside?
 @try
-1. Does the 1 come in? Yes. The 2? Yes. The 3? Yes: **1 2 3**.
-2. Go back to the last question. The 3 stays outside: **1 2**.
-3. Go back one more. The 2 stays outside. The 3 comes in: **1 3**. Or not: **1**.
-4. Go all the way back. The 1 stays outside. Then the same with 2 and 3: **2 3**, **2**, **3**, and **nothing**.
-5. That’s **8**, because there are 2 answers for each of the 3 numbers: 2 · 2 · 2 = 8.
+1. [2.1 3.1 4.1 5.1] Does the 1 come in? Yes. The 2? Yes. The 3? Yes: **1 2 3**.
+2. [6.1 7.1] Go back to the last question. The 3 stays outside: **1 2**.
+3. [8.1 9.1 9.2 10.1 11.1] Go back one more. The 2 stays outside. The 3 comes in: **1 3**. Or not: **1**.
+4. [12.1 13.3 15.1 17.2 19.1] Go all the way back. The 1 stays outside. Then the same with 2 and 3: **2 3**, **2**, **3**, and **nothing**.
+5. [20.1] That’s **8**, because there are 2 answers for each of the 3 numbers: 2 · 2 · 2 = 8.
 @why
 Each subset belongs to exactly one list of answers. “1 3” is yes, no, yes. So if you go through all the answers, you get each subset exactly once.
 For each number, you do four things: put it in, go on with the rest, take it out, and go on with the rest once more. That’s the basic pattern of this chapter: **do it, go on, undo it**.
@@ -430,11 +448,11 @@ You’re looking for the word CATS in a grid of letters. You may go from cell to
 |  X  C  A  T
 |  O  A  E  S
 |  D  O  G  E
-1. At the top there’s a C. Mark it. Now you need an A.
-2. There’s one below it. Go there and mark it. Now you need a T. Around it, there are O, O and E. No T.
-3. Dead end. **Take the mark away** and go back to the C.
-4. There’s also an A to the right. Mark it. Next to it, there’s a T. And below that, there’s an S.
-5. **CATS** is found.
+1. [3.1 3.2 3.3] At the top there’s a C. Mark it. Now you need an A.
+2. [4.1 4.2 4.3] There’s one below it. Go there and mark it. Now you need a T. Around it, there are O, O and E. No T.
+3. [5.1 6.1] Dead end. **Take the mark away** and go back to the C.
+4. [7.1 7.2 7.3 8.1 8.2 8.3 9.1 9.2] There’s also an A to the right. Mark it. Next to it, there’s a T. And below that, there’s an S.
+5. [10.1] **CATS** is found.
 @why
 At each cell, there’s just one question: does the next letter fit? If not, you go back right away. So you only follow paths that begin like the word.
 The mark prevents you from using a cell twice. For a word like OAO, you might otherwise step back onto the first O.
@@ -444,12 +462,12 @@ But why do you take it away again? Because it only belongs to **this path**. Ano
 You want to write down all the subsets of 1, 2, 2. But the two 2s look the same. The subset with the 1 and the first 2 is the same as the one with the 1 and the second 2. So each one should appear only once.
 Here’s another way to build subsets: begin with nothing, write it down, and then **add one more number**. Each step is already a finished subset.
 @try
-1. Nothing: **[ ]**.
-2. Add the 1: **[1]**. Add the first 2: **[1, 2]**. Add the second 2: **[1, 2, 2]**.
-3. Go back to [1]. Add the second 2 instead of the first one? That would be [1, 2] again. **Skip it**.
-4. Go back to nothing. Add the first 2: **[2]**. Add the second one: **[2, 2]**.
-5. Go back to nothing. Add the second 2 instead of the first one? That would be [2] again. **Skip it**.
-6. That’s **6** subsets.
+1. [2.1] Nothing: **[ ]**.
+2. [3.1 3.2 4.1 4.2 5.1 5.2] Add the 1: **[1]**. Add the first 2: **[1, 2]**. Add the second 2: **[1, 2, 2]**.
+3. [6.1 6.2] Go back to [1]. Add the second 2 instead of the first one? That would be [1, 2] again. **Skip it**.
+4. [7.1 7.2 7.3 8.1 8.2] Go back to nothing. Add the first 2: **[2]**. Add the second one: **[2, 2]**.
+5. [9.1 9.2] Go back to nothing. Add the second 2 instead of the first one? That would be [2] again. **Skip it**.
+6. [10.1] That’s **6** subsets.
 @why
 When do you get a copy? When you try the same value twice **at the same place**. The first 2 already has everything that the second one could have, and one more besides. So you don’t need the second one there.
 But as the **next** number after the first 2, it’s welcome. That’s how [2, 2] comes to exist.
@@ -459,11 +477,11 @@ For this to work, equal numbers have to stand side by side. So sort first. Then 
 You want to cut “aabb” into pieces, and each piece should be a **palindrome**, so the same forward and backward. Where do you make the cuts? There are 8 ways for 4 letters. But with 16 letters, there are more than 32,000.
 So only think about the **first piece**. Everything behind it is the same question again, only with a shorter text.
 @try
-1. The first piece is “a”. It’s a palindrome. Left is “abb”.
-2. Again, “a” fits. Left is “bb”. Cut it into “b” and “b”: **a | a | b | b**. Or leave it whole: **a | a | bb**.
+1. [2.1 2.2] The first piece is “a”. It’s a palindrome. Left is “abb”.
+2. [3.1 3.2 4.1 4.2 5.1 5.2 6.1 7.1 7.2 7.3 8.1] Again, “a” fits. Left is “bb”. Cut it into “b” and “b”: **a | a | b | b**. Or leave it whole: **a | a | bb**.
 3. Back to “abb”: “ab” isn’t a palindrome, and “abb” isn’t either.
-4. Back to the beginning. The first piece is “aa”. It’s a palindrome. Left is “bb”: **aa | b | b** and **aa | bb**.
-5. “aab” and “aabb” aren’t palindromes. So there are **4** ways.
+4. [9.1 9.2 9.3 10.1 10.2 11.1 11.2 11.3 12.1] Back to the beginning. The first piece is “aa”. It’s a palindrome. Left is “bb”: **aa | b | b** and **aa | bb**.
+5. [13.1 13.2 14.1 15.1] “aab” and “aabb” aren’t palindromes. So there are **4** ways.
 @why
 If the first piece isn’t a palindrome, it doesn’t matter how you cut the rest. It’s wrong in any case. So you don’t even look at it. That saves you whole groups of attempts at once.
 At each place, you try all the lengths for the next piece. So you don’t miss any cut.
@@ -475,12 +493,12 @@ When nothing is left over, you’ve used up the whole text, and each piece has b
 You build the answer one choice at a time. For each choice, you do three things: **choose, go on, undo**. If you’ve ever tried out a code for a bike lock, you already know it: you turn one wheel, try all the numbers behind it, and then turn it on.
 @try
 Find all the ways to pick 2 of the numbers 1, 2 and 3.
-1. Choose the 1. Choose the 2. That’s two: write down **1, 2**.
-2. Undo the 2. Choose the 3 instead. Write down **1, 3**.
-3. Undo the 3. There’s nothing after it. Undo the 1, too.
-4. Choose the 2. Choose the 3. Write down **2, 3**.
-5. Undo both. Choose the 3. There’s nothing after it. So that’s a dead end. Undo it.
-6. Done. There are three ways.
+1. [2.1 3.1 4.1] Choose the 1. Choose the 2. That’s two: write down **1, 2**.
+2. [5.1 6.1 7.1] Undo the 2. Choose the 3 instead. Write down **1, 3**.
+3. [8.1 9.1] Undo the 3. There’s nothing after it. Undo the 1, too.
+4. [10.1 11.1 12.1] Choose the 2. Choose the 3. Write down **2, 3**.
+5. [13.1 14.1 15.1 16.1] Undo both. Choose the 3. There’s nothing after it. So that’s a dead end. Undo it.
+6. [17.1] Done. There are three ways.
 @why
 All the choices together look like a tree: at the top, you’ve chosen nothing, and each branch is one choice. You walk through this tree and come past every end. So you can’t forget any way.
 Why undo? You’ve only got **one list** in your hand. If you step back without undoing, the old number is still in it, and the next way begins wrong. After undoing, everything is exactly as it was before.

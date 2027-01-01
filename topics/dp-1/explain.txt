@@ -2,11 +2,11 @@
 You have some numbers. If you take a 3, you get 3 points, but you lose all the 2s and all the 4s. So which ones do you take? At first, that looks like a mess, because the numbers are in any order. But it only matters **which values** there are. If you take one 3, you’ve already lost the 2s and 4s. So you also take all the other 3s.
 @try
 The numbers are 2, 2, 3, 3, 3, 4, 6.
-1. Put equal numbers together. The 2s are worth 4, the 3s are worth 9, the 4 is worth 4, there’s no 5, and the 6 is worth 6.
-2. Now it looks like a street: | 4 | 9 | 4 | 0 | 6 |. You may not take two neighbors.
-3. Up to the 2s: 4. Up to the 3s: the 9 alone is better than 4.
-4. Up to the 4: take it, and you have 4 + 4 = 8. Leave it, and you have 9. So **leave it**.
-5. Up to the 5: still 9. Up to the 6: 9 + 6 = **15**.
+1. [2.1] Put equal numbers together. The 2s are worth 4, the 3s are worth 9, the 4 is worth 4, there’s no 5, and the 6 is worth 6.
+2. [1.1] Now it looks like a street: | 4 | 9 | 4 | 0 | 6 |. You may not take two neighbors.
+3. [4.1 5.1] Up to the 2s: 4. Up to the 3s: the 9 alone is better than 4.
+4. [6.1] Up to the 4: take it, and you have 4 + 4 = 8. Leave it, and you have 9. So **leave it**.
+5. [7.1 8.1] Up to the 5: still 9. Up to the 6: 9 + 6 = **15**.
 @why
 At each house, there are only two choices. **Leave** it, and you have as much as before. Or **take** it, and you get its points plus the best up to the house **before the neighbor**. You don’t need to know how you got there. The two best numbers so far are enough.
 The empty house for the 5 is important. Without it, 4 and 6 would look like neighbors, and you’d think that you can’t have both.
@@ -17,11 +17,11 @@ You’re looking for the piece of the list with the largest sum, and you may lea
 Imagine you have a joker in your hand. At each number, you know just one thing: have I **already played it**, or do I still have it? So keep two results side by side.
 @try
 The list is 3, −4, 5, −6, 7. “Without” means that the joker is still in your hand. “With” means that it’s been played.
-1. At the 3: without 3.
-2. At the −4: without 3 − 4 = −1. Or play the joker on it: with **3**.
-3. At the 5: without, it’s best to start again: 5. With: 3 + 5 = **8**.
-4. At the −6: without 5 − 6 = −1. With: either 8 − 6 = 2, or play the joker right now and keep the **5**.
-5. At the 7: with 5 + 7 = **12**. That’s the best: 5 and 7, without the −6.
+1. [1.1] At the 3: without 3.
+2. [2.1 3.1] At the −4: without 3 − 4 = −1. Or play the joker on it: with **3**.
+3. [4.1 5.1] At the 5: without, it’s best to start again: 5. With: 3 + 5 = **8**.
+4. [6.1 7.1] At the −6: without 5 − 6 = −1. With: either 8 − 6 = 2, or play the joker right now and keep the **5**.
+5. [8.1 10.1] At the 7: with 5 + 7 = **12**. That’s the best: 5 and 7, without the −6.
 @why
 There are only two ways to get a result with a played joker. Either you played it earlier. Then you add the new number as usual. Or you play it **right now**. Then the new number doesn’t count, and you take the result without the joker from one step before.
 So each step only needs the two results from the step before. You never have to decide in advance which number the joker is for. Both possibilities run side by side, and the better one wins.
@@ -31,15 +31,21 @@ If you had two jokers, you’d have three results side by side. It’s always th
 You may buy and sell a stock as often as you like, but each sale costs a fee. When should you buy? You don’t know what comes tomorrow. But each evening, there are only **two situations**: you have a stock, or you don’t. For each one, you remember how much money you have at best.
 @try
 The prices are 1, 3, 2, 8, 4, 9, and the fee is 2.
-1. Day 1, price 1. Without a stock: 0. With one: **−1**, because you paid for it.
-2. Days 2 and 3: nothing gets better.
-3. Day 4, price 8. Sell it: −1 + 8 − 2 = 5. So without a stock, you now have **5**.
-4. Day 5, price 4. Buy one: 5 − 4 = 1. So with a stock, you now have **1**.
-5. Day 6, price 9. Sell it: 1 + 9 − 2 = **8**.
+1. [1.1 1.2] Day 1, price 1. Without a stock: 0. With one: **−1**, because you paid for it.
+2. [2.1 2.2 3.1 3.2 4.1 4.2 5.1 5.2] Days 2 and 3: nothing gets better.
+3. [6.1 6.2] Day 4, price 8. Sell it: −1 + 8 − 2 = 5. So without a stock, you now have **5**.
+4. [9.1 9.2] Day 5, price 4. Buy one: 5 − 4 = 1. So with a stock, you now have **1**.
+5. [10.1 10.2] Day 6, price 9. Sell it: 1 + 9 − 2 = **8**.
 @why
 How can you be without a stock this evening? Either you already were yesterday and did nothing. Or you had one and sold it today. So take the better one of the two. For “with a stock”, it’s the same: you kept it, or you bought it today.
 Each day, you only need yesterday’s two numbers. How you got to them doesn’t matter. That’s why you don’t have to know what comes tomorrow: both situations stay open, and the next day takes the better one.
 You can draw this as two circles with arrows. It’s called a **state machine**. All the other stock problems are the same picture, just with more circles.
+@other
+Imagine two versions of you. One of them owns a bike this evening, and the other one doesn’t. Each has a wallet, as full as it could possibly be.
+Every evening, they call each other. The one without a bike asks: “If you sell yours today and pay the fee, do you have more than I have?” If so, they **copy** that wallet. The one with a bike asks: “If you buy one today, do you have more left than I have?” Then they both go to sleep. In the end, only the one without a bike counts.
+- **The two versions** are the two numbers you keep.
+- **Copying a wallet** is taking the better one of two options.
+- **The price of a bike** changes every day, like the stock.
 
 # swapped-or-not
 You have two lists, and both should go up. At each place, you may swap the upper number with the lower one. What’s the smallest number of swaps? With 5 places, there are 32 plans. With 100 places, there are too many to count.
@@ -47,11 +53,11 @@ But whether a place is fine depends only on its **left neighbor**. So for each p
 @try
 |  1  3  5  4  9
 |  1  2  3  7  8
-1. Place 0: leave it, 0 swaps. Swap it, 1 swap.
-2. Place 1 fits in any case. Leave it: 0. Swap it: 1.
-3. Place 2: 5 and 3 only fit if both places are treated the same. Leave both: 0. Swap both: 2.
-4. Place 3: 4 after 5 doesn’t work. So exactly **one** of the two places has to be swapped. Leave place 3 and swap place 2: 2. Swap place 3 and leave place 2: **1**.
-5. Place 4 fits in any case. Leave it: 1. The answer is **1**.
+1. [1.1] Place 0: leave it, 0 swaps. Swap it, 1 swap.
+2. [2.1] Place 1 fits in any case. Leave it: 0. Swap it: 1.
+3. [3.1] Place 2: 5 and 3 only fit if both places are treated the same. Leave both: 0. Swap both: 2.
+4. [4.1] Place 3: 4 after 5 doesn’t work. So exactly **one** of the two places has to be swapped. Leave place 3 and swap place 2: 2. Swap place 3 and leave place 2: **1**.
+5. [5.1 6.1] Place 4 fits in any case. Leave it: 1. The answer is **1**.
 @why
 Look at two neighboring places. There are only two questions. Do they fit if both stay, or if both are swapped? That’s the same comparison, only upside down. And do they fit if only one of them is swapped? If the answer is yes, you may go on from there.
 For each of the two situations, you take the cheapest one that fits. What happened further back is already in the numbers. So you go through the list once, instead of trying out billions of plans.
@@ -61,11 +67,11 @@ Both questions can have the answer yes. So always check both of them.
 You choose some numbers, and their sum should be divisible by 3 and as large as possible. You could write down all the possible sums, but there would be far too many. So ask: what do I have to know about a sum to go on with it? Only **what remains** when you divide it by 3.
 @try
 The numbers are 3, 6, 5, 1, 8. Remember the best sum for each remainder: 0, 1 and 2.
-1. After 3 and 6: remainder 0 has **9**.
-2. The 5: 9 + 5 = 14. Its remainder is 2. So remainder 2 has **14**.
-3. The 1: 9 + 1 = 10 has the remainder 1. 14 + 1 = 15 has the remainder 0. That’s better than 9. So remainder 0 has **15**.
-4. The 8: 10 + 8 = 18 has the remainder 0. That’s better than 15. So remainder 0 has **18**.
-5. The answer is 18.
+1. [2.1 3.1] After 3 and 6: remainder 0 has **9**.
+2. [4.1] The 5: 9 + 5 = 14. Its remainder is 2. So remainder 2 has **14**.
+3. [5.1] The 1: 9 + 1 = 10 has the remainder 1. 14 + 1 = 15 has the remainder 0. That’s better than 9. So remainder 0 has **15**.
+4. [6.1] The 8: 10 + 8 = 18 has the remainder 0. That’s better than 15. So remainder 0 has **18**.
+5. [7.1] The answer is 18.
 @why
 Take the sums 9 and 15. Both have the remainder 0. Whatever you add later, both will always have the same remainder. But the 15 is larger and stays larger. So you can **forget the 9**. It can never win anymore.
 So for each remainder, one number is enough: the largest. That’s three numbers, no matter how long the list is.
@@ -78,12 +84,12 @@ Each question gives you points, but after it, you have to skip some. If you solv
 So begin at the end. There, you know it.
 @try
 The questions (points, break) are 0: (2, 1), 1: (5, 3), 2: (4, 1), 3: (6, 2), 4: (3, 1), 5: (4, 0).
-1. From question 5 on, you get **4**.
-2. From 4 on: solve it, 3 points and then nothing more. Or skip it, and get the 4. So **4**.
-3. From 3 on: solve it, 6. Skip it, 4. So **6**.
-4. From 2 on: solve it, 4, and go on at question 4 with another 4. That’s **8**.
-5. From 1 on: 5, and go on at question 5 with 4. That’s **9**.
-6. From 0 on: 2, and go on at question 2 with 8. That’s **10**.
+1. [2.1] From question 5 on, you get **4**.
+2. [3.1] From 4 on: solve it, 3 points and then nothing more. Or skip it, and get the 4. So **4**.
+3. [4.1] From 3 on: solve it, 6. Skip it, 4. So **6**.
+4. [5.1] From 2 on: solve it, 4, and go on at question 4 with another 4. That’s **8**.
+5. [6.1] From 1 on: 5, and go on at question 5 with 4. That’s **9**.
+6. [7.1 8.1] From 0 on: 2, and go on at question 2 with 8. That’s **10**.
 @why
 At each question, there are two choices, and both lead further to the **right**. Skip it: then you’re at the next one. Solve it: then you’re behind the break. If you already know the best number for all the places on the right, you only have to compare two numbers.
 That’s why you calculate from right to left. What you need is always already there.
@@ -93,26 +99,32 @@ Remember: if a choice blocks something that comes **later**, the question is “
 You know on which days you travel. There are tickets for 1, 7 and 30 days. What’s the cheapest? If you think about the tickets, it gets complicated: which one is still valid, and from when to when? So think about the **days**. For each day, ask only one question: how much does it cost to have paid for everything up to today?
 @try
 You travel on days 1, 3, 4, 5, 6 and 10. The tickets cost 2, 7 and 15.
-1. Day 1: one single ticket, **2**. Day 2: no trip, so still 2.
-2. Day 3: 2 + 2 = **4**. Day 4: 4 + 2 = **6**.
-3. Day 5: with a single ticket, it would be 6 + 2 = 8. With a week that ends today, you only pay 7 in total. So **7**.
-4. Day 6: with a week, it’s 7 as well. Days 7 to 9: no trip, so still 7.
-5. Day 10: 7 + 2 = **9**.
+1. [2.1 2.2 2.3 3.1] Day 1: one single ticket, **2**. Day 2: no trip, so still 2.
+2. [4.1 4.2 4.3 5.1 5.2 5.3] Day 3: 2 + 2 = **4**. Day 4: 4 + 2 = **6**.
+3. [6.1 6.2 6.3] Day 5: with a single ticket, it would be 6 + 2 = 8. With a week that ends today, you only pay 7 in total. So **7**.
+4. [7.1 7.2 7.3 8.1 9.1 10.1] Day 6: with a week, it’s 7 as well. Days 7 to 9: no trip, so still 7.
+5. [11.1 11.2 11.3] Day 10: 7 + 2 = **9**.
 @why
 On a day with a trip, you need a ticket that’s valid today. You can assume that today is its **last day**. Then it’s easy: a week ticket covers today and the 6 days before. So you pay 7, plus what you had to pay up to 7 days ago. You already know that number.
 There are three kinds of tickets, so there are three numbers to compare.
 Isn’t it strange that the ticket is bought “backward”? You only calculate. In the end, it doesn’t matter whether you say “from day 1 to 7” or “up to day 7”.
 If you look back further than day 0, you take day 0. A ticket may also have been valid before your first trip.
+@other
+You go to a gym with day passes and week passes. In your diary, at the bottom of each page, there’s one number: the least you have to pay **for everything up to this day**.
+A new day, and you train. What do you write down? Turn back one page and add the price of a day pass. Or turn back 7 pages and add the price of a week pass. The smaller one goes at the bottom of today’s page. On a day without training, you just copy yesterday’s number.
+- **A page** is a day, and the number at the bottom is its best price.
+- **Turning back 7 pages** is a week pass that ends today.
+- **Copying the number** is a day without a trip.
 
 # the-last-piece
 You cut a list into pieces of 3 numbers at most. Then each number becomes the largest one in its piece. You want the largest sum. Where do you cut first? There are many ways, and each cut changes what comes after it. So don’t begin with the first cut. Only ask: **how long is the last piece?**
 @try
 The list is 1, 6, 4, 8, 3.
-1. Only the 1: **1**.
-2. 1, 6: as one piece, it’s 6 + 6 = **12**. That’s better than 1 + 6.
-3. 1, 6, 4: all in one piece makes 18. 12 + 4 is only 16. So **18**.
-4. 1, 6, 4, 8: the last piece is 8 alone: 18 + 8 = 26. Or 4, 8: 12 + 16 = **28**. Or 6, 4, 8: 1 + 24 = 25.
-5. All five: the last piece is 3: 28 + 3 = 31. Or 8, 3: 18 + 16 = 34. Or 4, 8, 3: 12 + 24 = **36**.
+1. [2.1] Only the 1: **1**.
+2. [3.1] 1, 6: as one piece, it’s 6 + 6 = **12**. That’s better than 1 + 6.
+3. [4.1] 1, 6, 4: all in one piece makes 18. 12 + 4 is only 16. So **18**.
+4. [5.1] 1, 6, 4, 8: the last piece is 8 alone: 18 + 8 = 26. Or 4, 8: 12 + 16 = **28**. Or 6, 4, 8: 1 + 24 = 25.
+5. [6.1] All five: the last piece is 3: 28 + 3 = 31. Or 8, 3: 18 + 16 = 34. Or 4, 8, 3: 12 + 24 = **36**.
 @why
 Each way to cut the list has a last piece, with 1, 2 or 3 numbers. What’s in front of it is the **same question** again, only with a shorter list. And you’ve already answered that one. So you only add two numbers and take the best of three.
 That way, you look at every possible cut without writing any of them down.
@@ -124,12 +136,12 @@ You stand on hills and may jump 2 places at most, to the left or right, but only
 But one thing is always true: you only go down. So calculate the **lowest** hill first.
 @try
 The heights are 6, 3, 5, 8, 2, 7, 4.
-1. The 2, the 3 and the 4 can’t get any lower in 2 jumps. So each of them has **1** hill.
-2. The 5 can get to the 3. That’s 1 + 1 = **2**.
-3. The 6 can get to the 3 or to the 5. The 5 is better: 1 + 2 = **3**.
-4. The 7 can get to the 4 or the 2: 1 + 1 = **2**.
-5. The 8 can get to the 5 and others: 1 + 2 = **3**.
-6. The most is **3**, for example 6, 5, 3.
+1. [2.1 3.1 4.1] The 2, the 3 and the 4 can’t get any lower in 2 jumps. So each of them has **1** hill.
+2. [5.1] The 5 can get to the 3. That’s 1 + 1 = **2**.
+3. [6.1] The 6 can get to the 3 or to the 5. The 5 is better: 1 + 2 = **3**.
+4. [7.1] The 7 can get to the 4 or the 2: 1 + 1 = **2**.
+5. [8.1] The 8 can get to the 5 and others: 1 + 2 = **3**.
+6. [9.1] The most is **3**, for example 6, 5, 3.
 @why
 Each hill only needs answers from lower hills. If you go through them by height, all of those are already finished. So the order in the list doesn’t matter at all. What matters is the order in which things **depend on each other**.
 Ask yourself this with every DP: what always goes in one direction? It can be the height, the length of a word, the time, or the size of a number. Sort by that.
@@ -139,11 +151,11 @@ Hills may also block your way. As soon as there’s one that’s at least as hig
 Alice and Bob take turns. Each one takes 1, 2 or 3 stones from the front. Whoever has more points wins. Both play as well as possible. Would you keep track of both scores? That gets complicated. Only one number matters: how far **ahead** is the one whose turn it is?
 @try
 The stones are 2, 4, −3, 5. Begin at the end.
-1. Only the 5 is left: take it. You’re **5** ahead.
-2. −3 and 5 are left: if you take only the −3, the other one gets 5 ahead. That’s −3 − 5 = −8. Take both: **2**.
-3. 4, −3, 5: take all three: **6**.
-4. 2, 4, −3, 5: take 1 stone: 2 − 6 = −4. Take 2 stones: 6 − 2 = **4**. Take 3 stones: 3 − 5 = −2.
-5. Alice takes two stones and wins with a lead of **4**.
+1. [2.1] Only the 5 is left: take it. You’re **5** ahead.
+2. [3.1] −3 and 5 are left: if you take only the −3, the other one gets 5 ahead. That’s −3 − 5 = −8. Take both: **2**.
+3. [4.1] 4, −3, 5: take all three: **6**.
+4. [5.1] 2, 4, −3, 5: take 1 stone: 2 − 6 = −4. Take 2 stones: 6 − 2 = **4**. Take 3 stones: 3 − 5 = −2.
+5. [6.1] Alice takes two stones and wins with a lead of **4**.
 @why
 After you’ve taken your stones, it’s the other one’s turn. They’re in the same situation as you, only with fewer stones. They play as well as possible, too, and get their best lead. Their lead is bad for you. So you **subtract** it.
 That’s why one list is enough for both players. You don’t have to ask whose turn it is, because everyone thinks the same way: my points minus what the other one gets out of it.
@@ -153,26 +165,31 @@ Since stones can be negative, the best lead may be negative as well. So you begi
 In how many ways can you make the sum 4 with 1, 2 and 3? First, you have to know whether 1 + 3 and 3 + 1 are **two ways or one**. On a staircase, they’re two: first a small step, or first a large one. With coins in your hand, they’re one. The code for both has the same two loops. Only their order is different. Here, the order counts.
 @try
 Ask for each sum: which number came **last**?
-1. Sum 0: one way, take nothing.
-2. Sum 1: the last one was the 1. Before that, it was 0: **1** way.
-3. Sum 2: the last one was the 1 (before that 1) or the 2 (before that 0): 1 + 1 = **2**.
-4. Sum 3: the last one was the 1, 2 or 3: 2 + 1 + 1 = **4**.
-5. Sum 4: the last one was the 1, 2 or 3: 4 + 2 + 1 = **7**.
+1. [1.1] Sum 0: one way, take nothing.
+2. [2.1 2.2] Sum 1: the last one was the 1. Before that, it was 0: **1** way.
+3. [3.1 3.2 3.3] Sum 2: the last one was the 1 (before that 1) or the 2 (before that 0): 1 + 1 = **2**.
+4. [4.1 4.2 4.3 4.4] Sum 3: the last one was the 1, 2 or 3: 2 + 1 + 1 = **4**.
+5. [5.1 5.2 5.3 5.4] Sum 4: the last one was the 1, 2 or 3: 4 + 2 + 1 = **7**.
 @why
 Here, you go from sum to sum, and for each one, **any** number may have been the last. So 1 + 3 is counted at the 3, and 3 + 1 is counted at the 1. Those are two ways.
 If you swap the loops, you go from number to number. First you only use 1s. Then the 2s are added, and after that, no 1 can come anymore. Then the 3s. So 3 + 1 can’t come to exist, only 1 + 3. Each group is counted once. That would be 4 ways here.
 So remember: if the **sum** is outside, the order counts. If the **numbers** are outside, it doesn’t.
 The 0 needs exactly one way. If there were none, everything would stay 0 forever.
+@other
+A playlist and a fruit salad. First song A and then song B is another playlist than first B and then A. But first the apple and then the banana makes **the same salad** as the other way around.
+How do you count playlists that last 4 minutes? Ask which song came last. It can be any of them. And salads? Go through the fruit one by one: first decide how many apples, then how many bananas. You never come back to the apples. So every salad comes up only once.
+- **The playlist** is this problem. Here, the loop over the sum is outside.
+- **The salad** is the problem with the coins. There, the loop over the coins is outside.
 
 # subtract-the-last-time
 How many different subsequences does “abab” have? A subsequence is what’s left when you cross out some letters. With each new letter, you can take all the old ones **with and without** it. So the number doubles. But if a letter comes a second time, some of the new ones have already been there. How many exactly?
 @try
-1. At the beginning, there’s only the empty one: 1.
-2. a: double it, that’s **2**. They’re empty and a.
-3. b: double it, that’s **4**. They’re empty, a, b and ab.
-4. a again: double it, that’s 8. But “a” is there twice now: once from before, and once new. When the a came the first time, there was 1. So subtract 1: **7**.
-5. b again: 2 · 7 = 14. When the b came the last time, there were 2 before it. So subtract 2: **12**.
-6. The empty one doesn’t count. That’s **11**.
+1. [1.1] At the beginning, there’s only the empty one: 1.
+2. [2.1] a: double it, that’s **2**. They’re empty and a.
+3. [3.1] b: double it, that’s **4**. They’re empty, a, b and ab.
+4. [4.1] a again: double it, that’s 8. But “a” is there twice now: once from before, and once new. When the a came the first time, there was 1. So subtract 1: **7**.
+5. [6.1] b again: 2 · 7 = 14. When the b came the last time, there were 2 before it. So subtract 2: **12**.
+6. [8.1] The empty one doesn’t count. That’s **11**.
 @why
 Which ones are double? When the last a came, you put it behind everything that existed back then. Now you put an a behind everything that exists now. The old ones are still among them. So you make **exactly the same ones** again that you made the last time.
 How many were there? As many as there were subsequences before the last a came. So for each letter, you remember this one number, and you subtract it.
@@ -182,12 +199,12 @@ That way, you count millions of subsequences without writing down a single one o
 You want to lay a board with 2 rows and 4 columns, with dominoes and L-shaped pieces. In how many ways? With dominoes alone, it would be easy. But after an L, the edge is no longer straight: **one cell sticks out**. Then the usual counting doesn’t work.
 So count two things side by side: a straight edge, and a ragged one.
 @try
-1. Nothing laid: 1 way. One column: 1 way, with a standing domino.
-2. Ragged after one column, with one cell more at the top: 1 way, with an L.
-3. 2 columns straight: a standing domino at the end (1), or two lying ones (1). That’s **2**. An L can’t close it yet.
-4. 2 columns ragged: an L after one straight column (1), or a lying domino in the gap of the ragged one (1). That’s **2**.
-5. 3 columns straight: 2 + 1, and an L that closes a ragged edge, at the top or at the bottom: 2 · 1. That’s **5**.
-6. 4 columns straight: 5 + 2 + 2 · 2 = **11**.
+1. [1.1] Nothing laid: 1 way. One column: 1 way, with a standing domino.
+2. [1.1] Ragged after one column, with one cell more at the top: 1 way, with an L.
+3. [2.1] 2 columns straight: a standing domino at the end (1), or two lying ones (1). That’s **2**. An L can’t close it yet.
+4. [3.1] 2 columns ragged: an L after one straight column (1), or a lying domino in the gap of the ragged one (1). That’s **2**.
+5. [4.1] 3 columns straight: 2 + 1, and an L that closes a ragged edge, at the top or at the bottom: 2 · 1. That’s **5**.
+6. [6.1 7.1] 4 columns straight: 5 + 2 + 2 · 2 = **11**.
 @why
 Ask for each edge: what was the **last piece**? If it was a standing domino, there’s one column less in front of it. If it was two lying ones, there are two columns less. If it was an L, there was a ragged edge in front of it. Those are all the possibilities, so you add them up.
 The cell can stick out at the top or at the bottom. Both are mirror images with the same number of ways. So you count one of them and take it twice.
@@ -197,12 +214,12 @@ If a counting rule doesn’t fit, you often only need **one more kind of state**
 How long is the longest sequence that goes up? You may know how to find that. But now you want to know **how many** of this length there are. You don’t have to find them all and compare. Each number simply remembers two things: how long is the best one that ends with me? And in how many ways can it be made?
 @try
 The list is 1, 4, 3, 5, 2, 6.
-1. 1: length 1, one way.
-2. 4: after the 1, length 2, one way. The 3, too: length 2, one way.
-3. 5: it can come after the 4 or after the 3. Both have the length 2. So the length is 3, and the ways are 1 + 1 = **2**.
-4. 2: after the 1, length 2, one way.
-5. 6: the best before it is the 5, with length 3. So the length is 4, and it takes over its ways: **2**.
-6. The longest have the length 4, and there are **2**: 1 4 5 6 and 1 3 5 6.
+1. [2.1] 1: length 1, one way.
+2. [3.1 4.1] 4: after the 1, length 2, one way. The 3, too: length 2, one way.
+3. [5.1] 5: it can come after the 4 or after the 3. Both have the length 2. So the length is 3, and the ways are 1 + 1 = **2**.
+4. [6.1] 2: after the 1, length 2, one way.
+5. [7.1] 6: the best before it is the 5, with length 3. So the length is 4, and it takes over its ways: **2**.
+6. [8.1] The longest have the length 4, and there are **2**: 1 4 5 6 and 1 3 5 6.
 @why
 Look at all the smaller numbers in front of you. Each of them offers you a length.
 - If it’s **longer** than everything so far, the old ways no longer count. Take over its number of ways.
@@ -215,10 +232,10 @@ These three rules work every time you’re looking for “the best, and how many
 Take all the pieces of “abba”, and count the different letters in each one. Then add it all up. There are only 10 pieces here. But with 100,000 letters, there are 5 billion. So you can’t look at each one.
 Ask something else: when a **new letter** comes, how much more does that make?
 @try
-1. a: only the piece “a”. It has 1. In total: **1**.
-2. b: pieces that end here are “ab” and “b”. They have 2 + 1 = 3. In total: 1 + 3 = **4**.
-3. b again: “abb”, “bb” and “b”. The b is only new in the last one. So it’s 3 + 1 = 4. In total: **8**.
-4. a again: “abba”, “bba”, “ba” and “a”. The a was at place 0. So it’s new in the three pieces that begin after that: 4 + 3 = 7. In total: **15**.
+1. [2.1 3.1] a: only the piece “a”. It has 1. In total: **1**.
+2. [4.1 5.1] b: pieces that end here are “ab” and “b”. They have 2 + 1 = 3. In total: 1 + 3 = **4**.
+3. [6.1 7.1] b again: “abb”, “bb” and “b”. The b is only new in the last one. So it’s 3 + 1 = 4. In total: **8**.
+4. [8.1 9.1 10.1] a again: “abba”, “bba”, “ba” and “a”. The a was at place 0. So it’s new in the three pieces that begin after that: 4 + 3 = 7. In total: **15**.
 @why
 All the pieces that ended one place earlier get longer by the new letter. Plus one that’s only the letter itself. In some of them, the letter is already there. Then nothing changes. In the others, it adds **exactly 1**.
 In which ones is it new? In those that begin **after its last place**. So you only have to know where this letter was the last time. The number of pieces is simply the distance from there.
@@ -228,10 +245,10 @@ So each letter is a single small calculation. You need two sums: one for all the
 You’re standing at the beginning of a row of 0s and 1s, and you may only land on a 0. Each jump goes 2 or 3 places. Can you get to the end? For each place, you ask: is there a place 2 or 3 steps before me that you can get to? With 2 to 3, that’s easy. But with jumps from 1 to 50,000, you’d have to look at 50,000 places each time.
 @try
 The row is 0 1 0 0 1 0 1 0, with the places 0 to 7.
-1. Place 2: you can come from place 0. It’s a 0, so **yes**.
-2. Place 3: places 0 and 1 are in the range. 0 is good. So **yes**.
-3. Place 5: the range is places 2 and 3. Both are good. So **yes**.
-4. Place 7: the range is places 4 and 5. The 5 is good. So **yes**. That’s the end.
+1. [3.1] Place 2: you can come from place 0. It’s a 0, so **yes**.
+2. [4.1] Place 3: places 0 and 1 are in the range. 0 is good. So **yes**.
+3. [6.1] Place 5: the range is places 2 and 3. Both are good. So **yes**.
+4. [8.1 9.1] Place 7: the range is places 4 and 5. The 5 is good. So **yes**. That’s the end.
 @why
 Look at how the range moves. For place 5, it’s 2 to 3, and for place 6, it’s 3 to 4. So only **one comes in and one goes out**. Everything in between stays the same. So why count again?
 Just keep a number: how many good places are in the range right now? When a good one comes in, add 1. When a good one goes out, take 1 away. If the number is more than 0, you can get here.
@@ -242,12 +259,12 @@ So each place only costs two small steps, no matter how large the range is.
 You’re looking for the longest subsequence in which each number is 2 smaller than the one before it. Usually, you’d look at **all** the earlier numbers for each number. With 100,000 numbers, that’s 5 billion comparisons. But here, you know exactly who you’re looking for. Before the 5, there has to be a **7**. Nobody else.
 @try
 The list is 7, 1, 5, 8, 3, 5, 1. Write down for each value how long the best one is that ends with it.
-1. 7: is there a 9? No. So 7 has the length **1**. The 1 has the length 1, too.
-2. 5: is there a 7? Yes, with the length 1. So 5 has **2**.
-3. 8: is there a 10? No. So 1.
-4. 3: is there a 5? Yes, with 2. So 3 has **3**.
-5. 5 again: 7 has the length 1. So 2, as before.
-6. 1: is there a 3? Yes, with 3. So 1 has **4**. That’s the longest: 7, 5, 3, 1.
+1. [2.1 3.1] 7: is there a 9? No. So 7 has the length **1**. The 1 has the length 1, too.
+2. [4.1] 5: is there a 7? Yes, with the length 1. So 5 has **2**.
+3. [5.1] 8: is there a 10? No. So 1.
+4. [6.1] 3: is there a 5? Yes, with 2. So 3 has **3**.
+5. [7.1] 5 again: 7 has the length 1. So 2, as before.
+6. [8.1 9.1] 1: is there a 3? Yes, with 3. So 1 has **4**. That’s the longest: 7, 5, 3, 1.
 @why
 It’s like looking for a friend in a large hall. If you don’t know their name, you have to look at everyone. If you know it, you just call out.
 The dictionary is the calling out. The key is the **value** and not the place, because you’re looking for a value.
@@ -257,11 +274,11 @@ If the same value comes again, you simply write over the old entry. Is that righ
 You smash stones together until there’s one left. Which one is the smallest possible? In the end, each stone counts either as **plus or as minus**. So you split the stones into two piles, and the difference is what’s left. The two piles should be as equal as possible. So the question is: which sums can a pile have at all?
 @try
 The stones are 2, 1 and 6.
-1. Without a stone, only the sum **0** is possible.
-2. With the 2: **0, 2**.
-3. With the 1: each old sum stays, and each one is also possible with 1 more: **0, 1, 2, 3**.
-4. With the 6: in the same way, **6, 7, 8 and 9** are added.
-5. All of them together weigh 9. Half would be 4.5. The closest sum is 3. Then the other pile has 6. So 6 − 3 = **3** is left.
+1. [1.1] Without a stone, only the sum **0** is possible.
+2. [2.1] With the 2: **0, 2**.
+3. [3.1] With the 1: each old sum stays, and each one is also possible with 1 more: **0, 1, 2, 3**.
+4. [4.1] With the 6: in the same way, **6, 7, 8 and 9** are added.
+5. [5.1 6.1] All of them together weigh 9. Half would be 4.5. The closest sum is 3. Then the other pile has 6. So 6 − 3 = **3** is left.
 @why
 Imagine a row of lamps, one for each sum. It’s on if the sum is possible. A new stone with the weight 2 means: everything that was possible is now also possible **2 places further to the right**. So you take a copy of the row, push it 2 to the right, and lay it over the old one.
 A computer can do that in a single step, if you write the row as a number. Each lamp is one bit. Pushing is `<<`, and laying over each other is `|`. So you don’t need a loop over all the sums.
@@ -272,11 +289,11 @@ There are rules for which vowel may come after which one, and you want to count 
 Think of folding paper: each fold doubles the thickness. That way, you get to large numbers quickly.
 @try
 A string with 6 letters has 5 steps.
-1. Write down a table for one step: from which letter to which one, and in how many ways?
-2. Multiply the table by itself. Now it’s valid for **2** steps.
-3. Once more: now it’s valid for **4** steps.
-4. 5 = 4 + 1. So put the table for 4 steps and the one for 1 step together.
-5. Add up all the numbers in it: **129** strings.
+1. [1.1] Write down a table for one step: from which letter to which one, and in how many ways?
+2. [3.1] Multiply the table by itself. Now it’s valid for **2** steps.
+3. [5.1] Once more: now it’s valid for **4** steps.
+4. [6.1] 5 = 4 + 1. So put the table for 4 steps and the one for 1 step together.
+5. [7.1] Add up all the numbers in it: **129** strings.
 @why
 What does multiplying mean here? To get from a to e in 2 steps, you go through some letter in the middle. For each one, you take the ways to get there **times** the ways to go on. Then you add it all up. That’s exactly what multiplying tables does.
 If you have the table for 4 steps, you get the one for 8 in a single step, then 16, and so on. To get to a billion, you need about 30 doublings. And every number can be put together from 1, 2, 4, 8, 16, and so on.
@@ -286,11 +303,11 @@ This works whenever each step follows the same rule.
 You’re looking for the largest group in which each number divides the other. A table quickly tells you **how large** it is. But you want to know **which numbers** are in it. You could store the whole group for each number. That would be a lot of writing. It’s enough if each one remembers: who was before me?
 @try
 The sorted numbers are 1, 2, 3, 4, 8, 9.
-1. 1: size 1, nobody before it.
-2. 2: after the 1, size 2. 3: after the 1, size 2.
-3. 4: after the 2, size **3**. 8: after the 4, size **4**. 9: after the 3, size 3.
-4. The largest is at the 8. Now follow the trail back: 8, and before it the 4, before it the 2, and before it the 1.
-5. Turned around: **1, 2, 4, 8**.
+1. [2.1] 1: size 1, nobody before it.
+2. [3.1 4.1] 2: after the 1, size 2. 3: after the 1, size 2.
+3. [5.1 6.1 7.1] 4: after the 2, size **3**. 8: after the 4, size **4**. 9: after the 3, size 3.
+4. [8.1 9.1 10.1 11.1 12.1] The largest is at the 8. Now follow the trail back: 8, and before it the 4, before it the 2, and before it the 1.
+5. [13.1] Turned around: **1, 2, 4, 8**.
 @why
 It’s like walking in the snow. You don’t have to write down your whole way. Your footprints are enough to find the way back. So each number only stores one place, and not a whole list.
 Why may you sort and then only look at the last one? If 8 can be divided by 4, and 4 can be divided by 2 and 1, then 8 can also be divided by 2 and 1. So a new number only has to fit with the **largest** one in the group. The others fit by themselves.
@@ -301,11 +318,11 @@ You want to cut “abacca” into palindromes with as few cuts as possible. To d
 It’s easier the other way around: go to each **middle**, and let the palindrome grow from there.
 @try
 At worst, you cut after each letter. So for the first 1, 2, 3, 4, 5 and 6 letters, you need 0, 1, 2, 3, 4 and 5 cuts.
-1. The middle is the b: it grows to “aba”. It begins right at the front. So the first 3 letters need **0** cuts.
-2. The middle is the first c, alone: one cut more than the 3 letters before it. So the first 4 need **1**.
-3. The middle is between the two c’s: “cc”. So the first 5 need **1** as well.
-4. It grows to “acca”. Before it, there’s “ab” with 1 cut. So the first 6 need **2**.
-5. The answer is 2: aba | cc | a.
+1. [2.1] The middle is the b: it grows to “aba”. It begins right at the front. So the first 3 letters need **0** cuts.
+2. [3.1] The middle is the first c, alone: one cut more than the 3 letters before it. So the first 4 need **1**.
+3. [4.1] The middle is between the two c’s: “cc”. So the first 5 need **1** as well.
+4. [5.1] It grows to “acca”. Before it, there’s “ab” with 1 cut. So the first 6 need **2**.
+5. [6.1] The answer is 2: aba | cc | a.
 @why
 When a palindrome goes from one place to another, you can use it as the **last piece**. Then you need one cut more than for everything in front of it. So each time it grows, you check right away whether that’s better than what you had.
 You don’t need a table with all the palindromes, because you use each one at the moment when you find it.
@@ -315,11 +332,11 @@ There are two kinds of middles: on a letter, and between two letters.
 # digit-by-digit
 How many numbers up to 352 can you write with the digits 1, 3 and 5? You could go through all of them. With a billion, that takes too long. But look: if a number begins with a 1, it’s **surely smaller** than 352, whatever comes after it. So you can count all of them at once.
 @try
-1. Shorter numbers are always small enough. With one digit, there are 3. With two digits, there are 3 · 3 = 9. Together **12**.
-2. Now three digits. The first place of 352 is a 3. Smaller than that is only the 1. Behind it, two places are free: 3 · 3 = **9**.
-3. Begin with a 3 as well. The next place is a 5. Smaller are 1 and 3. Behind them, one place is free: 2 · 3 = **6**.
-4. Begin with 35. The next place is a 2. Smaller is only the 1: **1**.
-5. Can you go on with a 2? No, you don’t have it. So you’re done: 12 + 9 + 6 + 1 = **28**.
+1. [2.1] Shorter numbers are always small enough. With one digit, there are 3. With two digits, there are 3 · 3 = 9. Together **12**.
+2. [3.1] Now three digits. The first place of 352 is a 3. Smaller than that is only the 1. Behind it, two places are free: 3 · 3 = **9**.
+3. [4.1 5.1] Begin with a 3 as well. The next place is a 5. Smaller are 1 and 3. Behind them, one place is free: 2 · 3 = **6**.
+4. [6.1 7.1] Begin with 35. The next place is a 2. Smaller is only the 1: **1**.
+5. [8.1 9.1] Can you go on with a 2? No, you don’t have it. So you’re done: 12 + 9 + 6 + 1 = **28**.
 @why
 When you compare two numbers of the same length, the **first different digit** decides. As soon as your digit is smaller, you’ve already won. So all the places behind it are free, and you can multiply.
 Only if your digit is equal is nothing decided yet. Then you go on to the next place. So there’s always just one path that you have to follow, and everything else is counted in blocks.
@@ -330,11 +347,11 @@ You’re looking for the longest part of a text that reads the same forward and 
 A palindrome is like a mirror. So begin in the **middle**, and go outward.
 @try
 The text is c a b b a d.
-1. Middle on the c: there’s nothing on its left. So it’s 1 letter.
-2. Middle on the a: next to it are c and b. They’re different. So 1.
-3. Middle on the first b: next to it are a and b. Different.
-4. Middle **between** the two b’s: both are equal: “bb”. Go outward: a and a are equal: “abba”. Go outward: c and d are different. Stop.
-5. The longest is **abba**.
+1. [2.1 2.2 2.3] Middle on the c: there’s nothing on its left. So it’s 1 letter.
+2. [3.2 3.3 3.4] Middle on the a: next to it are c and b. They’re different. So 1.
+3. [4.1 4.2 4.3] Middle on the first b: next to it are a and b. Different.
+4. [5.1 5.2 6.1 6.2 7.1 8.1] Middle **between** the two b’s: both are equal: “bb”. Go outward: a and a are equal: “abba”. Go outward: c and d are different. Stop.
+5. [12.1] The longest is **abba**.
 @why
 Each palindrome has exactly one middle. So if you try all the middles, you don’t miss any.
 When both sides are equal, it grows by 2 letters. When they’re different, you can stop right away. It doesn’t get better further out, because this pair would always be inside.
@@ -344,12 +361,12 @@ With 1,000 letters, there are about 2,000 middles, and from each one, you go out
 # lc-70
 You climb a staircase, and each time you take 1 or 2 stairs. In how many ways can you get to stair 6? If you try to write down all the ways, you soon lose track. So don’t begin at the bottom. Think about the **very last step**. Where did you come from?
 @try
-1. To stair 1, there’s 1 way.
-2. To stair 2: 1 + 1, or a step of 2. That’s **2** ways.
-3. To stair 3: you come from stair 2 (2 ways) or from stair 1 (1 way). That’s 2 + 1 = **3**.
-4. To stair 4: 3 + 2 = **5**.
-5. To stair 5: 5 + 3 = **8**.
-6. To stair 6: 8 + 5 = **13**.
+1. [1.1] To stair 1, there’s 1 way.
+2. [2.1 2.2] To stair 2: 1 + 1, or a step of 2. That’s **2** ways.
+3. [3.1 3.2] To stair 3: you come from stair 2 (2 ways) or from stair 1 (1 way). That’s 2 + 1 = **3**.
+4. [4.1 4.2] To stair 4: 3 + 2 = **5**.
+5. [5.1 5.2] To stair 5: 5 + 3 = **8**.
+6. [6.1 6.2 7.1] To stair 6: 8 + 5 = **13**.
 @why
 You can get to stair 6 only from stair 5 (with a small step) or from stair 4 (with a large one). Each way to stair 5 becomes a way to stair 6, if you add a small step. Each way to stair 4 becomes one with a large step. These are different ways, because their last step is different. And there aren’t any others. So you **add** them.
 That’s the basic idea of this whole chapter: don’t ask how you begin. Ask what came **last**. Then the rest is a smaller question that you’ve already answered.
@@ -359,10 +376,10 @@ For each stair, you only need the two numbers before it. So you don’t have to 
 A is 1, B is 2, up to Z, which is 26. Someone wrote 2261. Which words could that be? The 22 could be BB or V. So at some places, there are two ways to read it. How many are there in total?
 Think about the **last letter** again. It was made from either one digit or two.
 @try
-1. 2: one way, B.
-2. 22: the last letter is the 2 alone (1 way before it). Or 22 together (1 way: nothing before it). That’s **2**.
-3. 226: the 6 alone (2 ways before it). Or 26 together (1 way before it). That’s **3**.
-4. 2261: the 1 alone (3 ways before it). Or 61 together? That’s larger than 26. Not allowed. So **3**.
+1. [2.1 2.2 2.3] 2: one way, B.
+2. [3.1 3.2 3.3] 22: the last letter is the 2 alone (1 way before it). Or 22 together (1 way: nothing before it). That’s **2**.
+3. [4.1 4.2 4.3] 226: the 6 alone (2 ways before it). Or 26 together (1 way before it). That’s **3**.
+4. [5.1 5.2 5.3] 2261: the 1 alone (3 ways before it). Or 61 together? That’s larger than 26. Not allowed. So **3**.
 @why
 Each way to read the text ends either with a letter from one digit, or with a letter from two digits. Nothing else is possible. So you add up both cases. It’s the same as with the stairs: a small step or a large one.
 The only difference is that not every step is **allowed**. A single 0 isn’t a letter. And two digits have to be between 10 and 26. So 06 isn’t allowed, because F is written as 6.
@@ -373,12 +390,12 @@ Can you cut “catsand” into words from your list? You could begin at the fron
 So ask for each **place**: can I cut everything up to here?
 @try
 The words are cat, cats, and, sand.
-1. Before the first letter: **yes**. There’s nothing to cut.
-2. After “c” and “ca”: no word ends here. No.
-3. After “cat”: “cat” ends here, and it began at a yes. So **yes**.
-4. After “cats”: “cats” ends here, and it began at a yes. So **yes**.
-5. After “catsan”: nothing. No.
-6. After “catsand”: “sand” ends here. It began after “cat”, and that’s a yes. So **yes**.
+1. [1.1] Before the first letter: **yes**. There’s nothing to cut.
+2. [2.1 2.2 3.1 3.2] After “c” and “ca”: no word ends here. No.
+3. [4.1 4.2] After “cat”: “cat” ends here, and it began at a yes. So **yes**.
+4. [5.1 5.2] After “cats”: “cats” ends here, and it began at a yes. So **yes**.
+5. [6.1 6.2 7.1 7.2] After “catsan”: nothing. No.
+6. [8.1 8.2 9.1] After “catsand”: “sand” ends here. It began after “cat”, and that’s a yes. So **yes**.
 @why
 If you can cut up to a place, it has a last word. In front of this word, you have to be able to cut as well. So you need two things: a word that **ends here**, and a yes where it **begins**.
 How you got to this yes doesn’t matter. So you never have to try the same place twice. That saves you from searching forever in texts like “aaaaaaa”.
@@ -388,11 +405,11 @@ It’s like stepping stones in a river: each word is a jump. You only remember w
 You’re looking for the part of a list with the largest product. With sums, it’s easy: you only keep the best one. But with products, there’s a surprise. −6 looks terrible. But if a −4 comes next, it suddenly becomes 24! So the **worst** number can become the best one in a single step.
 @try
 The list is 2, −3, 4, −1, 0, 3. Keep the largest and the smallest product that ends here.
-1. 2: largest 2, smallest 2.
-2. −3: alone −3, or −3 · 2 = −6. Largest **−3**, smallest **−6**.
-3. 4: alone 4, or 4 · −3 = −12, or 4 · −6 = −24. Largest **4**, smallest **−24**.
-4. −1: alone −1, or −1 · 4 = −4, or −1 · −24 = **24**. So the largest is 24.
-5. 0: everything becomes 0. 3: largest 3. So the best is **24**.
+1. [1.1] 2: largest 2, smallest 2.
+2. [2.1 2.2 2.3] −3: alone −3, or −3 · 2 = −6. Largest **−3**, smallest **−6**.
+3. [3.1 3.2 3.3] 4: alone 4, or 4 · −3 = −12, or 4 · −6 = −24. Largest **4**, smallest **−24**.
+4. [4.1 4.2 4.3] −1: alone −1, or −1 · 4 = −4, or −1 · −24 = **24**. So the largest is 24.
+5. [5.1 5.2 5.3 6.1 6.2 6.3] 0: everything becomes 0. 3: largest 3. So the best is **24**.
 @why
 A negative number turns everything around: large becomes small, and small becomes large. So you need both ends. Everything in between can never become the largest or the smallest one.
 For each new number, there are only three possibilities: it begins a new part, or it’s multiplied by the largest one, or by the smallest one. From these three, you take the new largest and the new smallest one.
@@ -402,11 +419,11 @@ After a 0, everything begins again by itself, because the next number alone is t
 You’re a burglar in a street. Each house has some money, but if you rob two neighbors, the alarm goes off. What’s the most you can get? “Every second house” isn’t always right. With 5, 1, 1, 5, you’d want the first and the last one. So you have to decide house by house.
 @try
 The houses have 2, 7, 9, 3 and 1.
-1. House 2: take it: **2**.
-2. House 7: take it: 7. Or leave it: 2. So **7**.
-3. House 9: take it: 9 plus the best up to the first house, 2. That’s **11**. Or leave it: 7.
-4. House 3: take it: 3 + 7 = 10. Or leave it: **11**.
-5. House 1: take it: 1 + 11 = **12**. Or leave it: 11.
+1. [2.1 2.2 2.3] House 2: take it: **2**.
+2. [3.1 3.2 3.3] House 7: take it: 7. Or leave it: 2. So **7**.
+3. [4.1 4.2 4.3] House 9: take it: 9 plus the best up to the first house, 2. That’s **11**. Or leave it: 7.
+4. [5.1 5.2 5.3] House 3: take it: 3 + 7 = 10. Or leave it: **11**.
+5. [6.1 6.2 6.3] House 1: take it: 1 + 11 = **12**. Or leave it: 11.
 @why
 At each house, you ask only one question: take it or leave it?
 If you **leave** it, you have as much as up to the house before. If you **take** it, you couldn’t have taken the neighbor. So you get its money plus the best up to the house **before the neighbor**.
@@ -418,9 +435,9 @@ Now the street is a **circle**. So the first and the last house are neighbors as
 But one thing is certain: you can’t take both of them. So at least one of the two stays untouched.
 @try
 The houses have 4, 1, 2, 7 and 5.
-1. Case one: the last house is left out. Then the street is 4, 1, 2, 7. It’s a normal one. The best is 4 + 7 = **11**.
-2. Case two: the first house is left out. Then the street is 1, 2, 7, 5. The best is 1 + 7 = **8**.
-3. The better one is **11**.
+1. [2.1 2.2 2.3 3.1 3.2 4.1 4.2 5.1 5.2 5.3] Case one: the last house is left out. Then the street is 4, 1, 2, 7. It’s a normal one. The best is 4 + 7 = **11**.
+2. [6.1 6.2 6.3 7.1 7.2 8.1 8.2 9.1 9.2 9.3] Case two: the first house is left out. Then the street is 1, 2, 7, 5. The best is 1 + 7 = **8**.
+3. [10.1] The better one is **11**.
 @why
 If you cut a house out of a circle, a normal street is left. Its two ends are no longer neighbors, because the house between them is missing. And you already know how to solve a normal street.
 Do the two cases cover everything? In the best solution, either the last house is missing, or the first one is, or both are. If both are missing, you find it in both cases. So you don’t miss anything.
@@ -432,12 +449,12 @@ You may cross out numbers, but you can’t change their order. How long is the l
 Ask each number: how long is the longest list that **ends with you**?
 @try
 The list is 5, 2, 3, 7, 4, 6.
-1. 5: nobody smaller before it: **1**. 2: nobody smaller before it: **1**.
-2. 3: it can come after the 2: **2**.
-3. 7: it can come after 5 (1), 2 (1) or 3 (2). The best is the 3: **3**.
-4. 4: it can come after 2 or 3. The best is the 3: **3**.
-5. 6: it can come after 5, 2, 3 or 4. The best is the 4: **4**.
-6. The longest one has **4** numbers: 2, 3, 4, 6.
+1. [2.1 3.1] 5: nobody smaller before it: **1**. 2: nobody smaller before it: **1**.
+2. [4.1 4.2] 3: it can come after the 2: **2**.
+3. [5.1 5.2] 7: it can come after 5 (1), 2 (1) or 3 (2). The best is the 3: **3**.
+4. [6.1 6.2] 4: it can come after 2 or 3. The best is the 3: **3**.
+5. [7.1 7.2] 6: it can come after 5, 2, 3 or 4. The best is the 4: **4**.
+6. [8.1] The longest one has **4** numbers: 2, 3, 4, 6.
 @why
 A list that ends with the 6 had some number before it, and that one was smaller. So you look at all the smaller ones on the left and join the one with the **longest** list. You already know all of their numbers.
 You don’t have to decide whether you should take the 5 or the 2. Both have their own number, and later ones choose the better one.
@@ -447,12 +464,12 @@ At the end, it isn’t always the last number that counts. The longest list may 
 You want to pay an amount with as few coins as possible. Most people take the **largest coin** first. But with the coins 1, 3, 4 and the amount 6, you get 4 + 1 + 1, so three coins. 3 + 3 would only be two. So you have to try more than that.
 Ask: what was the **last coin** that I put down?
 @try
-1. Amount 0: 0 coins.
-2. Amount 1: a 1. That’s **1** coin. Amount 2: 1 + 1. That’s **2**.
-3. Amount 3: a 3. That’s **1**. Amount 4: a 4. That’s **1**.
-4. Amount 5: the last one is a 1 (before that 4, so 1 coin), and it makes 2. Or a 4 (before that 1), and it makes 2. So **2**.
-5. Amount 6: the last one is a 1 (before that 5): 3. A 3 (before that 3): **2**. A 4 (before that 2): 3.
-6. So the best is **2** coins.
+1. [1.1] Amount 0: 0 coins.
+2. [2.1 3.1] Amount 1: a 1. That’s **1** coin. Amount 2: 1 + 1. That’s **2**.
+3. [4.1 4.2 5.1 5.2 5.3] Amount 3: a 3. That’s **1**. Amount 4: a 4. That’s **1**.
+4. [6.1 6.2 6.3] Amount 5: the last one is a 1 (before that 4, so 1 coin), and it makes 2. Or a 4 (before that 1), and it makes 2. So **2**.
+5. [7.1 7.2 7.3] Amount 6: the last one is a 1 (before that 5): 3. A 3 (before that 3): **2**. A 4 (before that 2): 3.
+6. [8.1] So the best is **2** coins.
 @why
 Before the last coin, you had a smaller amount. You already know how many coins it needs at best. So for each coin, you calculate: the best for the rest, plus one. Then you take the smallest.
 You try **every** coin as the last one. So you don’t depend on a rule like “always the largest one first”, and you can’t miss the best solution.
@@ -463,10 +480,10 @@ Some amounts can’t be paid at all. They keep the value “infinite”. If that
 You want to split numbers into two groups with the same sum. You could try each way to split them. With 100 numbers, you’d never be finished. But think about it: both groups together make the whole sum. So each one has **exactly half**. If you find one group with half of it, the rest automatically has the other half.
 @try
 The numbers are 1, 5, 3, 3. Together 12, so you need the 6. Write down all the sums that you can get to.
-1. At the beginning: **0**.
-2. With the 1: 0, 1.
-3. With the 5: 0, 1, 5, **6**. There it is: 1 + 5.
-4. The other group is then 3 + 3 = 6. So the answer is **yes**.
+1. [1.2] At the beginning: **0**.
+2. [2.1 2.2] With the 1: 0, 1.
+3. [3.1 3.2] With the 5: 0, 1, 5, **6**. There it is: 1 + 5.
+4. [6.1] The other group is then 3 + 3 = 6. So the answer is **yes**.
 @why
 For each new number, there are two choices: take it or leave it. If you leave it, all the old sums stay. If you take it, each old sum gets larger by this number. So the new list is: all the old ones, plus all the old ones with the number added.
 The list stays small, because the sums can’t be larger than the total. And **equal sums** are only there once. Whether you got to 6 with 1 + 5 or with 3 + 3 doesn’t matter. So you don’t have to look at all the groups, only at all the sums.
@@ -475,11 +492,11 @@ If the total is odd, you can stop right at the beginning. Half of it wouldn’t 
 # lc-647
 How many parts of “abba” are palindromes? Each single letter counts as well. You could take each part, turn it around, and compare. But it’s easier if you let the palindromes **grow**: begin at a middle, and go outward as long as both sides are equal. Each time it works, you’ve found one.
 @try
-1. Middle on the first a: “a” counts. That’s **1**. It can’t get any larger.
-2. Middle on the first b: “b” counts. That’s **2**. Next to it are a and b. Different.
-3. Middle between the two b’s: “bb” counts. That’s **3**. It grows: a and a are equal. “abba” counts. That’s **4**.
-4. Middle on the second b: “b” counts. That’s **5**.
-5. Middle on the last a: “a” counts. That’s **6**.
+1. [2.1 2.2 2.3] Middle on the first a: “a” counts. That’s **1**. It can’t get any larger.
+2. [3.1 3.2 3.3] Middle on the first b: “b” counts. That’s **2**. Next to it are a and b. Different.
+3. [4.1 4.2 4.3 5.1 5.2] Middle between the two b’s: “bb” counts. That’s **3**. It grows: a and a are equal. “abba” counts. That’s **4**.
+4. [6.1 6.2 6.3] Middle on the second b: “b” counts. That’s **5**.
+5. [7.1 7.2 7.3 8.1] Middle on the last a: “a” counts. That’s **6**.
 @why
 Each palindrome has exactly one middle. So if you go through all the middles, you count each one exactly once. You don’t forget any, and you don’t count any twice.
 If “bb” is a palindrome and there are equal letters on both sides, then “abba” is one, too. You don’t have to check the inside again. And if the two letters are different, there’s nothing more to find at this middle. So stop.
@@ -490,11 +507,11 @@ Each stair has a price that you pay when you step on it. From there, you climb 1
 So write down for each stair: how much have I paid **in total** when I’m standing here?
 @try
 The prices are 10, 15, 20, 5 and 10.
-1. Stair 0: you may begin here: **10**. Stair 1: you may begin here, too: **15**.
-2. Stair 2: its price 20, plus the cheaper one of 10 and 15: **30**.
-3. Stair 3: 5, plus the cheaper one of 15 and 30: **20**.
-4. Stair 4: 10, plus the cheaper one of 30 and 20: **30**.
-5. To the top, you come from stair 3 or stair 4. The cheaper one is **20**.
+1. [2.1 2.2 2.3 3.1 3.2 3.3] Stair 0: you may begin here: **10**. Stair 1: you may begin here, too: **15**.
+2. [4.1 4.2 4.3] Stair 2: its price 20, plus the cheaper one of 10 and 15: **30**.
+3. [5.1 5.2 5.3] Stair 3: 5, plus the cheaper one of 15 and 30: **20**.
+4. [6.1 6.2 6.3] Stair 4: 10, plus the cheaper one of 30 and 20: **30**.
+5. [7.1] To the top, you come from stair 3 or stair 4. The cheaper one is **20**.
 @why
 You can only come to a stair from the two stairs below it. For both of them, you already know what it costs at best to stand there. So you take the cheaper one and add the price of this stair.
 You don’t have to know which way you took. The total price is enough.
@@ -504,10 +521,10 @@ The top isn’t a stair, and it doesn’t cost anything. It’s right **behind**
 Someone asks you: what’s 1 + 1 + 1 + 1 + 1? You count: 5. “And one more?” You say 6 right away. You didn’t count again, because you **remembered** the 5. That’s really all it is.
 @try
 Every number is the sum of the two before it. It begins with 0 and 1. What’s number 6?
-1. Write down what you know: number 0 is 0, and number 1 is 1.
-2. Number 2: 0 + 1 = **1**.
-3. Number 3: 1 + 1 = **2**. Number 4: 1 + 2 = **3**.
-4. Number 5: 2 + 3 = **5**. Number 6: 3 + 5 = **8**.
+1. [1.1] Write down what you know: number 0 is 0, and number 1 is 1.
+2. [2.1] Number 2: 0 + 1 = **1**.
+3. [3.1 4.1] Number 3: 1 + 1 = **2**. Number 4: 1 + 2 = **3**.
+4. [5.1 6.1] Number 5: 2 + 3 = **5**. Number 6: 3 + 5 = **8**.
 @why
 You could also begin at the top: number 6 asks for 5 and 4. Number 5 asks for 4 and 3. So number 4 is calculated twice already, and number 3 even more often. It gets more and more. For number 50, you’d need billions of steps. But there are only **50 different questions**. So answer each one once, and write it down.
 For every DP problem, ask yourself four questions:

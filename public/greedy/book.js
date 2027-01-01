@@ -279,7 +279,7 @@ function explained(id, short) {
 function wordy(box) {
   if (typeof WORDS === 'undefined' || !box) return; const left = new Map(WORDS.flatMap((w, i) => w[0].map(n => [n.toLowerCase(), i]))), used = new Set(), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const any = new RegExp(`(?<![\\w-])(${[...left.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\w²-])`, 'gi'), walk = document.createTreeWalker(box, 4, n => n.parentElement.closest('code,pre,button,a,summary,h1,h2,h3,[data-q]') ? 2 : 1), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
-  for (const n of texts) { const out = []; let from = 0; for (const m of n.data.matchAll(any)) { const i = left.get(m[0].toLowerCase()); if (used.has(i)) continue; used.add(i); const b = document.createElement('button'); b.className = 'word'; b.dataset.word = i; b.textContent = m[0]; b.setAttribute('aria-haspopup', 'dialog'); out.push(n.data.slice(from, m.index), b); from = m.index + m[0].length; } if (out.length) n.replaceWith(...out, n.data.slice(from)); }
+  for (const n of texts) { const out = []; let from = 0; for (const m of n.data.matchAll(any)) { const i = left.get(m[0].toLowerCase()); if (used.has(i)) continue; used.add(i); const b = document.createElement('button'); b.className = 'defn'; b.dataset.word = i; b.textContent = m[0]; b.setAttribute('aria-haspopup', 'dialog'); out.push(n.data.slice(from, m.index), b); from = m.index + m[0].length; } if (out.length) n.replaceWith(...out, n.data.slice(from)); }
 }
 let card = null, from = null, was = 0;
 const shut = back => { if (!card) return; card.remove(); card = null; from?.classList.remove('open'); if (back) from?.focus({ preventScroll: true }); from = null; };
@@ -289,7 +289,7 @@ function openWord(b) {
   card.innerHTML = `<b>${safe(names[0])}</b><button aria-label="Close">✕</button><p>${md(says)}</p><p class="forx"><i>For example:</i> ${md(eg)}</p>`; document.body.append(card);
   const r = [...b.getClientRects()][0]; was = r.top; const w = card.offsetWidth, h = card.offsetHeight, low = innerHeight - (innerWidth < 900 ? 86 : 12); card.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; card.style.top = (r.bottom + 9 + h <= low ? r.bottom + 9 : Math.max(8, r.top - h - 9)) + 'px'; card.focus({ preventScroll: true });
 }
-addEventListener('click', e => { const b = e.target.closest?.('.word'); if (b) return openWord(b); if (card && (!card.contains(e.target) || e.target.closest('button'))) shut(card.contains(e.target)); });
+addEventListener('click', e => { const b = e.target.closest?.('.defn'); if (b) return openWord(b); if (card && (!card.contains(e.target) || e.target.closest('button'))) shut(card.contains(e.target)); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && card) { e.stopImmediatePropagation(); shut(true); } }, true);
 addEventListener('scroll', e => { if (card && !card.contains(e.target) && Math.abs(from.getClientRects()[0].top - was) > 40) shut(); }, true); addEventListener('resize', () => shut()); addEventListener('hashchange', () => shut());
 function simple(n, idea, id) {
@@ -556,7 +556,7 @@ function play(L, steps, lines, glow) {
     if (innerWidth >= 900) { const room = stage.clientHeight - $('.tools').offsetHeight - (mem.offsetHeight ? mem.offsetHeight + 14 : 0) - 34; z = Math.max(1, Math.min(1.6, box.width / wide, room / high)); z = Math.floor(z * 20) / 20; const grow = () => { view.style.zoom = z; view.style.setProperty('--small', 1 / z); measure(); }; if (z > 1) { grow(); if (high > room + 1) { z = Math.max(1, Math.floor(z * room / high * 20) / 20); grow(); } } }
     view.style.flex = ''; view.style.minHeight = Math.ceil(high / z) + 'px'; show(at, true);
   }
-  root.querySelectorAll('.see').forEach(li => li.onclick = e => { if (!e.target.closest('.word') && !getSelection().toString()) tour(li); });
+  root.querySelectorAll('.see').forEach(li => li.onclick = e => { if (!e.target.closest('.defn') && !getSelection().toString()) tour(li); });
   root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };

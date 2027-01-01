@@ -148,15 +148,16 @@ const LIMIT = Object.fromEntries(rows('limits.txt').map(line => { const [n, t, c
   if (more.length || two && two.length !== 2 || lim.x && w || !lim.x && !STEPS.fits(STEPS.count(c, STEPS.read(t))) || two && STEPS.count(two[1], STEPS.read(t)) <= STEPS.count(c, STEPS.read(t))) wrong.push('limits.txt: ' + line); return [n, lim]; }));
 // words.txt: the cards for difficult words.
 const curly = t => t.split(/(`[^`]*`)/).map((x, i) => i % 2 ? x : x.replace(/(\w)'/g, '$1’')).join('');
-const WORDS = fs.readFileSync(book('words.txt'), 'utf8').split(/^# /m).slice(1).map(b => { const [names, ...rest] = b.trim().split('\n'), eg = rest.find(l => l.startsWith('> ')), says = rest.filter(l => l !== eg).join(' ').trim(); if (!eg || !says || rest.length !== 2) throw Error(`words.txt: ${names}`); return [names.split(' | '), curly(says), curly(eg.slice(2))]; });
+const WORDS = fs.readFileSync(book('words.txt'), 'utf8').split(/^# /m).slice(1).map(b => { const [names, ...rest] = b.trim().split('\n'), eg = rest.find(l => l.startsWith('> ')), says = rest.filter(l => l !== eg).join(' ').trim(), [forms, only] = names.split(' @ '), where = only?.split(' '); if (!eg || !says || rest.length !== 2 || where?.some(c => !SITES.some(s => s.slug === c))) throw Error(`words.txt: ${names}`); return [forms.split(' | '), curly(says), curly(eg.slice(2)), where]; });
+const wordsFor = slug => WORDS.filter(([,,, where]) => !where || where.includes(slug)).map(w => w.slice(0, 3));
 // explain.txt: the long explanation of every page, before its animation. # id, then paragraphs, "1. " steps, "- " points, "| " a small sketch, and the headings @try, @why, @code and @other (the same idea with another picture).
 // "1. [2.1 3.2] text": a tap on this line plays move 1 of step 2 and move 2 of step 3 in the picture.
 // Every sum in it has to be right, and no page of the chapter may be missing.
 const calc = said => { const [left, right] = said.split('='), run = s => Function(`return ${s.replace(/,/g, '').replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/--/g, '+')}`)(); return Math.abs(run(left) - run(right)) < 1e-9; };
 function movesOf(slug) { // how many moves each step of a page has
-  const at = f => path.join(__dirname, 'topics', slug, f); if (!fs.existsSync(at('stories.js'))) return {};
+  const at = f => path.join(__dirname, 'topics', slug, f), plain = id => RAN[`${slug}/${id}`]?.on.map(() => 1); if (!fs.existsSync(at('stories.js'))) return new Proxy({}, { get: (_, id) => plain(id) }); // without moving blocks, a step is one move
   const [STORIES, tell] = new Function(`${fs.readFileSync(path.join(__dirname, 'book/blocks.js'), 'utf8')}\n${fs.readFileSync(at('stories.js'), 'utf8').replace(/^if \(typeof module.*$/m, '')}\nreturn [STORIES, BLOCKS.tell]`)();
-  return new Proxy({}, { get: (_, id) => STORIES[id] && tell(STORIES[id], false).steps.map(s => s.length) });
+  return new Proxy({}, { get: (_, id) => STORIES[id] ? tell(STORIES[id], false).steps.map(s => s.length) : plain(id) });
 }
 function explained(slug) {
   const moves = movesOf(slug);
@@ -270,7 +271,7 @@ for (const s of SITES) {
   for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
   // Some slow ways are animated with a smaller example than the question has. The page says so.
   for (const n of has) { const e = EG[`${s.slug}/lc-${n}`], tight = t => t.replace(/\s/g, '').replace(/'/g, '"'), fig = tight(slow[n].fig); if (e && n !== 141 && (/^`\w+\(/.test(fig) ? !e.in.every(x => fig.includes(tight(x[1]).replace(/∞/g, 'inf'))) : [207, 210, 211, 2013].includes(n))) slow[n].other = 1; }
-  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\nconst WORDS = ${JSON.stringify(WORDS)};\n`); }
+  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\nconst WORDS = ${JSON.stringify(wordsFor(s.slug))};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 if (new Set(MOCK.map(m => m.n)).size !== Object.keys(CODE).length || MOCK.length !== Object.keys(CODE).length) throw Error('mock.txt: every problem needs exactly one interview');

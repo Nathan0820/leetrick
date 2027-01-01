@@ -5,16 +5,22 @@ That’s why you put the place on the stack, and not the bracket itself.
 The text is `(a))b(c`.
 |  (  a  )  )  b  (  c
 |  0  1  2  3  4  5  6
-1. Place 0 is open. Put the 0 on the stack.
-2. Place 2 closes. Take the 0 off. These two are partners, so both stay.
-3. Place 3 closes as well. But the stack is **empty**. It has no partner, so place 3 has to go.
-4. Place 5 is open. Put the 5 on the stack.
-5. The text is over, and the 5 is still waiting. Nobody will come for it anymore. So place 5 has to go, too.
-6. What’s left is `(a)bc`.
+1. [2.1 2.2] Place 0 is open. Put the 0 on the stack.
+2. [4.1 4.2] Place 2 closes. Take the 0 off. These two are partners, so both stay.
+3. [5.1 5.2] Place 3 closes as well. But the stack is **empty**. It has no partner, so place 3 has to go.
+4. [7.1 7.2] Place 5 is open. Put the 5 on the stack.
+5. [9.1] The text is over, and the 5 is still waiting. Nobody will come for it anymore. So place 5 has to go, too.
+6. [10.1] What’s left is `(a)bc`.
 @why
 There are only two ways for a bracket to be wrong. Either it closes, and nothing is open. Or it’s open, and nobody ever closes it. You notice the first kind right away, and the second kind is what’s left on the stack at the end.
 Each of these brackets really has to go, because it has no partner. And all the others have one. So you remove exactly as many as you need to.
 If you have the place, you always have the bracket as well, because you can look it up in the text. The other way around, it doesn’t work.
+@other
+You’re checking a long page for brackets. Whenever one opens, you write its **line number** on a sticky note and put the note on a pile. When one closes, you throw away the top note, because these two belong together.
+If one closes and there’s no note, you mark that line in red right away. At the end of the page, there may still be a few notes on the pile. They tell you exactly where the brackets are that nobody closed. A note that only says “bracket” wouldn’t help you at all.
+- **The pile of notes** is the stack.
+- **The line number** is the position.
+- **Red lines and leftover notes** are what you delete.
 
 # wall-at-the-bottom
 You’re looking for the longest piece in which all the brackets match. It’s not enough to count the pairs, because there can be a wrong bracket in between that cuts everything in two.
@@ -22,12 +28,12 @@ So let’s measure. When a pair closes, ask: what was the **last bad place** bef
 @try
 |  (  )  )  (  (  )  (  )  )
 |  0  1  2  3  4  5  6  7  8
-1. At the start, nothing is bad yet. So put a wall at place −1, right before the text.
-2. Place 0 opens, and place 1 closes. Take the 0 off. Now the wall is on top: 1 − (−1) = 2. So the length is 2.
-3. Place 2 closes, but it has no partner. It’s bad, and it becomes the **new wall**.
-4. 3 and 4 open, and 5 closes. Now the 3 is on top: 5 − 3 = 2.
-5. 6 opens, and 7 closes. The 3 is on top again: 7 − 3 = 4.
-6. 8 closes and takes the 3 off. Now the wall is on top: 8 − 2 = **6**. That’s the longest one.
+1. [1.1] At the start, nothing is bad yet. So put a wall at place −1, right before the text.
+2. [2.1 3.1 4.1] Place 0 opens, and place 1 closes. Take the 0 off. Now the wall is on top: 1 − (−1) = 2. So the length is 2.
+3. [5.1 6.1] Place 2 closes, but it has no partner. It’s bad, and it becomes the **new wall**.
+4. [7.1 8.1 9.1 10.1] 3 and 4 open, and 5 closes. Now the 3 is on top: 5 − 3 = 2.
+5. [11.1 12.1 13.1] 6 opens, and 7 closes. The 3 is on top again: 7 − 3 = 4.
+6. [14.1 15.1] 8 closes and takes the 3 off. Now the wall is on top: 8 − 2 = **6**. That’s the longest one.
 @why
 On the stack, there are only places that don’t have a partner yet. So after you’ve taken one off, the top is the closest place before you that’s still open or bad. Everything in between has found a partner.
 That’s why you measure from the new top, and not from the bracket that you’ve just taken off. In `()()`, the second pair would only count as 2. From the wall, you get 4.
@@ -38,13 +44,13 @@ The star can be an open bracket, a closing one, or nothing. With 10 stars, there
 Think about what you need to know. With only one kind of bracket, a single number is enough: **how many are open right now?** With a star, you can’t know the number exactly. But you can say: “It’s somewhere between 0 and 2.”
 @try
 The text is `(*))(*`.
-1. `(` : exactly 1 is open.
-2. `*` : if it closes, 0 are open. If it opens, 2 are open. So it’s between 0 and 2.
-3. `)` : one less. That would be between −1 and 1. But less than 0 isn’t possible, so it’s between 0 and 1.
-4. `)` : one less. It’s between −1 and 0, so it’s exactly 0.
-5. `(` : exactly 1 is open.
-6. `*` : between 0 and 2.
-7. At the end, **0 is possible**. So the text can be valid.
+1. [2.1] `(` : exactly 1 is open.
+2. [3.1] `*` : if it closes, 0 are open. If it opens, 2 are open. So it’s between 0 and 2.
+3. [4.1 5.1] `)` : one less. That would be between −1 and 1. But less than 0 isn’t possible, so it’s between 0 and 1.
+4. [6.1 7.1] `)` : one less. It’s between −1 and 0, so it’s exactly 0.
+5. [8.1] `(` : exactly 1 is open.
+6. [9.1] `*` : between 0 and 2.
+7. [10.1] At the end, **0 is possible**. So the text can be valid.
 @why
 Why can you reach every number in between as well? Because the star can also be nothing. So there’s never a gap.
 If even the **highest** number gets below 0, there are too many closing brackets, even if every star opens one. Then no choice can help, and you can stop.
@@ -54,44 +60,56 @@ If the **lowest** number gets below 0, that’s no problem. It only means that w
 `3[b]` means “write b three times”. That’s easy. But what about `2[a3[b]]c`? While you’re still writing the outer bracket, an inner one begins. You have to finish the inner one first, and then go on with the outer one.
 It’s like reading a book when the phone rings. You put in a **bookmark**, take the call, and then go on reading exactly where you stopped.
 @try
-1. Read the 2, and then a bracket opens. Bookmark: “So far I have nothing, and the next part comes 2 times.” Start with an empty page.
-2. Read the a. On the page: `a`.
-3. Read the 3, and a bracket opens. Bookmark: “So far I have `a`, and the next part comes 3 times.” Start with an empty page.
-4. Read the b. On the page: `b`.
-5. The bracket closes. Take the last bookmark: `a`, and then 3 times `b`. That’s `abbb`.
-6. The next bracket closes. Take the bookmark below it: nothing, and then 2 times `abbb`. That’s `abbbabbb`.
-7. Read the c: `abbbabbbc`.
+1. [2.1 3.1 3.2] Read the 2, and then a bracket opens. Bookmark: “So far I have nothing, and the next part comes 2 times.” Start with an empty page.
+2. [4.1] Read the a. On the page: `a`.
+3. [5.1 6.1 6.2] Read the 3, and a bracket opens. Bookmark: “So far I have `a`, and the next part comes 3 times.” Start with an empty page.
+4. [7.1] Read the b. On the page: `b`.
+5. [8.1 8.2 8.3] The bracket closes. Take the last bookmark: `a`, and then 3 times `b`. That’s `abbb`.
+6. [9.1 9.2 9.3] The next bracket closes. Take the bookmark below it: nothing, and then 2 times `abbb`. That’s `abbbabbb`.
+7. [10.1] Read the c: `abbbabbbc`.
 @why
 The bracket that opened **last** closes **first**. So you always need the newest bookmark, and that’s the one on top. That’s why a stack fits so well here.
 What has to go into the bookmark? Everything you need so that you can go on later. Here that’s the text so far, and the number. You can use this idea for everything that’s nested.
+@other
+You’re cooking. In the middle of the recipe, it says: “Now make the sauce.” So you push your pot aside and put a **label** on it: what’s in it, and how many portions you need of what comes next. Then you take an empty pot for the sauce.
+Maybe the sauce needs a broth. Then the second pot gets a label, too. When the broth is done, it goes into the pot that you pushed aside **last**. And when the sauce is done, it goes into the first one.
+- **A pot with a label** is an entry on the stack: the text so far, and the number.
+- **An empty pot** is the empty text after an open bracket.
+- **Pouring it in** is what happens when a bracket closes.
 
 # wait-with-the-plus
 In 14 − 5 / 2 × 3 + 1, you can’t just calculate from left to right. Multiplication and division come first. So when you read “14 − 5”, you don’t know yet whether you may subtract. Maybe there’s a division right behind it, and there is.
 So with plus and minus, just **wait**. Put the number on a pile and go on reading.
 @try
-1. Read 14. It’s the first number, so put it on the pile: 14.
-2. Read − 5. Don’t calculate yet. Put it on the pile as −5: 14, −5.
-3. Read / 2. That can’t wait. Take the −5 off the pile and divide. −5 / 2 is −2.5, and without the decimals, that’s −2. The pile is 14, −2.
-4. Read × 3. Take the −2 and multiply: −6. The pile is 14, −6.
-5. Read + 1. Put it on the pile: 14, −6, 1.
-6. Now add up everything: 14 − 6 + 1 = **9**.
+1. [2.1 3.1 4.1 4.2] Read 14. It’s the first number, so put it on the pile: 14.
+2. [5.1 6.1 6.2] Read − 5. Don’t calculate yet. Put it on the pile as −5: 14, −5.
+3. [7.1 8.1 8.2 8.3] Read / 2. That can’t wait. Take the −5 off the pile and divide. −5 / 2 is −2.5, and without the decimals, that’s −2. The pile is 14, −2.
+4. [9.1 10.1 10.2] Read × 3. Take the −2 and multiply: −6. The pile is 14, −6.
+5. [11.1 12.1 12.2] Read + 1. Put it on the pile: 14, −6, 1.
+6. [13.1] Now add up everything: 14 − 6 + 1 = **9**.
 @why
 Multiplication and division only ever need the number right before them, and that’s always on top of the pile. When you get to the end, they’re all done, and only additions are left. Their order doesn’t matter.
 Why do you store −5, and not 5 with a minus sign next to it? Because then the minus belongs to the number for good. You don’t have to think about it anymore.
 @code
 You only know that a number is complete when the next sign comes. That’s why the code always looks at the sign **before** the number, and why it adds a `+` at the end of the text. Otherwise the last number would be forgotten.
+@other
+Think of a receipt in a shop. Every item gets its own line. When the cashier types “times 3”, only the **last line** changes, because it’s about the thing that was just scanned. The lines above stay as they are.
+Something you return gets a line with a minus. Only when everything is scanned does the cashier press “total”, and all the lines are added up.
+- **The lines** are the numbers on the stack.
+- **“Times 3”** is multiplying or dividing. It can’t wait.
+- **The total** is adding up at the end.
 
 # who-is-running
 Functions call each other. While the inner one runs, the outer one has to wait. You want to know how long each one really worked itself, without the waiting.
 Think of people with one single computer. Whoever sits in front of it is working. If someone interrupts them, they stand up and wait right behind the chair. And when that person is done, they sit down again.
 @try
 Function 0 runs from 0 to 7. In between, 1 runs from 2 to 4, and 2 only in second 5.
-1. At time 0, function 0 begins.
-2. At time 2, function 1 interrupts. So function 0 has worked from 0 to 2. That’s 2 seconds. Write them down.
-3. Function 1 is done at the end of second 4. That’s seconds 2, 3 and 4, so 3 seconds.
-4. In second 5, function 2 works. That’s 1 second.
-5. Function 0 sits down again, for seconds 6 and 7. That’s 2 more, so 2 + 2 = 4.
-6. The times are **4, 3 and 1**. Together that’s 8 seconds, and that’s exactly the time from 0 to 7.
+1. [2.1] At time 0, function 0 begins.
+2. [3.1 4.1] At time 2, function 1 interrupts. So function 0 has worked from 0 to 2. That’s 2 seconds. Write them down.
+3. [5.1] Function 1 is done at the end of second 4. That’s seconds 2, 3 and 4, so 3 seconds.
+4. [7.1 8.1] In second 5, function 2 works. That’s 1 second.
+5. [9.1] Function 0 sits down again, for seconds 6 and 7. That’s 2 more, so 2 + 2 = 4.
+6. [10.1] The times are **4, 3 and 1**. Together that’s 8 seconds, and that’s exactly the time from 0 to 7.
 @why
 At each event, something changes: either someone begins or someone stops. Until this moment, the one on **top of the stack** was working. So give this piece of time to them, and start counting again. All the others were waiting, so they get nothing. That’s why you never have to subtract anything.
 Take care with the end: “ends at 4” means at the end of second 4. So you count one more second, and the next one goes on at 5.
@@ -101,11 +119,11 @@ When three equal letters stand next to each other, they disappear. Then the lett
 You know this from games where you match colored balls: one group is gone, the rest moves up, and that sets off the next one.
 @try
 The text is `abbcccbd`. Build a pile, and write down for each letter how often it comes in a row.
-1. a: the pile is a1.
-2. b, b: the pile is a1, b2.
-3. c, c, c: that’s c3. Three are enough, so the c’s are gone. The pile is a1, b2 again.
-4. Now comes a b. On top there’s **b2**. So it becomes b3, and the b’s are gone as well. The pile is a1.
-5. d: the pile is a1, d1. The answer is `ad`.
+1. [2.1] a: the pile is a1.
+2. [3.1 4.1] b, b: the pile is a1, b2.
+3. [5.1 6.1 7.1 8.1] c, c, c: that’s c3. Three are enough, so the c’s are gone. The pile is a1, b2 again.
+4. [9.1 10.1] Now comes a b. On top there’s **b2**. So it becomes b3, and the b’s are gone as well. The pile is a1.
+5. [11.1 12.1] d: the pile is a1, d1. The answer is `ad`.
 @why
 When something disappears from the top, whatever stood before it is on top again. And that’s exactly the neighbor of the next letter. So you don’t have to push anything together or read anything again. The chain reaction happens all by itself.
 And since the count is stored next to the letter, you don’t have to count backward. The b2 remembers that two b’s were there before the c’s came.
@@ -115,11 +133,11 @@ Some rocks fly to the right, and others fly to the left. When two meet, the smal
 When do two rocks meet at all? Only when the left one flies to the right **and** the right one flies to the left. In all other cases, they fly in the same direction or away from each other.
 @try
 The rocks are 4, 7, −5, −7, −6, 3. A minus means that it flies to the left.
-1. 4 and 7 fly to the right. Put them on the pile: 4, 7.
-2. −5 flies to the left. It meets the 7 first. 7 is larger, so the −5 is gone.
-3. −7 meets the 7. Both are equal, so both are gone. The pile is 4.
-4. −6 meets the 4. 6 is larger, so the 4 is gone. Nobody is left to fight with. The pile is −6.
-5. 3 flies to the right. It never meets the −6, because they fly apart. The pile is **−6, 3**.
+1. [2.1 3.1] 4 and 7 fly to the right. Put them on the pile: 4, 7.
+2. [4.1] −5 flies to the left. It meets the 7 first. 7 is larger, so the −5 is gone.
+3. [5.1] −7 meets the 7. Both are equal, so both are gone. The pile is 4.
+4. [6.1 7.1] −6 meets the 4. 6 is larger, so the 4 is gone. Nobody is left to fight with. The pile is −6.
+5. [8.1 9.1] 3 flies to the right. It never meets the −6, because they fly apart. The pile is **−6, 3**.
 @why
 A rock that comes from the right always meets the closest one first. That’s the last one on the pile, so the top. If it wins, it flies on and meets the next one. So one new rock can destroy many others, and that’s why you need a `while` loop.
 It’s still fast. Each rock is put on the pile once at most, and it’s destroyed once at most.
@@ -129,11 +147,11 @@ First write down clearly **when** there’s a fight. Then the rest is easy: the 
 You see two lists: in which order things went onto a stack, and in which order they came off. Is that possible? You could look for a clever rule. But it’s easier to just **try it out** with a real stack.
 @try
 On: 1, 2, 3, 4, 5. Off: 2, 4, 3, 1, 5.
-1. The first one that comes off is the 2. So put on 1, and then 2. Now the 2 is on top. Take it off.
-2. Next is the 4. On top there’s the 1. So go on: put on 3, then 4. Take the 4 off.
-3. Next is the 3. It’s on top. Take it off.
-4. Next is the 1. It’s on top. Take it off.
-5. Next is the 5. Put it on, and take it off. The stack is empty, so **it works**.
+1. [2.1 3.1 4.1] The first one that comes off is the 2. So put on 1, and then 2. Now the 2 is on top. Take it off.
+2. [5.1 6.1 7.1] Next is the 4. On top there’s the 1. So go on: put on 3, then 4. Take the 4 off.
+3. [8.1] Next is the 3. It’s on top. Take it off.
+4. [9.1] Next is the 1. It’s on top. Take it off.
+5. [10.1 11.1 12.1] Next is the 5. Put it on, and take it off. The stack is empty, so **it works**.
 @why
 The only question is: if the right one is on top, should you take it off now or wait? You have to do it **now**. If you put something else on it first, that would have to come off before it. But the list says that it’s this one’s turn. So you never have a real choice, and you don’t have to try anything else.
 What does it look like if it doesn’t work? Say after the 4, the 1 should come off, but the 3 is lying on top of it. Then you can’t get to it. In the end, something is left on the stack, and the answer is no.
@@ -143,26 +161,32 @@ You may delete 3 digits, and the number should get as small as possible. Which o
 The digit at the **front** is the most important one. 2… is always smaller than 5…, no matter what comes after it. So if a smaller digit stands right behind a larger one, throw out the larger one. Then the smaller one moves up to the front.
 @try
 The number is 5283417. We may delete three digits.
-1. 5, and then comes the 2. The 2 is smaller, so throw out the 5. Kept: 2.
-2. 8 comes: 2, 8. Then the 3 comes. It’s smaller than the 8, so throw out the 8. Kept: 2, 3.
-3. 4 comes: 2, 3, 4. Then the 1 comes. It’s smaller than the 4, so throw out the 4. Kept: 2, 3, 1.
-4. Now all three are used up. The 7 simply joins: **2317**.
+1. [2.1 2.2 3.1 3.2] 5, and then comes the 2. The 2 is smaller, so throw out the 5. Kept: 2.
+2. [5.1 5.2 6.1 6.2 7.1 7.2] 8 comes: 2, 8. Then the 3 comes. It’s smaller than the 8, so throw out the 8. Kept: 2, 3.
+3. [8.1 8.2 9.1 9.2 10.1 10.2] 4 comes: 2, 3, 4. Then the 1 comes. It’s smaller than the 4, so throw out the 4. Kept: 2, 3, 1.
+4. [11.1 11.2] Now all three are used up. The 7 simply joins: **2317**.
 @why
 Each time, the number gets smaller at the place furthest to the front that you can still change. Nothing that comes later can make up for that.
 The digits that you keep are a stack. The new one always looks at the last one you kept, and if that one goes, at the one before it.
 What if you still have digits to delete at the end? Then the digits you kept never go down, like 2, 3, 7. So the largest ones are at the back. Delete them there.
 And take care: if the result begins with zeros, leave them out. If nothing is left, the answer is 0.
+@other
+You’re making a playlist for a party. The order of the songs is fixed, but you may cancel three of them. The **first** song is the most important one, then the second one, and so on.
+You go through the list. A song comes that’s better than the one right before it. So cancel the one before it, and the better one moves up. Maybe it’s even better than the one before that, so cancel that one, too. Once you’ve used up your three cancellations, the rest simply stays.
+- **A better song** is a smaller digit.
+- **The playlist so far** is the stack.
+- **Cancellations you have left at the end** are used on the last songs.
 
 # only-if-it-returns
 Every letter should appear only once, and the result should come as early as possible in the alphabet. So small letters should be at the front. Whenever a smaller letter comes, you’d like to throw out the larger one before it.
 But careful! No letter may get lost. You may only throw it out if it **comes again later**.
 @try
 The text is `bcabdbc`.
-1. Take b, and then c: `bc`.
-2. Now comes the a. It’s smaller than the c. Does a c come again later? Yes, at the very end. Throw it out. Does a b come again later? Yes. Throw it out. Now there’s only `a`.
-3. Take b: `ab`. Take d: `abd`.
-4. The next b is already in there. Skip it.
-5. Now comes the c. It’s smaller than the d. Does a d come again later? **No.** So the d has to stay. Take the c: `abdc`.
+1. [2.1 3.1] Take b, and then c: `bc`.
+2. [4.1 5.1 6.1] Now comes the a. It’s smaller than the c. Does a c come again later? Yes, at the very end. Throw it out. Does a b come again later? Yes. Throw it out. Now there’s only `a`.
+3. [7.1 8.1] Take b: `ab`. Take d: `abd`.
+4. [9.1] The next b is already in there. Skip it.
+5. [10.1 11.1] Now comes the c. It’s smaller than the d. Does a d come again later? **No.** So the d has to stay. Take the c: `abdc`.
 @why
 If a letter comes again later, you lose nothing by throwing it out now. You’ll get it back, further behind. And the smaller letter moves one place to the front. So the result gets better.
 If it doesn’t come again, this is the last chance to have it. So it stays, even if that isn’t pretty.
@@ -174,12 +198,12 @@ For each number, you’re looking for the next larger one on its right. And the 
 Searching forward from each number is slow. So turn it around: the numbers **wait** until a larger one comes by and answers them.
 @try
 The circle is 3, 1, 2, 5, 4.
-1. The 3 waits. The 1 waits, too.
-2. Here comes the 2. It’s larger than the 1. So the answer for the 1 is 2. It’s not larger than the 3, which goes on waiting. And the 2 waits now.
-3. Here comes the 5. It answers the 2 and the 3. Then it waits itself.
-4. The 4 waits. The list is over, but the 5 and the 4 have no answer yet.
-5. So go around **once more**. 3, 1 and 2 don’t help. Then the 5 comes, and it answers the 4.
-6. Nobody is larger than the 5. It gets −1. The answers are 5, 2, 5, −1, 5.
+1. [2.1 3.1] The 3 waits. The 1 waits, too.
+2. [4.1 5.1] Here comes the 2. It’s larger than the 1. So the answer for the 1 is 2. It’s not larger than the 3, which goes on waiting. And the 2 waits now.
+3. [6.1 7.1 8.1] Here comes the 5. It answers the 2 and the 3. Then it waits itself.
+4. [9.1] The 4 waits. The list is over, but the 5 and the 4 have no answer yet.
+5. [10.1 11.1 12.1 13.1] So go around **once more**. 3, 1 and 2 don’t help. Then the 5 comes, and it answers the 4.
+6. [15.1] Nobody is larger than the 5. It gets −1. The answers are 5, 2, 5, −1, 5.
 @why
 Each number only has to wait for one round at most. After that, it has seen all the others. So two walks are enough.
 Those who wait always stand in such a way that the smallest one is on top. If a new number isn’t larger than the top one, it’s not larger than all the others either. So you can stop right away.
@@ -190,11 +214,11 @@ For each day, you want to know how many days in a row the price was at most as h
 The good thing is that the earlier days have **already counted**. You can use their results.
 @try
 The prices are 7, 3, 4, 2, 6, 8.
-1. 7 covers itself: 1. 3 covers itself: 1.
-2. 4 is higher than the 3. So it takes over what the 3 covered: 1 + 1 = 2.
-3. 2 covers itself: 1.
-4. 6 is higher than the 2, so it takes over 1 day. It’s higher than the 4 as well, so it takes over 2 days. 1 + 1 + 2 = **4**. The 7 is higher, so stop.
-5. 8 is higher than the 6, so it takes over 4 days, and 1 day from the 7. 1 + 4 + 1 = **6**.
+1. [2.1 4.1] 7 covers itself: 1. 3 covers itself: 1.
+2. [6.1 7.1 8.1] 4 is higher than the 3. So it takes over what the 3 covered: 1 + 1 = 2.
+3. [9.1 10.1] 2 covers itself: 1.
+4. [11.1 12.1 13.1 14.1] 6 is higher than the 2, so it takes over 1 day. It’s higher than the 4 as well, so it takes over 2 days. 1 + 1 + 2 = **4**. The 7 is higher, so stop.
+5. [15.1 16.1 17.1 18.1] 8 is higher than the 6, so it takes over 4 days, and 1 day from the 7. 1 + 4 + 1 = **6**.
 @why
 When the 6 has swallowed the 4, will anyone ever need the 4 again? No. Every later price first meets the 6. If it’s lower than that, it stops there. If it’s higher, it gets the days of the 4 along with the 6. So you can throw the 4 away for good.
 That’s why the stack only holds days that are still visible. The closest one is on top, and below it, the prices get higher and higher. Each day goes on the stack once and comes off once at most. So it’s fast, even if single days have a lot to swallow.
@@ -204,10 +228,10 @@ You’re looking for three numbers in this order: first a **low** one, then a **
 It’s easiest to begin with the end, so from right to left. Then you first meet the possible middle numbers, and after them the high ones. And in the end, you only need a low one.
 @try
 The list is 2, 7, 4, 5, 6. Go from right to left.
-1. The 6, the 5 and the 4 go on the stack. The smallest one is on top.
-2. Now comes the 7. It’s larger than all three. So it throws out the 4, then the 5, then the 6.
-3. What does that mean? All three have a larger number on their left, the 7. So each of them can be the **middle** one. The best one is the largest of them: the **6**.
-4. Now comes the 2. It’s smaller than the 6. So 2, 7, 6 is what we were looking for.
+1. [2.1 3.1 4.1] The 6, the 5 and the 4 go on the stack. The smallest one is on top.
+2. [5.1 6.1 7.1] Now comes the 7. It’s larger than all three. So it throws out the 4, then the 5, then the 6.
+3. [7.1 8.1] What does that mean? All three have a larger number on their left, the 7. So each of them can be the **middle** one. The best one is the largest of them: the **6**.
+4. [9.1] Now comes the 2. It’s smaller than the 6. So 2, 7, 6 is what we were looking for.
 @why
 If a number gets thrown out, that’s proof: there’s a higher one on its left. So you already have two of the three numbers, in the right order.
 Why do you only remember the **largest** middle number? Because you still need a low number that’s smaller than it. The larger the middle one is, the easier that gets.
@@ -217,26 +241,32 @@ Before each step, you first check whether the current number is smaller than the
 For every piece of the list, you need the smallest number, and then you add them all up. There are far too many pieces to look at each one. So ask the other way around. Ask each **number**: in how many pieces are you the smallest?
 @try
 The list is 2, 4, 3, 1. Look at the 3.
-1. How far to the left can a piece go so that the 3 stays the smallest? To the 4, yes. To the 2, no. So it can begin at the 4 or at the 3. That’s **2** starts.
-2. How far to the right? The 1 is smaller. So it has to end at the 3. That’s **1** end.
-3. So the 3 is the smallest in 2 × 1 = 2 pieces. That gives 2 × 3 = 6 for the sum.
-4. The 2 is the smallest in 3 pieces: 6. The 4 in 1 piece: 4. The 1 in 4 pieces: 4.
-5. Together: 6 + 6 + 4 + 4 = **20**.
+1. [6.1 6.2] How far to the left can a piece go so that the 3 stays the smallest? To the 4, yes. To the 2, no. So it can begin at the 4 or at the 3. That’s **2** starts.
+2. [6.3] How far to the right? The 1 is smaller. So it has to end at the 3. That’s **1** end.
+3. [6.4] So the 3 is the smallest in 2 × 1 = 2 pieces. That gives 2 × 3 = 6 for the sum.
+4. [7.4 4.4 9.4] The 2 is the smallest in 3 pieces: 6. The 4 in 1 piece: 4. The 1 in 4 pieces: 4.
+5. [10.1] Together: 6 + 6 + 4 + 4 = **20**.
 @why
 Each piece has one smallest number, so it’s counted exactly once. You just sort the work differently: by number, and not by piece.
 For each number, you need the next smaller one on the left and on the right. That’s what the stack is for. The numbers on it always go up. When a smaller one comes, it throws out the larger ones. In this moment, the number that’s thrown out knows both borders: the new one is the border on the **right**, and the one below it on the stack is the border on the **left**.
 If two smallest numbers are equal, only one of them may count. Otherwise a piece would be counted twice. So only throw out numbers that are **really larger**.
+@other
+A chain is only as strong as its weakest link. Now you look at every piece that you could cut out of a chain, and you want the strength of all of them together.
+Don’t go through the pieces. Go through the links, and ask each one: in how many pieces are **you** the weakest? Walk to the left until a weaker link comes, and count the places where a piece could start. Do the same on the right for the ends. Every start goes with every end, so you multiply the two.
+- **A link’s strength** is a number in the list.
+- **The nearest weaker links** are the two borders that the stack finds.
+- **Starts times ends** is how often this number counts.
 
 # widest-pair
 You’re looking for two places that are as far apart as possible. And the left number mustn’t be larger than the right one. Trying all the pairs is slow.
 So let’s first think about which places make sense as a **start** at all.
 @try
 The list is 5, 2, 1, 8, 6, 3, 4, with the places 0 to 6.
-1. The 5 can be a start. The 2 is smaller than everything before it, so it can be a start, too. The 1 as well.
-2. Can the 8 be a start? No. The 5 is further to the left and smaller. Whatever fits to the 8 also fits to the 5, and it’s further away.
-3. So there are only three good starts: 5, 2, 1.
-4. Now come from the right. The 4 at place 6: does the 1 fit? Yes: 6 − 2 = 4. Does the 2 fit as well? Yes: 6 − 1 = **5**. Does the 5 fit? No.
-5. The 3 doesn’t fit to the 5. But the 6 does: 4 − 0 = 4. So the answer is 5.
+1. [2.1 3.1 4.1] The 5 can be a start. The 2 is smaller than everything before it, so it can be a start, too. The 1 as well.
+2. [5.1] Can the 8 be a start? No. The 5 is further to the left and smaller. Whatever fits to the 8 also fits to the 5, and it’s further away.
+3. [8.1] So there are only three good starts: 5, 2, 1.
+4. [9.1 10.1] Now come from the right. The 4 at place 6: does the 1 fit? Yes: 6 − 2 = 4. Does the 2 fit as well? Yes: 6 − 1 = **5**. Does the 5 fit? No.
+5. [11.1 12.1 13.1] The 3 doesn’t fit to the 5. But the 6 does: 4 − 0 = 4. So the answer is 5.
 @why
 Why may you throw away the 1 and the 2 once they’ve found a partner? Because you come from the right. All the other ends are further to the left, so the distance can only get smaller. The first match is the best one.
 On the stack, the smallest start is on top. So if it doesn’t fit, the others don’t fit either, and you go on with the next end.
@@ -248,10 +278,10 @@ You’re looking for the largest rectangle that has only 1s in it. That’s hard
 |  1 0 1 1
 |  1 1 1 1
 |  0 1 1 1
-1. Stand on the first row and look up. In each column, how many 1s are on top of each other? 1, 0, 1, 1.
-2. Stand on the second row: 2, 1, 2, 2. The best rectangle below these bars has the area 4.
-3. Stand on the third row: 0, 2, 3, 3. In the first column there’s a 0 at your feet, so the bar is gone.
-4. Below these bars there’s a rectangle that’s 3 high and 2 wide: 3 × 2 = **6**. You find it in the last two columns.
+1. [2.1] Stand on the first row and look up. In each column, how many 1s are on top of each other? 1, 0, 1, 1.
+2. [6.1 9.1] Stand on the second row: 2, 1, 2, 2. The best rectangle below these bars has the area 4.
+3. [11.1] Stand on the third row: 0, 2, 3, 3. In the first column there’s a 0 at your feet, so the bar is gone.
+4. [13.1 15.1] Below these bars there’s a rectangle that’s 3 high and 2 wide: 3 × 2 = **6**. You find it in the last two columns.
 @why
 Every rectangle has a bottom row. If you stand on exactly this row, you see the rectangle below your bars. So if you go through all the rows, you can’t miss it.
 You don’t have to count the bars again for each row. If there’s a 1 in the row, the bar gets one higher. If there’s a 0, it falls to 0.
@@ -262,11 +292,11 @@ You build towers in a row. Each one has a highest allowed height. They may first
 So look at only **one side** first: how much is on the left if the peak is here?
 @try
 The allowed heights are 4, 2, 5, 3, 3.
-1. Peak at the first tower: 4.
-2. Peak at the 2: the 4 before it has to come down to 2. So that’s 2 + 2 = 4.
-3. Peak at the 5: the 2 before it is already low enough. So you can take over its result: 4 + 5 = **9**.
-4. Now do the same from the right. With the peak at the 5, it’s 5, 3, 3. That makes **11**.
-5. Put both together. But the 5 is counted twice: 9 + 11 − 5 = **15**.
+1. [2.1] Peak at the first tower: 4.
+2. [3.1 4.1] Peak at the 2: the 4 before it has to come down to 2. So that’s 2 + 2 = 4.
+3. [5.1] Peak at the 5: the 2 before it is already low enough. So you can take over its result: 4 + 5 = **9**.
+4. [9.1 10.1 11.1 12.1] Now do the same from the right. With the peak at the 5, it’s 5, 3, 3. That makes **11**.
+5. [16.1] Put both together. But the 5 is counted twice: 9 + 11 − 5 = **15**.
 @why
 Why may you take over the result? If the last lower tower before you is at some place, everything up to there is already built as well as possible. You don’t change anything there. Only the towers **in between** are higher than you, so they have to come down to your height. That’s simply your height times the distance.
 And how do you find the last lower tower? With a stack. Everyone who’s higher gets thrown out, because the next ones will never need them again. What’s on top after that is the one you’re looking for.
@@ -280,11 +310,11 @@ Push 4, 8, 4, 8, 4, 1.
 | level 3:  4
 | level 2:  4  8
 | level 1:  4  8  1
-1. The first 4 and the first 8 go on level 1, the second ones on level 2, and the third 4 on level 3. The 1 came once, so it goes on level 1.
-2. Take one off: on the highest level there’s the **4**. Now level 3 is empty.
-3. Take one off: on level 2, the **8** is on top.
-4. Take one off: on level 2, there’s the **4**.
-5. Take one off: on level 1, the **1** is on top.
+1. [2.1 3.1 4.1 5.1 6.1 7.1] The first 4 and the first 8 go on level 1, the second ones on level 2, and the third 4 on level 3. The 1 came once, so it goes on level 1.
+2. [8.1] Take one off: on the highest level there’s the **4**. Now level 3 is empty.
+3. [9.1] Take one off: on level 2, the **8** is on top.
+4. [10.1] Take one off: on level 2, there’s the **4**.
+5. [11.1] Take one off: on level 1, the **1** is on top.
 @why
 On the highest level, there are only values that came most often. And on each level, the last one that came is on top. So you don’t have to search for anything.
 The important thing is that a value isn’t moved, but **added** again. The 4 is on all three levels. If you take it off level 3, it’s still on level 2, and that’s right, because now it only appears twice.
@@ -294,12 +324,12 @@ And if the highest level is empty, the next one right below it is the highest. S
 A queue is like a line at the bakery: who comes first is served first. A stack is the opposite: what you put on last, you get back first. How can you build a queue if you only have stacks?
 A stack turns the order around. And if you turn something around **twice**, it’s the right way again.
 @try
-1. Put 1, 2 and 3 on the first stack. The 3 is on top.
-2. Someone wants the oldest one. That’s the 1, and it’s at the very bottom.
-3. So pour everything over onto the second stack: first the 3, then the 2, then the 1. Now the **1** is on top. Give it away.
-4. The 4 arrives. Put it on the first stack.
-5. Someone wants the next one. On the second stack, the **2** is on top. Then comes the **3**.
-6. Now the second stack is empty. Pour over again: only the **4**. Done.
+1. [2.1 3.1 4.1] Put 1, 2 and 3 on the first stack. The 3 is on top.
+2. [4.1] Someone wants the oldest one. That’s the 1, and it’s at the very bottom.
+3. [5.1 6.1] So pour everything over onto the second stack: first the 3, then the 2, then the 1. Now the **1** is on top. Give it away.
+4. [7.1] The 4 arrives. Put it on the first stack.
+5. [8.1 9.1] Someone wants the next one. On the second stack, the **2** is on top. Then comes the **3**.
+6. [10.1 11.1] Now the second stack is empty. Pour over again: only the **4**. Done.
 @why
 When may you pour? Only when the second stack is **empty**. Otherwise the new ones would land on top of the old ones, and they’d get their turn too early.
 Pouring looks like a lot of work. But each number is poured only once in its life. So every number has four small steps: onto the first stack, off it, onto the second one, and off it. If you share the work fairly among all the numbers, each one takes only a few steps.
@@ -308,12 +338,12 @@ Pouring looks like a lot of work. But each number is poured only once in its lif
 You have a stack, and someone says: “Add 10 to the bottom 1,000 numbers!” You could do that right away. But nobody can see those numbers. You only notice a number in a stack when it’s taken off. So don’t hurry. Leave a **note**, and do the work only when someone asks.
 @try
 The stack is 1, 2, 3, and the 3 is on top.
-1. Add 10 to the bottom 2. Stick a note on the 2: “+10 for me and for everyone below me.”
-2. Take one off: the 3. It has no note, so it’s simply **3**.
-3. Put on the 4. Then add 100 to the bottom 5. There are only three, so the note goes on the top one, the 4: “+100”.
-4. Take one off: 4 + 100 = **104**. Pass the note down to the 2. There’s already a +10, so now it says +110.
-5. Take one off: 2 + 110 = **112**. Pass the note down to the 1.
-6. Take one off: 1 + 110 = **111**.
+1. [2.1 3.1 4.1 5.1] Add 10 to the bottom 2. Stick a note on the 2: “+10 for me and for everyone below me.”
+2. [6.1] Take one off: the 3. It has no note, so it’s simply **3**.
+3. [7.1 8.1] Put on the 4. Then add 100 to the bottom 5. There are only three, so the note goes on the top one, the 4: “+100”.
+4. [9.1] Take one off: 4 + 100 = **104**. Pass the note down to the 2. There’s already a +10, so now it says +110.
+5. [10.1] Take one off: 2 + 110 = **112**. Pass the note down to the 1.
+6. [11.1] Take one off: 1 + 110 = **111**.
 @why
 A note on one number is for everyone below it, too. So one single note is enough, no matter how many numbers it’s about. And numbers only ever leave from the top. So everyone gets their note exactly when it matters.
 It’s like a letter in an apartment building: everybody reads it and passes it on to the floor below.
@@ -324,12 +354,12 @@ Brackets have to close in the right order. In `([)]`, each one has a partner, bu
 Think of boxes that are packed into each other. You have to close the **last box that you opened** first. Only then can you close the one around it.
 @try
 The text is `([]{})`.
-1. `(` opens. Put it on the stack.
-2. `[` opens. Put it on top.
-3. `]` closes. On top there’s a `[`. They fit, so take it off.
-4. `{` opens. Put it on top.
-5. `}` closes. On top there’s a `{`. They fit, so take it off.
-6. `)` closes. On top there’s a `(`. They fit, so take it off. The stack is empty. Everything is **fine**.
+1. [2.1 2.2] `(` opens. Put it on the stack.
+2. [3.1 3.2] `[` opens. Put it on top.
+3. [4.1 4.2 4.3] `]` closes. On top there’s a `[`. They fit, so take it off.
+4. [5.1 5.2] `{` opens. Put it on top.
+5. [6.1 6.2 6.3] `}` closes. On top there’s a `{`. They fit, so take it off.
+6. [7.1 7.2 7.3 8.1] `)` closes. On top there’s a `(`. They fit, so take it off. The stack is empty. Everything is **fine**.
 @why
 The stack holds all the brackets that are still open, and the last one is on top. So when a closing bracket comes, there’s only one possible partner: the top one. If that’s the wrong kind, no later bracket can fix it.
 There are three ways to fail:
@@ -341,11 +371,11 @@ There are three ways to fail:
 The bars stand next to each other, and you want to fit in the largest rectangle. It has to be as high as at least one of the bars. Otherwise you could make it higher. So go through the bars and ask each one: **how wide can a rectangle with your height get?** It goes on to the left and to the right, until a lower bar is in the way.
 @try
 The heights are 2, 1, 5, 6, 2, 3.
-1. Take the 5. On its left there’s the 1. That’s lower, so it stops there.
-2. On its right there’s the 6, and that’s high enough. Then comes the 2. That’s lower, so it stops there.
-3. So the rectangle goes over the 5 and the 6: 5 × 2 = **10**.
-4. Take the 1. Nobody is lower. So it goes over all six bars: 1 × 6 = 6.
-5. Take the 6. It stands alone: 6 × 1 = 6. So 10 is the best.
+1. [5.1 5.2] Take the 5. On its left there’s the 1. That’s lower, so it stops there.
+2. [7.1 7.2 8.1] On its right there’s the 6, and that’s high enough. Then comes the 2. That’s lower, so it stops there.
+3. [8.2 8.3 8.4] So the rectangle goes over the 5 and the 6: 5 × 2 = **10**.
+4. [13.1 13.2 13.3 13.4] Take the 1. Nobody is lower. So it goes over all six bars: 1 × 6 = 6.
+5. [7.3 7.4 7.5 14.1] Take the 6. It stands alone: 6 × 1 = 6. So 10 is the best.
 @why
 Searching on both sides for each bar would be slow. So let the bars **wait** instead. As long as the next bar is higher, nobody knows how far they reach. But as soon as a lower one comes, the higher ones are finished.
 Then a bar knows both borders. On the right, it’s the new bar that stopped it. On the left, it’s the one right below it on the stack, because everyone who was higher in between has already been thrown out.
@@ -356,12 +386,12 @@ Normally, you write 4 + 3. Here the sign comes **after** the numbers: `4 3 +`. T
 Read from left to right. You don’t know yet what to do with a number, so put it on a pile. When a sign comes, it takes the **last two** numbers.
 @try
 We have `4 3 + 2 * 9 -`.
-1. Put down 4, then 3.
-2. `+` takes both: 4 + 3 = 7. Put the 7 back.
-3. Put down the 2. The pile is 7, 2.
-4. `*` takes both: 7 × 2 = 14. Put the 14 back.
-5. Put down the 9. The pile is 14, 9.
-6. `-` takes both: 14 − 9 = **5**. That’s the answer.
+1. [2.1 2.2 3.1 3.2] Put down 4, then 3.
+2. [4.1 4.2 4.3 4.4] `+` takes both: 4 + 3 = 7. Put the 7 back.
+3. [5.1 5.2] Put down the 2. The pile is 7, 2.
+4. [6.1 6.2 6.3 6.4] `*` takes both: 7 × 2 = 14. Put the 14 back.
+5. [7.1 7.2] Put down the 9. The pile is 14, 9.
+6. [8.1 8.2 8.3 8.4 9.1] `-` takes both: 14 − 9 = **5**. That’s the answer.
 @why
 The result of one calculation can be a number for the next one. So it goes back on the pile, like every other number. That way, calculations inside of calculations work by themselves.
 Take care with the order. The one that you take off first came last. So it’s the number on the **right**. With plus and times, that doesn’t matter. But 14 − 9 isn’t the same as 9 − 14.
@@ -370,11 +400,11 @@ Take care with the order. The one that you take off first came last. So it’s t
 You want a stack that can always tell you its smallest value, in one step. The obvious idea is a variable that remembers the smallest one. But what if exactly this value is taken off? Then you don’t know who’s the smallest now, and you’d have to search.
 So don’t remember only one smallest value. Let **each item** remember the smallest one that was there when it arrived.
 @try
-1. Put on the 5. Note: the smallest is 5.
-2. Put on the 2. Note: the smallest is 2.
-3. Put on the 7. The smallest is still the 2. So its note says 2.
-4. What’s the smallest? Read the note on top: **2**.
-5. Take off the 7, and then the 2. Now the 5 is on top again. Its note says **5**. And that’s right.
+1. [2.1 2.2 2.3] Put on the 5. Note: the smallest is 5.
+2. [3.1 3.2 3.3] Put on the 2. Note: the smallest is 2.
+3. [4.1 4.2 4.3] Put on the 7. The smallest is still the 2. So its note says 2.
+4. [5.1] What’s the smallest? Read the note on top: **2**.
+5. [6.1 7.1 8.1] Take off the 7, and then the 2. Now the 5 is on top again. Its note says **5**. And that’s right.
 @why
 Below an item, nothing changes as long as the item lies on top of it. You can’t take anything out from the middle of a stack. So its note stays right, for as long as it’s there.
 And when you take an item off, the stack looks exactly as it did before it arrived. The note of the next one is from that time. So the old answer is back, without any searching.
@@ -385,11 +415,11 @@ For each day, you want to know how long it takes until it gets warmer. If you se
 So turn it around: the days **wait** for a warmer one. When it comes, it tells all the colder ones: “Your wait is over!”
 @try
 The temperatures are 73, 74, 71, 69, 72, 76, for day 0 to day 5.
-1. Day 0 waits with 73. Then comes the 74. Day 0 had to wait 1 day. Now day 1 waits.
-2. Day 2 with 71 is colder, so it waits as well. Day 3 with 69 waits, too.
-3. Day 4 comes with 72. It’s warmer than the 69, so day 3 waited 1 day. It’s warmer than the 71, so day 2 waited 2 days. It’s not warmer than the 74, so day 4 lines up, too.
-4. Day 5 comes with 76. Day 4 waited 1 day, and day 1 waited 4 days.
-5. Day 5 waits in vain and gets a 0. The answers are 1, 4, 2, 1, 1, 0.
+1. [2.1 2.3 3.1 3.2 3.3 3.4 4.2] Day 0 waits with 73. Then comes the 74. Day 0 had to wait 1 day. Now day 1 waits.
+2. [5.1 5.2 5.3 6.1 6.2 6.3] Day 2 with 71 is colder, so it waits as well. Day 3 with 69 waits, too.
+3. [7.1 7.2 7.3 7.4 8.1 8.2 8.3 9.1 9.2] Day 4 comes with 72. It’s warmer than the 69, so day 3 waited 1 day. It’s warmer than the 71, so day 2 waited 2 days. It’s not warmer than the 74, so day 4 lines up, too.
+4. [10.1 10.2 10.3 10.4 11.1 11.2 11.3 12.1 12.2] Day 5 comes with 76. Day 4 waited 1 day, and day 1 waited 4 days.
+5. [12.2 13.1] Day 5 waits in vain and gets a 0. The answers are 1, 4, 2, 1, 1, 0.
 @why
 Look at who’s waiting: 74, 71, 69. It always gets colder toward the top. It can’t be any other way, because a warmer day would have sent the colder ones home.
 That’s what makes it fast. A new day only has to ask the one on top. If it’s not warmer than that one, it’s not warmer than the others either.
@@ -400,11 +430,11 @@ Cars drive toward the same goal on a narrow road, and nobody can overtake. Who c
 Ask only one question for each car: **when would you arrive if the road were empty?** With that, everything becomes easy.
 @try
 The goal is at 12. Begin with the car that’s closest to it.
-1. The car at 10 drives with speed 2. It needs 2 / 2 = 1 hour. That’s the first group.
-2. The car at 8 has speed 4. 4 / 4 = 1 hour. It isn’t slower than the one in front, so it catches up, right at the goal. Same group.
-3. The car at 5 has speed 1. It needs 7 hours. It never catches up. That’s the **second group**.
-4. The car at 3 has speed 3. 9 / 3 = 3 hours. It would be there earlier than the one in front, so it gets stuck behind it. Same group.
-5. The car at 0 has speed 1. It needs 12 hours. That’s the **third group**. So the answer is 3.
+1. [2.1 2.2 2.3 2.4] The car at 10 drives with speed 2. It needs 2 / 2 = 1 hour. That’s the first group.
+2. [3.1 3.2 3.3 3.4 3.5] The car at 8 has speed 4. 4 / 4 = 1 hour. It isn’t slower than the one in front, so it catches up, right at the goal. Same group.
+3. [4.1 4.2 4.3 4.4] The car at 5 has speed 1. It needs 7 hours. It never catches up. That’s the **second group**.
+4. [5.1 5.2 5.3 5.4 5.5] The car at 3 has speed 3. 9 / 3 = 3 hours. It would be there earlier than the one in front, so it gets stuck behind it. Same group.
+5. [6.1 6.2 6.3 6.4 7.1] The car at 0 has speed 1. It needs 12 hours. That’s the **third group**. So the answer is 3.
 @why
 Why do you begin at the front? Because a car only ever gets slowed down by those in front of it. What happens behind it doesn’t matter.
 If a car needs less time than the group in front, or just as much, it reaches the group on the way. Then it drives with them, and arrives when they do. That’s why only the time of the group in front stays on the stack. If a car needs more time, it falls further and further behind, and it leads a new group.
@@ -414,11 +444,11 @@ In the end, each time on the stack is one group.
 You can only get at the top plate. So the last one that you put down is the first one that you get back. In Python, a normal list can do that: `append` puts something on top, and `pop` takes it off again.
 @try
 In “abbac”, two equal neighbors cancel each other out. What’s left?
-1. a: the pile is empty. Put it down: a.
-2. b: on top is an a. That’s not the same. Put it down: a b.
-3. b: on top is a b. They cancel out. Take it off: a.
-4. a: on top is an a. Take it off. The pile is empty.
-5. c: put it down. Only **c** is left.
+1. [2.1 2.2] a: the pile is empty. Put it down: a.
+2. [3.1 3.2] b: on top is an a. That’s not the same. Put it down: a b.
+3. [4.1 4.2] b: on top is a b. They cancel out. Take it off: a.
+4. [5.1 5.2] a: on top is an a. Take it off. The pile is empty.
+5. [6.1 6.2 7.1] c: put it down. Only **c** is left.
 @why
 Look at step 4. In the word, the two a’s aren’t neighbors at all. They only become neighbors when the two b’s between them are gone. With the stack, you don’t have to think about that: when the b’s are gone, the a is **on top again** by itself.
 So the top is always the last thing that **isn’t finished yet**. And it’s always the next one that matters. Everything below it has to wait.

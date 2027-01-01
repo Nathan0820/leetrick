@@ -1,5 +1,17 @@
 // Words that a beginner may not know. Tap one in an explanation, and this card opens.
-// # the word | its other forms. Then what it means, and after > a tiny example.
+// # the word | its other forms @ only in these chapters. Then what it means, and after > a tiny example.
+
+# array | arrays
+Another name for a list: values next to each other, each with its own place.
+> [4, 7, 2] is an array with three numbers.
+
+# index | indices
+The number of a place in a list. Counting begins at 0.
+> In [4, 7, 2], the 7 is at index 1.
+
+# integer | integers
+A whole number, without anything after the point. It can be negative.
+> 3, 0 and −5 are integers. 2.5 isn't.
 
 # subarray | subarrays
 A piece of the list without gaps. You may cut it out anywhere, but you can't skip anything in the middle.
@@ -9,18 +21,254 @@ A piece of the list without gaps. You may cut it out anywhere, but you can't ski
 Without gaps: everything stands right next to each other.
 > In [5, 6, 7], the 5 and the 6 are contiguous. The 5 and the 7 aren't.
 
+# substring | substrings
+A piece of a text without gaps.
+> In “hello”, “ell” is a substring. “hlo” isn't, because letters are missing in between.
+
+# subsequence | subsequences
+What's left if you cross out some items. The order stays the same, and gaps are fine.
+> [1, 5] is a subsequence of [1, 2, 5]. [5, 1] isn't, because the order is different.
+
+# subset | subsets
+Any choice of the items. The order doesn't matter, and taking nothing or everything counts, too.
+> {1, 2} has four subsets: nothing, {1}, {2} and {1, 2}.
+
+# permutation | permutations
+All the items, each used once, in some order.
+> 1, 2, 3 has six permutations. 3, 1, 2 is one of them.
+
+# palindrome | palindromes
+It reads the same forward and backward.
+> “level” and 1221 are palindromes.
+
+# anagram | anagrams
+A word made of exactly the same letters as another word, in a different order.
+> “listen” and “silent” are anagrams.
+
+# prefix | prefixes
+A piece from the beginning.
+> “app” is a prefix of “apple”.
+
+# suffix | suffixes
+A piece that goes right up to the end.
+> “ple” is a suffix of “apple”.
+
 # running total | running totals | prefix sum | prefix sums
 The sum of everything up to here. You write it down after each number. It's also called a prefix sum.
 > The numbers 2, 5, 1 have the running totals 2, 7, 8.
 
-# hash map | hash maps
-A notebook with pairs: you give a key, and you get its value at once, without searching. In Python, it's a `dict`.
-> With `ages = {"Ann": 20}`, `ages["Ann"]` gives 20.
+# distinct
+All of them different from each other.
+> [1, 2, 3] has distinct numbers. [1, 2, 2] doesn't.
+
+# strictly
+Equal doesn't count. “Strictly larger” means really larger.
+> 2, 5, 9 is strictly increasing. 2, 5, 5 isn't, because 5 isn't larger than 5.
+
+# median
+The middle one, after sorting. If there are two in the middle, take the number halfway between them.
+> The median of 7, 1, 3 is 3, because sorted it's 1, 3, 7.
+
+# k-th
+Number k in the order. For k = 3, it's the third one.
+> In 2, 4, 7, 9, the 3rd smallest number is 7.
+
+# matrix
+A table of numbers, with rows and columns.
+> [[1, 2], [3, 4]] is a matrix with two rows and two columns.
+
+# in place
+Change the list itself. Don't build a second one next to it.
+> Turn [3, 1, 2] into [1, 2, 3] only by swapping.
+
+# O(1)
+It always takes about the same small amount, no matter how much there is. With memory, it means: only a few extra variables.
+> `nums[5]` takes one step, whether the list has 10 numbers or 10 million.
+
+# O(log n) | log n
+You cut the rest in half again and again. So even for a lot of data, it only takes a few steps.
+> From 1,000,000 down to 1, you only need to halve about 20 times.
 
 # O(n)
 The work grows along with the input: twice as many numbers, twice as much work. The n is how many there are.
 > One walk through a list of 1,000 numbers takes about 1,000 steps.
 
+# O(n log n)
+That's what sorting costs: a little more than one walk through the list, but far less than n².
+> For 1,000 numbers, that's about 10,000 steps.
+
 # O(n²)
 For each number, you go through all the others again. Twice as many numbers, four times as much work.
 > For 1,000 numbers, that's about 1,000,000 steps.
+
+# O(2ⁿ)
+One more item, and the work doubles. That's only fine for very few items.
+> 10 items: about 1,000 steps. 30 items: about a billion.
+
+# worst case
+The most unlucky input that's possible. People usually say how long that one takes.
+> You look for a number from left to right. In the worst case, it's the last one.
+
+# hash map | hash maps | dictionary | dictionaries
+A notebook with pairs: you give a key, and you get its value at once, without searching. In Python, it's a dictionary, `dict`.
+> With `ages = {"Ann": 20}`, `ages["Ann"]` gives 20.
+
+# hash set | hash sets
+A bag that keeps each thing only once. It tells you at once whether something is inside. In Python, it's a `set`.
+> After you add 3, 5 and 3 again, it holds 3 and 5.
+
+# stack | stacks
+A pile of plates: you put things on top, and you take them from the top. So the last one in is the first one out.
+> Put in 1, 2, 3. What comes out first is the 3.
+
+# queue | queues
+A line at the checkout: whoever comes first goes first.
+> Ann comes, then Bob. Ann leaves first.
+
+# deque | deques
+A line with two open ends: you can add and remove at the front and at the back. You say “deck”.
+> From 1, 2, 3, you can take out the 1 or the 3 in one step.
+
+# heap | heaps | min-heap | max-heap
+A box that always hands you the smallest thing first, or the largest. The rest inside isn't completely sorted.
+> Put in 5, 2 and 8. What comes out first is the 2.
+
+# pointer | pointers
+A finger on one place. In a list, that's simply an index. In a linked list, it's an arrow to a node.
+> `left = 0` puts a finger on the first number.
+
+# two pointers
+Two fingers in the same list. They move by a rule, so you don't have to try every pair.
+> One starts on the left, one on the right, and they walk toward each other.
+
+# sliding window
+A frame around a part of the list. Its right edge lets in new items, and its left edge lets out old ones.
+> In [4, 2, 7, 1], a window of size 2 shows 4, 2, then 2, 7, then 7, 1.
+
+# binary search
+Look in the middle, and throw away the half where the answer can't be. Then do it again.
+> You guess a number from 1 to 100. After “higher” at 50, half of them are gone.
+
+# node | nodes
+One dot in a tree, in a linked list or in a graph. It holds a value, and lines or arrows connect it with others.
+> In the list 1 → 2 → 3, there are three nodes.
+
+# linked list | linked lists
+Each item only knows the next one. So you can't jump to the middle. You have to walk there.
+> 4 → 7 → 2: from the 4, you get to the 7, and only from there to the 2.
+
+# binary tree | binary trees
+A tree in which each node has at most two children: one on the left, and one on the right.
+> A 1 on top, with a 2 and a 3 below it, is a binary tree.
+
+# search tree | search trees | binary search tree | binary search trees | BST
+A binary tree with an order: everything smaller is on the left, and everything larger is on the right, at every node.
+> A 5 on top, a 3 on the left, and an 8 on the right.
+
+# root | roots @ trees tries linked-list heap dp-1 dp-2 graphs advanced-graphs
+The node at the very top of a tree. Everything begins there.
+> It's like the boss at the top of a company chart.
+
+# leaf
+A node at the very bottom. It has no children.
+> If a 1 has the children 2 and 3, and they have none, the 2 and the 3 are leaves.
+
+# subtree | subtrees
+A node together with everything below it. It's a small tree of its own.
+> A folder on your computer, with all the folders inside it, is a subtree.
+
+# ancestor | ancestors
+Everyone above a node on the way to the top: its parent, the parent of that one, and so on.
+> Your grandmother is one of your ancestors.
+
+# lowest common ancestor
+Go up from two nodes. It's the first node in which both ways meet.
+> For two cousins, it's the grandparent they share.
+
+# inorder
+Read a binary tree like this at every node: first its left side, then itself, then its right side.
+> In a search tree, all the numbers come out sorted.
+
+# preorder
+Read a tree like this at every node: first itself, then its left side, then its right side.
+> The root is always the very first one.
+
+# trie | tries
+A tree of letters. Words that begin in the same way share the same way down.
+> “car” and “cat” share the c and the a. Only then do they split up.
+
+# graph | graphs
+Dots, and lines between them. It can be cities and roads, or people and friendships.
+> Ann knows Bob, and Bob knows Eve: three dots, two lines.
+
+# edge | edges @ graphs advanced-graphs
+A line that connects two dots in a graph. It can have a direction, and it can have a length.
+> The road from Berlin to Paris is an edge.
+
+# cycle | cycles
+A way that brings you back to where you started.
+> A → B → C → A is a cycle.
+
+# breadth-first search | BFS
+Look at everything that's one step away, then everything that's two steps away, and so on, like rings on the water.
+> That's how you find the way with the fewest steps.
+
+# depth-first search | DFS
+Follow one way to its end. Then go back to the last fork, and try the next one.
+> That's how you'd walk through a maze.
+
+# Dijkstra
+A way to find the shortest route if the roads have different lengths: always go on from the closest place so far.
+> A map app that looks for the fastest route works in a similar way.
+
+# recursion | recursive
+A function that calls itself with a smaller problem, until the problem is so small that the answer is clear.
+> How many people stand in front of you? Ask the person ahead, and add 1.
+
+# backtracking
+Try something, go on, and if it doesn't work, take it back and try the next thing.
+> That's how you solve a sudoku with a pencil and an eraser.
+
+# dynamic programming | DP
+Solve the small questions first, and write down their answers. Then the large ones only have to look them up.
+> 1 + 1 + 1 + 1 is 4. And with one more + 1? You don't start over, you just say 5.
+
+# greedy
+Take what looks best right now, and never change your mind. Sometimes that's right, and sometimes it isn't.
+> To pay 40 cents, you take the largest coin that fits first.
+
+# interval | intervals
+Everything from a start to an end.
+> A meeting from 9 to 11 is an interval.
+
+# binary
+Numbers written only with 0 and 1. The places are worth 1, 2, 4, 8, and so on, from right to left.
+> 101 in binary is 4 + 1 = 5.
+
+# bits
+The single digits of a number in binary. Each one is a 0 or a 1, like a switch that's off or on.
+> The 5 has the bits 101.
+
+# XOR
+Compare two numbers bit by bit: different gives 1, and equal gives 0. So a number with itself gives 0.
+> 6 ^ 3 is 110 ^ 011 = 101, and that's 5.
+
+# bitwise AND
+Compare two numbers bit by bit: you get a 1 only where both have a 1.
+> 6 & 3 is 110 & 011 = 010, and that's 2.
+
+# bitwise OR
+Compare two numbers bit by bit: you get a 1 where at least one of them has a 1.
+> 6 | 3 is 110 | 011 = 111, and that's 7.
+
+# modulo | mod
+What's left over after dividing. In Python, you write `%`.
+> 17 % 5 is 2, because 5 fits three times, and 2 are left.
+
+# gcd
+The greatest common divisor: the largest number that divides both without a rest.
+> The gcd of 12 and 18 is 6.
+
+# prime | primes
+A number larger than 1 that only 1 and itself divide.
+> 2, 3, 5 and 7 are primes. 9 isn't, because it's 3 · 3.

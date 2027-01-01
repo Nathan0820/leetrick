@@ -2,13 +2,13 @@
 You’re looking for the shortest text that contains both words, “bac” and “abcd”. The letters have to stay in their order, but others may come in between. If both words have a letter in common, you only have to write it **once**. So you want as many common letters as possible. A table tells you how many there are. But how do you get the **text** from a table full of numbers?
 You walk back through it, and each cell tells you where it came from.
 @try
-1. Fill the table: the longest common part of “bac” and “abcd” has 2 letters. Begin at the bottom right, at c and d.
-2. They’re different. On the left, there’s the larger number. So go left, and write the **d**.
-3. c and c are equal. Write **c** once, and go diagonally. Both words lose a letter.
-4. a and b are different. Both directions are equally good. Go up, and write the **a**.
-5. b and b are equal. Write **b** once, and go diagonally.
-6. One word is used up. The a of the other one is left over. Write the **a**.
-7. You’ve written d, c, a, b, a. Turned around: **abacd**.
+1. [1.1 2.1 3.1 4.1] Fill the table: the longest common part of “bac” and “abcd” has 2 letters. Begin at the bottom right, at c and d.
+2. [5.1] They’re different. On the left, there’s the larger number. So go left, and write the **d**.
+3. [6.1] c and c are equal. Write **c** once, and go diagonally. Both words lose a letter.
+4. [7.1] a and b are different. Both directions are equally good. Go up, and write the **a**.
+5. [8.1] b and b are equal. Write **b** once, and go diagonally.
+6. [9.1] One word is used up. The a of the other one is left over. Write the **a**.
+7. [9.1] You’ve written d, c, a, b, a. Turned around: **abacd**.
 @why
 When you filled in the table, each cell took its number from one of its neighbors. So you can read later which one it was. You don’t need to store any texts.
 If the letters are equal, both words share this letter. So you write it once. If they’re different, you leave one word a letter behind. This letter has to be in the result as well. So you write it down when you walk past it.
@@ -18,26 +18,32 @@ You begin at the end, because only there is the whole answer. That’s why the t
 In the pattern a*?b, the star stands for any number of letters. So how many does it take? You don’t know. If you try each length, you have a loop inside a loop inside a loop. But you can ask in a much simpler way. The star looks at only **one letter** and has two choices: I’m finished, or I eat this one and stay.
 @try
 The text is adceb. For each part of the pattern, write down which beginnings of the text fit.
-1. Nothing fits only the empty text.
-2. a fits “a”.
-3. a* fits “a” (the star eats nothing). Then it also fits “ad” (it eats the d), “adc”, “adce” and “adceb”.
-4. a*? needs one letter more: “ad”, “adc”, “adce” and “adceb”.
-5. a*?b needs a b at the end. Before it, there has to be something that fits. “adce” fits. So “adceb” **fits**.
+1. [1.1] Nothing fits only the empty text.
+2. [2.1 2.2 2.3 2.4] a fits “a”.
+3. [3.1 3.2 4.1 4.2 5.1 5.2 5.3] a* fits “a” (the star eats nothing). Then it also fits “ad” (it eats the d), “adc”, “adce” and “adceb”.
+4. [6.1 6.2 6.3 6.4] a*? needs one letter more: “ad”, “adc”, “adce” and “adceb”.
+5. [7.1 7.2 7.3 7.4 8.1] a*?b needs a b at the end. Before it, there has to be something that fits. “adce” fits. So “adceb” **fits**.
 @why
 If the star eats nothing, the pattern without the star has to fit already. In the table, that’s the cell **above**. If it eats one more letter, the star has to have fitted for one letter less. That’s the cell on the **left**.
 Since the cell on the left was created in the same way, it already contains all the shorter lengths. So you don’t have to try them again. One letter more is enough each time.
 It’s like eating cookies: you don’t decide at the beginning how many you’ll eat. After each one, you ask: one more, or stop?
 A normal letter and the ? use up exactly one letter. So they look at the cell **diagonally** above.
+@other
+A line of letters wants to get past a row of doormen. The first one only lets an **a** through, exactly one. Another one with a ? lets anybody through, also exactly one.
+The doorman with the star is relaxed. They may let nobody through and simply send the line on to the next doorman. Or they wave **one** letter through, stay at the door, and decide again. They never have to plan how many it will be. In the end, all the letters have to be through, and no doorman may be left who’s still waiting for one.
+- **The line** is the text, and the doormen are the pattern.
+- **Sending the line on** is looking at the cell above.
+- **Waving one through and staying** is looking at the cell on the left.
 
 # at-least-one-pair
 You choose the same number of numbers from two lists, multiply them in pairs, and add it up. The sum should be as large as possible. The table for it looks like many others. But there’s a trap: you have to choose **at least one pair**. If all the products are negative, a normal table says 0, because it simply takes nothing. That isn’t allowed.
 @try
 The lists are 2, −2, 5 and 3, 0, −6.
-1. 2 · 3 = 6. There’s nothing before it. So **6**.
-2. −2 · −6 = 12. Before that, you can have the 6. So 6 + 12 = **18**.
-3. 5 · 3 = 15. Before the 3, there’s nothing. So 15.
-4. 5 · −6 = −30. That’s worse. Leave it out and keep the 18.
-5. The best is 2 · 3 + (−2) · (−6) = **18**.
+1. [2.1] 2 · 3 = 6. There’s nothing before it. So **6**.
+2. [7.1] −2 · −6 = 12. Before that, you can have the 6. So 6 + 12 = **18**.
+3. [8.1] 5 · 3 = 15. Before the 3, there’s nothing. So 15.
+4. [10.1] 5 · −6 = −30. That’s worse. Leave it out and keep the 18.
+5. [11.1] The best is 2 · 3 + (−2) · (−6) = **18**.
 @why
 What’s the value of “I don’t have any pair yet”? If you write a 0, it looks like a real result. So write **minus infinity**. Then it loses against every real pair, even against −100. So you can’t accidentally choose nothing.
 But now a new pair must not be added to minus infinity. Otherwise, it would be worthless, too. So each pair may choose: does it join a good beginning, or does it **start fresh**? That’s the `max(0, …)` in the code.
@@ -49,11 +55,11 @@ You have several words of the same length and want to put together the word “a
 |  a c c a
 |  b b b b
 |  c a c a
-1. Count each column. Column 1: one a, one b. Column 2: one a, one b. Column 3: one b. Column 4: two a’s, one b.
-2. After column 1: **a** in 1 way.
-3. After column 2: **a** in 2 ways, **ab** in 1 way.
-4. After column 3: with its b, each of the 2 ways for “a” becomes an “ab”. So **ab** in 1 + 2 = 3 ways.
-5. After column 4: there are two a’s. So each of the 3 ways for “ab” becomes “aba” in 2 ways. That’s **6**.
+1. [2.1 4.1 6.1 8.1] Count each column. Column 1: one a, one b. Column 2: one a, one b. Column 3: one b. Column 4: two a’s, one b.
+2. [3.1] After column 1: **a** in 1 way.
+3. [5.1] After column 2: **a** in 2 ways, **ab** in 1 way.
+4. [7.1] After column 3: with its b, each of the 2 ways for “a” becomes an “ab”. So **ab** in 1 + 2 = 3 ways.
+5. [9.1 10.1] After column 4: there are two a’s. So each of the 3 ways for “ab” becomes “aba” in 2 ways. That’s **6**.
 @why
 If there are two a’s in a column, you have two choices. But after that, everything is the same: the same column is gone, and the same letters are still missing. So you can treat both at once and simply **multiply by 2**.
 That way, 1,000 words turn into a small count for each column. After that, the number of words doesn’t matter anymore.
@@ -66,11 +72,11 @@ So begin at the **end**, and ask each room: how much do I need when I walk in he
 |   −2   −3    3
 |   −5  −10    1
 |   10   30   −5
-1. The last room costs 5. After it, you need 1 to be alive. So **6** when you walk in.
-2. The room above it gives 1. So you only need 6 − 1 = **5**.
-3. The room with the 30 gives much more than you need. But you still need at least **1** to be alive.
-4. The room at the top right gives 3: 5 − 3 = **2**. The one on its left costs 3: 2 + 3 = **5**.
-5. The first room costs 2. To the right, you need 5, and below, you need 6. Take the 5: 5 + 2 = **7**.
+1. [1.1 2.1] The last room costs 5. After it, you need 1 to be alive. So **6** when you walk in.
+2. [5.1] The room above it gives 1. So you only need 6 − 1 = **5**.
+3. [3.1] The room with the 30 gives much more than you need. But you still need at least **1** to be alive.
+4. [8.1 9.1] The room at the top right gives 3: 5 − 3 = **2**. The one on its left costs 3: 2 + 3 = **5**.
+5. [10.1 11.1] The first room costs 2. To the right, you need 5, and below, you need 6. Take the 5: 5 + 2 = **7**.
 @why
 From behind, there’s just **one** number for each room: what do I need here so that I survive the rest? You don’t have to know how the knight got here.
 From the two next rooms, you choose the one that needs less. Then you add what this room costs, or subtract what it gives.
@@ -85,11 +91,11 @@ The numbers are cherries, and the # are thorn bushes.
 |  0  1  #
 |  1  0  #
 |  1  1  1
-1. Both begin at the top left. 0 cherries.
-2. One goes right, the other one goes down. Each finds one: **2**.
-3. The first one goes down, and finds nothing. The second one goes down, too, and finds one: **3**.
-4. Now the first one goes down, and the second one goes right. Both stand on the **same** cell. The cherry counts once: **4**.
-5. Both go right to the goal. It counts once: **5**.
+1. [1.1] Both begin at the top left. 0 cherries.
+2. [2.1] One goes right, the other one goes down. Each finds one: **2**.
+3. [3.1] The first one goes down, and finds nothing. The second one goes down, too, and finds one: **3**.
+4. [4.1] Now the first one goes down, and the second one goes right. Both stand on the **same** cell. The cherry counts once: **4**.
+5. [5.1 6.1] Both go right to the goal. It counts once: **5**.
 @why
 Both take a step at the same time. So they’re always equally far from the start. That means that they can only meet on a cell at the **same moment**. So you only have to check: are they on the same cell right now? Then count it once. You don’t have to remember which cherries are already gone.
 What do you have to know about them? Only the rows. If you know that they’ve taken 3 steps and someone is in row 2, then they have to be in column 1.
@@ -101,11 +107,11 @@ You choose one number in each row, but never twice in a row from the same column
 |  1  5  4
 |  2  9  3
 |  4  1  6
-1. Row 1: the best is **1**, in column 1. The second best is **4**.
-2. Row 2: everyone takes the 1 from above. Only column 1 isn’t allowed to, so it takes the 4. That makes 2 + 4 = 6, 9 + 1 = 10 and 3 + 1 = 4.
-3. Now the best is **4**, in column 3. The second best is **6**.
-4. Row 3: column 3 has to take the 6, and the others take the 4. That makes 4 + 4 = 8, 1 + 4 = **5** and 6 + 6 = 12.
-5. The smallest sum is **5**.
+1. [2.1 3.1] Row 1: the best is **1**, in column 1. The second best is **4**.
+2. [4.1] Row 2: everyone takes the 1 from above. Only column 1 isn’t allowed to, so it takes the 4. That makes 2 + 4 = 6, 9 + 1 = 10 and 3 + 1 = 4.
+3. [5.1] Now the best is **4**, in column 3. The second best is **6**.
+4. [6.1] Row 3: column 3 has to take the 6, and the others take the 4. That makes 4 + 4 = 8, 1 + 4 = **5** and 6 + 6 = 12.
+5. [7.1 8.1] The smallest sum is **5**.
 @why
 Who isn’t allowed to have the best one? Only the one who stands right below it. That’s just one column. And what does it take instead? The best of all the others, so the **second best**. Nobody ever needs the third best.
 So for each row, three numbers are enough: the best, where it is, and the second best. After that, each cell is a single addition.
@@ -118,11 +124,11 @@ Imagine a leaky **bucket**. You carry a number from cell to cell, and at each st
 |  6  1  1  4
 |  1  2  7  1
 |  1  1  1  5
-1. Carry from left to right over the first row: 6, then 5, then 4, and then it’d be 3. But there’s a 4. Take that.
-2. From right to left: 4, then 3, then 2. But then there’s a 6. Take that.
-3. For each cell, take the better bucket: 6, 5, 4, 4. Add the second row: **7, 7, 11, 5**.
-4. Do the same with this row. The buckets are 9, 10, 11, 10. Add the third row: 10, 11, 12, **15**.
-5. The best is **15**.
+1. [2.1] Carry from left to right over the first row: 6, then 5, then 4, and then it’d be 3. But there’s a 4. Take that.
+2. [3.1] From right to left: 4, then 3, then 2. But then there’s a 6. Take that.
+3. [4.1] For each cell, take the better bucket: 6, 5, 4, 4. Add the second row: **7, 7, 11, 5**.
+4. [5.1 6.1 7.1] Do the same with this row. The buckets are 9, 10, 11, 10. Add the third row: 10, 11, 12, **15**.
+5. [8.1] The best is **15**.
 @why
 At each cell, the bucket has the best that you can get from the left: either what’s right above you, or what the neighbor had, minus a drop. You don’t need to know how far away it came from. The drops have already been subtracted along the way.
 Can you ever throw away the wrong one? If a number is better at some cell, it’s also better at all the cells after it, because **both lose the same** from there on. So you only ever have to carry one.
@@ -134,41 +140,52 @@ How many squares in the grid are completely full of 1s? You could check each squ
 |  0  1  1  1
 |  1  1  1  1
 |  0  1  1  1
-1. At the edge, there’s only room for the size 1. So just copy the first row: 0, 1, 1, 1.
-2. Second row, second cell: left 1, above 1, diagonal 0. There’s a hole. So only **1**.
-3. Third cell: left 1, above 1, diagonal 1. So it’s **2**.
-4. At the bottom right: left 2, above 2, diagonal 2. So it’s **3**.
-5. All the numbers added up: 3 in row 1, 6 in row 2, and 6 in row 3. That’s **15** squares.
+1. [2.1 3.1] At the edge, there’s only room for the size 1. So just copy the first row: 0, 1, 1, 1.
+2. [4.1 4.2 4.3] Second row, second cell: left 1, above 1, diagonal 0. There’s a hole. So only **1**.
+3. [5.1 5.2 5.3] Third cell: left 1, above 1, diagonal 1. So it’s **2**.
+4. [10.1 10.2 10.3] At the bottom right: left 2, above 2, diagonal 2. So it’s **3**.
+5. [11.1] All the numbers added up: 3 in row 1, 6 in row 2, and 6 in row 3. That’s **15** squares.
 @why
 Think of a 3 × 3 square that ends at you. In it, there are three squares of the size 2: one ends at your left neighbor, one above you, and one diagonally. Together with your own cell, they cover everything. So if all three are full, yours is full, too.
 If one of them is smaller, there’s a hole somewhere, and your square can’t go past it. That’s why the **smallest** of the three decides. Then your own cell adds 1.
 And why do you add up the numbers? If the largest square that ends at you has the size 3, then the ones with the sizes 1 and 2 end at you as well. That’s 3 squares. So the number in the cell is also the number of squares.
+@other
+You want to lay a square carpet, but some tiles in the floor are broken, and the carpet may only lie on good ones. Its front right corner should be **where you stand**. How large can it be?
+Three friends have already measured their own spots: one on your left, one behind you, and one diagonally. If they say 3, 3 and 3, yours can be 4. If one of them says 1, there’s a broken tile right behind that spot, and your carpet would lie on it, too, if it were larger than 2. So the **smallest** answer decides, and your own tile adds one.
+- **A good tile** is a 1, and a broken one is a 0.
+- **The friends’ numbers** are the three neighbors in the table.
 
 # short-pieces-first
 You want to turn “mbadm” into a palindrome by inserting letters, as few as possible. A palindrome reads the same from both sides. So it doesn’t help to walk from left to right. You have to look at **both ends** at the same time.
 Are the two outer letters equal? Then they already fit, and only the inside is left. If not, one of them needs a partner.
 @try
-1. mbadm: m on both sides. They fit. Only **bad** is left.
-2. bad: b and d are different. Either give the b a partner, and “ad” is left. Or give the d a partner, and “ba” is left. That costs 1.
-3. ad: a and d are different. Give one of them a partner. That costs 1, and a single letter is left. A single letter is always a palindrome: 0.
-4. So “ad” costs 1, and “bad” costs 1 + 1 = 2, and “mbadm” costs **2**.
-5. One solution is mb**d**ad**b**m.
+1. [11.1 11.2] mbadm: m on both sides. They fit. Only **bad** is left.
+2. [7.1 7.2] bad: b and d are different. Either give the b a partner, and “ad” is left. Or give the d a partner, and “ba” is left. That costs 1.
+3. [4.1 4.2] ad: a and d are different. Give one of them a partner. That costs 1, and a single letter is left. A single letter is always a palindrome: 0.
+4. [12.1] So “ad” costs 1, and “bad” costs 1 + 1 = 2, and “mbadm” costs **2**.
+5. [12.1] One solution is mb**d**ad**b**m.
 @why
 If both ends are equal, inserting letters at the outside would only cost more. So you can take them off for free.
 If they’re different, in the finished palindrome one of them has a new partner on the other side. There are only these two cases, so you try both and take the cheaper one.
 Each piece asks for **shorter** pieces. So you have to know those first. That’s why you begin with all the pieces of length 1, then 2, then 3, and so on. In the table, the results move from the diagonal to the corner.
 Without a table, you’d calculate the same pieces again and again, because “ba” is in “bad” and in “mba”.
+@other
+A necklace lies open on the table, and it should look the same from both ends. You can buy extra beads, but each one costs 1.
+Look at the two beads at the ends. They’re the same? Good, push both aside. They’re different? Buy a partner for **one of them**, and push that pair aside. What’s left is a shorter necklace with the same question. So make a price list: first for single beads (they cost nothing), then for pieces with 2 beads, then 3, and so on. In the end, you only look up.
+- **A bead** is a letter.
+- **Buying a bead** is inserting a letter.
+- **The price list** is the table. It begins with the short pieces.
 
 # who-is-the-third
 You cut a shape with 5 corners into triangles. Each triangle costs the product of its corners. Which way of cutting is the cheapest? If you think “where do I cut first?”, you get lost, because after each cut, there are different shapes.
 So hold on to **one side**. It has to belong to exactly one triangle. So only one question is left: who’s the third corner?
 @try
 The corners are 3, 1, 4, 2, 5. Take the side from 3 to 5.
-1. Is the 1 the third one? Its triangle costs 3 · 1 · 5 = 15. What’s left is the shape 1, 4, 2, 5.
-2. In it, take the side from 1 to 5. With the 2, it costs 1 · 2 · 5 = 10, and the triangle 1, 4, 2 is left with 8. That’s 18. With the 4, it would be 60.
-3. So with the 1, it’s 15 + 18 = **33**.
-4. With the 4 as the third one, it’s 112. With the 2, it’s 44.
-5. The best is **33**.
+1. [7.1] Is the 1 the third one? Its triangle costs 3 · 1 · 5 = 15. What’s left is the shape 1, 4, 2, 5.
+2. [4.1] In it, take the side from 1 to 5. With the 2, it costs 1 · 2 · 5 = 10, and the triangle 1, 4, 2 is left with 8. That’s 18. With the 4, it would be 60.
+3. [7.1] So with the 1, it’s 15 + 18 = **33**.
+4. [7.1] With the 4 as the third one, it’s 112. With the 2, it’s 44.
+5. [8.1] The best is **33**.
 @why
 When you’ve chosen the third corner, the triangle cuts the shape into a left part and a right part. These two have nothing to do with each other anymore. So you can solve each one alone and add up the costs.
 And both parts are again a shape with one side and some corners. So it’s the **same question**, only smaller. You solve the small ones first and write them down.
@@ -177,9 +194,9 @@ Remember the question: **which one separates everything into two halves?** With 
 # share-the-first-stroke
 A printer prints a row of the same letter in one go, as long as you like. It can also print **over** old letters. How many goes do you need for “abcba”? You could print 5 times, one for each letter. But it’s smarter to print aaaaa first, then bbb on top, and then the c. So one go can work for several places.
 @try
-1. The c alone: **1** go.
-2. bcb: for the first b alone, you’d need 1, and for “cb” 2 more. That’s 3. But further right, there’s another b. Print both in **one** go: bbb. Then only the c is missing. That’s **2**.
-3. abcba: for the first a alone, you’d need 1, and for “bcba” 3 more. That’s 4. But at the end, there’s another a. Print both in one go: aaaaa. Then only “bcb” is missing, and that costs 2. That’s **3**.
+1. [4.1] The c alone: **1** go.
+2. [5.1 6.1] bcb: for the first b alone, you’d need 1, and for “cb” 2 more. That’s 3. But further right, there’s another b. Print both in **one** go: bbb. Then only the c is missing. That’s **2**.
+3. [7.1 8.1] abcba: for the first a alone, you’d need 1, and for “bcba” 3 more. That’s 4. But at the end, there’s another a. Print both in one go: aaaaa. Then only “bcb” is missing, and that costs 2. That’s **3**.
 @why
 The first letter has to be printed at some point. You may print it first of all, because you can always print over the rest later. Then you only have to ask: **how far** does this go reach?
 It’s only worth it to go on to a place where the same letter stands. Then this place is already done, and you save a go. Everything in between gets printed on top later. That’s a smaller piece, and you already know what it costs.
@@ -190,11 +207,11 @@ You remove groups of equal boxes. A group of 3 gives 3 · 3 = 9 points, but thre
 But a box that waits isn’t in the piece you’re looking at anymore. So you have to remember it.
 @try
 The boxes are 3, 2, 2, 3, 1, 3.
-1. Remove the first 3 right away? That’s 1 point, and the rest brings 9. Together 10.
-2. Or let it wait. First remove the two 2s: 2 · 2 = **4** points. Now two 3s are side by side.
-3. Keep waiting. Remove the 1: **1** point. Now there are three 3s.
-4. Remove all three: 3 · 3 = **9** points.
-5. Together: 4 + 1 + 9 = **14**.
+1. [2.1] Remove the first 3 right away? That’s 1 point, and the rest brings 9. Together 10.
+2. [3.1 4.1] Or let it wait. First remove the two 2s: 2 · 2 = **4** points. Now two 3s are side by side.
+3. [6.1 7.1] Keep waiting. Remove the 1: **1** point. Now there are three 3s.
+4. [8.1] Remove all three: 3 · 3 = **9** points.
+5. [9.1] Together: 4 + 1 + 9 = **14**.
 @why
 When you look at a piece of the row, one thing from the outside matters: how many boxes that look like the **first one** are waiting on its left? Everything else out there can’t join in anyway. So besides the left and right ends, you carry this one number.
 Then there are two choices for the first box. Remove it now, together with everyone who’s waiting. Or let it wait for the next equal one: clear what’s in between, and go on there, with one more friend.
@@ -203,11 +220,11 @@ You try both, and take the better one. The computer remembers all the results, b
 # expect-the-worst
 Someone thinks of a number from 1 to 5, and you guess. They only say “higher” or “lower”. A wrong guess costs as much as the number you said. How much money do you need to win **for sure**? You mustn’t count on luck. So imagine that the other one always gives the answer that’s most expensive for you.
 @try
-1. If only one number is left, you know it: **0**.
-2. If 4 and 5 are left: say 4. If it’s wrong, it was the 5. Cost: **4**.
-3. If 3, 4 and 5 are left: say 4. If it’s wrong, you know it right away, lower or higher. Cost: **4**.
-4. If 1 to 5 are left: say 2. If it’s the 1, you’ve only paid 2. If it’s higher, 3, 4 and 5 are left, and that costs 4 more. So at worst 2 + 4 = **6**.
-5. Another first guess, like 3, costs 3 and then 4 for the numbers 4 and 5. That’s 7. So 6 is the best.
+1. [1.1] If only one number is left, you know it: **0**.
+2. [2.1] If 4 and 5 are left: say 4. If it’s wrong, it was the 5. Cost: **4**.
+3. [4.1] If 3, 4 and 5 are left: say 4. If it’s wrong, you know it right away, lower or higher. Cost: **4**.
+4. [11.1] If 1 to 5 are left: say 2. If it’s the 1, you’ve only paid 2. If it’s higher, 3, 4 and 5 are left, and that costs 4 more. So at worst 2 + 4 = **6**.
+5. [12.1] Another first guess, like 3, costs 3 and then 4 for the numbers 4 and 5. That’s 7. So 6 is the best.
 @why
 Two people decide here. The **answer** isn’t up to you, so take the worse one: the maximum of both sides. The **guess** is up to you, so take the best one: the minimum of all guesses.
 For a range of numbers, you try every guess. It splits the range into two smaller ones, and you already know what those cost.
@@ -217,11 +234,11 @@ Why not always the middle? Because large numbers cost more. It’s better to get
 In a street, there are houses, and you may put up 3 mailboxes. Everyone walks to the nearest one. All the ways together should be as short as possible. Where do you put the mailboxes? You have two questions at once: who shares a mailbox, and where is it? **Separate them**.
 @try
 The houses are at 1, 4, 8, 10 and 20.
-1. First a price list: what does a group cost if it shares one mailbox? 1 and 4: the mailbox goes in between, and together they walk 3. 8 and 10: 2. 1, 4 and 8: the mailbox goes to the 4, and the others walk 3 + 4 = 7.
-2. Now split them into 3 groups. Where does the last group begin?
-3. At the 20: then it’s alone and costs 0. The other four get 2 mailboxes.
-4. Of those, 1 and 4 share one (3), and 8 and 10 share one (2). Together **5**.
-5. No other way is cheaper.
+1. [1.1 2.1 3.1 4.1] First a price list: what does a group cost if it shares one mailbox? 1 and 4: the mailbox goes in between, and together they walk 3. 8 and 10: 2. 1, 4 and 8: the mailbox goes to the 4, and the others walk 3 + 4 = 7.
+2. [5.1 6.1] Now split them into 3 groups. Where does the last group begin?
+3. [7.1] At the 20: then it’s alone and costs 0. The other four get 2 mailboxes.
+4. [8.1] Of those, 1 and 4 share one (3), and 8 and 10 share one (2). Together **5**.
+5. [8.1] No other way is cheaper.
 @why
 Houses that share a mailbox are always side by side. Otherwise, someone would walk past a mailbox that’s closer. So you only have to cut the row into groups.
 Where’s the best place in a group? At the **middle house**. If you moved it a bit to the left, more than half would have to walk further.
@@ -231,12 +248,12 @@ When the price list is finished, you no longer think about mailboxes. You only a
 You choose from several jobs. Each needs some people and brings some profit. In how many ways can you choose so that 5 people are enough and the profit is **at least 3**? For each choice, you’d have to remember two numbers: people and profit. But the profit can get very large. Do you really need to know whether it’s 5 or 500? No. Both are simply **enough**.
 @try
 The jobs are A (2 people, profit 2), B (2 people, profit 3) and C (3 people, profit 1).
-1. Nothing: 0 people, profit 0. Not enough.
-2. A alone: profit 2. Not enough. B alone: profit 3. **Enough**.
-3. A and B: 4 people, profit 5. **Enough**. That goes into the same drawer as the 3.
-4. A and C: 5 people, profit 3. **Enough**. B and C: 5 people, profit 4. **Enough**.
-5. All three would need 7 people. Not allowed.
-6. That’s **4** ways.
+1. [1.1] Nothing: 0 people, profit 0. Not enough.
+2. [2.1 3.1] A alone: profit 2. Not enough. B alone: profit 3. **Enough**.
+3. [3.1] A and B: 4 people, profit 5. **Enough**. That goes into the same drawer as the 3.
+4. [4.1] A and C: 5 people, profit 3. **Enough**. B and C: 5 people, profit 4. **Enough**.
+5. [4.1] All three would need 7 people. Not allowed.
+6. [5.1] That’s **4** ways.
 @why
 You have a table: rows for the people, and columns for the profit 0, 1, 2, and “3 or more”. When a job pushes the profit above 3, it stays in the last column. Nothing is lost, because nobody will ever ask how much it was exactly.
 So the table stays small, even if the profits are huge.
@@ -247,11 +264,11 @@ For each job, you go through the people from the back. Otherwise, you might use 
 You want to weld rods together into two poles of the same height, as tall as possible. Each rod goes to the left, to the right, or is left over. You could remember both heights. But there are far too many pairs. What matters for the next rods? Only how large the **difference** is.
 @try
 The rods are 1, 2, 3 and 4. For each difference, remember how tall the shorter pole is.
-1. Begin: difference 0, and the shorter one is 0.
-2. The 1: put it on one of them. Difference 1, and the shorter one is 0.
-3. The 2: on the same one, and the difference is 3. Or on the other one: 1 and 2, so the difference is 1, and the shorter one is 1.
-4. The 3: if the difference is 3 and the shorter one is 0, put it there. Now both are 3. So difference 0 with the height **3**.
-5. The 4: if the poles are 1 and 5 (that’s 2 + 3), put it on the 1. Now both are **5**.
+1. [1.1] Begin: difference 0, and the shorter one is 0.
+2. [2.1] The 1: put it on one of them. Difference 1, and the shorter one is 0.
+3. [3.1] The 2: on the same one, and the difference is 3. Or on the other one: 1 and 2, so the difference is 1, and the shorter one is 1.
+4. [4.1] The 3: if the difference is 3 and the shorter one is 0, put it there. Now both are 3. So difference 0 with the height **3**.
+5. [5.1 6.1] The 4: if the poles are 1 and 5 (that’s 2 + 3), put it on the 1. Now both are **5**.
 @why
 Imagine the poles 5 and 2, or 105 and 102. Both times, the difference is 3. The same rods make them equal. So for the future, they’re the same. But the second pair is taller, so it’s **always better**. That’s why you only keep the taller one for each difference.
 For each rod, there are three choices: leave it, put it on the taller one (the difference grows), or put it on the shorter one (the difference shrinks, or turns around).
@@ -261,11 +278,11 @@ At the end, look at the difference 0. There, both poles are equally tall.
 You have 3 eggs and a building with 14 floors. From which floor up does an egg break? How many throws do you need at worst? You could try each floor for the first throw, and calculate what comes after it. With 10,000 floors, that’s a huge table. But the answer itself is always small.
 So turn the question around: if I have 4 throws and 3 eggs, **how many floors** can I check?
 @try
-1. With 1 throw, you can check **1** floor, no matter how many eggs you have.
-2. With 2 throws and 3 eggs: throw once. If it breaks, you have 1 throw and check 1 floor below. If it doesn’t, you check 1 floor above. Together 1 + 1 + 1 = **3**.
-3. With 3 throws: 3 below (with 2 eggs), 3 above, and this one. That’s **7**.
-4. With 4 throws: 6 below (with 2 eggs), 7 above, and this one. That’s **14**.
-5. So 4 throws are enough for 14 floors.
+1. [2.1] With 1 throw, you can check **1** floor, no matter how many eggs you have.
+2. [3.1] With 2 throws and 3 eggs: throw once. If it breaks, you have 1 throw and check 1 floor below. If it doesn’t, you check 1 floor above. Together 1 + 1 + 1 = **3**.
+3. [4.1] With 3 throws: 3 below (with 2 eggs), 3 above, and this one. That’s **7**.
+4. [5.1] With 4 throws: 6 below (with 2 eggs), 7 above, and this one. That’s **14**.
+5. [6.1] So 4 throws are enough for 14 floors.
 @why
 Each throw splits the building into two parts: the floors below and the floors above. After the throw, you know in which part you have to go on. So choose the floor such that you can just manage both parts with the throws that are left.
 Below, you have one egg less, because it broke. Above, you still have all of them. And in both cases, one throw less. So it’s: **below + above + 1**.
@@ -274,10 +291,10 @@ Then you only have to increase the throws until it’s enough for all the floors
 # a-window-in-the-row-above
 An inversion is a pair in which the larger number stands before the smaller one. How many orders of 1 to 4 have exactly 3 inversions? Put the numbers in one after the other, from small to large. The new one is the **largest** so far. So each number that stands behind it makes an inversion with it. So you can choose how many new ones there are.
 @try
-1. With the 1 alone: 0 inversions, 1 way.
-2. The 2 comes: at the end (0 new) or at the front (1 new). So 0 inversions: 1 way, and 1 inversion: 1 way.
-3. The 3 comes, with 0, 1 or 2 new ones. So for 0 to 3 inversions, there are **1, 2, 2, 1** ways.
-4. The 4 comes, with 0 to 3 new ones. To get to 3, you had 3, 2, 1 or 0 before. So add them all up: 1 + 2 + 2 + 1 = **6**.
+1. [1.1] With the 1 alone: 0 inversions, 1 way.
+2. [2.1 3.1 4.1 5.1] The 2 comes: at the end (0 new) or at the front (1 new). So 0 inversions: 1 way, and 1 inversion: 1 way.
+3. [6.1 7.1 8.1 9.1] The 3 comes, with 0, 1 or 2 new ones. So for 0 to 3 inversions, there are **1, 2, 2, 1** ways.
+4. [10.1 11.1 12.1 13.1 14.1] The 4 comes, with 0 to 3 new ones. To get to 3, you had 3, 2, 1 or 0 before. So add them all up: 1 + 2 + 2 + 1 = **6**.
 @why
 Each cell adds up a piece of the row above it. With 1,000 numbers, that’s up to 1,000 additions per cell. But look at two cells side by side: for 2 inversions, you add up the cells 0 to 2, and for 3 inversions, the cells 0 to 3. That’s **almost the same**.
 So keep the sum and move it along: the new cell comes in on the right, and when the window gets too long, one goes out on the left. Then each cell only costs one addition and one subtraction.
@@ -287,11 +304,11 @@ Whenever you add up a range in a table, ask whether you can move a window along 
 The pattern DID means: down, up, down. How many orders of 0, 1, 2, 3 go like that, for example 1, 0, 3, 2? You build the order from left to right. But each number may only be used once. Do you have to remember which ones are already gone? That would be far too much.
 Look only at the **last** one, and ask: how many of the others so far are smaller than it? That’s its rank.
 @try
-1. One number: rank 0. That’s 1 way.
-2. D, so down: the new one is smaller. Rank 0: **1** way. Rank 1: 0 ways.
-3. I, so up: the new one is larger than the last one, which had the rank 0. So rank 1 or 2: **1** way each. Rank 0: 0 ways.
-4. D, so down. Rank 0: the last one had the rank 1 or 2. That’s **2** ways. Rank 1: also **2**. Rank 2: only after rank 2, **1** way.
-5. Together 2 + 2 + 1 = **5**.
+1. [1.1] One number: rank 0. That’s 1 way.
+2. [2.1] D, so down: the new one is smaller. Rank 0: **1** way. Rank 1: 0 ways.
+3. [3.1] I, so up: the new one is larger than the last one, which had the rank 0. So rank 1 or 2: **1** way each. Rank 0: 0 ways.
+4. [4.1] D, so down. Rank 0: the last one had the rank 1 or 2. That’s **2** ways. Rank 1: also **2**. Rank 2: only after rank 2, **1** way.
+5. [5.1] Together 2 + 2 + 1 = **5**.
 @why
 How do you put a new number behind the others without using one twice? You **squeeze it in**. If the order so far is 1, 0 and the new one should have the rank 1, everyone who’s at least 1 moves up by one. That gives 2, 0, 1. The pattern stays the same, because all the others keep their order.
 So the real numbers don’t matter at all. Only the rank of the last one decides who may come next.
@@ -301,10 +318,10 @@ For “up”, you add up all the smaller ranks, and for “down”, all the larg
 You want to write several words one after the other so that they **overlap** as much as possible. With 12 words, there are 479 million orders. But imagine that you’ve already used cat and atom, and atom was last. What does the next word need to know? Only that atom is last. And which words are still left. The order before that doesn’t matter anymore.
 @try
 The words are tomb, cat and atom.
-1. Who overlaps with whom? atom and tomb share “tom”: that saves 3. cat and atom share “at”: that saves 2. cat and tomb share a “t”: that saves 1.
-2. Two words: cat then atom saves 2. atom then tomb saves 3. cat then tomb saves 1.
-3. All three, with tomb last. Before it, it’s either atom (with cat in front: 2 + 3 = **5**) or cat (with atom in front: 0 + 1 = 1).
-4. So the best order is cat, atom, tomb: **catomb**. That’s 11 − 5 = 6 letters.
+1. [1.1] Who overlaps with whom? atom and tomb share “tom”: that saves 3. cat and atom share “at”: that saves 2. cat and tomb share a “t”: that saves 1.
+2. [3.1 4.1 5.1] Two words: cat then atom saves 2. atom then tomb saves 3. cat then tomb saves 1.
+3. [6.1 7.1] All three, with tomb last. Before it, it’s either atom (with cat in front: 2 + 3 = **5**) or cat (with atom in front: 0 + 1 = 1).
+4. [8.1 9.1] So the best order is cat, atom, tomb: **catomb**. That’s 11 − 5 = 6 letters.
 @why
 For each group of words and each last word, you only keep the best result. There may be thousands of orders for the same group, but for what comes next, they’re all the same, except for how much they’ve saved.
 For 12 words, there are 4,096 groups and 12 possible last words. That’s about 50,000 cases instead of 479 million.
@@ -315,11 +332,11 @@ This is the famous trick for the traveling salesman: **which ones have I had, an
 You color a grid with three colors. Neighbors have to be different. How many ways are there? If you go cell by cell, you have to remember what’s above and what’s on the left. That gets confusing. But the grid is very **narrow**: it has 5 rows at most, but maybe 1,000 columns. So look at a whole column at once.
 @try
 The grid has 3 rows and 3 columns.
-1. How many columns are there? The first cell has 3 colors, and each one below has 2. That’s 3 · 2 · 2 = **12**.
-2. 6 of them have two colors, like red, blue, red. 6 have three colors, like red, blue, green.
-3. Which columns fit next to each other? In no row may the same color stand side by side. For two colors, 5 fit, and for three colors, 4 fit.
-4. So after column 2, there are 5 ways for each of the first kind, and 4 ways for each of the second.
-5. After column 3, there are 23 and 18 ways. 6 · 23 + 6 · 18 = **246**.
+1. [1.1] How many columns are there? The first cell has 3 colors, and each one below has 2. That’s 3 · 2 · 2 = **12**.
+2. [1.1] 6 of them have two colors, like red, blue, red. 6 have three colors, like red, blue, green.
+3. [2.1 3.1] Which columns fit next to each other? In no row may the same color stand side by side. For two colors, 5 fit, and for three colors, 4 fit.
+4. [4.1 5.1] So after column 2, there are 5 ways for each of the first kind, and 4 ways for each of the second.
+5. [6.1 7.1] After column 3, there are 23 and 18 ways. 6 · 23 + 6 · 18 = **246**.
 @why
 For the next column, only the one **right before it** matters. What came earlier can’t touch it anymore. So for each of the 12 columns, you remember just one number: in how many ways can it end like this?
 For a new column, you add up the numbers of all the columns that fit before it. You write down once at the beginning who fits with whom.
@@ -329,10 +346,10 @@ It’s important that you take the **short** side as your column. With 5 rows, t
 In the pattern c*a*b, the star means: the letter before it, **as often as you like**, or not at all. Does the text “aab” fit? You don’t know how many a’s the star should take. If you try it out, you often have to go back. So think of the letter and its star as **one piece**. Then there are only two questions.
 @try
 The pattern has three pieces: c*, a* and b.
-1. c*: there’s no c in the text. So use it **zero times**. That’s allowed.
-2. a*: the first letter is an a. Use it once. The second letter is an a. Use it **once more**, and stay at the star.
-3. The third letter is a b. a* can’t use it. So the star is finished.
-4. b: fits the b. Both are used up. So the answer is **yes**.
+1. [3.1 3.2] c*: there’s no c in the text. So use it **zero times**. That’s allowed.
+2. [9.1 9.2 9.3 12.1 12.2 12.3] a*: the first letter is an a. Use it once. The second letter is an a. Use it **once more**, and stay at the star.
+3. [14.1] The third letter is a b. a* can’t use it. So the star is finished.
+4. [15.1 15.2 16.1] b: fits the b. Both are used up. So the answer is **yes**.
 @why
 For a star, there are only two choices. **Zero times**: then you can forget the letter and the star, and look at the pattern without the two. **Once more**: then the star uses up a letter of the text and stays where it is. It can go on with the next letter in the same way.
 So you never have to guess a number. Three times is simply “once more, once more, once more, finished”.
@@ -342,14 +359,14 @@ Which choice is the right one? You don’t know. So you try both. If you write t
 A robot wants to get from the top left to the bottom right. It can only go right or down. How many ways are there in a grid with 3 rows and 4 columns? You could draw them all. But in a large grid, there are billions.
 So ask each cell: in how many ways can you get **to me**?
 @try
-1. In the first row, there’s only one way to each cell: always right. In the first column, too: always down. So write a **1** everywhere there.
-2. Second row, second column: from above 1, from the left 1. That’s **2**.
-3. Next to it: from above 1, from the left 2. That’s **3**. Then 1 + 3 = **4**.
-4. Third row: 2 + 1 = **3**. Then 3 + 3 = **6**. Then 4 + 6 = **10**.
+1. [1.1] In the first row, there’s only one way to each cell: always right. In the first column, too: always down. So write a **1** everywhere there.
+2. [2.1 2.2] Second row, second column: from above 1, from the left 1. That’s **2**.
+3. [3.1 3.2 4.1 4.2] Next to it: from above 1, from the left 2. That’s **3**. Then 1 + 3 = **4**.
+4. [5.1 5.2 6.1 6.2 7.1 7.2] Third row: 2 + 1 = **3**. Then 3 + 3 = **6**. Then 4 + 6 = **10**.
 | 1  1  1  1
 | 1  2  3  4
 | 1  3  6  10
-5. There are **10** ways.
+5. [8.1] There are **10** ways.
 @why
 The last step to a cell comes either from above or from the left. There’s nothing else. Each way to the cell above becomes a way to here, if you go down once more. Each way to the cell on the left, too, if you go right once more. These ways are all different, because their last step is different. So you may simply **add** them.
 You fill the table row by row. Then the two numbers you need are always already there.
@@ -358,12 +375,12 @@ It’s the same idea as with climbing stairs, only in two directions.
 # lc-72
 You want to turn “horse” into “ros”. You may insert, delete or replace a letter. What’s the smallest number of steps? There are very many ways to do it. So don’t look at the whole words. Look only at their **last letters**.
 @try
-1. horse and ros: e and s are different. Delete the e, and that costs 1. Now it’s hors and ros.
-2. s and s are equal. That costs nothing. Now it’s hor and ro.
-3. r and o are different. Delete the r, and that costs 1. Now it’s ho and ro.
-4. o and o are equal. Nothing. Now it’s h and r.
-5. They’re different. Replace the h with an r, and that costs 1.
-6. Together **3** steps.
+1. [16.1 16.2] horse and ros: e and s are different. Delete the e, and that costs 1. Now it’s hors and ros.
+2. [13.1 13.2] s and s are equal. That costs nothing. Now it’s hor and ro.
+3. [9.1 9.2] r and o are different. Delete the r, and that costs 1. Now it’s ho and ro.
+4. [6.1 6.2] o and o are equal. Nothing. Now it’s h and r.
+5. [2.1 2.2 2.3] They’re different. Replace the h with an r, and that costs 1.
+6. [17.1] Together **3** steps.
 @why
 How do you know which of the three you should take? You don’t. So you try all three and take the cheapest:
 - **Replace**: both last letters are done. Both words get shorter.
@@ -375,11 +392,11 @@ If both letters are equal, you don’t have to do anything. Then you take the di
 # lc-97
 You have two texts, aab and axy. Can you put them together into aaxaby, so that each one keeps its order? It’s like shuffling two piles of cards. You always take the top card of one pile. If only one of them fits, it’s easy. But what if **both fit**? Then you can’t know which one is right.
 @try
-1. You need an a. Both texts begin with an a. Keep **both** possibilities.
-2. You need another a. Either both from the first text, or one from each.
-3. You need an x. If you’ve taken both a’s from the first text, neither fits: its next letter is b, and the other one begins with a. Dead end. If you’ve taken one from each, the second text has an x. It fits.
-4. You need an a: from the first text. Then a b: from the first text. Then a y: from the second text.
-5. Everything is used up. So the answer is **yes**.
+1. [2.1 2.2] You need an a. Both texts begin with an a. Keep **both** possibilities.
+2. [3.1 3.2] You need another a. Either both from the first text, or one from each.
+3. [4.1 4.2] You need an x. If you’ve taken both a’s from the first text, neither fits: its next letter is b, and the other one begins with a. Dead end. If you’ve taken one from each, the second text has an x. It fits.
+4. [5.1 5.2 6.1 6.2 7.1 7.2] You need an a: from the first text. Then a b: from the first text. Then a y: from the second text.
+5. [8.1] Everything is used up. So the answer is **yes**.
 @why
 How do you keep all the possibilities without getting lost? You only have to know **how many** letters you’ve taken from each text. In which order doesn’t matter for the rest. Together, these two numbers also tell you which letter of the third text comes next.
 So you can make a table: how many from the first one, and how many from the second one? A cell is a yes if you can get there. Either from above, with a letter from the first text. Or from the left, with a letter from the second one. And the letter has to fit.
@@ -388,12 +405,12 @@ Dead ends simply stay without a yes. So you never have to go back.
 # lc-115
 In how many ways can you cross out letters from “rabbbit” so that “rabbit” is left? Here you can see it: there are three b’s, and one of them has to go. So 3 ways. But with long texts, you need a plan. Go through the long text letter by letter, and count: in how many ways do I already have the **beginning** of the short one?
 @try
-1. At the beginning: nothing, in 1 way.
-2. r: “r” in 1 way. a: “ra” in 1 way.
-3. First b: “rab” in 1 way.
-4. Second b: it can be the third letter of “rab”. Then there are 2 ways. Or it’s the fourth one, in “rabb”: 1 way.
-5. Third b: “rab” in 3 ways, and “rabb” in 1 + 2 = **3** ways.
-6. i and t: “rabbit” in **3** ways.
+1. [1.1] At the beginning: nothing, in 1 way.
+2. [2.1 2.2 3.1 3.2] r: “r” in 1 way. a: “ra” in 1 way.
+3. [4.1 4.2] First b: “rab” in 1 way.
+4. [5.1 5.2] Second b: it can be the third letter of “rab”. Then there are 2 ways. Or it’s the fourth one, in “rabb”: 1 way.
+5. [6.1 6.2] Third b: “rab” in 3 ways, and “rabb” in 1 + 2 = **3** ways.
+6. [7.1 7.2 8.1 8.2 9.1] i and t: “rabbit” in **3** ways.
 @why
 For each letter, there are two possibilities: you cross it out, or you use it. If you cross it out, all the old ways stay. If you use it, it has to fit the next place. Then each way for the beginning before it becomes a new way. So you **add** these to the old ones.
 That way, you only need one number for each beginning of the short text.
@@ -404,11 +421,11 @@ You buy and sell a stock, but after a sale you have to **rest for one day**. Whe
 But each evening, there are only three situations: you **have** a stock, you’ve **just sold** one, or you’re **free**. For each, remember your best amount of money.
 @try
 The prices are 1, 2, 3, 0, 2.
-1. Price 1: buy. Have: **−1**. Free: 0.
-2. Price 2: sell. Just sold: −1 + 2 = **1**. Or keep it: −1.
-3. Price 3: sell only today: just sold is 2. If you sold yesterday, you’re free today, with **1**.
-4. Price 0: buy, if you were free: 1 − 0 = **1**.
-5. Price 2: sell: 1 + 2 = **3**.
+1. [2.1 2.2 2.3] Price 1: buy. Have: **−1**. Free: 0.
+2. [3.1 3.2 3.3] Price 2: sell. Just sold: −1 + 2 = **1**. Or keep it: −1.
+3. [4.1 4.2 4.3] Price 3: sell only today: just sold is 2. If you sold yesterday, you’re free today, with **1**.
+4. [5.1 5.2 5.3] Price 0: buy, if you were free: 1 − 0 = **1**.
+5. [6.1 6.2 6.3] Price 2: sell: 1 + 2 = **3**.
 @why
 For each situation, you only ask: how could I have **got here**?
 - **Have**: you already had it yesterday. Or you were free and bought today.
@@ -422,11 +439,11 @@ If you burst a balloon, you get left · balloon · right coins. Then its neighbo
 So ask the other way around: which one bursts **last**?
 @try
 The balloons are 3, 1, 5. Imagine a 1 on both sides.
-1. Say the 5 is last. Then only the two 1s are left next to it: 1 · 5 · 1 = **5**.
-2. Before that, 3 and 1 had to burst, between the left 1 and the 5.
-3. Of those, say the 3 is last. Then it has the 1 on its left and the 5 on its right: 1 · 3 · 5 = **15**.
-4. Before that, the 1 burst between 3 and 5: 3 · 1 · 5 = **15**.
-5. Together: 5 + 15 + 15 = **35**. That’s the best.
+1. [11.1 11.2] Say the 5 is last. Then only the two 1s are left next to it: 1 · 5 · 1 = **5**.
+2. [5.1] Before that, 3 and 1 had to burst, between the left 1 and the 5.
+3. [5.2 5.3] Of those, say the 3 is last. Then it has the 1 on its left and the 5 on its right: 1 · 3 · 5 = **15**.
+4. [3.2] Before that, the 1 burst between 3 and 5: 3 · 1 · 5 = **15**.
+5. [11.3 12.1] Together: 5 + 15 + 15 = **35**. That’s the best.
 @why
 Why does “last” help? When a balloon is the last one in its part, everything else in there is already gone. So its neighbors are exactly the two **borders** of the part. You know those.
 And before that? The last balloon stood in the middle like a wall the whole time. So the left side and the right side never touched each other. You can solve both separately.
@@ -439,11 +456,11 @@ So ask each cell: how long is the longest path that **begins at you**? And write
 |  9  9  4
 |  6  6  8
 |  2  1  1
-1. A 9 has no larger neighbor. So its answer is **1**.
-2. The 6 on the left has a 9 above it. So 1 + 1 = **2**.
-3. The 2 has the 6 above it. So 1 + 2 = **3**.
-4. The 1 next to it has the 2 on its left (3) and a 6 above it (2). Take the better one: 1 + 3 = **4**.
-5. The longest path is 1, 2, 6, 9, with **4** cells.
+1. [1.1 1.2] A 9 has no larger neighbor. So its answer is **1**.
+2. [6.1 6.2] The 6 on the left has a 9 above it. So 1 + 1 = **2**.
+3. [8.1 8.2] The 2 has the 6 above it. So 1 + 2 = **3**.
+4. [9.1 9.2] The 1 next to it has the 2 on its left (3) and a 6 above it (2). Take the better one: 1 + 3 = **4**.
+5. [11.1] The longest path is 1, 2, 6, 9, with **4** cells.
 @why
 The path from a cell is the cell itself, plus the longest path from one of its larger neighbors. So each cell only asks its neighbors and takes the best answer.
 Can you walk in a circle? No. The numbers always get larger. So you never come back to a cell, and you don’t need to mark anything.
@@ -455,11 +472,11 @@ If a neighbor has already been asked, it knows its answer and tells you right aw
 Write a + or a − in front of each number so that the result is 3. In how many ways does it work? With 4 numbers, there are 16 ways. With 20, there are already a million. But many of them lead to **the same sum**. 1 − 1 and −1 + 1 are both 0. For the numbers after that, it doesn’t matter how you got there.
 @try
 The numbers are 1, 1, 2, 1. Write down for each sum in how many ways you get there.
-1. Begin: 0 in 1 way.
-2. The 1: 1 and −1, each in 1 way.
-3. The 1: 2 in 1 way, 0 in **2** ways, −2 in 1 way.
-4. The 2: 4 in 1 way, 2 in 2 ways, 0 in 2 ways (from 2 and from −2), −2 in 2 ways, −4 in 1 way.
-5. The 1: you get to 3 from 4 (1 way) and from 2 (2 ways). That’s **3** ways.
+1. [1.1] Begin: 0 in 1 way.
+2. [2.1 2.2] The 1: 1 and −1, each in 1 way.
+3. [3.1 3.2] The 1: 2 in 1 way, 0 in **2** ways, −2 in 1 way.
+4. [4.1 4.2] The 2: 4 in 1 way, 2 in 2 ways, 0 in 2 ways (from 2 and from −2), −2 in 2 ways, −4 in 1 way.
+5. [5.1 5.2 6.1] The 1: you get to 3 from 4 (1 way) and from 2 (2 ways). That’s **3** ways.
 @why
 For each number, each sum goes on in two directions: once up and once down. It takes its number of ways along. If two of them meet at the same sum, you add their ways. Nothing gets lost, because you don’t throw any away. You only put them together.
 How many sums can there be? If all the numbers add up to 1,000, then only from −1,000 to 1,000. That’s about 2,000, and not a million.
@@ -469,10 +486,10 @@ So ask yourself: what do I have to know about the past? Here it’s just the **s
 In how many ways can you pay 5 with the coins 1, 2 and 5? 1 + 2 + 2 and 2 + 1 + 2 should count as **one** way, because you have the same coins in your hand. If you ask for each amount “which coin came last?”, you count both. So you need a rule for the order: first all the 1s, then all the 2s, and then the 5s.
 @try
 Write down for the amounts 0 to 5 in how many ways it works.
-1. Only with 1s: each amount in exactly one way: **1, 1, 1, 1, 1, 1**.
-2. Now the 2s as well. Amount 2: the old one, plus the way for 0. That’s 2. Amount 3: 1, plus the way for 1. That’s 2. Amount 4: 1 + 2 = 3. Amount 5: 1 + 2 = 3. So **1, 1, 2, 2, 3, 3**.
-3. Now the 5 as well. Amount 5: 3, plus the way for 0. That’s **4**.
-4. They are: 5, 2 + 2 + 1, 2 + 1 + 1 + 1, and 1 + 1 + 1 + 1 + 1.
+1. [2.1] Only with 1s: each amount in exactly one way: **1, 1, 1, 1, 1, 1**.
+2. [3.1 3.2 4.1 5.1 6.1] Now the 2s as well. Amount 2: the old one, plus the way for 0. That’s 2. Amount 3: 1, plus the way for 1. That’s 2. Amount 4: 1 + 2 = 3. Amount 5: 1 + 2 = 3. So **1, 1, 2, 2, 3, 3**.
+3. [7.1 7.2] Now the 5 as well. Amount 5: 3, plus the way for 0. That’s **4**.
+4. [8.1] They are: 5, 2 + 2 + 1, 2 + 1 + 1 + 1, and 1 + 1 + 1 + 1 + 1.
 @why
 When it’s the 2’s turn, all the 1s have already been put down. After that, no 1 can come anymore. So each group of coins can only come to exist in one order, and it’s counted **once**.
 That’s why the loop over the coins is outside, and the one over the amounts is inside. If you swapped them, each amount could end with any coin, and you’d count the orders separately.
@@ -482,11 +499,11 @@ Within a coin, you go from small to large amounts. That way, you may use the sam
 You may cross out letters in both texts. What’s the longest text that can be left over in both of them? With “abcde” and “ace”, it’s “ace”. If you try all the ways to cross out letters, there are 32 for the first text, and with 100 letters, there are too many to count.
 So look only at the **last two letters**.
 @try
-1. abcde and ace: both end with e. So use it. That’s 1, plus the answer for abcd and ac.
-2. abcd and ac: d and c are different. At least one of them has to go. Try both: abc and ac, or abcd and a.
-3. abc and ac: both end with c. That’s 1, plus the answer for ab and a.
-4. ab and a: different. Leave out the b: a and a. Equal. That’s 1.
-5. Together 1 + 1 + 1 = **3**: “ace”.
+1. [16.1 16.2] abcde and ace: both end with e. So use it. That’s 1, plus the answer for abcd and ac.
+2. [12.1 12.2] abcd and ac: d and c are different. At least one of them has to go. Try both: abc and ac, or abcd and a.
+3. [9.1 9.2] abc and ac: both end with c. That’s 1, plus the answer for ab and a.
+4. [5.1 5.2 2.1 2.2] ab and a: different. Leave out the b: a and a. Equal. That’s 1.
+5. [17.1] Together 1 + 1 + 1 = **3**: “ace”.
 @why
 If the last letters are equal, you may use them as a pair. You never lose anything by that, because nothing else comes after them.
 If they’re different, they can’t both be the end of the common text. So at least one of them isn’t needed. You don’t know which one. So you try both and take the **better** result.
@@ -498,11 +515,11 @@ Which two? In a grid, it’s the row and the column. With two words, it’s how 
 Go from the top left to the bottom right, only right or down. What’s the lowest sum?
 |  1  3  1
 |  2  1  4
-1. Write down for each box: the lowest sum up to here. At the start, it’s **1**.
-2. Top row: you can only come from the left. 1 + 3 = **4**, and 4 + 1 = **5**.
-3. The box with the 2: only from above. 1 + 2 = **3**.
-4. Next to it: from above it’s 4, and from the left it’s 3. Take the 3: 3 + 1 = **4**.
-5. The corner: from above it’s 5, and from the left it’s 4. Take the 4: 4 + 4 = **8**.
+1. [1.1 2.1] Write down for each box: the lowest sum up to here. At the start, it’s **1**.
+2. [3.1 4.1] Top row: you can only come from the left. 1 + 3 = **4**, and 4 + 1 = **5**.
+3. [5.1] The box with the 2: only from above. 1 + 2 = **3**.
+4. [6.1 6.2] Next to it: from above it’s 4, and from the left it’s 3. Take the 3: 3 + 1 = **4**.
+5. [7.1 7.2 8.1] The corner: from above it’s 5, and from the left it’s 4. Take the 4: 4 + 4 = **8**.
 @why
 Each way to a box comes either from above or from the left. There’s nothing else. For both, you already know the lowest sum. So you take the smaller one and add your own number. You don’t have to know **how** the way went before that.
 In a large grid, there are billions of ways. But each box is calculated only **once**, and it only asks its neighbors.

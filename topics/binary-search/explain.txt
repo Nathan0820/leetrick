@@ -5,40 +5,52 @@ So don’t search for a number. Search for the place where an **answer changes**
 The list is 5, 7, 7, 8, 8, 8, 10. Ask each number: “Are you at least 8?”
 |  5   7   7   8   8   8   10
 |  no  no  no  yes yes yes yes
-1. First there are only noes, and then only yeses. The first yes is the **first 8**.
-2. Look in the middle, at place 3: yes. The first yes is here, or further to the left. So keep this place.
-3. Look at place 1: no. So everything up to here is out.
-4. Look at place 2: no. Only place **3** is left. That’s the first 8.
-5. For the last 8, ask “Are you at most 8?” and look for the last yes. That’s place **5**.
+1. [1.1] First there are only noes, and then only yeses. The first yes is the **first 8**.
+2. [2.1 3.1 4.1] Look in the middle, at place 3: yes. The first yes is here, or further to the left. So keep this place.
+3. [5.1 6.1 7.1] Look at place 1: no. So everything up to here is out.
+4. [8.1 9.1 10.1 11.1 11.2] Look at place 2: no. Only place **3** is left. That’s the first 8.
+5. [12.1 15.1 19.1] For the last 8, ask “Are you at most 8?” and look for the last yes. That’s place **5**.
 @why
 Since the answers change only once, each question throws away half of the list. A no means that everything to the left is a no as well. A yes means that everything to the right is a yes as well.
 The important detail is this: a yes **might be the answer**, so you mustn’t throw it away. That’s why you write `high = mid` there, and not `mid - 1`. A no can’t be the answer, so there you write `low = mid + 1`.
 For the last yes, it’s the other way around: you keep the yes with `low = mid`. Then you have to round the middle **up**. With two places left, rounding down would always pick the left one, and nothing would change anymore.
+@other
+You recorded a soccer game, and you want to see the moment of the first goal. Nobody watches 90 minutes for that. You jump to minute 45 and look at the score.
+Still 0 to 0? Then the goal comes **later**, and you can forget the first half. Already 1 to 0? Then it was earlier, or it’s happening right now. So keep this minute as your best guess, and look further to the front. After seven jumps, you have the minute.
+- **The score** is the yes or no question. It changes only once.
+- **Keeping the minute** is `high = mid`.
+- **Forgetting the first half** is `low = mid + 1`.
 
 # minimize-max
 You want to cut the list into 2 pieces, and the heavier one should be as light as possible. Where do you cut? With 2 pieces, you could try all the cuts. With 50 pieces, there are far too many.
 So turn it around. **Guess the answer**, and then check whether it works. “Can I do it if no piece may weigh more than 21?” That’s easy to check.
 @try
 The list is 7, 2, 5, 10, 8.
-1. Guess 21. Fill the first piece: 7 + 2 = 9, and 9 + 5 = 14. The 10 doesn’t fit anymore. Second piece: 10 + 8 = 18. Two pieces, so it **works**.
-2. Maybe it also works with less. Guess 15: 7, 2, 5 is 14. Then the 10 on its own, and the 8 on its own. That’s three pieces, so it **doesn’t work**.
-3. Guess 18: 14 and 18. It works.
-4. Guess 17: 10 and 8 don’t fit together anymore. It doesn’t work.
-5. So **18** is the smallest limit that works.
+1. [2.1 3.1 4.1 5.1 6.1 6.2 7.1 8.1] Guess 21. Fill the first piece: 7 + 2 = 9, and 9 + 5 = 14. The 10 doesn’t fit anymore. Second piece: 10 + 8 = 18. Two pieces, so it **works**.
+2. [9.1 10.1 11.1 12.1 13.1 14.1 14.2 15.1 15.2 16.1] Maybe it also works with less. Guess 15: 7, 2, 5 is 14. Then the 10 on its own, and the 8 on its own. That’s three pieces, so it **doesn’t work**.
+3. [18.1 19.1 20.1 21.1 22.1 22.2 23.1 24.1] Guess 18: 14 and 18. It works.
+4. [26.1 27.1 28.1 29.1 30.1 30.2 31.1 31.2 32.1] Guess 17: 10 and 8 don’t fit together anymore. It doesn’t work.
+5. [34.1] So **18** is the smallest limit that works.
 @why
 Why may you use binary search here? If it works with 18, it also works with 19, with 20 and with everything above. And if it doesn’t work with 17, it doesn’t work with less either. So the answers are no, no, no, yes, yes, yes, and you’re looking for the **first yes**.
 For the check, just fill each piece as far as you can. Stopping earlier would never help, because then there’s only more left for the other pieces.
 Where do you start? The limit has to be at least 10, because the 10 has to fit somewhere. And it never has to be more than 32, because that’s the whole list.
+@other
+You want to put your books on two boards, and their order has to stay the same. How wide does the shelf have to be? That’s hard to calculate. But if you’re standing in a shop in front of **one** shelf, it’s easy to check: fill the first board until nothing fits anymore, and then the second one. Do all the books fit, or not?
+Too narrow? Then you don’t have to look at any narrower one. It works? Then maybe a smaller one works, too. So you always try the one in the middle.
+- **The width of the shelf** is the answer you guess.
+- **Filling the boards** is the check.
+- **The smallest one that works** is the first yes.
 
 # maximize-min
 You place 3 balls in baskets, and they should be as far apart as possible. More precisely: the **smallest** gap between two neighbors should be as large as possible. Trying all the ways to place them takes too long.
 So guess the gap, and check it: “Can I place 3 balls so that there are always at least 5 in between?”
 @try
 The baskets stand at 1, 2, 4, 8, 9.
-1. Guess 5. First ball at 1. The next one can be at 6 or later, so at 8. Then nothing is left. Only 2 balls, so it **doesn’t work**.
-2. Guess 3. First ball at 1. Next at 4 or later: 4. Next at 7 or later: 8. That’s 3 balls. It **works**.
-3. Guess 4. First ball at 1. Next at 5 or later: 8. Then it’s over. It doesn’t work.
-4. So **3** is the largest gap that works.
+1. [2.1 3.1 6.1 8.1] Guess 5. First ball at 1. The next one can be at 6 or later, so at 8. Then nothing is left. Only 2 balls, so it **doesn’t work**.
+2. [10.1 11.1 13.1 14.1 16.1] Guess 3. First ball at 1. Next at 4 or later: 4. Next at 7 or later: 8. That’s 3 balls. It **works**.
+3. [18.1 19.1 22.1 24.1] Guess 4. First ball at 1. Next at 5 or later: 8. Then it’s over. It doesn’t work.
+4. [26.1] So **3** is the largest gap that works.
 @why
 If it works with a gap of 3, it also works with 2 and with 1. So the answers are yes, yes, yes, no, no, no. This time, you’re looking for the **last yes**.
 Why do you always take the first basket that’s far enough away? Because that leaves the most room for the other balls. If you put a ball further to the right than you need to, you gain nothing.
@@ -51,12 +63,12 @@ It’s hard to say which number is the 8th smallest. But it’s easy to **count*
 |  1   5   9
 | 10  11  13
 | 12  13  15
-1. Guess 12. Start at the bottom-left. 12 is small enough, and then the two above it are, too. That’s 3.
-2. Next column: 13 is too large, so go up. 11 is small enough, and so is the 5 above it. That’s 2 more.
-3. Next column: 13 is too large, so go up. 9 is small enough. That’s 1 more.
-4. That’s 6 numbers in total. We need 8, so 12 is **too small**.
-5. Guess 14: there are 8. That’s enough, but maybe it works with less.
-6. Guess 13: there are 8 again. With 12 there were only 6. So the answer is **13**.
+1. [11.1 12.1 13.1] Guess 12. Start at the bottom-left. 12 is small enough, and then the two above it are, too. That’s 3.
+2. [14.1 15.1] Next column: 13 is too large, so go up. 11 is small enough, and so is the 5 above it. That’s 2 more.
+3. [16.1 17.1] Next column: 13 is too large, so go up. 9 is small enough. That’s 1 more.
+4. [18.1 19.1] That’s 6 numbers in total. We need 8, so 12 is **too small**.
+5. [20.1 26.1] Guess 14: there are 8. That’s enough, but maybe it works with less.
+6. [28.1 34.1 36.1] Guess 13: there are 8 again. With 12 there were only 6. So the answer is **13**.
 @why
 The larger your guess, the more numbers are below it. So the answers to “are there at least 8?” are no, no, no, yes, yes. You look for the first yes.
 Is that really a number from the table? Yes. The count can only go up when your guess reaches a number that’s in the table. So the first yes is exactly at such a number.
@@ -67,12 +79,18 @@ You’re looking for a peak, so a number that’s larger than both of its neighb
 Imagine you’re standing on a hill in the fog. You only see the ground right in front of your feet. If it goes up to the right, you walk to the right. Will you find a peak there? **Yes, always.** Either it goes down again at some point, and then there was a peak. Or it goes up to the end, and then the end is the peak.
 @try
 The heights are 1, 3, 5, 4, 2, 6, 8, 7.
-1. Look in the middle: 4. On its right there’s a 2. It goes **down** to the right. So there’s a peak here or further to the left.
-2. Look at the 3. On its right there’s a 5. It goes **up** to the right. So there’s a peak further to the right.
-3. Look at the 5. On its right there’s a 4. It goes down. So there’s a peak here or to the left. Only the **5** is left.
+1. [2.1 3.1 4.1] Look in the middle: 4. On its right there’s a 2. It goes **down** to the right. So there’s a peak here or further to the left.
+2. [5.1 6.1 7.1] Look at the 3. On its right there’s a 5. It goes **up** to the right. So there’s a peak further to the right.
+3. [8.1 9.1 10.1 11.1] Look at the 5. On its right there’s a 4. It goes down. So there’s a peak here or to the left. Only the **5** is left.
 @why
 Binary search doesn’t need a sorted list. It only needs a reason to throw away half of it. Here, the reason is: in the part that we keep, there’s **definitely** a peak. In the other part, there may be one as well. But that doesn’t matter, because one is enough.
 So we didn’t even notice that there’s a higher peak, the 8. Nobody asked for the highest one.
+@other
+A friend went on a hike. It began and ended in a valley, and every hour, they wrote down the height. You want to find **any** mountaintop in their diary.
+Open it in the middle. Is the next entry higher? Then they were still climbing. And since they ended up in a valley, a top must come later. Forget everything before. Is the next entry lower? Then they were coming down, so they were on a top now or earlier. Each look makes the diary half as long.
+- **The diary** is the list.
+- **The next entry** is the neighbor on the right.
+- **“They were still climbing”** is your reason to throw away a half.
 
 # parity
 Every number appears twice, and only one appears once. The values don’t tell you whether you’re already past it. But the **places** do. Look at where the pairs begin.
@@ -82,9 +100,9 @@ Every number appears twice, and only one appears once. The values don’t tell y
 1. The pair of 1s begins at place 0. That’s an even place.
 2. Then comes the 2, all alone. It pushes everything behind it one place further.
 3. The pair of 3s begins at place 3, and the 4s begin at place 5. Those are **odd** places.
-4. So look at an even place, for example 4. There’s a 3, and then a 4. That’s not a pair, so the order is already broken. The single number is here or further to the left.
-5. Look at place 2: 2 and 3 are no pair either. Look at place 0: 1 and 1 are a pair, so everything is still fine there.
-6. So it has to be place 2. The answer is **2**.
+4. [2.1 3.1 4.1] So look at an even place, for example 4. There’s a 3, and then a 4. That’s not a pair, so the order is already broken. The single number is here or further to the left.
+5. [5.1 6.1 8.1 9.1 10.1] Look at place 2: 2 and 3 are no pair either. Look at place 0: 1 and 1 are a pair, so everything is still fine there.
+6. [12.1] So it has to be place 2. The answer is **2**.
 @why
 Before the single number, each pair begins at an even place. Behind it, each pair begins at an odd place. So ask at an even place: “Are this one and the next one equal?” First the answers are all yes, and from the single number on, they’re all no. They change only once, and that’s why binary search works.
 If the middle is at an odd place, just go back one place. Otherwise you’d compare the second half of one pair with the first half of the next pair.
@@ -94,10 +112,10 @@ A sorted list was turned like a wheel, and you’re looking for the smallest num
 But what if both are **equal**? Then you can’t know.
 @try
 The list is 2, 2, 2, 0, 1, 2.
-1. The middle is a 2, and the last number is a 2 as well. The 0 could be on either side.
-2. So do something small that’s surely right: take away the last number. 2, 2, 2, 0, 1 is left.
-3. The middle is a 2, and the last one is a 1 now. 2 is larger, so the smallest one is on the right: 0, 1.
-4. The middle is the 0, and the last one is the 1. The 0 is smaller, so it’s the **0**.
+1. [2.1 3.1 3.2] The middle is a 2, and the last number is a 2 as well. The 0 could be on either side.
+2. [3.3] So do something small that’s surely right: take away the last number. 2, 2, 2, 0, 1 is left.
+3. [4.1 5.1 6.1] The middle is a 2, and the last one is a 1 now. 2 is larger, so the smallest one is on the right: 0, 1.
+4. [7.1 8.1 9.1 10.1] The middle is the 0, and the last one is the 1. The 0 is smaller, so it’s the **0**.
 @why
 Why may you take away the last number? It could be the smallest one! But even then, nothing is lost, because the same number also stands in the middle. And the middle stays.
 The price for that: you only get rid of one number, and not half of them. If the list has almost only equal numbers, that can happen again and again. Then it takes about as long as just looking at all of them. There’s no better way, because one small number can hide anywhere between equal ones.
@@ -106,11 +124,11 @@ The price for that: you only get rid of one number, and not half of them. If the
 You want the 3 numbers that are closest to 8. In a sorted list, they’re always neighbors. So you’re looking for a **window** of 3 numbers. If you know where it begins, you know everything. So search for the start.
 @try
 The list is 1, 3, 4, 7, 8, 9, 12, 15.
-1. Let the window begin at place 2: 4, 7, 8. Would it be better one place further to the right?
-2. Then the 4 would go out, and the 9 would come in. Which one is closer to 8? The 9 is 1 away, and the 4 is 4 away. So yes, move **to the right**.
-3. Let the window begin at place 4: 8, 9, 12. If you moved it, the 8 would go out and the 15 would come in. That’s worse. So begin here, or further to the left.
-4. Let it begin at place 3: 7, 8, 9. If you moved it, the 7 would go out and the 12 would come in. That’s worse as well.
-5. So the window begins at place 3: **7, 8, 9**.
+1. [2.1] Let the window begin at place 2: 4, 7, 8. Would it be better one place further to the right?
+2. [3.1 4.1] Then the 4 would go out, and the 9 would come in. Which one is closer to 8? The 9 is 1 away, and the 4 is 4 away. So yes, move **to the right**.
+3. [5.1 6.1 7.1] Let the window begin at place 4: 8, 9, 12. If you moved it, the 8 would go out and the 15 would come in. That’s worse. So begin here, or further to the left.
+4. [8.1 9.1 10.1] Let it begin at place 3: 7, 8, 9. If you moved it, the 7 would go out and the 12 would come in. That’s worse as well.
+5. [11.1] So the window begins at place 3: **7, 8, 9**.
 @why
 Two windows that are next to each other differ in only two numbers: the one that goes out on the left, and the one that comes in on the right. So you only have to compare these two.
 And the answers change only once. As long as the window is too far to the left, moving is better. From some place on, it’s not. So binary search finds the right start.
@@ -120,15 +138,15 @@ If you put both lists together and sort them, the median is the number in the mi
 You only have to find out which numbers belong to the small half. Some of them come from list A, and the others from list B.
 @try
 A is 1, 3, 8, 15, 18. B is 7, 9, 12, 19, 21, 25. That’s 11 numbers. The small half should have 6.
-1. Guess: take 2 from A. Then you need 4 from B.
+1. [2.2] Guess: take 2 from A. Then you need 4 from B.
 |  1  3 | 8  15  18
 |  7  9  12  19 | 21  25
-2. On the left there’s the 19, but on the right there’s the 8. That’s wrong, because 19 is larger than 8. So take **more from A**.
-3. Guess 4 from A, and 2 from B. On the left there’s the 15, and on the right there’s the 12. That’s wrong as well. So take **fewer from A**.
-4. Take 3 from A, and 3 from B.
+2. [3.1 3.2 3.3 4.1] On the left there’s the 19, but on the right there’s the 8. That’s wrong, because 19 is larger than 8. So take **more from A**.
+3. [5.1 6.1 6.2 7.1] Guess 4 from A, and 2 from B. On the left there’s the 15, and on the right there’s the 12. That’s wrong as well. So take **fewer from A**.
+4. [8.1] Take 3 from A, and 3 from B.
 |  1  3  8 | 15  18
 |  7  9  12 | 19  21  25
-5. 8 is smaller than 19, and 12 is smaller than 15. That’s right! The largest number on the left is the median: **12**.
+5. [9.1 9.2 9.3 10.1 10.2 10.3] 8 is smaller than 19, and 12 is smaller than 15. That’s right! The largest number on the left is the median: **12**.
 @why
 Why do you only compare across? Within a list, everything is sorted already: 8 is always smaller than 15. So only the other list can cause trouble. If the last one on the left in A isn’t larger than the first one on the right in B, and the other way around, then the whole left side is at most as large as the right side.
 And you only need to search for **one** number: how many you take from A. Then the number for B is fixed, because together they have to be 6.
@@ -139,55 +157,73 @@ You want to draw a place at random, but not all of them with the same chance. A 
 Imagine boards that lie side by side on the floor. Each one is as long as its weight. You drop a ball somewhere. On a long board, it lands more often. Now you only need to find out **which board** it hit.
 @try
 The weights are 3, 1, 4, 2, 5, 1, 3.
-1. Write down where each board ends: 3, 4, 8, 10, 15, 16, 19.
-2. Draw a number from 1 to 19. Say it’s a 12.
-3. Which board is that? The one that ends at 10 is too short. The next one ends at 15. So it’s the board at place **4**, with the weight 5.
-4. This board reaches from 11 to 15. Those are 5 numbers out of 19. So it comes up 5 times in 19, and that’s just right.
+1. [1.1 1.2] Write down where each board ends: 3, 4, 8, 10, 15, 16, 19.
+2. [2.1] Draw a number from 1 to 19. Say it’s a 12.
+3. [4.1 5.1 6.1 10.1 11.1 12.1] Which board is that? The one that ends at 10 is too short. The next one ends at 15. So it’s the board at place **4**, with the weight 5.
+4. [13.1] This board reaches from 11 to 15. Those are 5 numbers out of 19. So it comes up 5 times in 19, and that’s just right.
 @why
 The weights aren’t sorted. But their running totals always go up, because every weight is positive. So you get a sorted list **for free**, and you can use binary search in it: where’s the first total that’s at least 12?
 You only calculate the totals once. After that, each draw takes just a few steps, even with a million weights.
 It wouldn’t work with negative numbers. Then the totals could go down again, and the list wouldn’t be sorted anymore.
+@other
+It’s a raffle. Ann bought 3 tickets, Bob 1, and Eve 4. The tickets are numbered from 1 to 8 in this order. Whoever buys more has a better chance, and that’s fair.
+Now number 5 is drawn. Who wins? You don’t need a list of all the tickets. It’s enough to know each person’s **last number**: Ann 3, Bob 4, Eve 8. Look for the first one that’s at least 5. It’s Eve.
+- **The tickets a person bought** are the weight.
+- **Their last numbers** are the running totals. They always go up.
+- **Looking for the first one that’s large enough** is the binary search.
 
 # patience
 You want the longest row of numbers that goes up. You may skip numbers, but you mustn’t change their order. The problem: when a number comes, you don’t know whether you should take it. A 101 makes the row longer now, but after it, hardly anything fits.
 So don’t decide. For each length, remember only the **smallest last number** you could have. A row that ends with a small number is easier to continue.
 @try
 The list is 10, 9, 2, 5, 3, 7, 101, 18.
-1. 10: a row of length 1 ends with 10.
-2. 9 is smaller, so a row of length 1 can end with 9. The same goes for the 2. Your notes say: 2.
-3. 5 fits behind the 2. Now there’s a row of length 2. Your notes say: 2, 5.
-4. 3 is better than the 5, because it’s smaller. Your notes say: 2, 3.
-5. 7 fits behind the 3: 2, 3, 7. And 101 fits behind the 7: 2, 3, 7, 101.
-6. 18 is better than the 101: 2, 3, 7, 18. That’s 4 numbers, so the answer is **4**.
+1. [2.1 2.2 3.1 3.2] 10: a row of length 1 ends with 10.
+2. [4.1 6.2 7.1 9.2] 9 is smaller, so a row of length 1 can end with 9. The same goes for the 2. Your notes say: 2.
+3. [10.1 11.2 12.2] 5 fits behind the 2. Now there’s a row of length 2. Your notes say: 2, 5.
+4. [13.1 14.2 16.2] 3 is better than the 5, because it’s smaller. Your notes say: 2, 3.
+5. [17.1 19.2 20.1 23.2] 7 fits behind the 3: 2, 3, 7. And 101 fits behind the 7: 2, 3, 7, 101.
+6. [24.1 26.2 27.2 28.1] 18 is better than the 101: 2, 3, 7, 18. That’s 4 numbers, so the answer is **4**.
 @why
 A smaller last number is never a disadvantage. Everything that fits behind a 5 also fits behind a 3. So you can forget the 5.
 Your notes are always sorted. That’s why you can find the right place for a new number with binary search: replace the first number that’s at least as large. If there isn’t one, the new number goes to the end, and the longest row has become longer.
 Take care: your notes aren’t always a real row. They’re the best last numbers for **each length**, and they may come from different rows. Only the length is right.
+@other
+Play a little game with cards. You may only lay a card on a pile if the top card is **at least as large**. Always take the leftmost pile where it fits. If it fits nowhere, start a new pile on the right.
+In the end, count the piles. That’s the length of the longest row that goes up! Why? A card starts on a new pile only if it’s larger than the top cards of all the others. So for each pile, you can find a smaller card in the pile to its left that came earlier.
+- **The top cards** are your notes. They always go up from left to right.
+- **Covering a card** is replacing it with a better ending.
+- **A new pile** means that the longest row got longer.
 
 # dp-lookup
 Each job has a start, an end and some money. Jobs mustn’t overlap. Which ones do you take to earn the most? Trying all the combinations is hopeless.
 So go through the jobs one by one and ask each time: **take it or skip it?** If you take it, you can add the best result from everything that was finished before. The only hard part is to find out quickly which jobs those are.
 @try
 Sorted by their end, the jobs are: 1 to 3 for 20, 2 to 5 for 20, 4 to 6 for 70, 6 to 9 for 60, and 3 to 10 for 100.
-1. First job: take it. The best is 20.
-2. Second job: it begins at 2, and nothing is finished by then. So it’s just 20. The best stays 20.
-3. Third job: it begins at 4. The first one is finished. 20 + 70 = 90. The best is 90.
-4. Fourth job: it begins at 6, and three jobs are finished. The best of them was 90. 90 + 60 = **150**.
-5. Fifth job: it begins at 3. Only the first one is finished. 20 + 100 = 120. That’s less, so skip it. The answer is 150.
+1. [2.1 3.1 3.2] First job: take it. The best is 20.
+2. [4.1 5.1 5.2 6.1 6.2] Second job: it begins at 2, and nothing is finished by then. So it’s just 20. The best stays 20.
+3. [7.1 9.1 9.2 10.1 10.2] Third job: it begins at 4. The first one is finished. 20 + 70 = 90. The best is 90.
+4. [11.1 13.1 13.2 14.1 14.2] Fourth job: it begins at 6, and three jobs are finished. The best of them was 90. 90 + 60 = **150**.
+5. [15.1 18.1 18.2 19.1 19.2 20.1] Fifth job: it begins at 3. Only the first one is finished. 20 + 100 = 120. That’s less, so skip it. The answer is 150.
 @why
 Since the jobs are sorted by their end, all the jobs that are finished in time stand **at the front**. So the question is only: how many are there? You don’t have to look at each one. Binary search finds the place.
 And for each number of jobs, you’ve already written down the best result. So each job takes only two steps: find the place, and compare “take it” with “skip it”.
 If a job ends at exactly the moment when the next one begins, that’s fine. They don’t overlap.
+@other
+You rent out your apartment. Several people want it, each from one day to another, and each offers a different price. You can’t have two guests at the same time.
+Keep a savings book. After each possible departure, it says how much you can have earned **by then** at most. Now a guest wants to come on day 6. Open the book at the last entry up to day 6, and add what they pay. Is that more than your best plan without them? Then it’s your new best plan.
+- **A guest** is a job.
+- **The savings book** is the list of best results. It’s in order of time, so you can search in it quickly.
+- **With or without them** is “take it or skip it”.
 
 # graph-check
 The cells have different heights, and the water rises slowly. You can only swim through a cell when the water reaches it. So at what time can you get from the top-left to the bottom-right? You can’t see that by looking at the grid.
 But if someone tells you a **fixed time**, it’s easy. At time 7, every cell up to height 7 is open, and the others are closed. Then it’s just a maze: is there a way through?
 @try
 In our grid with 16 cells, the time is between 0 and 15.
-1. Guess 7. Go from cell to cell through the open ones. You don’t get to the end. So it’s **too early**.
-2. Guess 11. Now there’s a way. Maybe it also works earlier.
-3. Guess 9. There’s still a way.
-4. Guess 8. There’s no way. So the answer is **9**.
+1. [2.1 3.1 4.1 5.1 6.1 7.1 8.1] Guess 7. Go from cell to cell through the open ones. You don’t get to the end. So it’s **too early**.
+2. [10.1 22.1 23.1] Guess 11. Now there’s a way. Maybe it also works earlier.
+3. [24.1 34.1 35.1] Guess 9. There’s still a way.
+4. [36.1 42.1 44.1] Guess 8. There’s no way. So the answer is **9**.
 @why
 If there’s a way at time 9, there’s also one at time 10, because the open cells stay open. So the answers are no, no, no, yes, yes, yes. You look for the first yes, and that’s what binary search does.
 The check in the middle may be a whole algorithm of its own. Here it’s a normal search through the maze: note the cells that you can reach, and go on from each of them to its neighbors.
@@ -197,11 +233,11 @@ It’s good to remember this pair: when a problem asks for a path whose **worst*
 From the numbers 1, 2, 3, 5 and 7, you can make ten fractions, like 1/2 or 3/7. Which one is the 5th smallest? You could calculate all of them and sort them. With 1,000 numbers, that would be about half a million fractions.
 Instead, guess a decimal number and count how many fractions are at most that large.
 @try
-1. Guess 0.5. There are 7 fractions up to 0.5. That’s too many, so guess lower.
-2. Guess 0.25. That’s in the middle between 0 and 0.5. Only 1/7 and 1/5 are that small. 2 is too few.
-3. Guess 0.375: there are 4. Too few.
-4. Guess 0.4375: there are 6. Too many.
-5. Guess 0.40625: there are exactly **5**. The largest of them is **2/5**, and that’s 0.4. So this is the 5th smallest.
+1. [2.1 3.1 4.1 5.1 6.1 7.1] Guess 0.5. There are 7 fractions up to 0.5. That’s too many, so guess lower.
+2. [8.1 9.1 10.1 11.1] Guess 0.25. That’s in the middle between 0 and 0.5. Only 1/7 and 1/5 are that small. 2 is too few.
+3. [12.1 13.1 14.1 15.1 16.1] Guess 0.375: there are 4. Too few.
+4. [17.1 18.1 19.1 20.1 21.1 22.1] Guess 0.4375: there are 6. Too many.
+5. [23.1 24.1 25.1 26.1 27.1] Guess 0.40625: there are exactly **5**. The largest of them is **2/5**, and that’s 0.4. So this is the 5th smallest.
 @why
 The higher your guess, the more fractions are below it. So you can tell from the count whether to go up or down. You don’t have to hit 0.4 exactly. Any guess between 2/5 and the next fraction gives 5. So while you count, remember the largest fraction you’ve counted.
 With whole numbers, you’d go on with `mid + 1`. That doesn’t work with decimals, because there’s no “next” number. So you set `low` or `high` to the middle itself, and the range gets half as wide each time.
@@ -215,7 +251,7 @@ The list is 1, 12, −5, −6, 50, 3.
 2. Now look at the piece 12, −5, −6, 50. It has become 2, −15, −16, 40. The sum is **11**.
 3. That’s at least 0. So the average is at least 10. Guess higher.
 4. Guess 13: the same piece becomes −1, −18, −19, 37. The sum is **−1**. So the average is below 13.
-5. Go on like this. The guesses get closer and closer to 12.75.
+5. [23.1] Go on like this. The guesses get closer and closer to 12.75.
 @why
 If you subtract the average from each number, exactly 0 is left in total. It’s like grades: some are above the average, some are below it, and it evens out. If more than 0 is left, the real average is higher than your guess. If less is left, it’s lower. And the length isn’t important anymore.
 So now there’s an easier question: is there a piece with at least 4 numbers and a sum of at least 0? For that, you use running totals. From the current total, subtract the **lowest** earlier total that’s at least 4 places back.
@@ -226,10 +262,10 @@ The list was sorted, and then someone turned it like a wheel. So it goes up, fal
 Here’s what helps: if you cut the list in the middle, the break can only be in **one** of the halves. So the other half is normally sorted.
 @try
 The list is 6, 7, 8, 9, 1, 2, 3, 4, 5, and we’re looking for the 2.
-1. In the middle is the 1. The left half begins with 6 and ends with 1, so the break is in there. That means the right half is sorted: from 1 to 5.
-2. Is the 2 between 1 and 5? Yes. So go to the **right**: 2, 3, 4, 5.
-3. In the middle is the 3. The left part from 2 to 3 is sorted. The 2 is in there. So go to the **left**.
-4. There it is, at place **5**.
+1. [2.1 2.2] In the middle is the 1. The left half begins with 6 and ends with 1, so the break is in there. That means the right half is sorted: from 1 to 5.
+2. [2.3 2.4] Is the 2 between 1 and 5? Yes. So go to the **right**: 2, 3, 4, 5.
+3. [3.1 3.2 3.3 3.4] In the middle is the 3. The left part from 2 to 3 is sorted. The 2 is in there. So go to the **left**.
+4. [4.1 4.2 4.3] There it is, at place **5**.
 @why
 In a sorted half, you can tell right away whether the target is in it. You only have to look at its two ends. If it’s between them, it can only be there. If not, it can only be in the other half. Either way, you throw away half of the list.
 How do you recognize the sorted half? Its first number is smaller than its last one. In the half with the break, it’s the other way around.
@@ -241,9 +277,9 @@ The table is sorted in a special way: each row goes up, and each new row begins 
 | 10  11  16  20
 | 23  30  34  60
 We’re looking for the 16. Imagine the places are numbered from 0 to 11.
-1. Place 5 is in the middle. That’s the 11, and it’s too small. So go on with the places 6 to 11.
-2. Place 8 is the 23. That’s too large. So go on with the places 6 and 7.
-3. Place 6 is the **16**. Found it.
+1. [2.1 2.2 2.3 2.4] Place 5 is in the middle. That’s the 11, and it’s too small. So go on with the places 6 to 11.
+2. [3.1 3.2 3.3 3.4] Place 8 is the 23. That’s too large. So go on with the places 6 and 7.
+3. [4.1 4.2 4.3 4.4] Place 6 is the **16**. Found it.
 @why
 You don’t have to copy the table into a list. You only have to know where place 6 is. Each row has 4 numbers. So 6 // 4 = 1 tells you how many full rows come before it: it’s in row 1. And what’s left over, 6 % 4 = 2, is the column.
 It’s like seats in a theater with 4 seats per row: with the number of the seat, you can work out the row and the place.
@@ -253,9 +289,9 @@ With a million cells, you need only about 20 looks.
 Someone took a sorted list and moved the front part to the back. So now there are two parts, and each one goes up. And every number in the left part is larger than every number in the right part. The smallest number is where the **right part begins**.
 @try
 The list is 4, 5, 6, 7, 0, 1, 2. The last number is the 2.
-1. In the middle is the 7. It’s larger than the 2, so it belongs to the left part. The smallest one is further to the **right**: 0, 1, 2.
-2. In the middle is the 1. It’s not larger than the 2, so it belongs to the right part. The smallest one is here or further to the **left**: 0, 1.
-3. In the middle is the 0. It also belongs to the right part. Only the **0** is left.
+1. [2.1 2.2 2.3] In the middle is the 7. It’s larger than the 2, so it belongs to the left part. The smallest one is further to the **right**: 0, 1, 2.
+2. [3.1 3.2 3.3] In the middle is the 1. It’s not larger than the 2, so it belongs to the right part. The smallest one is here or further to the **left**: 0, 1.
+3. [4.1 4.2 4.3 5.1 5.2] In the middle is the 0. It also belongs to the right part. Only the **0** is left.
 @why
 The last number surely belongs to the right part. So you can use it to check where you are. Everything that’s larger belongs to the left part, and everything else belongs to the right one.
 So the question “do you belong to the right part?” first gets only no’s and then only yeses. You look for the first yes. And since a yes could be the answer itself, you keep it with `high = mid`.
@@ -265,9 +301,9 @@ What if the list wasn’t turned at all? Then every number is at most as large a
 Imagine you’re looking for a word in a thick dictionary. You don’t begin on page 1. You open it in the middle and see whether your word comes before or after that page. Then you put away half of the book. And you do the same with the other half.
 @try
 The list is 2, 5, 8, 12, 16, 23, 38, and we’re looking for the 16.
-1. In the middle is the 12. That’s too small. So everything up to the 12 is out, because it’s even smaller. 16, 23, 38 is left.
-2. In the middle is the 23. That’s too large. So the 23 is out, and everything behind it. 16 is left.
-3. In the middle is the **16**. Found it, at place 4.
+1. [2.1 2.2 2.3 3.1] In the middle is the 12. That’s too small. So everything up to the 12 is out, because it’s even smaller. 16, 23, 38 is left.
+2. [4.1 4.2 4.3 5.1] In the middle is the 23. That’s too large. So the 23 is out, and everything behind it. 16 is left.
+3. [6.1 6.2 6.3] In the middle is the **16**. Found it, at place 4.
 @why
 This only works because the list is **sorted**. Then a single look tells you something about many numbers at once.
 And it’s incredibly fast. With each look, half is gone. From 1,000 numbers, there are 500 left, then 250, and after about 10 looks, you’re done. With a million, it takes only about 20.
@@ -278,11 +314,11 @@ And it’s incredibly fast. With each look, half is gone. From 1,000 numbers, th
 Koko has 8 hours to eat all the bananas. How fast does Koko have to eat, at least? You can’t easily calculate that. But if someone tells you a speed, you can easily **check** it. So guess a speed and check.
 @try
 The piles are 3, 6, 7 and 11. In one hour, Koko eats only from one pile.
-1. Guess 6 bananas per hour. The piles take 1, 1, 2 and 2 hours. That’s 6 hours, so it’s **fast enough**. Maybe a slower speed works as well.
-2. Guess 3. The piles take 1, 2, 3 and 4 hours. That’s 10 hours, so it’s **too slow**.
-3. Guess 5. 1, 2, 2 and 3 hours. That’s 8 hours. Fast enough.
-4. Guess 4. 1, 2, 2 and 3 hours. That’s 8 hours. Fast enough.
-5. 3 was too slow, and 4 is enough. So the answer is **4**.
+1. [2.1 2.2 2.3] Guess 6 bananas per hour. The piles take 1, 1, 2 and 2 hours. That’s 6 hours, so it’s **fast enough**. Maybe a slower speed works as well.
+2. [3.1 3.2 3.3] Guess 3. The piles take 1, 2, 3 and 4 hours. That’s 10 hours, so it’s **too slow**.
+3. [4.1 4.2 4.3] Guess 5. 1, 2, 2 and 3 hours. That’s 8 hours. Fast enough.
+4. [5.1 5.2 5.3] Guess 4. 1, 2, 2 and 3 hours. That’s 8 hours. Fast enough.
+5. [6.1 6.2] 3 was too slow, and 4 is enough. So the answer is **4**.
 @why
 If speed 4 is enough, then 5, 6 and everything above is enough, too. If 3 is too slow, then 2 and 1 are as well. So the answers are no, no, no, yes, yes, yes. That’s sorted! Binary search doesn’t need a sorted list. A question whose answer changes only **once** is enough.
 Why do you round up? A pile with 7 bananas takes 2 hours at speed 5. In the second hour, Koko only eats 2, but doesn’t start a new pile.
@@ -293,9 +329,9 @@ You store values together with a time. Later, someone asks: “What was the mood
 You could go through all the entries of this key. But there can be very many.
 @try
 The entries for “mood” are: happy at time 1, tired at time 4, awake at time 7.
-1. Someone asks for time 5. Which entries are later than that? Only the one at time 7.
-2. So the last one that isn’t later is the one at time 4. The answer is **tired**.
-3. Someone asks for time 0. All the entries are later. There’s nothing before it, so the answer is an empty text.
+1. [5.1 5.2 6.1 6.2 6.3] Someone asks for time 5. Which entries are later than that? Only the one at time 7.
+2. [7.1 7.2 7.3 8.1 8.2] So the last one that isn’t later is the one at time 4. The answer is **tired**.
+3. [9.1 9.2 10.1 10.2 10.3 11.1 11.2 11.3 12.1 12.2] Someone asks for time 0. All the entries are later. There’s nothing before it, so the answer is an empty text.
 @why
 In this problem, the times always come in increasing order. So if you append each new entry to the end, the list is **already sorted**. You never have to sort it. And in a sorted list, you can use binary search.
 Look for the first entry that’s **later** than the time you’re asked for. Exactly one place before it is the answer. If the first entry is already too late, there’s no place before it.
@@ -305,11 +341,11 @@ It’s like a page in a calendar: to find out what was true on Wednesday, you lo
 Each look in the middle tells you which half you can forget. After one look, only half is left, then a quarter, then an eighth. So a million numbers need only about **20 looks**.
 @try
 Where’s the first number in 2, 3, 5, 8, 8, 13, 21 that’s 8 or more?
-1. Ask each number: are you at least 8? The answers are **no, no, no, yes, yes, yes, yes**. You’re looking for the first yes.
-2. Look in the middle, at index 3. There’s an 8: yes. So the answer is here or further left.
-3. The middle of what’s left is index 1. There’s a 3: no. So the answer is further right.
-4. Now look at index 2. There’s a 5: no. So the answer is further right.
-5. Only index **3** is left. That’s it.
+1. [1.1] Ask each number: are you at least 8? The answers are **no, no, no, yes, yes, yes, yes**. You’re looking for the first yes.
+2. [2.1 3.1 3.2] Look in the middle, at index 3. There’s an 8: yes. So the answer is here or further left.
+3. [4.1 5.1 5.2] The middle of what’s left is index 1. There’s a 3: no. So the answer is further right.
+4. [6.1 7.1 7.2] Now look at index 2. There’s a 5: no. So the answer is further right.
+5. [8.1] Only index **3** is left. That’s it.
 @why
 Why are you allowed to throw away a whole half? Because the numbers are sorted. If the 3 is too small, everything on its left is too small as well. You don’t have to look at it.
 But it doesn’t really have to be a sorted list. You only need this: first come **all the no’s**, and then all the yeses. Then one look is enough to know on which side the border is.
