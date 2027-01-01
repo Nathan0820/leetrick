@@ -630,7 +630,7 @@ const LESSONS = [
     J = st; done = 1; add('use', 'We need the **1**, so take over this table.', view('u'), '', { g: 1 }); st = mul(st, st); k = 2; add('double', 'Multiply the table by itself. Now it’s good for **2** steps. From i to a, for example, there are 2 ways: i-e-a and i-u-a.', view('d'), '', { g: 1 });
     add('use', 'There’s no 2 in 5 = 4 + 1. So we don’t need this one.', view(), ''); st = mul(st, st); k = 4; add('double', 'By itself again: a table for **4** steps.', view('d'), '', { g: 1 });
     J = mul(J, st); done = 5; add('use', 'We need the **4**. Multiply it with what we have, and we get the table for 5 steps.', view('u'), '', { g: 1 });
-    const r = J.flat().reduce((a, b) => a + b); add('done', `Add up all the numbers in the table below: **${r}** strings. 🎉`, view('u') + facts({ Strings: r }), '', { win: 1 });
+    const r = J.flat().reduce((a, b) => a + b); add('done', `Add up all the numbers in the result table: **${r}** strings. 🎉`, view('u') + facts({ Strings: r }), '', { win: 1 });
     return r;
   }, expect: 129,
   quiz: [['You need 100 steps. Which tables do you use?', ['64, 32 and 4', '50 and 50', 'All from 1 to 64'], 0, '100 is 1100100 in binary: 64 + 32 + 4.'],

@@ -99,7 +99,7 @@ ask: Compare both with the root
 no: Nobody knows this one
 done: One root, all the ratios
 #rows-meet-columns
-join ~ Above: Rows and columns are nodes
+join ~ The squares: Rows and columns are nodes
 join: A stone is an edge
 count: Count the groups
 done: One stone stays per group

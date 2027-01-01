@@ -17,7 +17,7 @@ const NOTES = {
   'opposites-attract': [11, 'Four numbers, written with 0 and 1', 'always try the other way', '🧲', 'I get up early, and Brother Anselm goes to bed late. We share one bed.'],
   'answer-in-another-order': [19, 'The questions, and the numbers that may come in', 'sort the questions, then only add', '⏳', 'I answer the easy letters first. The one from the bishop is from 1204.'],
   'take-the-whole-side': [9, 'The numbers, and how many are on each side', 'surely smaller? Take them all', '🧮', '“Take the whole side,” I said, and I meant the bacon.'],
-  'come-in-go-out': [29, 'The family above, and its trie below', 'whoever leaves takes the number along', '👪', 'Our door has a sign: come in, go out, and please close it.'],
+  'come-in-go-out': [29, 'The family, and its trie', 'whoever leaves takes the number along', '👪', 'Our door has a sign: come in, go out, and please close it.'],
   'a-set-is-a-flat-trie': [3, 'The two arrays, and what we look for', 'only “does it exist?” A set will do', '🧺', 'All my words are in one basket. The cat sleeps on top of them.'],
   'the-trie-of-all-numbers': [4, 'Nine branches, and how many numbers each one has', 'count the branch, then jump or go in', '🔢', 'I wanted to draw all the numbers. The abbot counted our parchment and said no.'],
 };

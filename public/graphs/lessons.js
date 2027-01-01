@@ -825,7 +825,7 @@ const LESSONS = [
     const S = [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], P = { r0: [45, 28], r1: [132, 28], r2: [219, 28], c0: [45, 125], c1: [132, 125], c2: [219, 125] }, g = Object.fromEntries(Object.keys(P).map(k => [k, k])); let k = 0;
     const view = (end) => { const C = [...new Set(S.slice(0, k).map(([r]) => g['r' + r]))]; const col = n => { const i = C.indexOf(g[n]); return i < 0 ? '' : ['a', 'nb', 'hit'][i]; };
       return grid(range(0, 2).map(r => range(0, 2).map(c => S.some(s => s[0] === r && s[1] === c) ? '🪨' : '')), (r, c) => { const i = S.findIndex(s => s[0] === r && s[1] === c); return i < 0 ? '' : i === k - 1 && !end ? 'now' : i < k ? col('r' + r) : ''; }, 46) + net(P, S.slice(0, k).map(([r, c], i) => ['r' + r, 'c' + c, i === k - 1 && !end ? 'hot' : '']), { h: 153, cls: col }); };
-    add('join', 'Above are the stones. Below are the rows and the columns as nodes, still without any edge.', view(), '');
+    add('join', 'The squares show where the stones are. The circles are the rows and the columns as nodes, still without any edge.', view(), '');
     for (const [r, c] of S) { k++; const a = g['r' + r], b = g['c' + c], same = a === b; Object.keys(g).forEach(x => { if (g[x] === a) g[x] = b; }); add('join', `The stone at (${r}, ${c}) connects **row ${r}** with **column ${c}**.${same ? ' They were already in the same group.' : ''}`, view(), '', { g: 1 }); }
     const n = new Set(S.map(([r]) => g['r' + r])).size; add('count', `**${n}** groups: a big one with four stones, and the single one in the middle.`, view(1) + facts({ Stones: 5, Groups: n }), '');
     add('done', `One stone stays in each group: 5 − ${n} = **${5 - n}**. 🎉`, view(1) + facts({ 'Taken away': 5 - n }), '', { win: 1 });

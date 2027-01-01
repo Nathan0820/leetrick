@@ -10,7 +10,7 @@ const NOTES = {
   'the-bus-is-a-node': [14, 'Buses as squares, and stops as circles', 'a group needs a center, not all the pairs', '🚌', 'I asked the abbot what a bus is. He said: a very long donkey.'],
   'use-the-shortcut-once': [10, 'Eight places, and the jumps between them', 'use it once, then throw it away', '🐇', 'There’s a hole in the garden wall. I used it once. Then the cook found it.'],
   'walk-the-arrows-backward': [10, 'Six nodes, and the arrows we still have to check', 'start where everything ends', '🔄', 'To find the kitchen, I follow the crumbs backward.'],
-  'the-last-one-decides': [14, 'The courses, and the calendar below', 'wait for the slowest one', '⏰', 'Dinner starts when Brother Otto sits down. Dinner never starts early.'],
+  'the-last-one-decides': [14, 'The courses, and their calendar', 'wait for the slowest one', '⏰', 'Dinner starts when Brother Otto sits down. Dinner never starts early.'],
   'sort-the-boxes-too': [22, 'Three boxes, and the arrows between them', 'sort twice: things and boxes', '📦', 'I sorted the library by box. Now I can’t find the box with the list.'],
   'what-lies-on-top': [10, 'The picture, and which color lies on which', 'draw the graph yourself', '🖼️', 'Under this page, there’s another page. Under that one, there’s jam.'],
   'leave-a-timestamp': [10, 'Each node, and the time when we were there', 'one clock is enough', '🕰️', 'Walked around the yard until I saw my own footprints. 212 steps.'],
