@@ -156,10 +156,10 @@ const STORIES = (() => {
     } },
 
   // ---------- Two Sum ----------
-  'lc-1': { cam: [-.5, 5.35], high: 2.75, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
+  'lc-1': { cam: [-.5, 5.35], high: 3, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
     set(S) {
-      const A = this.A = [3, 8, 2, 7]; S.shelf('nums', -.55, 3.65, 1.6); S.shelf('dict', -.55, 3.05); S.shelf('need', 3.95, 5.35); S.row(range(0, 3).map(i => `h${i}`), 0, 1.6, { link: 0, w: .8, h: .62, labels: A }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.6));
-      A.slice(0, 3).forEach((x, i) => { S.row([`d${i}`], i, 1.6, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 4.65, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', 1); S.mark('need', 'needed', 4.65); S.tray(`${c('target')} ${b(9)}`);
+      const A = this.A = [3, 8, 2, 7]; S.shelf('nums', -.55, 3.65, 1.85); S.shelf('dict', -.55, 3.05); S.shelf('need', 3.95, 5.35); S.row(range(0, 3).map(i => `h${i}`), 0, 1.85, { link: 0, w: .8, h: .62, labels: A }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.85));
+      A.slice(0, 3).forEach((x, i) => { S.row([`d${i}`], i, 1.85, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 4.65, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', 1); S.mark('need', 'needed', 4.65); S.tray(`${c('target')} ${b(9)}`);
     },
     run(S) {
       const { A } = this;
@@ -176,10 +176,10 @@ const STORIES = (() => {
         }
       });
     } },
-  'lc-1/wrong': { cam: [-.5, 4.45], high: 2.75, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
+  'lc-1/wrong': { cam: [-.5, 4.45], high: 3, tilt: .05, slim: 1, subs: 1, pad: 62, head: 22, room: 280, pins: { i: up('mid') },
     set(S) {
-      const A = this.A = [3, 2, 4]; S.shelf('nums', -.55, 2.65, 1.6); S.shelf('dict', -.55, 2.05); S.shelf('need', 3.05, 4.45); S.row(range(0, 2).map(i => `h${i}`), 0, 1.6, { link: 0, w: .8, h: .62, labels: A }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.6));
-      A.slice(0, 2).forEach((x, i) => { S.row([`d${i}`], i, 1.6, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 3.75, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', .75); S.mark('need', 'needed', 3.75); S.tray(`${c('target')} ${b(6)}`);
+      const A = this.A = [3, 2, 4]; S.shelf('nums', -.55, 2.65, 1.85); S.shelf('dict', -.55, 2.05); S.shelf('need', 3.05, 4.45); S.row(range(0, 2).map(i => `h${i}`), 0, 1.85, { link: 0, w: .8, h: .62, labels: A }); A.forEach((_, i) => S.mark(`m${i}`, `${i}`, i, 1.85));
+      A.slice(0, 2).forEach((x, i) => { S.row([`d${i}`], i, 1.85, { link: 0, o: 0, w: .8, h: .62, c: 'a', labels: [x] }); }); S.row(['need'], 3.75, 0, { link: 0, o: 0, w: .84, h: .84, c: 'glass', labels: [''] }); S.row(['ask'], 0, 0, { link: 0, o: 0, w: .8, h: .84, c: 'glass', labels: [''] }); S.mark('dict', 'index_of', .75); S.mark('need', 'needed', 3.75); S.tray(`${c('target')} ${b(6)}`);
     },
     run(S) {
       const { A } = this, now = i => { paint(S, 3, { dim: range(0, i - 1), now: i }); S.pin({ i: `h${i}` }); S.show('need', 0); };
@@ -192,7 +192,7 @@ const STORIES = (() => {
       S.beat(4, 'Needed', `6 − 3 = ${b(3)}. So we need ${b('another')} 3.`, need(0));
       S.beat(5, 'There?', `“Yes”, says the memory. But it’s ${b('the same 3')}! We put it there a moment ago.`, [...S.sum([['need', 'now'], '==', ['d0', 'a', 3]]), () => { S.color('bad', 'd0', 'h0', 'need'); S.hop('d0'); }]);
       S.step(); S.beat(6, 'Return', `The code returns ${b('[0, 0]')}. But the answer is ${b('[1, 2]')}, for the 2 and the 4. There was no error. 💥`, S.sum([[null, 'bad', '[0, 0]'], '≠', [null, 'done', '[1, 2]']], { first: () => S.color('bad', 'd0', 'h0', 'need') }));
-      S.step(); S.beat([], 'Rewind', `Let’s go back to the 3. This time, we ${b('look first')}.`, () => { S.show('d0', 0); S.move('d0', 0, 1.6); S.size('d0', .8, .62); S.label('d0', 3); S.color('a', 'd0'); now(0); S.color('glass', 'need'); S.show('need'); });
+      S.step(); S.beat([], 'Rewind', `Let’s go back to the 3. This time, we ${b('look first')}.`, () => { S.show('d0', 0); S.move('d0', 0, 1.85); S.size('d0', .8, .62); S.label('d0', 3); S.color('a', 'd0'); now(0); S.color('glass', 'need'); S.show('need'); });
       S.beat([], 'There?', `${b('No')}, the memory is still empty. So the 3 can’t find itself.`, no(0));
       S.beat([], 'Remember', `Only ${b('now')}, the 3 goes into the memory.`, store(0));
       S.step(); S.beat([], 'The 2', `The 2 needs a ${b(4)}. That’s not there, so the 2 goes into the memory too.`, [() => now(1), ...need(1), ...no(1), store(1)]);

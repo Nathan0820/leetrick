@@ -204,15 +204,16 @@ const STORIES = (() => {
     } },
 
   // ---------- Search a 2D Matrix ----------
-  'lc-74': { cam: [-.4, 6.6], high: 3.85, tilt: .03, slim: 1, pad: 100, head: 4, room: 315, pins: { low: down('lo'), mid: down('mid'), high: down('hi') }, ran: { 1: '5,6,8,9|3,4', 2: '5,6,8,11|3,4', 3: '5,6,7|3,4' },
+  'lc-74': { cam: [.1, 13.15], high: 2.7, phone: { cam: [-.4, 6.6], high: 3.85 }, tilt: .03, slim: 1, pad: 100, head: 4, room: 315, pins: { low: down('lo'), mid: down('mid'), high: down('hi') }, ran: { 1: '5,6,8,9|3,4', 2: '5,6,8,11|3,4', 3: '5,6,7|3,4' },
     said: { 1: [['low', '0', '6'], ['num', '', '11'], ['mid', '', '5']], 2: [['high', '11', '7'], ['num', '11', '23'], ['mid', '5', '8']], 3: [['num', '23', '16'], ['mid', '8', '6'], ['searchMatrix', '↩', 'True']] },
+    // On a wide screen, the long line stands next to the table. On a phone, it stands below it.
     set(S) {
-      const M = this.M = [1, 3, 5, 7, 10, 11, 16, 20, 23, 30, 34, 60], G = this.G = .565; [0, 1, 2].forEach(r => { const s = 3.2 - r * .85; S.shelf(`r${r}`, 1.1, 5.4, s); S.row(range(0, 3).map(k => `h${r * 4 + k}`), 1.65, s, { link: 0, w: .72, h: .5, labels: M.slice(r * 4, r * 4 + 4) }); S.mark(`r${r}`, `row ${r}`, .45, s + .32); });
-      range(0, 3).forEach(k => S.mark(`c${k}`, `col ${k}`, 1.65 + k, 1.5)); S.shelf('line', -.4, 6.6); S.row(M.map((_, i) => `p${i}`), 0, 0, { link: 0, w: .47, h: .42, gap: G, labels: M.map((_, i) => i) }); pane(S, 0, .5, 1); S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(12)}`);
+      const M = this.M = [1, 3, 5, 7, 10, 11, 16, 20, 23, 30, 34, 60], G = this.G = .565, up = S.narrow ? 1.5 : 0, X = this.X = S.narrow ? 0 : 6.55, s0 = S.narrow ? 0 : .9; [0, 1, 2].forEach(r => { const s = up + 1.7 - r * .85; S.shelf(`r${r}`, 1.1, 5.4, s); S.row(range(0, 3).map(k => `h${r * 4 + k}`), 1.65, s, { link: 0, w: .72, h: .5, labels: M.slice(r * 4, r * 4 + 4) }); S.mark(`r${r}`, `row ${r}`, .45, s + .32); });
+      range(0, 3).forEach(k => S.mark(`c${k}`, `col ${k}`, 1.65 + k, up)); S.shelf('line', X - .4, X + 6.6, s0); S.row(M.map((_, i) => `p${i}`), X, s0, { link: 0, w: .47, h: .42, gap: G, labels: M.map((_, i) => i) }); pane(S, s0, .5, 1); S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(12)}`);
     },
     run(S) {
-      const { M, G } = this, n = M.length; let l = 0, r = n - 1; const tray = () => S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(r - l + 1)}`);
-      const look = (o = {}, mid) => { const all = { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }; paint(S, n, all); paint(S, n, all, 'p'); S.pin({ low: `p${l}`, high: `p${r}`, mid: mid === undefined ? null : `p${mid}` }); frame(S, l, r, { gap: G, w: .5 }); };
+      const { M, G, X } = this, n = M.length; let l = 0, r = n - 1; const tray = () => S.tray(`<span>${c('target')} ${b(16)}</span> ${possible(r - l + 1)}`);
+      const look = (o = {}, mid) => { const all = { dim: [...range(0, l - 1), ...range(r + 1, n - 1)], ...o }; paint(S, n, all); paint(S, n, all, 'p'); S.pin({ low: `p${l}`, high: `p${r}`, mid: mid === undefined ? null : `p${mid}` }); frame(S, l, r, { x: X, gap: G, w: .5 }); };
       const mid = () => { const i = (l + r) >> 1, y = i >> 2, x = i % 4; S.beat([3, 4], 'Middle', `${middle(l, r)}. That’s a place in the ${b('long line')}.`, () => { look(); S.color('now', `p${i}`); S.pin({ mid: `p${i}` }); }); S.beat(5, 'Translate', `${i} // 4 = ${b(y)} is the row, and ${i} % 4 = ${b(x)} is the column. There stands the ${b(M[i])}.`, [...S.sum([[`p${i}`, 'now'], '//', 4, '=', y]), ...S.sum([[`p${i}`, 'now'], '%', 4, '=', x], { then: () => { S.color('now', `h${i}`); S.hop(`h${i}`); } })]); return i; }, vs = (i, x, o = {}) => S.sum([[`h${i}`, 'now'], x, [null, 'dummy', 16]], o);
       S.step(); S.beat(1, 'Size', `The table has 3 rows and 4 columns. Every row ${b('goes on')} where the one above it ends.`, null, .6); S.beat(2, 'Start', `So read it like a book: that’s ${b('one long sorted line')}, with the places 0 to 11.`, () => look());
       S.step(); let i = mid(); S.beat(6, 'Equal?', `No, 11 isn’t 16.`, vs(i, '≠'), .7); S.beat([8, 9], 'Move low', `11 is ${b('too small')}, so everything up to here is out.`, [...vs(i, '<', { bad: 0, quick: 1 }), () => look({ bad: range(l, i) }, i), () => { l = i + 1; look(); tray(); }]);
@@ -221,16 +222,16 @@ const STORIES = (() => {
     } },
 
   // ---------- Koko Eating Bananas ----------
-  'lc-875': { cam: [-.35, 6.05], high: 4.05, tilt: .03, slim: 1, pad: 100, head: 4, room: 320, pins: { low: down('lo'), speed: down('mid'), high: down('hi') },
+  'lc-875': { cam: [.2, 13], high: 3, phone: { cam: [-.35, 6.05], high: 4.05 }, tilt: .03, slim: 1, pad: 100, head: 4, room: 320, pins: { low: down('lo'), speed: down('mid'), high: down('hi') },
     set(S) {
-      const P = this.P = [3, 6, 7, 11], U = this.U = .22; S.shelf('piles', .2, 5.7, 1.45); S.shelf('speed', -.4, 6.1); P.forEach((p, j) => { S.mark(`m${j}`, `${p} 🍌`, .85 + j * 1.35, 1.45); range(0, 3).forEach(t => { S.row([`b${j}${t}`], .85 + j * 1.35, 1.45 + (t ? p * U : 0), { link: 0, c: 'now', w: .84, h: t ? .001 : p * U, labels: [t ? '' : p] }); }); });
-      S.row(range(1, 11).map(v => `h${v - 1}`), 0, 0, { link: 0, w: .47, h: .42, gap: .565, labels: range(1, 11) }); pane(S, 0, .5, 1); S.tray(`${c('h')} ${b('8 hours')}`);
+      const P = this.P = [3, 6, 7, 11], U = this.U = .22, up = this.up = S.narrow ? 1.45 : 0, X = this.X = S.narrow ? 0 : 6.8, s0 = S.narrow ? 0 : .9; S.shelf('piles', .2, 5.7, up); S.shelf('speed', X - .4, X + 6.1, s0); P.forEach((p, j) => { S.mark(`m${j}`, `${p} 🍌`, .85 + j * 1.35, up); range(0, 3).forEach(t => { S.row([`b${j}${t}`], .85 + j * 1.35, up + (t ? p * U : 0), { link: 0, c: 'now', w: .84, h: t ? .001 : p * U, labels: [t ? '' : p] }); }); });
+      S.row(range(1, 11).map(v => `h${v - 1}`), X, s0, { link: 0, w: .47, h: .42, gap: .565, labels: range(1, 11) }); pane(S, s0, .5, 1); S.tray(`${c('h')} ${b('8 hours')}`);
     },
     run(S) {
-      const { P, U } = this, n = 11; let l = 1, r = 11; const yes = [], no = [];
-      const look = speed => { paint(S, n, { a: yes.map(v => v - 1), dim: no.map(v => v - 1), ...(speed ? { now: speed - 1 } : {}) }); S.pin({ low: `h${l - 1}`, high: `h${r - 1}`, speed: speed ? `h${speed - 1}` : null }); frame(S, l - 1, r - 1, { gap: .565, w: .5 }); };
+      const { P, U, up, X } = this, n = 11; let l = 1, r = 11; const yes = [], no = [];
+      const look = speed => { paint(S, n, { a: yes.map(v => v - 1), dim: no.map(v => v - 1), ...(speed ? { now: speed - 1 } : {}) }); S.pin({ low: `h${l - 1}`, high: `h${r - 1}`, speed: speed ? `h${speed - 1}` : null }); frame(S, l - 1, r - 1, { x: X, gap: .565, w: .5 }); };
       // Cuts every pile into the parts that Koko eats in one hour. With 0, the piles are whole again.
-      const cut = speed => P.forEach((p, j) => range(0, 3).forEach(t => { const id = `b${j}${t}`, k = speed || p, part = Math.max(0, Math.min(k, p - t * k)), below = Math.min(p, t * k), gaps = part ? t : Math.ceil(p / k) - 1; S.sit(id, [.85 + j * 1.35, 1.45 + below * U + (speed ? gaps * .07 : 0)], 1e-6); S.size(id, .84, part * U || .001); S.label(id, part || ''); }));
+      const cut = speed => P.forEach((p, j) => range(0, 3).forEach(t => { const id = `b${j}${t}`, k = speed || p, part = Math.max(0, Math.min(k, p - t * k)), below = Math.min(p, t * k), gaps = part ? t : Math.ceil(p / k) - 1; S.sit(id, [.85 + j * 1.35, up + below * U + (speed ? gaps * .07 : 0)], 1e-6); S.size(id, .84, part * U || .001); S.label(id, part || ''); }));
       S.step(); S.beat(1, 'Start', `The ${c('speed')} is between 1 and ${b(11)}, the largest pile. More doesn’t help: Koko eats from only one pile per hour.`, () => look());
       for (const speed of [6, 3, 5, 4]) {
         const hours = P.map(p => Math.ceil(p / speed)), sum = hours.reduce((x, y) => x + y), ok = sum <= 8; S.step(); S.beat([2, 3], 'Middle', `${middle(l, r)}. Is ${b(speed)} bananas per hour fast enough?`, () => { cut(0); look(speed); S.tray(`${c('h')} ${b('8 hours')}`); });

@@ -195,7 +195,7 @@ const STORIES = (() => {
     set(S) {
       const V = this.V = [1, 2, 4, 6, 7, 9], s = 3.1; S.shelf('list', -.5, 5.6, s); S.row(V.map((_, i) => `h${i}`), 0, s, { labels: V }); S.row(['k'], 0, s, { link: 0, o: 0, labels: [''] });
       // Every place of the tree is exactly below its node of the list: left, root, right is the order of the list.
-      V.forEach((_, i) => { S.row([`t${i}`], i, 0, { link: 0, o: 0, w: S.narrow ? 1.3 : .9, c: 'glass', labels: [''] }); S.now.block[`t${i}`].air = 1; S.now.up[`t${i}`] = null; });
+      V.forEach((_, i) => { S.row([`t${i}`], i, 0, { link: 0, o: 0, w: S.narrow ? 1.3 : .98, c: 'glass', labels: [''] }); S.now.block[`t${i}`].air = 1; S.now.up[`t${i}`] = null; });
     },
     run(S) {
       const { V } = this, n = V.length, row = d => 1.9 - d * .95; let h = 0; const list = () => { for (let i = 0; i < n; i++) S.color(i < h ? 'dim' : i === h ? 'b' : '', `h${i}`); S.pin({ head: h < n ? `h${h}` : null }); }, nodes = k => `${b(k)} ${k > 1 ? 'nodes' : 'node'}`;
