@@ -1,18 +1,11 @@
 {
-// Where each chapter sits on the map: x (percent) and row.
-const SPOTS = { 'arrays-hashing': [50, 0], 'two-pointers': [40, 1], stack: [72, 1], 'binary-search': [14.6, 2], 'sliding-window': [40, 2], 'linked-list': [65.2, 2], trees: [40, 3], tries: [14.6, 4], heap: [40, 4], backtracking: [72, 4],
-  intervals: [12.2, 5], greedy: [36.8, 5], graphs: [61.4, 5], 'dp-1': [86, 5], 'advanced-graphs': [36.8, 6], 'dp-2': [61.4, 6], bits: [86, 6], math: [73.7, 7] };
-const LINES = ['arrays-hashing two-pointers', 'arrays-hashing stack', 'two-pointers binary-search', 'two-pointers sliding-window', 'two-pointers linked-list', 'binary-search trees', 'linked-list trees',
-  'trees tries', 'trees heap', 'trees backtracking', 'backtracking graphs', 'backtracking dp-1', 'heap intervals', 'heap greedy', 'heap advanced-graphs', 'graphs advanced-graphs', 'graphs dp-2', 'dp-1 dp-2', 'dp-1 bits', 'dp-2 math', 'bits math'];
 const { tricks: TRICKS, classics: PROBLEMS } = INDEX, app = document.getElementById('app');
 app.innerHTML = frame('', 'learn', app.innerHTML); wire('');
 const $ = id => document.getElementById(id), link = t => `${t.site}/#${t.id}`; let G; // G: what you've done so far
 
 function map() {
   const done = TRICKS.filter(G.done).length, stops = STOPS.map(s => TRICKS.find(t => t.site === s.site && t.id === s.id)), stop = stops.find(t => !G.done(t)), next = stop || TRICKS.find(t => !G.done(t)), here = done && next ? next.site : '';
-  $('map').innerHTML = `<svg viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">${LINES.map(l => { const [[a, r], [b, s]] = l.split(' ').map(k => SPOTS[k]), y = r * 100 + 60, z = s * 100 + 60, m = (y + z) / 2; return `<path d="M${a} ${y}C${a} ${m} ${b} ${m} ${b} ${z}"/>`; }).join('')}</svg>`
-    + CHAPTERS.map(([slug, name, e, k, , n]) => { const [x, y] = SPOTS[slug], d = TRICKS.filter(t => t.site === slug && G.done(t)).length;
-      return `<a class="node ${slug === here ? 'here' : ''}" href="${slug}/" style="--x:${x};--y:${y};--k:${k}"><span class="e" aria-hidden="true">${e}</span><b>${safe(name)}</b><span class="meter"><i style="width:${Math.round(d / n * 100)}%"></i></span><small>${d === n ? '✓ done' : `${d}/${n}`}</small></a>`; }).join('');
+  $('map').innerHTML = roadmap(here, ([slug, , , , , n]) => ({ to: `${slug}/`, done: TRICKS.filter(t => t.site === slug && G.done(t)).length, all: n }));
   const k = stops.filter(G.done).length, legs = PATH.map(p => p.stops.map(s => stops[STOPS.indexOf(s)])), leg = legs.findIndex(l => l.includes(stop));
   $('pathsay').textContent = !stop ? 'You’ve learned all 60. 🎉 Now pick from the others whatever you like.' : k ? `${k} of 60 learned. You’re in stage ${leg + 1} of 8: ${PATH[leg].name} ${PATH[leg].emoji}` : 'These 60 tricks help the most in interviews. Learn them first, in 8 stages.';
   $('pathbar').innerHTML = legs.map((l, i) => { const d = l.filter(G.done).length; return `<li class="${d === l.length ? 'ok' : i === leg ? 'now' : ''}"><span class="sr">Stage ${i + 1}: ${d} of ${l.length}</span></li>`; }).join('');

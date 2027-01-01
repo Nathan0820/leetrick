@@ -138,7 +138,7 @@ and go to http://localhost:8000.
 | `home/` | The home page with the map. `story.js` is the small animation at the top, and `home.js` decides what the large card shows: today’s interview plan, the page where you stopped (`leetrick-last` in the browser), or what comes next |
 | `path/` | The page of the must-know path |
 | `plan/` | The interview plan: `plan.js` works it out, and `plan-page.js` shows it |
-| `neetcode/` | The list of the NeetCode 150, with what you've watched, recognized and written |
+| `neetcode/` | The NeetCode 150 on the same map (`home/roadmap.js`). Each topic opens its problems in a sheet, with what you've watched, recognized and written |
 | `public/` | The finished site, made by `build.js`. Don't edit it by hand |
 
 Each step of a lesson is only a picture, written as HTML. `motion.js` compares it with the picture before, and glides everything that moved to its new place. So a new lesson is animated without any extra work.

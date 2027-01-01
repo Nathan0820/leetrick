@@ -1,27 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>NeetCode 150 | Leetrick</title>
-<meta name="description" content="All of the NeetCode 150 problems in one list, and the Blind 75 with one tap. Each one has a short idea, an animation, and the Python code.">
+<meta name="description" content="All of the NeetCode 150 problems on a roadmap of 18 topics, and the Blind 75 with one tap. Each one has a short idea, an animation, and the Python code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
 <script>/* light or dark, before anything is drawn */{let t;try{t=localStorage['leetrick-theme']}catch{}t||=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#15131d'}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
-<link rel="stylesheet" href="../book.css">
+<link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../roadmap.css">
 <style>
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px 12px;align-items:start;grid-auto-flow:dense;margin-top:14px}#list details{border-left:4px solid var(--k2);padding:0 14px}#list details[open]{grid-column:1/-1;padding-bottom:10px}
-#list summary{display:flex;gap:9px;align-items:center;min-height:50px;cursor:pointer;list-style:none}#list summary::-webkit-details-marker{display:none}#list summary::after{content:"+";font:700 22px/1 var(--head);color:var(--k2);width:16px;text-align:center}#list details[open] summary::after{content:"–"}
-#list summary b{font:700 16.5px/1.2 var(--head);flex:1}#list .e{font-size:20px}#list small{font-size:14.5px;color:var(--soft);white-space:nowrap}
-#list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 22px}#list li a{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.3}#list li a:hover{text-decoration:underline}#list li span:first-child{overflow-wrap:anywhere}#list .mks{flex:none}
-#list ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 28px}#list li{display:flex;align-items:center;border-bottom:1.5px solid var(--line)}#list li a{border:0}#list li a:first-child{flex:1;min-width:0}#list li .lvl{flex:none;gap:7px;padding-left:12px;font-size:14px;color:var(--soft)}
+/* a topic opens in a sheet: on the right, or from below on a phone */
+#sheet{position:fixed;inset:0 0 0 auto;width:min(470px,100%);height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-left:1.75px solid var(--edge);background:var(--pap);color:var(--ink);overflow:auto;overscroll-behavior:contain}#sheet::backdrop{background:#15131d80}html:has(#sheet[open]){overflow:hidden}
+#sheet header{position:sticky;top:0;z-index:2;display:flex;gap:11px;align-items:center;padding:14px 14px 12px 20px;background:var(--pap);border-bottom:4px solid var(--k2)}#sheet header .e{font-size:28px;line-height:1}#sheet h2{font-size:22px;line-height:1.15;margin:0}#topic{outline:0}#sheet header p{margin:2px 0 0;font-size:14.5px;line-height:1.35;color:var(--soft)}#sheet header div{flex:1;min-width:0}#shut{flex:none;width:44px;padding:0;box-shadow:none;border-color:var(--line2);font-size:17px}
+#list{padding:4px 20px}#list ul{list-style:none;margin:0;padding:0}#list li{display:flex;align-items:center;border-bottom:1.5px solid var(--line)}#list li a{display:flex;gap:8px;align-items:center;min-height:50px;padding:5px 0;color:var(--ink);text-decoration:none;line-height:1.3}#list li a:hover{text-decoration:underline}#list li a:first-child{flex:1;min-width:0;justify-content:space-between}#list li a>span:first-child{overflow-wrap:anywhere;padding-left:1.55em;text-indent:-1.55em}#list .mks{flex:none}#list li .lvl{flex:none;gap:7px;padding-left:12px;font-size:14px;color:var(--soft)}
+#sheet footer{padding:14px 20px calc(24px + env(safe-area-inset-bottom));font-size:15px;color:var(--soft)}#sheet footer p{margin:0 0 12px}#sheet footer .legend{gap:5px;flex-direction:column}#sheet footer .btn{margin-bottom:16px;box-shadow:none;border-color:var(--line2);color:var(--acc);font-weight:600}
+@media(max-width:699px){#sheet{inset:auto 0 0;width:100%;height:auto;max-height:86dvh;border:0;border-top:1.75px solid var(--edge);border-radius:20px 20px 0 0}}
+@media(prefers-reduced-motion:no-preference){#sheet[open]{animation:slide .22s ease-out}@keyframes slide{from{translate:40px 0;opacity:0}}@media(max-width:699px){#sheet[open]{animation-name:rise}}@keyframes rise{from{translate:0 40px;opacity:0}}}
 .lvl i{font-style:normal;letter-spacing:2px;color:var(--line2)}.lvl i b{color:var(--acc)}.legend{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;padding:0;list-style:none;color:var(--soft);font-size:15px}
 .pick{margin-bottom:14px}#why{margin:0 0 14px}
 </style></head><body>
 <div id="app" class="plain"><main class="wide">
 <section><div class="head"><div class="mini" aria-hidden="true">✅</div><div><h1>NeetCode 150</h1><p class="pen" id="so"></p></div></div><div class="starts" id="next"></div></section>
 <section><div class="pick" id="which" role="group" aria-label="Which problems?"><button aria-pressed="true">All 150</button><button data-blind="1" aria-pressed="false">Blind 75</button></div>
-<p class="lead" id="why" hidden>The 75 best-known interview questions. Not much time? Do these first.</p><ul class="legend"><li>👀 watched to the end</li><li>⏭ skipped</li><li>💪 recognized in practice, without its title</li><li class="lvl"><i aria-hidden="true"><b>●●●</b></i> written yourself, in three levels</li></ul><p class="lead">Open a problem here, and “Next” follows this list, not the chapter.</p><div id="list"></div></section>
+<p class="lead" id="why" hidden>The 75 best-known interview questions. Not much time? Do these first.</p><p class="lead">Tap a topic to see its problems. Start at the top and follow the lines, or go where you’re weak.</p><div class="map panel always" id="map"></div></section>
 </main></div>
-<script src="../tricks.js"></script><script src="../path.js"></script><script src="../book.js"></script><script src="neetcode.js"></script>
+<dialog id="sheet" aria-labelledby="topic"><header><span class="e" id="face" aria-hidden="true"></span><div><h2 id="topic" tabindex="-1" autofocus></h2><p id="count"></p></div><button id="shut" aria-label="Close">✕</button></header><div id="list"></div>
+<footer><p>Open a problem here, and “Next” follows this list, not the chapter.</p><a class="btn" id="learn" href="../"></a><ul class="legend"><li>👀 watched to the end</li><li>⏭ skipped</li><li>💪 recognized in practice, without its title</li><li class="lvl"><i aria-hidden="true"><b>●●●</b></i> written yourself, in three levels</li></ul></footer></dialog>
+<script src="../tricks.js"></script><script src="../path.js"></script><script src="../book.js"></script><script src="../roadmap.js"></script><script src="neetcode.js"></script>
 </body></html>
