@@ -193,8 +193,17 @@ const placeIn = (id, usual) => { const all = inList() ? theList() : [], i = all.
 const intoList = id => { if (!HUB || inList()) return ''; const i = PROBLEMS.findIndex(x => x[0] === site.slug && x[1] === id), n = PROBLEMS[i + 1]; return i < 0 || !n ? '' : jumpto(listLink(n, '?nc'), '✅', 'Next in the NeetCode 150', safe(n[2])); };
 const countOf = () => { if (!inList()) return; const all = NC.filter(c => listed(c.p[0])), d = all.filter(c => c.done()).length, el = $('#side .me small'); if (el) el.textContent = d === all.length ? '✓' : `${d}/${all.length}`; };
 const visit = to => { if (to[0] === '#') location.hash = to; else location.href = to; };
-const skipFrom = id => inList() && theList().some(x => x[0] === site.slug && x[1] === id) ? nextInList(id) : null;
 const nextOf = id => { if (inList()) return nextInList(id); const n = LIST[LIST.findIndex(x => x[0] === id) + 1]; return n ? [`#${n[0]}`, `Next: ${n[1]} ${n[2]}`] : ['#home', 'Back to all tricks']; };
+// Where the last button of a page goes.
+const onPath = id => { const stop = walking() ? stopOf(site.slug, id) : -1, way = stop >= 0 && stopLink(stop + 1); return way && [way[0], `Next on the path: ${way[1]}`]; }, onward = id => planned() ? toPlan() : onPath(id) || nextOf(id);
+// The button that's always there, for the next question: [where, its name, what it says]. In the NeetCode list, that's the order of NeetCode. Without it, it goes down the chapter list: from a NeetCode problem to the next one, then to the next chapter (#question is its first one). From another page, it's the next line.
+const isProblem = id => PROBLEMS.some(x => x[0] === site.slug && x[1] === id);
+const nextUp = id => { const way = onPath(id), next = nextOf(id);
+  if (inList()) return [...next, /^Next/.test(next[1]) ? 'Next question' : /^Back/.test(next[1]) ? 'To the question' : 'End of the list'];
+  if (planned()) return [...toPlan(), 'To your plan']; if (way) return [...way, 'Next trick'];
+  if (isProblem(id)) { const n = LIST.slice(LIST.findIndex(x => x[0] === id) + 1).find(x => isProblem(x[0])), c = HUB && CHAPTERS[CHAPTERS.findIndex(c => c[0] === site.slug) + 1];
+    if (n) return [`#${n[0]}`, `Next: ${n[2]}`, 'Next question']; if (c) return [`${HUB}${c[0]}/#question`, `Next chapter: ${c[2]} ${c[1]}`, 'Next question']; if (HUB) return [`${HUB}neetcode/`, 'All of the NeetCode 150', 'End of the list']; }
+  return [...next, next[0] === '#home' ? 'All tricks' : isProblem(next[0].slice(1)) ? 'Next question' : 'Next trick']; };
 // You came from the must-know path (?path in the address): then "Next" goes on to its next stop. In the chapter list, you leave the path.
 // ?plan is the same for the interview plan: then “Next” brings you back to it.
 const walking = () => HUB && location.search === '?path', planned = () => HUB && location.search === '?plan', toPlan = () => [`${HUB}plan/`, 'Back to your plan 📅'], leave = () => { if (walking() || planned() || inList()) history.replaceState(null, '', location.pathname + location.hash); };
@@ -312,14 +321,14 @@ function simple(n, idea, id) {
 }
 const asking = (q, i) => `<div class="q" data-q="${i}"><p data-n="${i + 1}.">${md(q[0])}</p>${q[1].map((o, j) => `<button data-j="${j}"><span>${md(o)}</span></button>`).join('')}<p class="why" aria-live="polite"></p></div>`;
 function lesson(L, k) {
-  const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1), onward = planned() ? toPlan() : way && walking() ? [way[0], `Next on the path: ${way[1]}`] : nextOf(L.id);
+  const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1);
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps); SHAPES.dress(steps, recorded(L.id), !!site.mem);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = explained(L.id, L.idea);
   page({ id: L.id, steps, title: L.name, kick: placeIn(L.id, `trick ${k + 1} of ${LESSONS.length}`), pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
     learn: ['💡 The trick', `${clip(L.id, L.lc[1])}<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map(asking).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}" ${AWAY}><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}${intoList(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
-  play({ id: L.id, ran: linesOf(L.id), quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
+  play({ id: L.id, ran: linesOf(L.id), quiz: L.quiz, last: 'Take the quiz 🧠', next: onward(L.id), done: isDone }, steps, lines, glow);
 }
 // What the running code did in each step. A page with a story can say it better for some steps (stories.js).
 // A story can correct what was recorded: `said` has the values of a step, and `ran` its lines.
@@ -343,7 +352,7 @@ function basics() {
   page({ id: 'basics', steps, title: B.title, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the basics`, pills: '<span>🌱 For beginners</span>', prob: md(B.ask), fig: md(B.fig), code: codeRows(code, keyLine), tip: md(B.tip), jump: 'To the end ⏭',
     learn: ['🌱 The basics', `${explained('basics', [])}<h2>What can you do with it?</h2><ul class="ops">${B.ops.map(([say, code, cost]) => `<li><span>${md(say)}</span><b>${cost}</b><code>${paintCode(code)}</code></li>`).join('')}</ul><h2>When do you use it?</h2><ul class="cues">${B.use.map(u => `<li>${md(u)}</li>`).join('')}</ul><p class="trap"><b>⚠️ Watch out</b>${md(B.trap)}</p>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${B.quiz.map(asking).join('')}<h2>Try these first 🏋️</h2>${B.first.map(n => { const c = NC.find(c => c.p[0] === n); return jumpto(`#${c.href}`, FACE[c.p[3]], c.p[1], `LC ${n}, ${c.p[3].toLowerCase()}`); }).join('')}`] });
-  play({ id: 'basics', ran: RAN.basics, nc: 1, base: 1, quiz: B.quiz, last: 'Take the quiz 🧠', next: planned() ? toPlan() : nextOf('basics'), done: isDone }, steps, code);
+  play({ id: 'basics', ran: RAN.basics, nc: 1, base: 1, quiz: B.quiz, last: 'Take the quiz 🧠', next: onward('basics'), done: isDone }, steps, code);
 }
 const slowData = () => slowSteps ||= new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'slow.js'; s.onload = () => yes(SLOW); s.onerror = () => { slowSteps = null; s.remove(); no(); }; document.head.append(s); });
 function slowly(c) {
@@ -482,7 +491,7 @@ function building(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
-  const skipTo = skipFrom(L.id.split('/')[0]);
+  const mine = L.id.split('/')[0], skipTo = nextUp(mine);
   let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('.codebox pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   // Some pages have a picture made of blocks, which moves line by line (blocks.js).
   const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); follow([...on]); };
@@ -545,7 +554,7 @@ function play(L, steps, lines, glow) {
     const cells = [...stage.querySelectorAll('#view :is(.hit,.win):not(path,circle)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
   function buttons() {
     const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? film?.more() ? 'Next move' : at < end ? 'Next step' : L.last : L.next[1];
-    f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = !skipTo || tab === 'more';
+    f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = tab === 'more';
   }
   function open(t, quiet) {
     if (t !== 'steps') stop(); if (t !== 'learn') $('.clip video')?.pause(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
@@ -606,9 +615,9 @@ function play(L, steps, lines, glow) {
   root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
-  // In the NeetCode list, you can skip a problem that you already know. The NeetCode page marks it, and doesn't suggest it again.
-  if (skipTo) { const b = $('#skip'), id = L.id.split('/')[0]; b.innerHTML = '<span>Skip<span class="far"> this problem</span></span>'; b.title = skipTo[1].replace(/^Next: /, 'Skip to ');
-    b.onclick = () => { if (!NC.find(c => c.href === id).done()) try { localStorage.setItem('leetrick-skip', JSON.stringify({ ...stored('leetrick-skip'), [`${site.slug}/${id}`]: 1 })); } catch {} visit(skipTo[0]); }; }
+  // You can go to the next question at any time. In the NeetCode list, a problem that you didn't finish counts as skipped: the NeetCode page marks it, and doesn't suggest it again.
+  { const b = $('#skip'); b.textContent = skipTo[2]; b.title = skipTo[1];
+    b.onclick = () => { const c = inList() && theList().some(x => x[0] === site.slug && x[1] === mine) && NC.find(c => c.href === mine); if (c && !c.done()) try { localStorage.setItem('leetrick-skip', JSON.stringify({ ...stored('leetrick-skip'), [`${site.slug}/${mine}`]: 1 })); } catch {} visit(skipTo[0]); }; }
   $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); stop(); at === end && !film?.more() ? open('more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
@@ -636,6 +645,7 @@ addEventListener('resize', () => { if (innerWidth === width && (innerWidth < 900
 addEventListener('sizes', () => sizer?.());
 addEventListener('keydown', e => keys?.(e));
 function route() {
+  if (location.hash === '#question') return location.replace(`#${LIST.find(x => isProblem(x[0]))[0]}`);
   const gone = HUB && MOVED.find(([from, , id]) => from === site.slug && location.hash.slice(1).split('/')[0] === id); if (gone) return location.replace(`${HUB}${gone[1]}/${location.search}${location.hash}`);
   clearInterval(timer); timer = keys = sizer = here = null; solved = stored(KEY);
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));

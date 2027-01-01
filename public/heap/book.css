@@ -259,7 +259,7 @@ button.gc{border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}button.gc:hove
 #side .in .onward{border-top:1.5px solid var(--line);border-radius:0;margin-top:6px;padding-top:6px;font-weight:600}
 /* Skip a problem of the NeetCode list. On a small screen, the button has one word. */
 .goes:has(#skip:not([hidden])){gap:8px}.goes:has(#skip:not([hidden])) button{padding-inline:12px}#skip{white-space:nowrap}
-@media(max-width:899px){#skip .far{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:599px){#skip{white-space:normal;max-width:96px;font-size:14px;line-height:1.15}}@media(max-width:360px){.lesson:not(.building) .goes{gap:6px}.lesson:not(.building) .goes button{font-size:14px;line-height:1.15;padding-inline:9px}#skip{max-width:76px}}
 #delta{transition:opacity .3s}#delta.later{opacity:0;visibility:hidden}
 /* Build it: you add the next line, and the picture runs it. */
 .building .beats{display:none}.building .codebox{flex:1 1 auto;min-height:150px}.building .codebox header{padding:9px 16px 3px}#many{font-weight:500;font-size:14px;color:var(--soft)}.building .stepcard{overflow-y:auto;scrollbar-width:thin}.building #choose{margin-top:12px}.building #choose:empty{display:none}.building .q code{background:none;padding:0;font-size:14px}.building #why p{margin:12px 0 0;max-width:none;font-size:16px;line-height:1.5}
