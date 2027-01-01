@@ -1,5 +1,6 @@
 {
   "lc-1-two-sum": {"seconds": 184, "width": 1920, "height": 1080, "bytes": 17026062},
+  "lc-125-valid-palindrome": {"seconds": 188, "width": 1920, "height": 1080, "bytes": 12202989},
   "lc-128-longest-consecutive": {"seconds": 180, "width": 1920, "height": 1080, "bytes": 13385168},
   "lc-217-contains-duplicate": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 15575846},
   "lc-238-product-except-self": {"seconds": 125, "width": 1920, "height": 1080, "bytes": 14232517},
