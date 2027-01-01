@@ -276,6 +276,11 @@ function explained(id, short) {
   const all = L => L.map(([kind, x]) => draw[kind](x)).join(''), k = E.findIndex(([kind, x]) => kind === 'h' && x === 'other');
   return `<div class="idea">${all(k < 0 ? E : E.slice(0, k))}${k < 0 ? '' : `<button class="again" aria-expanded="false"><span aria-hidden="true">🔄</span><span>Still unclear? <b>Explain it another way</b></span></button><div class="other" hidden>${all(E.slice(k))}</div>`}</div>`;
 }
+// The explainer video of a page. It loads when someone presses play, and never starts by itself.
+function clip(id, title) {
+  const V = HUB && typeof VIDEOS !== 'undefined' && VIDEOS[id]; if (!V) return ''; const [name, seconds, w, h] = V, src = `${HUB}videos/${name}`, long = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return `<figure class="clip"><video controls playsinline preload="none" poster="${src}.jpg" src="${src}.mp4" width="${w}" height="${h}" aria-label="Video: ${safe(title)}, explained"><a href="${src}.mp4">Open the video</a></video><figcaption>🎥 <b>Watch it</b> in ${long} minutes, or read on below.</figcaption></figure>`;
+}
 // Difficult words: the first time one comes up in a text, it gets a dotted line. A tap opens its card (words.txt).
 function wordy(box) {
   if (typeof WORDS === 'undefined' || !box) return; const left = new Map(WORDS.flatMap((w, i) => w[0].map(n => [n.toLowerCase(), i]))), used = new Set(), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -303,7 +308,7 @@ function lesson(L, k) {
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps); SHAPES.dress(steps, recorded(L.id), !!site.mem);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = explained(L.id, L.idea);
   page({ id: L.id, steps, title: L.name, kick: placeIn(L.id, `trick ${k + 1} of ${LESSONS.length}`), pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
-    learn: ['💡 The trick', `<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
+    learn: ['💡 The trick', `${clip(L.id, L.lc[1])}<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map(asking).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}" ${AWAY}><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}${intoList(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, ran: linesOf(L.id), quiz: L.quiz, last: 'Take the quiz 🧠', next: onward, done: isDone }, steps, lines, glow);
@@ -316,7 +321,7 @@ function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under), W = typeof WRONG !== 'undefined' && WRONG[c.p[0]];
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps); SHAPES.dress(steps, recorded(c.href));
   page({ id: c.href, steps, title: c.p[1], kick: placeIn(c.href, `NeetCode problem ${k + 1} of ${pages.length}`), pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href), whatif: W && jumpto(`#${c.href}/wrong`, '💥', W.ask, W.small),
-    learn: ['💡 The idea', `${simple(c.p[0], explained(c.href, X.idea), c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
+    learn: ['💡 The idea', `${clip(c.href, c.p[1])}${simple(c.p[0], explained(c.href, X.idea), c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${canBuild(c.p[0]) ? jumpto(`#${c.href}/build`, '🧩', 'Build the code yourself', 'Line by line, and the picture runs it') : ''}${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}${intoList(c.href)}`] });
   play({ id: c.href, ran: linesOf(c.href), nc: 1, whatif: W && W.at, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
@@ -535,7 +540,7 @@ function play(L, steps, lines, glow) {
     f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = !skipTo || tab === 'more';
   }
   function open(t, quiet) {
-    if (t !== 'steps') stop(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
+    if (t !== 'steps') stop(); if (t !== 'learn') $('.clip video')?.pause(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
     app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
     if (view.offsetParent && (!sized || sized !== (t === 'steps' ? 2 : 1) && (!film || t === 'steps') && t !== 'more')) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab }; place();
@@ -605,7 +610,7 @@ function play(L, steps, lines, glow) {
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
   $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.tab); };
   $('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.stopPropagation(); const all = [...e.currentTarget.children], b = all[(all.indexOf(document.activeElement) + d + 3) % 3]; open(b.dataset.tab); b.focus(); };
-  keys = e => { if (e.target.matches('input,pre') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { if (tab === 'learn') open('steps'); else if (tab === 'steps') { stop(); ahead(); } } if (e.key === 'ArrowLeft') $('#back').disabled || $('#back').click(); };
+  keys = e => { if (e.target.matches('input,pre,video') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { if (tab === 'learn') open('steps'); else if (tab === 'steps') { stop(); ahead(); } } if (e.key === 'ArrowLeft') $('#back').disabled || $('#back').click(); };
   app.querySelectorAll('.q').forEach(box => {
     const i = +box.dataset.q, q = L.quiz[i], bs = [...box.querySelectorAll('button')], why = box.querySelector('.why');
     const win = () => { bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', j === q[2]); }); why.innerHTML = '✓ ' + md(q[3]); };

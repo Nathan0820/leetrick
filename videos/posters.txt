@@ -1,0 +1,10 @@
+# The second of each video that becomes its poster: the scene with the title. After a change, run: python3 practice/posters.py
+lc-1-two-sum 11
+lc-36-valid-sudoku 7
+lc-49-group-anagrams 18
+lc-128-longest-consecutive 14
+lc-217-contains-duplicate 10
+lc-238-product-except-self 13
+lc-242-valid-anagram 12
+lc-271-encode-decode 10
+lc-347-top-k-frequent 13

@@ -69,6 +69,11 @@ if (!process.env.WIP) { const calls = {}; let slug = ''; for (const l of fs.read
   if (old.length || pages.length !== Object.keys(EG).length) throw Error(`examples.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/examples.py`); }
 for (const id in EG) { const [slug, page] = id.split('/'), x = EG[id]; (egs[slug] ||= {})[page] = [x.in, x.out, x.why]; }
 for (const id in RAN) { const [slug, page] = id.split('/'); (ran[slug] ||= {})[page] = RAN[id].on.map((on, i) => `${on}|${RAN[id].via[i]}`); }
+// The explainer videos: videos/lc-36-valid-sudoku.mp4 belongs to the page of problem 36. posters.py made the posters, and videos.json.
+const FILMS = JSON.parse(fs.readFileSync(path.join(__dirname, 'videos/videos.json'), 'utf8')), films = fs.readdirSync(path.join(__dirname, 'videos')).filter(f => f.endsWith('.mp4')).map(f => f.slice(0, -4)), shown = new Set();
+{ const film = f => path.join(__dirname, 'videos', f), old = [...new Set([...films, ...Object.keys(FILMS)])].filter(f => !fs.existsSync(film(f + '.mp4')) || !fs.existsSync(film(f + '.jpg')) || FILMS[f]?.bytes !== fs.statSync(film(f + '.mp4')).size);
+  if (old.length) throw Error(`videos/: no poster, or an old one, for ${old.join(', ')}. Run: python3 practice/posters.py`);
+  fs.mkdirSync(path.join(out, 'videos')); for (const f of films) for (const end of ['.mp4', '.jpg']) fs.copyFileSync(film(f + end), path.join(out, 'videos', f + end)); }
 const tricks = [], classics = [], texts = {};
 for (const s of SITES) {
   const from = path.join(__dirname, 'topics', s.slug), to = path.join(out, s.slug), read = f => fs.readFileSync(path.join(from, f), 'utf8');
@@ -93,7 +98,9 @@ for (const s of SITES) {
       // quiet: a line without a move of its own
       const fits = x => { const at = m; m += x.quiet ? 0 : x.watch || 1; return x.ask && x.more && (x.watch || x.yes && x.wrong.length === 2 && x.wrong.every(w => w[1] && w[0] !== code[x.line].trim()) && (x.quiet || x.say && moves[at]?.lines.includes(x.line))); };
       const off = items.findIndex(x => !fits(x)); if (off >= 0 || !tip || !names || m !== moves.length || got !== code.map((_, i) => i).slice(1).join()) throw Error(`${s.slug}/build.js: ${n} doesn’t fit its code or its story (item ${off}, ${m} of ${moves.length} moves, lines ${got})`); } }
-  for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
+  // Page → its video: the name, how long it is, and the size of the picture.
+  const VIDEOS = {}; for (const f of films) { const n = +f.match(/^lc-(\d+)-/)?.[1]; if (!CLASSICS.some(([p]) => p[0] === n)) continue; const id = PAGES[n].under ? `lc-${n}` : PAGES[n]; if (VIDEOS[id]) throw Error(`videos/: two videos for problem ${n}`); VIDEOS[id] = [f, FILMS[f].seconds, FILMS[f].width, FILMS[f].height]; shown.add(f); }
+  for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES) + `const VIDEOS = ${JSON.stringify(VIDEOS)};\n`);
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
   { const B = basics(s.slug, KIT), said = md => (md.match(/`/g) || []).length % 2 || (md.match(/\*\*/g) || []).length % 2; B.run((tag, head, note) => { if (!head || !note || said(note)) throw Error(`${s.slug}/basics.js: ${head || note}`); });
     if (B.quiz.length !== 2 || B.quiz.some(q => !q[1][q[2]] || !q[3]) || B.ops.some(o => o.length !== 3) || [B.ask, B.trap].some(said) || B.first.length !== 3 || B.first.some(n => !CLASSICS.some(([p]) => p[0] === n))) throw Error(`${s.slug}/basics.js: something is missing`); }
@@ -105,6 +112,7 @@ for (const s of SITES) {
     tricks.push({ site: s.slug, id: L.id, emoji: L.emoji, name: L.name, clue: L.signal, lc: L.lc.slice(0, 4), quiz: L.quiz.length, more: L.practice.map(p => [p[0], p[1]]) });
   }
 }
+{ const lost = films.filter(f => !shown.has(f)); if (lost.length) throw Error(`videos/: no lesson for ${lost.join(', ')}. The name begins with the number of a NeetCode problem, like lc-36-`); }
 // The must-know path: every stop is a real trick, and nothing is there twice.
 { const [STOPS, RARE] = new Function(fs.readFileSync(book('path.js'), 'utf8') + '\nreturn [STOPS, RARE]')(), all = [...STOPS.map(s => `${s.site}/${s.id}`), ...Object.entries(RARE).flatMap(([s, ids]) => ids.split(' ').map(id => `${s}/${id}`))];
   const wrong = all.filter((x, i) => !tricks.some(t => `${t.site}/${t.id}` === x) || all.indexOf(x) !== i); if (wrong.length || STOPS.length !== 60 || Object.keys(RARE).length !== SITES.length) throw Error(`path.js: ${STOPS.length} stops, and check ${wrong.join(', ')}`);
