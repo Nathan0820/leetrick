@@ -3,6 +3,7 @@ lc-1-two-sum 11
 lc-11-container-with-most-water 14
 lc-15-three-sum 16
 lc-36-valid-sudoku 7
+lc-42-trapping-rain-water 12
 lc-49-group-anagrams 18
 lc-125-valid-palindrome 18
 lc-128-longest-consecutive 14

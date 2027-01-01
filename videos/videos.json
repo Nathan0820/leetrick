@@ -13,6 +13,7 @@
     "lc-271-encode-decode": {"seconds": 118, "width": 1920, "height": 1080, "bytes": 11196283, "small": 5163646},
     "lc-347-top-k-frequent": {"seconds": 127, "width": 1920, "height": 1080, "bytes": 12864794, "small": 5716462},
     "lc-36-valid-sudoku": {"seconds": 135, "width": 1920, "height": 1080, "bytes": 9681362, "small": 5048238},
+    "lc-42-trapping-rain-water": {"seconds": 177, "width": 1920, "height": 1080, "bytes": 14463714, "small": 7114942},
     "lc-49-group-anagrams": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 17231973, "small": 7244340}
   }
 }
