@@ -258,8 +258,8 @@ button.gc{border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}button.gc:hove
 @media(max-width:899px){.ways:has(a:nth-child(4)) a{flex:1 0 auto;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.2;padding:5px 4px}.ways:has(a:nth-child(4)) i{margin:0;font-size:16px}}
 #side .in .onward{border-top:1.5px solid var(--line);border-radius:0;margin-top:6px;padding-top:6px;font-weight:600}
 /* Skip a problem of the NeetCode list. On a small screen, the button has one word. */
-.goes:has(#skip:not([hidden])){gap:8px}.goes:has(#skip:not([hidden])) button{padding-inline:12px}#skip{white-space:nowrap}
-@media(max-width:599px){#skip{white-space:normal;max-width:96px;font-size:14px;line-height:1.15}}@media(max-width:360px){.lesson:not(.building) .goes{gap:6px}.lesson:not(.building) .goes button{font-size:14px;line-height:1.15;padding-inline:9px}#skip{max-width:76px}}
+.goes:has(.hops){flex-wrap:wrap;gap:8px 10px}.hops{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hops button{min-height:38px;padding:4px 8px;font-size:14.5px;font-weight:600;white-space:nowrap;box-shadow:none;border-color:var(--line2);border-radius:12px}#skip{grid-column:2}
+@media(max-width:899px){.hops button{min-height:44px}.lesson:has(.hops){padding-bottom:138px}html:has(.hops){scroll-padding-bottom:150px}}
 #delta{transition:opacity .3s}#delta.later{opacity:0;visibility:hidden}
 /* Build it: you add the next line, and the picture runs it. */
 .building .beats{display:none}.building .codebox{flex:1 1 auto;min-height:150px}.building .codebox header{padding:9px 16px 3px}#many{font-weight:500;font-size:14px;color:var(--soft)}.building .stepcard{overflow-y:auto;scrollbar-width:thin}.building #choose{margin-top:12px}.building #choose:empty{display:none}.building .q code{background:none;padding:0;font-size:14px}.building #why p{margin:12px 0 0;max-width:none;font-size:16px;line-height:1.5}

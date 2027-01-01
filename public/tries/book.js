@@ -204,6 +204,12 @@ const nextUp = id => { const way = onPath(id), next = nextOf(id);
   if (isProblem(id)) { const n = LIST.slice(LIST.findIndex(x => x[0] === id) + 1).find(x => isProblem(x[0])), c = HUB && CHAPTERS[CHAPTERS.findIndex(c => c[0] === site.slug) + 1];
     if (n) return [`#${n[0]}`, `Next: ${n[2]}`, 'Next question']; if (c) return [`${HUB}${c[0]}/#question`, `Next chapter: ${c[2]} ${c[1]}`, 'Next question']; if (HUB) return [`${HUB}neetcode/`, 'All of the NeetCode 150', 'End of the list']; }
   return [...next, next[0] === '#home' ? 'All tricks' : isProblem(next[0].slice(1)) ? 'Next question' : 'Next trick']; };
+// The other way: the question before this one, in the same order. Null at the start of a list, on a detour, and when you came from your plan.
+const lastUp = id => { if (planned()) return null; const stop = walking() ? stopOf(site.slug, id) : -1, at = LIST.findIndex(x => x[0] === id);
+  if (inList()) { const all = theList(), i = all.findIndex(x => x[0] === site.slug && x[1] === id), b = all[i - 1]; return b ? [listLink(b), `Previous: ${b[2]}`, 'Previous question'] : null; }
+  if (stop >= 0) { const way = stop && stopLink(stop - 1); return way ? [way[0], `Before this on the path: ${way[1]}`, 'Previous trick'] : null; }
+  if (isProblem(id)) { const b = LIST.slice(0, at).findLast(x => isProblem(x[0])), c = HUB && CHAPTERS[CHAPTERS.findIndex(c => c[0] === site.slug) - 1]; return b ? [`#${b[0]}`, `Previous: ${b[2]}`, 'Previous question'] : c ? [`${HUB}${c[0]}/#last-question`, `Previous chapter: ${c[2]} ${c[1]}`, 'Previous question'] : null; }
+  const b = LIST[at - 1]; return b ? [`#${b[0]}`, `Previous: ${b[1]} ${b[2]}`, isProblem(b[0]) ? 'Previous question' : 'Previous trick'] : null; };
 // You came from the must-know path (?path in the address): then "Next" goes on to its next stop. In the chapter list, you leave the path.
 // ?plan is the same for the interview plan: then “Next” brings you back to it.
 const walking = () => HUB && location.search === '?path', planned = () => HUB && location.search === '?plan', toPlan = () => [`${HUB}plan/`, 'Back to your plan 📅'], leave = () => { if (walking() || planned() || inList()) history.replaceState(null, '', location.pathname + location.hash); };
@@ -266,7 +272,7 @@ function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps
     <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>${grip('card')}
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
-    <div class="goes"><button id="back" title="Left arrow key">← Back</button><button id="skip" hidden></button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]); wordy($('main.lesson'));
+    <div class="goes"><div class="hops"><button id="last" hidden></button><button id="skip"></button></div><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]); wordy($('main.lesson'));
 }
 // The question itself. If its last sentence only repeats the input, the example already says it.
 const asks = t => md(t.replace(/ Here: (.+)\.$/, (all, x) => /\d\)/.test(x) || x.replace(/`[^`]*`|\w+ (?:=|is) [−-]?\d+/g, '').replace(/\b(?:and|with|plus|into)\b|[\s,]/g, '') ? all : ''));
@@ -554,7 +560,7 @@ function play(L, steps, lines, glow) {
     const cells = [...stage.querySelectorAll('#view :is(.hit,.win):not(path,circle)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
   function buttons() {
     const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? film?.more() ? 'Next move' : at < end ? 'Next step' : L.last : L.next[1];
-    f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn'; $('#skip').hidden = tab === 'more';
+    f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn';
   }
   function open(t, quiet) {
     if (t !== 'steps') stop(); if (t !== 'learn') $('.clip video')?.pause(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
@@ -615,8 +621,9 @@ function play(L, steps, lines, glow) {
   root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
   $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
+  { const b = $('#last'), to = lastUp(mine); if (to) { b.hidden = false; b.innerHTML = `<span aria-hidden="true">«</span> ${to[2]}`; b.title = to[1]; b.onclick = () => visit(to[0]); } }
   // You can go to the next question at any time. In the NeetCode list, a problem that you didn't finish counts as skipped: the NeetCode page marks it, and doesn't suggest it again.
-  { const b = $('#skip'); b.textContent = skipTo[2]; b.title = skipTo[1];
+  { const b = $('#skip'); b.innerHTML = `${skipTo[2]} <span aria-hidden="true">»</span>`; b.title = skipTo[1];
     b.onclick = () => { const c = inList() && theList().some(x => x[0] === site.slug && x[1] === mine) && NC.find(c => c.href === mine); if (c && !c.done()) try { localStorage.setItem('leetrick-skip', JSON.stringify({ ...stored('leetrick-skip'), [`${site.slug}/${mine}`]: 1 })); } catch {} visit(skipTo[0]); }; }
   $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); stop(); at === end && !film?.more() ? open('more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
@@ -645,7 +652,7 @@ addEventListener('resize', () => { if (innerWidth === width && (innerWidth < 900
 addEventListener('sizes', () => sizer?.());
 addEventListener('keydown', e => keys?.(e));
 function route() {
-  if (location.hash === '#question') return location.replace(`#${LIST.find(x => isProblem(x[0]))[0]}`);
+  if (/^#(last-)?question$/.test(location.hash)) return location.replace(`#${LIST[location.hash === '#question' ? 'find' : 'findLast'](x => isProblem(x[0]))[0]}`);
   const gone = HUB && MOVED.find(([from, , id]) => from === site.slug && location.hash.slice(1).split('/')[0] === id); if (gone) return location.replace(`${HUB}${gone[1]}/${location.search}${location.hash}`);
   clearInterval(timer); timer = keys = sizer = here = null; solved = stored(KEY);
   const k = LESSONS.findIndex(L => L.id === location.hash.slice(1));
