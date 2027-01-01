@@ -445,3 +445,15 @@ The points are (1, 5), (4, 5) and (4, 2). The question is (1, 2).
 If two opposite corners are fixed, you know the whole square. One of the missing corners has the x of one and the y of the other, and the other missing corner is the other way around. So you don’t have to look for them. You just **look them up** in a dictionary.
 How do you recognize a diagonal? It goes equally far to the side as up. If not, it would only be a rectangle. And it mustn’t be 0, because then it would be the same point.
 Some points are there several times. Then there are several ways for each corner. Because you can combine them freely, you multiply the numbers.
+
+# basics
+`//` tells you how often something fits, and `%` tells you what’s **left over**. You need these two all the time: to take a number apart digit by digit, to find out if it’s even, or to walk around in a circle.
+@try
+What’s the largest number that divides both 48 and 18?
+1. 18 fits into 48 two times, and **12** is left over. Go on with 18 and 12.
+2. 12 fits into 18 once, and **6** is left over. Go on with 12 and 6.
+3. 6 fits into 12 two times, and **0** is left over. So it’s the **6**.
+@why
+Why may you go on with the remainder? Imagine a floor of 48 by 18 that you want to fill with equal square tiles, as large as possible. First you lay two large squares of 18 by 18. What’s left is a strip of 12 by 18. A tile that fits the strip also fits the two squares. So you only have to care about the **strip**. It gets smaller and smaller, until a square fits exactly.
+That’s much quicker than trying out every number from 18 down. And it’s 2,300 years old.
+In this chapter, there are also problems about grids. For those, you only have to work carefully: the rows go from top to bottom, and the columns from left to right, so it’s `grid[r][c]`. Draw a small grid on paper before you write any code. Most mistakes are a 1 too many or too few, and in a drawing, you see them right away.

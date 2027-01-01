@@ -491,3 +491,20 @@ So look only at the **last two letters**.
 If the last letters are equal, you may use them as a pair. You never lose anything by that, because nothing else comes after them.
 If they’re different, they can’t both be the end of the common text. So at least one of them isn’t needed. You don’t know which one. So you try both and take the **better** result.
 Each time, one of the texts gets shorter. So there are only as many different questions as pairs of beginnings: 5 · 3 = 15 here. Write the answers into a table. Each cell looks at its neighbors: diagonally if the letters are equal, otherwise above and on the left.
+
+# basics
+Which two? In a grid, it’s the row and the column. With two words, it’s how much of each word you’ve used. With a backpack, it’s how many things you’ve looked at, and how much room is left. So your answers go into a **table**.
+@try
+Go from the top left to the bottom right, only right or down. What’s the lowest sum?
+|  1  3  1
+|  2  1  4
+1. Write down for each box: the lowest sum up to here. At the start, it’s **1**.
+2. Top row: you can only come from the left. 1 + 3 = **4**, and 4 + 1 = **5**.
+3. The box with the 2: only from above. 1 + 2 = **3**.
+4. Next to it: from above it’s 4, and from the left it’s 3. Take the 3: 3 + 1 = **4**.
+5. The corner: from above it’s 5, and from the left it’s 4. Take the 4: 4 + 4 = **8**.
+@why
+Each way to a box comes either from above or from the left. There’s nothing else. For both, you already know the lowest sum. So you take the smaller one and add your own number. You don’t have to know **how** the way went before that.
+In a large grid, there are billions of ways. But each box is calculated only **once**, and it only asks its neighbors.
+The order is important: when it’s a box’s turn, the boxes it asks have to be filled already. If you go row by row from left to right, that’s true here.
+In this chapter, it’s always the same: say in one sentence what a box means. Then ask which boxes it needs.

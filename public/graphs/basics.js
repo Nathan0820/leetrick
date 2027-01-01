@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ net, chips, facts }) => ({
   title: 'What is a graph?', test: 'fewest({"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C", "E"], "E": ["D"]}, "A", "E")', fig: 'How many steps is it from A to E, at least?', ask: 'A graph is like a **map of cities and roads**: things (nodes), and connections between them (edges).',
-  what: ['A tree is a graph, too, but a graph may have **circles**. So you have to remember where you’ve been. Otherwise you walk around forever.', 'There are two ways to explore it. **DFS** follows one road to the end, and then goes back. It’s good for “is there a way?” and “what belongs together?”. **BFS** goes in rings: first everything that’s 1 step away, then 2 steps, and so on. So it finds the shortest way.'],
   ops: [['Who are the neighbors?', 'for other in graph[node]:', 'O(neighbors)'], ['Have I been here?', 'if other not in seen:', 'O(1)'], ['Next one for BFS', 'queue.popleft()', 'O(1)'], ['See everything once', 'BFS or DFS', 'O(nodes + edges)']],
   use: ['A grid where you can walk up, down, left and right', 'Things that are connected, or that depend on each other', 'You want the fewest steps (BFS)', 'You count islands or groups (DFS)'],
   trap: 'Mark a node as seen when you **put it into** the queue, and not when you take it out. Otherwise it gets in many times.',

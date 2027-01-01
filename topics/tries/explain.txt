@@ -325,3 +325,17 @@ At a dot, you ask the same question for each child: “Does the rest of the word
 With a normal letter, there’s only one child that you have to ask. So words without dots are as fast as ever.
 It only gets slow if there are many dots at the beginning, because then you have to follow many ways. That’s why it’s good that the tree throws away wrong ways early.
 At the end, check the flag. Otherwise, `ba` would count as a word, too.
+
+# basics
+Your phone uses something like this when you type. With each letter, you go one step down, and everything below you is a word that’s still possible. The word itself isn’t written anywhere. It’s the **way from the top**.
+@try
+Put in car, cat and dog, and then look for “ca”.
+1. car: from the top, make a c, below it an a, and below it an r. Mark the r: a word **ends** here.
+2. cat: the c and the a are already there. Just walk along. Only the t is new. Mark it.
+3. dog: no word begins with d yet. So a new branch begins: d, o, g.
+4. Look for “ca”: from the top to the c, and then to the a. Both are there. So **yes**, there’s a word that begins like that.
+@why
+With a normal list, you’d have to compare “ca” with every word. With a million words, that’s a million looks. In the trie, you take only **two steps**, one for each letter. How many words are in there doesn’t matter at all.
+That works because words with the same beginning share the same way. So you check this beginning only once, and not once for each word.
+And why do you need the mark? You can get to “ca”, but it isn’t a word. It’s only the beginning of one. Without the mark, you couldn’t tell the two apart.
+In Python, you can build a trie from dicts: each node is a dict that says which letter leads to which next node.

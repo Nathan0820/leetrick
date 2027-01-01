@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ chain, facts }) => ({
   title: 'What is a linked list?', test: 'removeValue(L([6, 1, 6, 2]), 6)', fig: 'Remove every 6 from the list.', ask: 'A linked list is like a **treasure hunt**: each node has a value, and an arrow to the next node.',
-  what: ['There are no numbered boxes. To get to the fifth node, you have to follow the arrows from the beginning. But if you’re already there, you can remove or add a node **by changing one arrow**.', 'The first node is a special case, because no arrow points to it. That’s why people put a **dummy** in front: an extra node, so that every real node has one before it.'],
   ops: [['Go to the next node', 'node = node.next', 'O(1)'], ['Remove the next node', 'node.next = node.next.next', 'O(1)'], ['Put x behind a node', 'x.next = node.next; node.next = x', 'O(1)'], ['Get to the k-th node', 'for _ in range(k): node = node.next', 'O(k)']],
   use: ['You get a `ListNode`, so there’s no choice', 'You turn, cut or merge a list without extra space', 'You often add and remove at both ends', 'You look for a loop, or for the middle'],
   trap: 'Before you change an arrow, make sure that you can still get to the rest. If the only arrow is gone, the rest of the list is lost.',

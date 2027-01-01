@@ -555,11 +555,11 @@ Before you take out a floor, look at the end of the line and write down the valu
 You want to see the tree in a mirror. Everything that was on the left should be on the right, and the other way around. And not only at the top, but everywhere.
 That looks like a lot of work. But a tree is a node with two smaller trees. So: swap the two smaller ones, and then mirror each of them in the same way.
 @try
-|        4                 4
-|      /   \             /   \
-|     2     7           7     2
-|    / \   / \         / \   / \
-|   1   3 6   9       9   6 3   1
+|        4              4
+|      /   \          /   \
+|     2     7        7     2
+|    / \   / \      / \   / \
+|   1   3 6   9    9   6 3   1
 1. The 4 swaps its two children. The 7 goes to the left, and the 2 goes to the right. Everything below them **comes along**.
 2. The 7 swaps its children: 9 and 6.
 3. The 2 swaps its children: 3 and 1.
@@ -679,3 +679,24 @@ Imagine you walk down and carry a note with you. It has one number: the largest 
 If a node is at least as large as the note, it’s at least as large as all the others above it. So you don’t have to compare it with each of them.
 At a fork, each side gets its own note. The 4 on the right doesn’t matter to the nodes on the left, because it isn’t above them.
 Each node then tells its parent how many good ones are in its part. At the top, you have the sum.
+
+# basics
+The top is called the **root**. A node without children is called a **leaf**. And here’s the most important thing: each child is itself the top of a smaller tree. So a large tree consists of small trees, and those consist of even smaller ones.
+@try
+What’s the sum of all the values?
+|       4
+|      / \
+|     2   7
+|    / \
+|   1   3
+1. The 4 doesn’t add everything up itself. It asks its two children: what’s your sum?
+2. The 2 asks its children. The 1 has no children, so its sum is 1. The 3 says 3.
+3. Now the 2 can answer: 2 + 1 + 3 = **6**.
+4. The 7 has no children: **7**.
+5. Now the 4 can answer: 4 + 6 + 7 = **17**.
+@why
+Each node does only a tiny bit of work: it asks left, it asks right, and adds itself. It doesn’t need to know **how** the children find their answer. It just trusts them. That’s called recursion: a function that calls itself for a smaller tree.
+Why does it ever end? The trees get smaller and smaller. At some point, there’s no node at all. An empty tree has the sum 0, and you don’t need to ask anyone for that.
+So for nearly every tree problem, you only need two questions:
+- What’s the answer for an **empty tree**?
+- If my children already know **their** answers, what’s mine?

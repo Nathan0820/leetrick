@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts }) => ({
   title: 'What is a sliding window?', test: 'longest([2, 1, 4, 1, 1], 6)', fig: 'How long is the longest part of the list with a sum of at most 6?', ask: 'A window is a **part of a list, without gaps**. It grows on the right, and it shrinks on the left.',
-  what: ['If you check every part of the list on its own, you add up the same numbers again and again. A window **keeps its sum**. A new number comes in on the right: add it. An old one leaves on the left: subtract it.', 'Both ends only move to the right. So each number comes in once, and leaves at most once. That’s O(n), even with a loop inside of a loop.'],
   ops: [['A number comes in', 'total += nums[right]', 'O(1)'], ['A number leaves', 'total -= nums[left]', 'O(1)'], ['How long is it?', 'right - left + 1', 'O(1)'], ['Go over the whole list', 'for right in range(n):', 'O(n)']],
   use: ['The problem says “subarray” or “substring”', 'You look for the longest or the shortest one', 'There’s a rule, like “at most k” or “no repeats”', 'You look at k neighbors at a time'],
   trap: 'With negative numbers, a longer window can have a smaller sum. Then you don’t know when to shrink, and you need prefix sums instead.',

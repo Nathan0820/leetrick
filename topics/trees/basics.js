@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ tree }) => ({
   title: 'What is a tree?', test: 'total(T([4, 2, 7, 1, 3]))', fig: 'What’s the sum of all the values in the tree?', ask: 'A tree is like a **family tree**: one node at the top, and each node has up to two children.',
-  what: ['The top is called the root, and nodes without children are called leaves. The important thing: **each child is the top of a smaller tree**. So a function that works for a small tree also works for a big one.', 'That’s recursion. Ask yourself only two things. What’s the answer for an empty tree? And if my children already know their answers, what’s mine?'],
   ops: [['Visit every node', 'go(node.left); go(node.right)', 'O(n)'], ['Go down to one leaf', 'node = node.left', 'O(h)'], ['Search in a sorted tree (BST)', 'node.left if x < node.val else node.right', 'O(h)'], ['Level by level', 'deque([root])', 'O(n)']],
   use: ['You get a `TreeNode`', 'Your answer follows from the answers of the children', 'You go level by level, from top to bottom', 'You search in a BST: left is smaller, right is larger'],
   trap: 'Always handle the empty node first: `if not node`. Otherwise you ask None for its children. And h is the height: in a crooked tree, it can be as large as n.',

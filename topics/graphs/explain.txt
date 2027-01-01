@@ -541,3 +541,18 @@ Rotten oranges infect their neighbors each minute. How long does it take until a
 In each minute, only the ones that have **just** become rotten are interesting. The older ones have already infected all of their neighbors. So you keep a list of the new ones, and from that you make the list for the next minute.
 Each list is one minute. So you only have to count how many lists there were.
 Why do you count the fresh ones? That way, you know immediately when you’re done. And if the list is empty although someone is still fresh, nobody can get to them. Then the answer is −1. Without counting, you’d have to look through the whole grid again at the end.
+
+# basics
+A tree is a graph, too. But a graph may have **circles**. So you have to remember where you’ve already been. Otherwise, you walk around forever.
+There are two ways to explore it. **DFS** follows one road to the end, and then goes back. **BFS** goes in rings: first everything that’s 1 step away, then everything that’s 2 steps away, and so on.
+@try
+The roads are A–B, A–C, B–D, C–D and D–E. How many steps is it from A to E?
+1. A is **0** steps away from itself.
+2. A’s neighbors are B and C. They’re **1** step away.
+3. B’s neighbors are A and D. You know A. D is new: **2** steps.
+4. C’s neighbors are A and D. You know both already.
+5. D’s neighbors are B, C and E. E is new: **3** steps. Done.
+@why
+Think of a stone that you throw into the water. The ring reaches the near places first, and then the ones further away. So when BFS comes to a place for the first time, that’s the **shortest way**. If there were a shorter one, an earlier ring would have got there.
+How do you make the rings in code? With a queue, like at a checkout: whoever comes first is served first. So all the places with 1 step have their turn before the ones with 2.
+When do you take DFS? If you only want to know whether there’s a way, or what belongs together. Then the number of steps doesn’t matter.

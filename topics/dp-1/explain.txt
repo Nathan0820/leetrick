@@ -499,3 +499,20 @@ The prices are 10, 15, 20, 5 and 10.
 You can only come to a stair from the two stairs below it. For both of them, you already know what it costs at best to stand there. So you take the cheaper one and add the price of this stair.
 You don’t have to know which way you took. The total price is enough.
 The top isn’t a stair, and it doesn’t cost anything. It’s right **behind** the last one. That’s why you compare the last two at the end and don’t simply take the last one. Here, it’s better to jump over stair 4.
+
+# basics
+Someone asks you: what’s 1 + 1 + 1 + 1 + 1? You count: 5. “And one more?” You say 6 right away. You didn’t count again, because you **remembered** the 5. That’s really all it is.
+@try
+Every number is the sum of the two before it. It begins with 0 and 1. What’s number 6?
+1. Write down what you know: number 0 is 0, and number 1 is 1.
+2. Number 2: 0 + 1 = **1**.
+3. Number 3: 1 + 1 = **2**. Number 4: 1 + 2 = **3**.
+4. Number 5: 2 + 3 = **5**. Number 6: 3 + 5 = **8**.
+@why
+You could also begin at the top: number 6 asks for 5 and 4. Number 5 asks for 4 and 3. So number 4 is calculated twice already, and number 3 even more often. It gets more and more. For number 50, you’d need billions of steps. But there are only **50 different questions**. So answer each one once, and write it down.
+For every DP problem, ask yourself four questions:
+1. What does `answers[i]` mean, in one sentence?
+2. How do I get it from smaller answers?
+3. Which answers do I know from the beginning?
+4. Where’s the answer to the real question?
+The first question is the hardest one. If you can say this sentence, the rest mostly follows by itself. Here it is: “`answers[i]` is number i of the row.”

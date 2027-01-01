@@ -470,3 +470,19 @@ At each place, you try all the lengths for the next piece. So you don’t miss a
 When nothing is left over, you’ve used up the whole text, and each piece has been checked. Then you write down the cuts.
 @code
 `piece == piece[::-1]` compares a piece with itself read backward. If both are the same, it’s a palindrome.
+
+# basics
+You build the answer one choice at a time. For each choice, you do three things: **choose, go on, undo**. If you’ve ever tried out a code for a bike lock, you already know it: you turn one wheel, try all the numbers behind it, and then turn it on.
+@try
+Find all the ways to pick 2 of the numbers 1, 2 and 3.
+1. Choose the 1. Choose the 2. That’s two: write down **1, 2**.
+2. Undo the 2. Choose the 3 instead. Write down **1, 3**.
+3. Undo the 3. There’s nothing after it. Undo the 1, too.
+4. Choose the 2. Choose the 3. Write down **2, 3**.
+5. Undo both. Choose the 3. There’s nothing after it. So that’s a dead end. Undo it.
+6. Done. There are three ways.
+@why
+All the choices together look like a tree: at the top, you’ve chosen nothing, and each branch is one choice. You walk through this tree and come past every end. So you can’t forget any way.
+Why undo? You’ve only got **one list** in your hand. If you step back without undoing, the old number is still in it, and the next way begins wrong. After undoing, everything is exactly as it was before.
+Why only numbers that come after the last one? Otherwise, you’d find 1, 2 and then 2, 1 as well. That’s the same pair.
+It gets quick when you notice **early** that a branch can’t work. Then turn around right there, and you save everything below it.

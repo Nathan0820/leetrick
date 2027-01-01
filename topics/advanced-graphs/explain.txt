@@ -402,3 +402,17 @@ The points are A (0, 0), B (2, 2), C (3, 9), D (5, 2) and E (7, 0).
 @why
 Why may you always take the cheapest one? The group has to be connected with the rest **somehow**. So you need some line from the inside to the outside. If you don’t take the cheapest one now, you’d need a more expensive one later. You could swap it for the cheaper one, and everything would still be connected.
 For each point outside, you only remember one number: how much does it cost to connect it with the group? When a new one comes in, you check for each one outside whether the new one is closer. You don’t have to compare anything else.
+
+# basics
+BFS finds the way with the fewest steps. But three cheap roads can be better than one expensive one. That’s what **Dijkstra’s algorithm** is for. The rule is simple: always go on from the place that you can reach **most cheaply** right now.
+@try
+The roads are A to B for 4, A to C for 1, C to B for 2, B to D for 1 and C to D for 6. What’s the cheapest way from A to D?
+1. A costs 0. From there, B would cost 4, and C would cost 1.
+2. C is the cheapest one. Its price is final: **1**. Over C, B costs 1 + 2 = 3. That’s better than 4. And D costs 1 + 6 = 7.
+3. B is the cheapest one now. Its price is final: **3**. Over B, D costs 3 + 1 = 4. That’s better than 7.
+4. D is next: **4**. Done.
+@why
+Why is the price of C final when you take it? Suppose there were a cheaper way to C. It would have to go over some other place. But all the other places that are still open **already cost more** than C. And a road never makes it cheaper. So there can’t be one.
+That’s only true if no road has a negative price. Then you need a different way.
+To find the cheapest one quickly, you use a heap. It always has the smallest one on top.
+Sometimes, a place is in there twice, like B with 4 and with 3. The cheaper one comes out first. When the other one comes later, you just skip it.

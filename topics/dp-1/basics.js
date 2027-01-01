@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts }) => ({
   title: 'What is dynamic programming?', test: 'fib(6)', fig: 'Every number is the sum of the two before it: 0, 1, 1, 2, 3 … What’s number 6?', ask: 'Dynamic programming (DP) means: **write down the answers to small questions**, so you never answer them twice.',
-  what: ['Someone asks you what 1 + 1 + 1 + 1 + 1 is. You count: 5. “And one more?” You say 6 at once, because you **remembered** the 5. That’s all DP is.', 'Always ask the same questions. **1.** What does `answers[i]` mean, in one sentence? **2.** How does it follow from smaller ones? **3.** Which answers do I know from the start? **4.** Where’s the final answer?'],
   ops: [['Fill a list from small to large', 'for i in range(2, n + 1):', 'O(n)'], ['Or: recursion that remembers', '@cache', 'O(n)'], ['The same without remembering', 'fib(n - 1) + fib(n - 2)', 'O(2ⁿ)'], ['If you only need the last two', 'a, b = b, a + b', 'O(1) space']],
   use: ['“In how many ways can you …?”', '“What’s the most or the least …?”', 'Each choice changes what you can do next', 'A recursion would ask the same thing many times'],
   trap: 'If you can’t say in one sentence what `answers[i]` means, don’t start to write code yet. This sentence is the hard part.',

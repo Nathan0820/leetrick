@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts }) => ({
   title: 'What are two pointers?', test: 'hasPair([1, 3, 4, 6, 9], 9)', fig: 'The list is sorted. Do two of its numbers add up to 9?', ask: 'A pointer is just an **index that moves**. With two of them, you look at two places of a list at the same time.',
-  what: ['Often one pointer starts at the left end, and one at the right end, and they walk toward each other. Or both start on the left, and one is faster.', 'Why is that quick? Each time a pointer moves, you **rule out** a number for good. There are only n numbers, so there are only n moves. Two loops would try every pair instead.'],
   ops: [['Start at both ends', 'left, right = 0, len(nums) - 1', 'O(1)'], ['Go on until they meet', 'while left < right:', 'O(n)'], ['Move one of them', 'left += 1', 'O(1)'], ['Swap two numbers', 'a[i], a[j] = a[j], a[i]', 'O(1)']],
   use: ['The list is sorted, or you may sort it', 'You look for a pair, or for three numbers', 'You compare the two ends, like in a palindrome', 'You should change the list without extra space'],
   trap: 'Don’t move both pointers just because you’re not sure. For each move you need a reason why the number that you leave can’t be in the answer.',

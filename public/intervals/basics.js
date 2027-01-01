@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ spans, facts }) => ({
   title: 'What are intervals?', test: 'covered([[6, 8], [1, 4], [3, 5]])', fig: 'Three meetings: 6 to 8, 1 to 4, and 3 to 5. How many hours is the room in use?', ask: 'An interval is a **start and an end**, like a meeting in your calendar.',
-  what: ['As long as they’re in any order, you’d have to compare each one with all the others. If you **sort them by their start**, you only have to look at what came just before.', 'Two intervals overlap if **each one starts before the other one ends**. After sorting, only one question is left: does the next one start before the last one is over?'],
   ops: [['Sort by the start', 'intervals.sort()', 'O(n log n)'], ['Sort by the end', 'intervals.sort(key=lambda x: x[1])', 'O(n log n)'], ['Do a and b overlap?', 'a[0] < b[1] and b[0] < a[1]', 'O(1)'], ['Put two into one', '[min(starts), max(ends)]', 'O(1)']],
   use: ['Meetings, bookings, or ranges of numbers', 'You put together what overlaps', 'You count how many rooms you need', 'You want as many as possible without an overlap'],
   trap: 'Read carefully if [1, 3] and [3, 5] overlap. For meetings, mostly not. For merging, mostly yes. It decides between < and <=.',

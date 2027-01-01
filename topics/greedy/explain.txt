@@ -441,3 +441,18 @@ When you merge, numbers can only get **larger**, never smaller. So a number that
 All the other triplets are harmless. Their numbers are at most 5. So merging them can never go wrong: you don’t get above 5. So you may simply merge **all of them**. You don’t have to choose anymore.
 Then only one question is left for each place: did anyone bring exactly the number you need? If nobody has a 5 at some place, you can’t get there.
 This idea helps often: throw away what hurts, and take everything else.
+
+# basics
+That makes the code short and fast. You never go back, and you never compare different plans. The hard part is the question behind it: **why is that never a mistake?**
+@try
+Things cost 4, 1, 3 and 2, and you have 7 coins. How many can you buy at most?
+1. Sort them: 1, 2, 3, 4.
+2. Buy the one for 1. You have 6 left.
+3. Buy the one for 2. You have 4 left.
+4. Buy the one for 3. You have 1 left.
+5. The 4 is too expensive. So you get **3** things.
+@why
+Suppose a friend says: “I have a better plan, and the thing for 1 isn’t in it.” Then say: “Swap one of your things for it.” Your friend still has just as many things, and has paid less, or the same. So the plan didn’t get worse. That means: there’s always a best plan **with the cheapest thing in it**. So you may take it without worrying.
+After that, you have fewer coins and fewer things, and the same question again. So you can say the same thing again.
+This way of thinking is called an exchange. You’ll need it in the whole chapter.
+But watch out: greedy isn’t always right. With coins of 1, 3 and 4, how do you pay 6? If you always take the largest one, it’s 4 + 1 + 1. But 3 + 3 is better. So always look for a small example that **breaks** your rule.

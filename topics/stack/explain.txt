@@ -409,3 +409,18 @@ The goal is at 12. Begin with the car that’s closest to it.
 Why do you begin at the front? Because a car only ever gets slowed down by those in front of it. What happens behind it doesn’t matter.
 If a car needs less time than the group in front, or just as much, it reaches the group on the way. Then it drives with them, and arrives when they do. That’s why only the time of the group in front stays on the stack. If a car needs more time, it falls further and further behind, and it leads a new group.
 In the end, each time on the stack is one group.
+
+# basics
+You can only get at the top plate. So the last one that you put down is the first one that you get back. In Python, a normal list can do that: `append` puts something on top, and `pop` takes it off again.
+@try
+In “abbac”, two equal neighbors cancel each other out. What’s left?
+1. a: the pile is empty. Put it down: a.
+2. b: on top is an a. That’s not the same. Put it down: a b.
+3. b: on top is a b. They cancel out. Take it off: a.
+4. a: on top is an a. Take it off. The pile is empty.
+5. c: put it down. Only **c** is left.
+@why
+Look at step 4. In the word, the two a’s aren’t neighbors at all. They only become neighbors when the two b’s between them are gone. With the stack, you don’t have to think about that: when the b’s are gone, the a is **on top again** by itself.
+So the top is always the last thing that **isn’t finished yet**. And it’s always the next one that matters. Everything below it has to wait.
+It’s like this in many places. In `((a + b) * c)`, the bracket that was opened last is closed first. When one function calls another one, the last one is finished first. And with “undo”, your last step is taken back first.
+So if something is nested, or if things have to wait for something, think of a stack.

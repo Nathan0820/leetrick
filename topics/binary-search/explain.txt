@@ -258,7 +258,7 @@ The list is 4, 5, 6, 7, 0, 1, 2. The last number is the 2.
 3. In the middle is the 0. It also belongs to the right part. Only the **0** is left.
 @why
 The last number surely belongs to the right part. So you can use it to check where you are. Everything that’s larger belongs to the left part, and everything else belongs to the right one.
-So the question “do you belong to the right part?” first gets only noes and then only yeses. You look for the first yes. And since a yes could be the answer itself, you keep it with `high = mid`.
+So the question “do you belong to the right part?” first gets only no’s and then only yeses. You look for the first yes. And since a yes could be the answer itself, you keep it with `high = mid`.
 What if the list wasn’t turned at all? Then every number is at most as large as the last one. So all the answers are yes, and the first yes is the very first number. That’s right, too.
 
 # lc-704
@@ -300,3 +300,17 @@ The entries for “mood” are: happy at time 1, tired at time 4, awake at time 
 In this problem, the times always come in increasing order. So if you append each new entry to the end, the list is **already sorted**. You never have to sort it. And in a sorted list, you can use binary search.
 Look for the first entry that’s **later** than the time you’re asked for. Exactly one place before it is the answer. If the first entry is already too late, there’s no place before it.
 It’s like a page in a calendar: to find out what was true on Wednesday, you look for the last note up to Wednesday.
+
+# basics
+Each look in the middle tells you which half you can forget. After one look, only half is left, then a quarter, then an eighth. So a million numbers need only about **20 looks**.
+@try
+Where’s the first number in 2, 3, 5, 8, 8, 13, 21 that’s 8 or more?
+1. Ask each number: are you at least 8? The answers are **no, no, no, yes, yes, yes, yes**. You’re looking for the first yes.
+2. Look in the middle, at index 3. There’s an 8: yes. So the answer is here or further left.
+3. The middle of what’s left is index 1. There’s a 3: no. So the answer is further right.
+4. Now look at index 2. There’s a 5: no. So the answer is further right.
+5. Only index **3** is left. That’s it.
+@why
+Why are you allowed to throw away a whole half? Because the numbers are sorted. If the 3 is too small, everything on its left is too small as well. You don’t have to look at it.
+But it doesn’t really have to be a sorted list. You only need this: first come **all the no’s**, and then all the yeses. Then one look is enough to know on which side the border is.
+That’s the idea behind this whole chapter. Many questions look like that without any list: “Can I do it in 3 days? In 4? In 5?” Once it works, it also works with more days. So you can search for the border there, too.

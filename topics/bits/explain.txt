@@ -437,3 +437,22 @@ You want to add 11 and 6, but without + and −. So what does adding really cons
 Adding without carrying is exactly what XOR (`^`) does: 0 and 1 give 1, and 1 and 1 give 0. And where do you have to carry? Where both have a 1. That’s AND (`&`). Then you push the result one place to the left with `<< 1`.
 Together, the two parts are always as much as before: 13 + 4 is 17, 9 + 8 is 17, and 1 + 16 is 17. So you never lose anything. You only push the carry **further to the left** each time. At some point, it’s used up. Then the first part is the sum.
 In Python, numbers have no fixed length. So negative numbers need the mask, which cuts everything off after 32 bits.
+
+# basics
+From right to left, the switches are worth **1, 2, 4, 8, 16** and so on. Each one is worth twice as much as the one before. So 1101 means 8 + 4 + 1 = 13.
+@try
+How do you write 13 with only 0 and 1?
+1. 13 is odd. So the switch for 1 is on: **1**. Halve 13, rounded down: 6.
+2. 6 is even: **0**. Halve it: 3.
+3. 3 is odd: **1**. Halve it, rounded down: 1.
+4. 1 is odd: **1**. Halve it: 0. Done.
+5. Write them from right to left: **1101**.
+@why
+All the switches except for the last one are worth 2, 4, 8 and so on. Together, they’re always even. So whether a number is odd depends only on the **last switch**. When you halve the number, all the switches move one place to the right, and the next one is at the end.
+It’s like in our normal numbers: if you divide 1375 by 10, the 5 falls out, and 137 is left.
+You only need a few signs, and they compare two numbers switch by switch:
+- `&` (and): on if **both** are on.
+- `|` (or): on if **at least one** is on.
+- `^` (XOR): on if they’re **different**.
+- `<<` and `>>` push all the switches to the left or to the right.
+Nearly every trick in this chapter comes from these few signs. Draw the switches below each other, and you’ll see what happens.

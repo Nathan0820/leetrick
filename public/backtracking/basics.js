@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ net, chips }) => ({
   title: 'What is backtracking?', test: 'pick(3, 2)', fig: 'Find all the ways to pick 2 of the numbers 1, 2 and 3.', ask: 'Backtracking is like a **maze**: go on until you’re done or stuck, take one step back, and try the next way.',
-  what: ['You build the answer one choice at a time. For each choice you do three things: **choose, go on, undo**. Because you undo it, one single list is enough for all the ways.', 'All the choices together look like a tree. Backtracking walks through it. It gets fast when you see **early** that a branch can’t work, and turn around right there.'],
   ops: [['Choose', 'path.append(x)', 'O(1)'], ['Undo', 'path.pop()', 'O(1)'], ['Save a finished answer', 'out.append(path[:])', 'O(k)'], ['Take it or leave it, n times', '2 choices each', 'O(2ⁿ)'], ['All the orders of n things', 'n · (n − 1) · …', 'O(n!)']],
   use: ['They want **all** the solutions, not only how many', 'n is tiny, like n ≤ 20', 'You put something together, step by step', 'It’s a puzzle, like Sudoku or the queens'],
   trap: 'Save a **copy**: `path[:]`. If you save path itself, all your answers are the same list, and it’s empty in the end.',

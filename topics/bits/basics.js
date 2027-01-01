@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts, chips }) => ({
   title: 'What are bits?', test: 'toBinary(13)', fig: 'How do you write 13 with only 0 and 1?', ask: 'A computer stores every number as a **row of switches**, each one on (1) or off (0).',
-  what: ['From right to left, the switches are worth 1, 2, 4, 8, 16 and so on. So 1101 is 8 + 4 + 1 = 13.', 'You only need a few signs. `&` (and): both are on. `|` (or): at least one is on. `^` (XOR): **exactly one** is on, so they’re different. `<<` and `>>` push all the switches to the left or to the right.'],
   ops: [['Is switch k on?', 'n >> k & 1', 'O(1)'], ['Turn it on', 'n | 1 << k', 'O(1)'], ['Turn it off', 'n & ~(1 << k)', 'O(1)'], ['Flip it', 'n ^ 1 << k', 'O(1)'], ['Turn off the lowest one that’s on', 'n & (n - 1)', 'O(1)']],
   use: ['Everything comes twice, except one', 'You may not use extra space', 'You try all the groups of up to 20 things', 'The problem talks about AND, OR or XOR'],
   trap: 'When you’re not sure what comes first, use brackets. `1 << k + 1` means `1 << (k + 1)`. And in Java or C++, you have to write `(n & 1) == 0`, although Python doesn’t need the brackets there.',

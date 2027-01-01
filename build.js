@@ -95,7 +95,7 @@ for (const s of SITES) {
   for (const dir of [from, to]) fs.writeFileSync(path.join(dir, 'heads.js'), heads(s.slug, LESSONS, KIT, PAGES));
   if (LESSONS.length !== s.count || LESSONS.some(L => L.quiz.length !== 2 || L.id.startsWith('lc-'))) throw Error(`${s.slug}: book.js counts ${s.count} tricks with two exercises each`);
   { const B = basics(s.slug, KIT), said = md => (md.match(/`/g) || []).length % 2 || (md.match(/\*\*/g) || []).length % 2; B.run((tag, head, note) => { if (!head || !note || said(note)) throw Error(`${s.slug}/basics.js: ${head || note}`); });
-    if (B.quiz.length !== 2 || B.quiz.some(q => !q[1][q[2]] || !q[3]) || B.ops.some(o => o.length !== 3) || [B.ask, B.trap, ...B.what].some(said) || B.first.length !== 3 || B.first.some(n => !CLASSICS.some(([p]) => p[0] === n))) throw Error(`${s.slug}/basics.js: something is missing`); }
+    if (B.quiz.length !== 2 || B.quiz.some(q => !q[1][q[2]] || !q[3]) || B.ops.some(o => o.length !== 3) || [B.ask, B.trap].some(said) || B.first.length !== 3 || B.first.some(n => !CLASSICS.some(([p]) => p[0] === n))) throw Error(`${s.slug}/basics.js: something is missing`); }
   for (const [p, tip] of CLASSICS) { const X = PAGES[p[0]]; if (!X) throw Error(`${s.slug}: no page for ${p[0]}`); if (!LESSONS.some(L => L.id === (X.under || X))) throw Error(`${s.slug}: ${p[0]} is under an unknown trick`);
     classics.push({ site: s.slug, emoji: '🔥', name: p[1], clue: tip.replace(/\*\*/g, ''), lc: p.slice(0, 4), id: X.under ? `lc-${p[0]}` : X });
     if (X.under) texts[`${s.slug}/lc-${p[0]}`] = { ask: X.ask, why: tip, lc: p.slice(0, 4), nc: 1 }; }
@@ -157,7 +157,7 @@ function explained(slug) {
     if (line[0] === '@') { const h = line.slice(1).trim(); if (!['try', 'why', 'code'].includes(h)) off.push(`${id}: ${line}`); out[id].push(['h', h]); continue; }
     const [kind, mark] = KINDS.find(([, m]) => m.test(line)) || ['p'], last = out[id].at(-1); if (kind === 'p') out[id].push(['p', line.trim()]); else if (last?.[0] === kind) last[1].push(line.replace(mark, '')); else out[id].push([kind, [line.replace(mark, '')]]);
   }
-  const all = texts ? Object.keys(texts).filter(k => k.startsWith(slug + '/')).map(k => k.split('/')[1]) : [];
+  const all = ['basics', ...Object.keys(texts).filter(k => k.startsWith(slug + '/')).map(k => k.split('/')[1])];
   for (const k of all) if (!out[k]) off.push(`${k} is missing`); for (const k in out) if (!all.includes(k)) off.push(`${k} isn’t a page`);
   for (const k in out) { const lines = out[k].flatMap(([h, x]) => h === 'h' ? [] : x), said = lines.join('\n'), words = said.split(/\s+/).length, heads = out[k].filter(([h]) => h === 'h').map(x => x[1]);
     if (!heads.includes('try') || !heads.includes('why') || words < 80 || words > 380) off.push(`${k}: ${words} words, ${heads}`);

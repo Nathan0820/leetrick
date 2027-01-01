@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, chips }) => ({
   title: 'What is a stack?', test: 'removePairs("abbac")', fig: 'Two equal neighbors cancel each other out. What’s left in the end?', ask: 'A stack is like a **pile of plates**: you put a plate on top, and you take a plate from the top.',
-  what: ['The last thing that you put in is the first one that comes out. In Python, a normal list can do that: `append` puts something on top, and `pop` takes it off again.', 'So the top is always **the last thing that isn’t finished yet**. That’s why a stack is good for everything that’s nested, or that waits for something.'],
   ops: [['Put x on top', 'stack.append(x)', 'O(1)'], ['Take the top off', 'stack.pop()', 'O(1)'], ['Look at the top', 'stack[-1]', 'O(1)'], ['Is it empty?', 'if not stack:', 'O(1)']],
   use: ['Brackets, or anything else that’s nested', 'The latest one must be finished first', 'You undo the last thing', 'You look for the next larger or smaller number'],
   trap: 'Before you use `stack[-1]` or `pop()`, check that the stack isn’t empty.',

@@ -304,7 +304,7 @@ function basics() {
   const B = BASICS, steps = [], code = B.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = B.code.split('\n').findIndex(l => l.endsWith('!'));
   const answer = B.run((tag, head, note, ...v) => steps.push({ tag, head, note, view: v.join('') })); Object.assign(steps.at(-1), { win: 1 }).view += KIT.facts({ Answer: KIT.show(answer) }); SHAPES.dress(steps, INSIDE.basics);
   page({ id: 'basics', steps, title: B.title, kick: `<a href="#home">Chapter ${no} ${EMOJI} ${safe(NAME)}</a>, the basics`, pills: '<span>🌱 For beginners</span>', prob: md(B.ask), fig: md(B.fig), code: codeRows(code, keyLine), tip: md(B.tip), jump: 'To the end ⏭',
-    learn: ['🌱 The basics', `<div class="idea">${B.what.map(p => `<p>${md(p)}</p>`).join('')}</div><h2>What can you do with it?</h2><ul class="ops">${B.ops.map(([say, code, cost]) => `<li><span>${md(say)}</span><b>${cost}</b><code>${paintCode(code)}</code></li>`).join('')}</ul><h2>When do you use it?</h2><ul class="cues">${B.use.map(u => `<li>${md(u)}</li>`).join('')}</ul><p class="trap"><b>⚠️ Watch out</b>${md(B.trap)}</p>`],
+    learn: ['🌱 The basics', `${explained('basics', [])}<h2>What can you do with it?</h2><ul class="ops">${B.ops.map(([say, code, cost]) => `<li><span>${md(say)}</span><b>${cost}</b><code>${paintCode(code)}</code></li>`).join('')}</ul><h2>When do you use it?</h2><ul class="cues">${B.use.map(u => `<li>${md(u)}</li>`).join('')}</ul><p class="trap"><b>⚠️ Watch out</b>${md(B.trap)}</p>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${B.quiz.map(asking).join('')}<h2>Try these first 🏋️</h2>${B.first.map(n => { const c = NC.find(c => c.p[0] === n); return jumpto(`#${c.href}`, FACE[c.p[3]], c.p[1], `LC ${n}, ${c.p[3].toLowerCase()}`); }).join('')}`] });
   play({ id: 'basics', ran: RAN.basics, nc: 1, base: 1, quiz: B.quiz, last: 'Take the quiz 🧠', next: planned() ? toPlan() : nextOf('basics'), done: isDone }, steps, code);
 }
@@ -384,7 +384,7 @@ function building(c) {
     <div class="goes"><button id="back">← Back</button><button id="again" hidden aria-label="See this move again" title="See this move again">↻</button><button id="on" hidden>⏭ Skip</button><button id="fwd" class="main"></button></div></div></main>`, c.href);
   // k: which item, done: its line is in the code, bad: wrong lines you picked, own: what you typed, help: items where you took a hint
   const fresh = () => ({ k: 0, done: false, bad: {}, own: {}, help: {}, mix: items.map(x => x.watch ? [] : [mine(x), ...x.wrong.map(w => w[0])].map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1])) }), plays = { 1: fresh(), 2: fresh() };
-  let lv = 1, P = plays[1], lit = [], word = null, seen = 0; const pre = $('pre'), view = $('#view'), rows = {}, typing = () => lv === 2 && !P.done && P.k < items.length && !items[P.k].watch && !P.help[P.k];
+  let lv = 1, P = plays[1], lit = [], word = null, seen = 0; const pre = $('.codebox pre'), view = $('#view'), rows = {}, typing = () => lv === 2 && !P.done && P.k < items.length && !items[P.k].watch && !P.help[P.k];
   const film = BLOCKS.film(id, view, null, on => { lit = [...on]; paint(); }, () => 1), moves = Array.from({ length: film.steps }, (_, i) => BLOCKS.tell(STORIES[id], false).steps[i].map((_, b) => [i, b])).flat();
   // Shows the picture after m moves. The next one moves, and all others are there at once.
   function seek(m) {
@@ -446,7 +446,7 @@ function building(c) {
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
   const skipTo = skipFrom(L.id.split('/')[0]);
-  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
+  let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('.codebox pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   // Some pages have a picture made of blocks, which moves line by line (blocks.js).
   const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); follow([...on]); };
   // A small code box follows the lines that run now. If they don’t all fit, the first one counts, or the one with the mistake.

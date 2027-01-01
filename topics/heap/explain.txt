@@ -426,3 +426,22 @@ The stones are 2, 7, 4, 1, 8 and 1.
 You only ever need the two heaviest. The order of the others doesn’t matter. That’s exactly the strength of a heap: it always has the largest one on top, and doesn’t care about the rest. Taking something out and putting something in takes only a few steps.
 In Python, the heap has the **smallest** number on top. So use a small trick: store all the weights with a minus. Then −8 is the smallest number, and the heaviest stone is on top. When you take it out, turn the sign around again.
 At the end, there’s either one stone left or none at all. Then the answer is 0.
+
+# basics
+You put things in, in any order, and you always get the **smallest one** out. But it isn’t a sorted list! Only the top is sure to be right. That’s less work than sorting, and often it’s enough.
+@try
+Inside, a heap is a tree with one rule: a parent is never larger than its children. The numbers are 7, 3, 9, 1, 5.
+|       1
+|      / \
+|     3   9
+|    / \
+|   7   5
+1. The **1** is at the top. Take it out. Now there’s a hole.
+2. Put the last number, the 5, at the top. Is it larger than a child? Yes, the 3 is smaller. So swap them.
+3. Now the **3** is at the top. Take it out. The same again, and then the **5** is at the top.
+4. You’ve got 1, 3, 5. The 7 and the 9 were never sorted.
+@why
+Why is the smallest one always at the top? Every parent is at most as large as its children. So the root is at most as large as its children, and they’re at most as large as theirs, and so on.
+And why is it quick? When a number sinks down, it only follows **one way** from the top to the bottom. With a million numbers, that’s only about 20 steps. All the others stay where they are.
+The tree lives in a normal list. The children of index i are at 2i + 1 and 2i + 2. So you don’t need any arrows.
+Use it whenever you ask again and again: who’s the **next one**? If you only need the order once, just sort.

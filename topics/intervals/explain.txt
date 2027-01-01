@@ -407,3 +407,17 @@ The intervals are 1 to 4, 2 to 4, 3 to 6 and 4 to 4. The questions are 5, 2 and 
 An interval contains the question if it has begun and isn’t over yet. Because the questions get larger, you only have to let in **new ones** for each question: those that have begun by now.
 And those that are over? They’re over for all the later questions as well. So you may throw them away forever. But you don’t have to look for them. Only when one is on top and would be the answer do you check whether it’s still valid.
 That’s what a heap is good for: the shortest one is always on top. Each interval goes in once and comes out at most once.
+
+# basics
+As long as they’re in any order, each one could overlap with any other. So you’d have to compare all the pairs. If you **sort them by their start**, like in a calendar, you only have to look at what came just before.
+@try
+The meetings are 6 to 8, 1 to 4 and 3 to 5. How many hours is the room in use?
+1. Sort them by their start: 1 to 4, 3 to 5, 6 to 8.
+2. 1 to 4: that’s **3** hours. The room is in use until 4.
+3. 3 to 5 begins before 4. So they overlap. Only the hour from 4 to 5 is new: **1** more.
+4. 6 to 8 begins after 5. So there’s a gap. All **2** hours are new.
+5. Together 3 + 1 + 2 = **6** hours.
+@why
+After sorting, each new one begins later than all the ones before it, or at the same time. So you only need one number from the past: **until when is the room in use?** If the new one begins before that, they overlap. If not, there’s a gap. You don’t have to look at any older ones.
+How do you see whether two intervals overlap if they aren’t sorted? Each one has to begin **before the other one ends**. Take 1 to 4 and 3 to 5: 1 is before 5, and 3 is before 4. So yes.
+It’s worth it to draw a line with a few bars for each of these problems. Then you usually see right away which cases there are: no overlap, a part of it, or one completely inside the other.

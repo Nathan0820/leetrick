@@ -75,7 +75,8 @@ So the worst case is: walk in until the first difference, and then check the mid
 Both lists are sorted, and the first one has free places at its end. The natural idea is to start at the front with the smallest numbers. But then you run into a problem: to write the 2 behind the 1, you’d have to overwrite the 4, and you still need that.
 So look where the free space is. It’s at the **back**. And what belongs at the back? The largest numbers.
 @try
-|  1  4  6  _  _  _      and      2  3  7
+|  1  4  6  _  _  _
+|  2  3  7
 1. Compare the last numbers, 6 and 7. The 7 is larger, so it goes to the very end.
 2. Compare 6 and 3. The 6 goes in front of the 7.
 3. Compare 4 and 3. The 4 comes next. Its new place used to hold the 6, but that’s already moved.
@@ -351,3 +352,15 @@ The numbers are 2, 4, 6, 9, 13, and you need 13.
 @why
 With 2 + 13 = 15, you haven’t just ruled out this one pair. You’ve ruled out **all** the pairs with the 13: 4 + 13, 6 + 13 and 9 + 13 are even larger. You don’t have to look at any of them.
 So each sum crosses out one number completely. With 5 numbers, you’re done after 4 sums at the latest. Trying out all the pairs could take 10.
+
+# basics
+Often, one pointer starts at the left end and the other one at the right end, and they walk toward each other. Sometimes both start on the left, and one of them is faster. In both cases, you go through the list only once, and not again and again.
+@try
+Do two numbers in 1, 3, 4, 6, 9 add up to 9?
+1. Begin with the smallest and the largest one: 1 + 9 = 10. That’s too much.
+2. So the 9 has to go. Even with the smallest number, it’s too much. Move the right pointer: 1 + 6 = 7. That’s too little.
+3. So the 1 has to go. Even with the largest one that’s left, it’s too little. Move the left pointer: 3 + 6 = **9**. Found!
+@why
+There are 10 pairs, but you only looked at 3. Did you miss any of the others? No. When you threw away the 9, you ruled out **all the pairs with a 9** at once: if it’s too much even with the 1, it’s too much with everyone else as well. It’s the same with the 1 on the other side.
+So each move throws away one number for good. With 5 numbers, there are at most 4 moves. With a million numbers, it’s at most a million, and not 500 billion pairs.
+This only works because the list is **sorted**. Then you know: to the right, it gets larger, and to the left, it gets smaller. So you always know which pointer has to move.

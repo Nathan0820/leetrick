@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, chips }) => ({
   title: 'What are arrays and hash maps?', test: 'firstUnique("abcab")', fig: 'Which letter comes only once? Return its index.', ask: 'An **array** keeps things in order. A **hash map** finds things quickly. Together, they solve more problems than anything else.',
-  what: ['An array (a list in Python) is a row of numbered boxes. If you know the **number of the box**, you get its content at once. If you only know the content, you have to look into every box.', 'A hash map (a `dict` in Python) is like a coat check: you give a key, and you get what belongs to it. You don’t have to search. A **set** is the same without values. It only knows if something is there.'],
   ops: [['Read the box with number i', 'nums[i]', 'O(1)'], ['Is x in the list?', 'x in nums', 'O(n)'], ['Is x in the set?', 'x in seen', 'O(1)'], ['Look up what belongs to x', 'count.get(x, 0)', 'O(1)'], ['Sort the list', 'nums.sort()', 'O(n log n)']],
   use: ['You ask “have I seen this before?”', 'You count how often something comes', 'You need a partner for each number', 'You put things that are alike into groups'],
   trap: 'A list can’t be a key, because it can change. Use a tuple instead: `tuple(nums)`.',

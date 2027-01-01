@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts }) => ({
   title: 'What is binary search?', test: 'firstAtLeast([2, 3, 5, 8, 8, 13, 21], 8)', fig: 'Where’s the first number that is 8 or more?', ask: 'You look for a word in a dictionary: open it in the middle, and you know which **half** you can forget.',
-  what: ['Each look in the middle throws away half of what’s left. So a million numbers need only about 20 looks.', 'Think of it as a row of answers: **no, no, no, yes, yes, yes**. You look for the first yes. It doesn’t even have to be a list. It’s enough that all the no’s come first, and then all the yeses.'],
   ops: [['The middle', 'mid = (left + right) // 2', 'O(1)'], ['The whole search', 'while left < right:', 'O(log n)'], ['First place with x or more', 'bisect_left(nums, x)', 'O(log n)'], ['First place with more than x', 'bisect_right(nums, x)', 'O(log n)']],
   use: ['The list is sorted', 'You look for the first or the last one that fits', 'They ask for the smallest number that is enough', 'They want O(log n)'],
   trap: 'If mid could be the answer, keep it: `right = mid`. With `right = mid - 1` you’d throw the answer away.',

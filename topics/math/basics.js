@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ row, facts }) => ({
   title: 'What math do you need?', test: 'gcd(48, 18)', fig: 'What’s the largest number that divides both 48 and 18?', ask: 'Not much! Most of it is **division with a remainder**, and going through a grid without getting lost.',
-  what: ['`//` tells you how often something fits, and `%` tells you what’s **left over**. With that, you can take a number apart digit by digit, find out if it’s even, or walk around in a circle.', 'In a grid, you count the rows from top to bottom and the columns from left to right: `grid[r][c]`. Most problems about grids are only careful work with r and c. Draw a small one!'],
   ops: [['The last digit', 'n % 10', 'O(1)'], ['Without the last digit', 'n // 10', 'O(1)'], ['Walk in a circle', '(i + 1) % n', 'O(1)'], ['The largest common divisor', 'gcd(a, b)', 'O(log n)'], ['Is n a prime?', 'try all d with d * d <= n', 'O(√n)']],
   use: ['You turn a picture, or you walk in a spiral', 'You work with the digits of a number', 'The result gets huge (“modulo 10⁹ + 7”)', 'The limit is 10⁹ or more, so a loop is too slow'],
   trap: 'In Python, `-7 // 2` is −4, and `-7 % 2` is 1. It always rounds down. In Java and C++, it’s −3 and −1.',

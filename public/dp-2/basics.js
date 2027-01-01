@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ grid }) => ({
   title: 'What is 2-D DP?', test: 'cheapest([[1, 3, 1], [2, 1, 4]])', fig: 'You go from the top left to the bottom right, only right or down. What’s the lowest sum on the way?', ask: 'The same idea as in 1-D DP, but one number isn’t enough to describe a small question. You need **two**.',
-  what: ['Which two? In a grid, it’s the row and the column. With two words, it’s how much of each word you’ve used. With a backpack, it’s how many things you’ve looked at, and how much room is left.', 'So your answers go into a **table**. Each box asks only a few boxes that are already filled: mostly the one above, the one to the left, and the one between them.'],
   ops: [['Create the table', '[[0] * cols for _ in range(rows)]', 'O(rows · cols)'], ['Fill one box', 'best[r][c] = …', 'O(1)'], ['Fill all of them', 'for r …: for c …:', 'O(rows · cols)'], ['Keep only the last row', 'best = [0] * cols', 'O(cols) space']],
   use: ['Ways through a grid', 'You compare two words or two lists', 'You pick things, and there’s a limit', 'With one index, your sentence isn’t complete'],
   trap: 'Never write `[[0] * cols] * rows`. Then all the rows are the **same** list, and if you change one, you change them all.',

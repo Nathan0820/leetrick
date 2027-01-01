@@ -365,3 +365,17 @@ We need one a and one b. The long text is `cbdbaa`, and we look at two letters a
 @why
 A shuffled version has exactly the same length as the short word. So the window always stays the same size. And if the letter counts are the same, you can put the letters into the right order. So that’s all you have to check.
 From one window to the next, one letter comes in and one goes out. Only these two counts change. You don’t have to count the others again. That’s why it’s fast, even if the short word is long.
+
+# basics
+Imagine a picture frame that you push along a row of numbers. You only look at what’s inside. When a new number comes in on the right, add it. When an old one goes out on the left, subtract it. So you always know the sum without adding everything up again.
+@try
+The list is 2, 1, 4, 1, 1, and the sum may be at most 6. How long can the window get?
+1. Let the 2 in: 2. Let the 1 in: 3. That’s fine. The length is 2.
+2. Let the 4 in: 7. That’s too much! The 2 on the left has to go: 5. The length is 2.
+3. Let the 1 in: 6. That’s fine. The length is **3**.
+4. Let the last 1 in: 7. Too much. The 1 on the left has to go: 6. The length is 3.
+5. So the longest one has **3** numbers.
+@why
+If you checked each part of the list on its own, you’d add up the same numbers over and over. The window **keeps its sum** and only changes what’s new.
+Why may the left end never go back? Say that the window became too heavy with the 2 in it. Later, even more numbers come in on the right. Then it would be even heavier with the 2. So the 2 never has to come back.
+That means that each number comes in once and goes out at most once. So it stays quick, even though there’s a loop inside a loop in the code.

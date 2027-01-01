@@ -471,3 +471,17 @@ The list is 5, 5, 5, 2, 2, 9, and we want the 2 most frequent ones.
 @why
 The buckets already stand in the right order. So by throwing each number into its bucket, you’ve sorted them, without comparing any two of them. That only works because the counts are small whole numbers.
 Each number gets counted once and thrown into a bucket once. Then you look at each bucket at most once. So the time only grows with the length of the list.
+
+# basics
+An array (a list in Python) is a row of numbered boxes. If you know the **number of the box**, you look inside at once. If you only know what’s in it, you have to open one box after the other until you find it.
+A hash map (a `dict` in Python) works like a coat check. You give a key, and you get back what belongs to it. You don’t walk past all the coats. A **set** is the same without values: it only knows whether something is there.
+@try
+Which letter in “abcab” comes only once?
+1. Walk through the word and keep a counter for each letter: a has 1, b has 1, c has 1.
+2. The next a: look up its counter, and make it **2**. The next b: 2 as well.
+3. Walk through the word again. a has 2. b has 2. c has **1**.
+4. So it’s the c, at index 2.
+@why
+Without the map, you’d compare each letter with all the others. With 5 letters, that’s nothing. With 100,000 letters, it’s 10 billion looks. With the map, each letter asks only **one question**: what’s my counter? So you walk through the word twice, and you’re done.
+How does the map find the key so quickly? It calculates a box number from the key itself. So it knows right away in which box to look. That’s why it doesn’t matter how many things are in there.
+So whenever you catch yourself searching a list again and again, ask: can I **write it down** in a map instead?

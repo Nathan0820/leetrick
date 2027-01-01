@@ -2,7 +2,6 @@
 // ops: [what you want, the code, what it costs]. In `code`, text after ¤ is a tag for the steps, and ! marks the most important line. first: NeetCode problems to begin with.
 const BASICS = (({ tree, chips, row }) => ({
   title: 'What is a heap?', test: 'smallest([7, 3, 9, 1, 5], 3)', fig: 'Give me the 3 smallest numbers, in order.', ask: 'A heap is like the **waiting room of a hospital**: the most urgent one is always next, no matter who came first.',
-  what: ['You put things in, in any order, and you always get the **smallest one** out. It’s not a sorted list! Only the top is sure to be right. That’s less work, and often it’s enough.', 'Inside, it’s a tree with one rule: **a parent is never larger than its children**. The tree lives in a normal list. The children of index i are at 2i + 1 and 2i + 2.'],
   ops: [['Put x in', 'heappush(heap, x)', 'O(log n)'], ['Take the smallest one out', 'heappop(heap)', 'O(log n)'], ['Only look at the smallest one', 'heap[0]', 'O(1)'], ['Turn a list into a heap', 'heapify(nums)', 'O(n)']],
   use: ['You need the smallest or the largest one, again and again', 'New things come in between', 'The problem says “the k largest” or “the k closest”', 'You merge several sorted lists'],
   trap: 'Python’s heap always gives you the smallest one. For the largest one, put the numbers in with a minus: `heappush(heap, -x)`.',

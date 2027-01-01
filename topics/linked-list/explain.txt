@@ -485,3 +485,19 @@ Now comes a surprising idea: read the list as a **map**. The number at a place t
 @why
 Now you only have to find the start of the loop. Send off a slow and a fast walker until they meet. Then put one of them back to the start, and let both go one step at a time. Where they meet again, the loop begins.
 Why does that work? When they meet for the first time, the fast one has walked twice as far as the slow one. So the slow one’s path is as long as some number of full rounds. If a new walker starts now, and the slow one goes on, the slow one is always **full rounds ahead**. So when the new one reaches the loop, the other one stands at exactly the same place.
+
+# basics
+In an array, the boxes are numbered. Here, they aren’t. To get to the fifth node, you have to follow the arrows from the beginning. But it has an advantage, too: if you’re already there, you can remove or add a node **by changing one arrow**. Nobody has to move up.
+@try
+Remove every 6 from 6, 1, 6, 2.
+1. Put an extra node in front: 0 → 6 → 1 → 6 → 2. It’s called a **dummy**. Stand on it.
+2. The next one is a 6. Point your arrow past it: 0 → 1 → 6 → 2.
+3. The next one is a 1. That’s fine. Walk to it.
+4. The next one is a 6. Point your arrow past it: 0 → 1 → 2.
+5. The next one is a 2. Walk to it. That’s the end.
+6. Leave out the dummy. What’s left is **1 → 2**.
+@why
+To remove a node, you need the one **before it**, because that’s the one whose arrow has to change. So you always look one node ahead.
+But the first node has nobody before it. Without the dummy, you’d need extra code just for that. With the dummy, every real node has one before it, and all of them are treated the same.
+And where does the removed node go? Nowhere. It’s still there, but no arrow points to it anymore. So you can’t get to it, and it no longer belongs to the list.
+That’s also the danger: if you change an arrow too early, you lose the **rest of the list**. So think about it: can I still get to everything I need?
