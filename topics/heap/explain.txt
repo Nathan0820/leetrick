@@ -430,7 +430,7 @@ At the end, there’s either one stone left or none at all. Then the answer is 0
 # basics
 You put things in, in any order, and you always get the **smallest one** out. But it isn’t a sorted list! Only the top is sure to be right. That’s less work than sorting, and often it’s enough.
 @try
-Inside, a heap is a tree with one rule: a parent is never larger than its children. The numbers are 7, 3, 9, 1, 5.
+Inside, a heap is a tree with one rule: a parent is never larger than its children. Take the numbers 7, 3, 9, 1, 5. At first, the 7 is on top, and that breaks the rule. So the 7 and the 3 swap places with smaller children until everything fits:
 |       1
 |      / \
 |     3   9
