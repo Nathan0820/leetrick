@@ -69,11 +69,11 @@ if (!process.env.WIP) { const calls = {}; let slug = ''; for (const l of fs.read
   if (old.length || pages.length !== Object.keys(EG).length) throw Error(`examples.json is old for ${old.slice(0, 5).join(', ') || 'a page that is gone'}. Run: python3 practice/examples.py`); }
 for (const id in EG) { const [slug, page] = id.split('/'), x = EG[id]; (egs[slug] ||= {})[page] = [x.in, x.out, x.why]; }
 for (const id in RAN) { const [slug, page] = id.split('/'); (ran[slug] ||= {})[page] = RAN[id].on.map((on, i) => `${on}|${RAN[id].via[i]}`); }
-// The explainer videos: videos/lc-36-valid-sudoku.mp4 belongs to the page of problem 36. posters.py made the posters, and videos.json.
+// The explainer videos: videos/lc-36-valid-sudoku.mp4 belongs to the page of problem 36. videos.py made the posters, the small copies for the site, and videos.json.
 const FILMS = JSON.parse(fs.readFileSync(path.join(__dirname, 'videos/videos.json'), 'utf8')), films = fs.readdirSync(path.join(__dirname, 'videos')).filter(f => f.endsWith('.mp4')).map(f => f.slice(0, -4)), shown = new Set();
-{ const film = f => path.join(__dirname, 'videos', f), old = [...new Set([...films, ...Object.keys(FILMS)])].filter(f => !fs.existsSync(film(f + '.mp4')) || !fs.existsSync(film(f + '.jpg')) || FILMS[f]?.bytes !== fs.statSync(film(f + '.mp4')).size);
-  if (old.length) throw Error(`videos/: no poster, or an old one, for ${old.join(', ')}. Run: python3 practice/posters.py`);
-  fs.mkdirSync(path.join(out, 'videos')); for (const f of films) for (const end of ['.mp4', '.jpg']) fs.copyFileSync(film(f + end), path.join(out, 'videos', f + end)); }
+{ const film = f => path.join(__dirname, 'videos', f), old = [...new Set([...films, ...Object.keys(FILMS)])].filter(f => !fs.existsSync(film(f + '.mp4')) || !fs.existsSync(film(f + '.jpg')) || !fs.existsSync(film(`small/${f}.mp4`)) || FILMS[f]?.bytes !== fs.statSync(film(f + '.mp4')).size || FILMS[f].small !== fs.statSync(film(`small/${f}.mp4`)).size);
+  if (old.length) throw Error(`videos/: no poster or small copy, or an old one, for ${old.join(', ')}. Run: python3 practice/videos.py`);
+  fs.mkdirSync(path.join(out, 'videos')); for (const f of films) { fs.copyFileSync(film(`small/${f}.mp4`), path.join(out, 'videos', f + '.mp4')); fs.copyFileSync(film(f + '.jpg'), path.join(out, 'videos', f + '.jpg')); } }
 const tricks = [], classics = [], texts = {};
 for (const s of SITES) {
   const from = path.join(__dirname, 'topics', s.slug), to = path.join(out, s.slug), read = f => fs.readFileSync(path.join(from, f), 'utf8');
@@ -284,4 +284,7 @@ for (const s of SITES) {
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 if (new Set(MOCK.map(m => m.n)).size !== Object.keys(CODE).length || MOCK.length !== Object.keys(CODE).length) throw Error('mock.txt: every problem needs exactly one interview');
-console.log('public/ ready:', tricks.length, 'tricks');
+// Vercel's free plan takes up to 100 MB for one deploy, and the videos are most of it.
+const mb = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).reduce((n, f) => n + fs.statSync(path.join(f.parentPath, f.name)).size, 0) / 1e6;
+console.log('public/ ready:', tricks.length, 'tricks,', films.length, 'videos,', Math.round(mb), 'MB');
+if (mb > 95) console.warn('This is close to the 100 MB that Vercel’s free plan allows, or over it.');
