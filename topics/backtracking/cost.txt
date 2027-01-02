@@ -135,3 +135,296 @@ The sets and the list of queens have at most n entries each, and n + 1 calls wai
 Drawing a finished board takes n · n steps. But there are so few solutions that it doesn't matter.
 @say
 Every row has fewer free columns than the one before, so it's roughly O(n!). The sets make each check O(1). The recursion and the sets need O(n) space.
+# leave-no-trace
+= O(m · n + g · 3ᵍ) | O(g)
+? m and n are the rows and columns, and g is how many cells have gold.
+> return max(dig(row, col) for row in range(rows) | m · n starts | Tries every cell as the first one.
+> if not inside or not grid[row][col]: | 1 step | Outside or empty? Then it ends right away.
+> best = max(dig(row + 1, col), dig(row - 1, col), | 3 new ways | Four directions, but never back to where you came from.
+From each of the g cells, a path can be up to g cells long. And at each step, there are at most **3 ways** that are new. That's the worst case on paper: in a real grid, most ways end very soon.
+@space
+The calls wait along the path, so at most g of them. The grid itself remembers where you are.
+@hidden
+A search that marks each cell **forever** would be much faster. But then you'd miss paths, because another way may need the same cell.
+@say
+I try every path from every gold cell, and each step has at most three new directions. So it's O(g · 3ᵍ), plus one look at each cell. The recursion takes O(g) space.
+
+# twins-stand-in-line
+= O(n · n!) at worst | O(n)
+? n is how many numbers there are.
+> nums.sort() | n log n | Puts the twins next to each other.
+> for i, num in enumerate(nums): | n per call | Looks at every number in each call.
+> result.append(path[:]) | n | Copies one finished order.
+If all the numbers are different, there are n! orders, and each one has n numbers. Each **twin** makes it less: with three equal numbers, there are 6 times fewer orders, because 3! = 6.
+@space
+The path and the list `used`. The answer doesn't count.
+@say
+In the worst case, there are n! permutations with n steps each: O(n · n!). Duplicates are skipped before they start. Besides the output, it's O(n) space.
+
+# a-list-per-floor
+= O(n · 2ⁿ) | O(n)
+? n is how many numbers there are.
+> for i in range(start, len(nums)): | n at most | Tries each number that's still coming.
+> if num in seen: | 1 step | Was it already tried on this floor?
+> result.append(path[:]) | n at most | Copies one finished selection.
+Each number is in or out, so there are at most 2ⁿ selections, and copying one costs up to n. The set on each floor cuts off the doubles **before** they're built.
+@space
+The path, the waiting calls, and the sets. Each floor only looks at places behind the last one, so all the sets together have at most n entries.
+@hidden
+You could also build everything and throw the doubles away with one big set. But then, many equal numbers cost the full 2ⁿ for nothing.
+@say
+There are up to 2ⁿ subsequences, and copying one is O(n). So it's O(n · 2ⁿ) time, and O(n) space besides the output.
+
+# pick-a-kind
+= O(n · n!) at worst | O(n)
+? n is how many tiles there are.
+> for kind in left: | 26 at most | One round for each kind of letter, and not for each tile.
+> total += 1 + words() | one call per word | Each call stands for one word.
+> left[kind] += 1 | 1 step | Puts the tile back.
+There's exactly **one call for each word**. So the time depends on how many words there are. With 7 different tiles, the most on LeetCode, that's 13,699.
+@space
+At most n calls wait, and there's one counter for each kind of letter.
+@hidden
+The words are only counted, and not stored. That's why the memory stays so small.
+@say
+I branch over the kinds of letters, so every word is counted exactly once. In the worst case, that's O(n · n!) time, with O(n) space.
+
+# know-the-damage
+= O(n · 2ⁿ) at worst | O(n²)
+? n is how many characters the text has.
+> cut(s, 0, *damage(s)) | n | Counts first how many brackets have to go.
+> for i in range(start, len(s)): | n at most | Tries each place that's still coming.
+> rest = s[:i] + s[i + 1:] | n | Each try makes a new text.
+On paper, each bracket could stay or go, and that's 2ⁿ. But you know exactly **how many** have to go. If it's just one or two, there are only about n or n² tries.
+@space
+At most n calls wait, and each one has its own copy of the text. That's n · n.
+@say
+In the worst case, every bracket is kept or removed: O(n · 2ⁿ). But I know the number of removals in advance, so there are far fewer tries. The copies take O(n²) space.
+
+# can-it-still-work
+= O(d² · 2ᵈ) at worst | O(d)
+? d is how many digits you may choose from. Here, d is 9.
+> for num in range(start, 10): | d at most | Tries each digit that's still coming.
+> smallest = sum(range(num, num + k)) | d at most | The smallest sum that's still possible.
+> if smallest > need: | 1 step | Too much already? Then the rest can't work, either.
+Nine digits have only 2⁹ = 512 selections, so this is fast anyway. The trick matters with more numbers: the two small sums cut off **whole branches** before you go into them.
+@space
+The path, and at most d waiting calls.
+@hidden
+The two sums could also be calculated with a formula. Then each check is 1 step, and it's O(d · 2ᵈ).
+@say
+There are at most 2⁹ subsets, and two bounds cut most of them off early. So it's tiny here, and the recursion takes O(d) space.
+
+# one-empty-bucket
+= O(kⁿ) at worst | O(n)
+? n is how many numbers there are, and k is how many buckets.
+> nums.sort(reverse=True) | n log n | The large ones first.
+> for bucket in range(k): | k ways | Each number could go into each bucket.
+> if sums[bucket] in sums[:bucket]: | k at most | Is there an equal bucket before it? Then skip it.
+Each of the n numbers has k choices, and that's kⁿ. But at the start, all the buckets are equal. Without the check, you'd do the **same work k! times**, only with other bucket names.
+@space
+One sum for each bucket, and at most n waiting calls.
+@hidden
+For small n, you can remember which numbers are used, as bits. That's O(n · 2ⁿ), and it doesn't depend on k anymore.
+@say
+In the worst case, it's O(kⁿ). Skipping equal buckets removes the symmetric branches, and that's up to k factorial times less work. The recursion takes O(n) space.
+
+# big-ones-first
+= O(4ⁿ) at worst | O(n)
+? n is how many sticks there are.
+> sticks.sort(reverse=True) | n log n | One line that saves most of the work.
+> for edge in range(4): | 4 ways | Each stick could go to each side.
+> if lengths[edge] + sticks[i] > side: | 1 step | Too long? Then this way ends right here.
+The worst case stays at 4ⁿ. But a long stick has **few places** where it fits. So if it comes first, the tree is thin at the top, and a thin top means a much smaller tree.
+@space
+Four lengths, and at most n waiting calls.
+@say
+It's O(4ⁿ) in the worst case. Sorting the sticks from long to short makes it fail early, so it's much faster in practice. The recursion takes O(n) space.
+
+# beat-the-best
+= O(kⁿ) at worst | O(n · k)
+? n is how many bags of cookies there are, and k is how many kids.
+> poorest_first = sorted(range(k), | k log k | Begins with the kid who has the least.
+> for kid in poorest_first: | k ways | Each bag could go to each kid.
+> if amounts[kid] + cookies[i] >= best: | 1 step | Can't this get better? Then stop.
+Each bag has k choices, so it's kⁿ on paper. But as soon as you have a **good result**, it cuts off everything that can't beat it. The better the first one is, the more you save.
+@space
+At most n calls wait, and each one has its own order of the k kids.
+@say
+It's branch and bound: O(kⁿ) in the worst case, but everything that can't beat the best result is cut off. The recursion takes O(n · k) space.
+
+# tightest-spot-first
+= O(9ᵉ) at worst | O(e²)
+? e is how many cells are empty. The board always has 81 cells.
+> row, col = min(empty, | e at most | Checks all the empty cells and takes the tightest one.
+> for digit in options(row, col): | 9 at most | But usually just one or two.
+> if solve(): | 1 call | Goes on with the next cell.
+Each call does **more work**, because it checks all the empty cells. But it's worth it: if a cell has just one option, there's nothing to guess. So there are far fewer calls.
+@space
+At most e calls wait, and each one has its own list of the empty cells.
+@hidden
+The board has a fixed size, so strictly speaking, all of this is O(1). In an interview, say that, and then talk about the empty cells.
+@say
+In the worst case, it's up to 9 options for each empty cell. Choosing the most constrained cell first keeps the tree very small in practice. And the board size is fixed.
+
+# fill-the-first-hole
+= Exponential, O(s^(m · n)) at worst | O(m · n)
+? m and n are the sides of the rectangle, and s is the shorter one.
+> lowest = min(heights) | m | Finds the lowest hole.
+> if used + 1 >= best: | 1 step | Not better than the best one? Then stop.
+> for size in range(widest, 0, -1): | s at most | Tries each square in this hole, the large ones first.
+The worst case on paper sounds terrible. But two things help: there's always **only one place** to fill, and the best result so far cuts off everything that's longer.
+@space
+The heights, and one waiting call for each square. That's at most m · n squares.
+@hidden
+On LeetCode, both sides are at most 13. A limit that small is a hint: you're allowed to try things out.
+@say
+It's exponential, because I try every square size at the lowest spot. The bound on the best result cuts off most of it. That's fine, because the sides are at most 13.
+
+# first-hit-wins
+= O(n · n!) at worst | O(n)
+? n is the largest number that you have to place.
+> while first < size and result[first]: | n at most | Jumps to the first empty place.
+> for num in range(n, 0, -1): | n at most | Tries the large numbers first.
+> if fill(first + 1): | 1 call | The first result is already the best one.
+On paper, you could try all the orders of the n numbers. But because the **largest numbers come first**, the first result is the largest one, and you can stop right away.
+@space
+The result with 2 · n − 1 places, and at most n waiting calls.
+@say
+It's factorial in the worst case. But I try large numbers first, so the first valid sequence is the answer, and that usually comes very early. It takes O(n) space.
+
+# two-decide-everything
+= O(n³) | O(n)
+? n is how many digits the text has.
+> for end2 in range(end1 + 1, n): | n² pairs | Tries each length for the first two numbers.
+> if max(end1, end2 - end1) > n - end2: | 1 step | Too long for the rest? Then stop.
+> while num.startswith(str(seq[-2] + seq[-1]), pos): | n at most | Checks the rest without any choice.
+Usually, you'd try each cut, and that's 2ⁿ. Here, **two numbers decide everything**: the third one is their sum, and so on. So there are only about n² things to try, and n steps to check each one.
+@space
+One list with the numbers.
+@hidden
+The numbers have to be below 2³¹, so they have at most 10 digits. If you stop there, it's only about 100 pairs, and then it's O(n).
+@say
+The first two numbers decide the whole sequence. So I check O(n²) pairs with O(n) each: O(n³) time at worst, and O(n) space.
+
+# skip-whole-branches
+= O(n²) | O(n)
+? n is how many numbers there are. The k doesn't matter.
+> while left: | n times | Decides one place per round.
+> skip, k = divmod(k, size) | 1 step | How many whole branches can you jump over?
+> result += left.pop(skip) | n at most | The numbers behind it move up.
+Building all the orders up to number k could be n! steps. But each branch has the **same size**, so you can calculate how many of them to skip.
+@space
+The list with the numbers that are left.
+@hidden
+For n = 9, the largest case on LeetCode, there are 362,880 orders. This way, it's 9 rounds.
+@say
+Each digit comes from one division, because all the branches have the same size. The removal from the list is O(n), so it's O(n²) time and O(n) space.
+
+# carry-the-last-term
+= O(n · 4ⁿ) | O(n²)
+? n is how many digits there are.
+> for end in range(start + 1, len(num) + 1): | n at most | Tries each length for the next number.
+> build(end, text + '+' + digits, | 3 signs | Plus, minus and times.
+> product = last * value | 1 step | Repairs the total without calculating everything again.
+Between two digits, there are **four choices**: +, −, × or nothing. That's 4ⁿ⁻¹ texts. And each text has up to about 2 · n characters that get copied.
+@space
+At most n calls wait, and each one has its own text. The answer doesn't count.
+@hidden
+You could calculate each finished text from the beginning. That costs n steps more per text. Carrying the last term along saves it.
+@say
+There are four choices between two digits, and copying the text is O(n). So it's O(n · 4ⁿ) time. The recursion with its texts takes O(n²) space.
+
+# three-rows-of-lamps
+= O(n!) | O(n)
+? n is how many queens there are, and also how many rows and columns.
+> free = full & ~(cols | left | right) | 1 step | Finds all the free seats of a row at once.
+> while free: | free seats only | Doesn't even look at the seats that are attacked.
+> seat = free & -free | 1 step | Picks out one seat.
+The first queen has n seats, the next one at most n − 1, and so on. So it's **at most n!** again, like with sets. But each step is much faster, because one number holds a whole row.
+@space
+Three numbers per call, and n waiting calls.
+@hidden
+Strictly speaking, it's far less than n!, because the diagonals are blocked, too.
+@say
+Every queen has at least one seat less than the one before, so it's at most O(n!). The bit operations make each step very cheap. It takes O(n) space for the recursion.
+
+# a-word-is-a-number
+= O(L + 2ⁿ) | O(2ⁿ)
+? n is how many words there are, and L is how many letters they have together.
+> mask |= 1 << ord(letter) - ord('a') | L in total | Turns each word into one number.
+> for earlier in masks[:]: | 2ⁿ in total | Each word can double the list.
+> if earlier & mask: | 1 step | Checks 26 letters at once.
+Each word is in or out, so there are at most 2ⁿ groups. Comparing two words letter by letter would cost up to 26 steps. With `&`, it's **one step**.
+@space
+The list with all the groups that fit.
+@hidden
+A text with 27 letters always has a letter twice. So no group can have more than 26 letters, and the list usually stays much shorter than 2ⁿ.
+@say
+In the worst case, there are 2ⁿ combinations, and a bitmask checks each one in O(1). So it's O(2ⁿ) time and space, plus reading the letters.
+
+# every-step-counts
+= O(3ᶜ) | O(c)
+? c is how many cells the grid has.
+> ways = (walk(row, col + 1, steps_left - 1) | 3 new ways | Four directions, but never straight back.
+> if grid[row][col] == 2: | 1 step | At the goal, only the counter decides.
+> grid[row][col] = here | 1 step | Takes the mark away again.
+Each step has at most three new directions, and a path can be up to c cells long. That's why the grid is so small here, with at most 20 cells. The **counter** saves you from checking at the end whether you've visited every cell.
+@space
+The list of the cells, and at most c waiting calls.
+@say
+Every step has at most three new directions, so it's O(3ᶜ) for c cells in the worst case. The recursion takes O(c) space. That's fine for at most 20 cells.
+
+# same-leftovers
+= O(r · s · k) | O(r · k)
+? r is how many different leftovers are possible, s is how many offers there are, and k is how many kinds of things.
+> @cache | r in total | Calculates each leftover only once.
+> for *pack, cost in special: | s times | Tries each offer.
+> still_needed = tuple( | k | What do you still need after this offer?
+Different orders of the same offers lead to the **same leftover**. Without the memory, you'd calculate it again and again. With at most 10 of each of 6 things, there are at most 11⁶ leftovers, so about 1.8 million. Usually, it's only a few.
+@space
+One result for each leftover, and each one is written down with k numbers.
+@say
+I remember the best price for each combination of remaining needs. So it's the number of states, times the offers, times the items. The cache takes one entry per state.
+
+# make-them-lose
+= O(n · 2ⁿ) | O(2ⁿ)
+? n is how many numbers you can choose from.
+> @cache | 2ⁿ at most | Calculates each set of used numbers only once.
+> for num in range(1, n + 1): | n times | Tries each number.
+> if used >> num & 1: | 1 step | Was it used already?
+There are n! ways to play, but the **order doesn't matter**. Only the numbers that are gone are important, and for that, there are 2ⁿ sets. For n = 20, that's about a million instead of 2 quintillion.
+@space
+One result for each set.
+@hidden
+`need` isn't a new dimension: if you know which numbers are gone, you also know what's still missing.
+@say
+The state is just the set of used numbers, so there are 2ⁿ states with n moves each. That's O(n · 2ⁿ) time and O(2ⁿ) space.
+
+# remember-the-endings
+= O(n³ + n · 2ⁿ) at worst | O(n · 2ⁿ) at worst
+? n is how many letters the text has.
+> @cache | n + 1 times | Each start is calculated only once.
+> word = s[start:end] | n | Cuts out one piece, and there are about n² / 2 of them.
+> for rest in endings(end): | one per sentence | Glues the word in front of each ending.
+Finding the words is cheap. The expensive part is the **answer itself**: in a text like “aaaa”, you can cut at every place or not, and that's 2ⁿ⁻¹ sentences. They all have to be written down.
+@space
+All the endings are stored, and there can be as many as there are sentences.
+@hidden
+If the question is only whether it works, you don't need any sentences. That's Word Break I, and it's O(n³).
+@say
+The output can have 2ⁿ sentences, so the worst case is O(n · 2ⁿ) for time and space. The cache makes sure that each ending is only built once.
+
+# meet-in-the-middle
+= O(n · 2^(n/2)) | O(2^(n/2))
+? n is how many numbers there are.
+> totals += [total + num for total in totals] | doubles each time | All the sums of one half.
+> return sorted(totals) | n · 2^(n/2) | Sorts the sums of this half.
+> while i < len(left) and j >= 0: | 2 · 2^(n/2) at most | Two pointers find the best pair.
+For 40 numbers, 2⁴⁰ is about a trillion, and that's hopeless. But 2²⁰ is only about a million. So you do that **twice**, and then you search for the right pair with two pointers.
+@space
+Both lists with the sums of a half.
+@hidden
+If you merge the two sorted halves of `totals` after each number, you don't need to sort. Then the n in front disappears.
+@say
+I split the numbers in half and list all the sums of each half. Sorting them is the main cost: O(n · 2^(n/2)) time and O(2^(n/2)) space.

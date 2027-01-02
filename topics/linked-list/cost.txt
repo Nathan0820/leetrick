@@ -146,3 +146,291 @@ Each group calls the function for the rest, and **waits** until that's done. So 
 With a loop, nobody has to wait, and the space is O(1). That's the follow-up question of this problem on LeetCode.
 @say
 Each node is visited twice: once to count and once to reverse. So it's O(n) time. My recursive version has n over k calls waiting, and a loop would get that down to O(1).
+# dummy-in-front
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while head: | n at most | One walk through the list.
+> while head.next and head.val == head.next.val: | n in total | Jumps over a group of twins. `head` never goes back.
+> last_kept.next = head.next | 1 step | Cuts out the whole group with one arrow.
+The inner loop moves the same `head` as the outer one. So both of them together walk through the list **once**.
+@space
+One dummy node and two pointers.
+@hidden
+The dummy costs nothing, but it saves you the special case when the first node has to go.
+@say
+I walk through the sorted list once and skip each group of duplicates. So it's O(n) time and O(1) space.
+
+# pull-to-the-front
+= O(n) | O(1)
+? n is how many nodes the list has.
+> for _ in range(left - 1): | n at most | Walks to the node before the part.
+> for _ in range(right - left): | n at most | One move for each node of the part.
+> before.next = moved | 1 step | Each move changes three arrows.
+First you walk to the part, and then you work inside of it. Together, that's at most `right` steps, so you **never walk twice**.
+@space
+Three pointers.
+@say
+I walk to the start of the range and pull each node to the front with three arrow changes. That's a single pass: O(n) time and O(1) space.
+
+# count-then-flip
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while end.next and count < size: | n in total | Counts how many nodes the group really has.
+> for _ in range(count - 1): | n in total | Turns the group around, if its length is even.
+> size += 1 | 1 step | The next group is one larger.
+There are loops inside a loop. But each group has its **own nodes**. So each node is counted once, and turned around at most once: 2 · n.
+@space
+A few pointers and numbers.
+@hidden
+The groups get larger all the time: 1, 2, 3, 4 and so on. So there are only about √(2 · n) groups.
+@say
+Each node is counted once and reversed at most once. So it's O(n) time, and O(1) space because I only change arrows.
+
+# two-ropes
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while head: | n times | Each node goes to one of the two ropes.
+> if head.val < x: | 1 step | One question decides.
+> small_end.next = large.next | 1 step | Ties both ropes together.
+One walk, and one knot at the end. You don't have to walk to the end of the first rope, because you **remember it**.
+@space
+Two dummies and two ends. The nodes aren't copied.
+@hidden
+`large_end.next = None` is important. Without it, the last node could still point back into the list, and you'd get a loop.
+@say
+Each node is appended to one of two lists, and then I connect them. That's O(n) time and O(1) space.
+
+# close-the-ring
+= O(n) | O(1)
+? n is how many nodes the list has. The k doesn't change the time.
+> while tail.next: | n − 1 times | Finds the end and counts the nodes.
+> for _ in range(length - k % length): | n at most | Walks to the place for the cut.
+> tail.next = head | 1 step | Closes the ring.
+Turning the list by one place, k times, would be n · k. But after n places, everything is the **same again**. So only the rest `k % length` counts, and a huge k costs nothing.
+@space
+Two pointers and a number.
+@say
+I close the list into a ring and cut it at the right place. That's at most two walks, so it's O(n) time and O(1) space, no matter how large k is.
+
+# become-your-neighbor
+= O(1) | O(1)
+? The number of nodes, n, doesn't matter here.
+> node.val = node.next.val | 1 step | Takes over the value of the neighbor.
+> node.next = node.next.next | 1 step | Jumps over the neighbor.
+Two lines and no loop. Normally, you'd need the node **before** this one, and you'd have to walk from the front to find it. That would be O(n).
+@space
+Nothing new is made.
+@hidden
+This doesn't work for the last node, because it has no neighbor to copy from.
+@say
+I copy the next node into this one and remove the next one. There's no loop, so it's O(1) time and O(1) space.
+
+# stop-one-early
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while fast and fast.next: | n / 2 times | The fast one takes two steps per round.
+> slow.next = slow.next.next | 1 step | Cuts out the middle.
+When the fast one is at the end, the slow one is right **before the middle**. So you don't need to count first and then walk again.
+@space
+A dummy and two pointers.
+@hidden
+Counting first would be 1.5 · n steps, and that's also O(n). One pass is just more elegant.
+@say
+The fast pointer reaches the end when the slow one is before the middle. That's one pass: O(n) time and O(1) space.
+
+# keep-the-distance
+= O(n) | O(1)
+? n is how many nodes the list has.
+> for _ in range(k - 1): | k − 1 times | Walks to the k-th node from the front.
+> while lead.next: | n − k times | Both walk until the first one is at the end.
+> first.val, last.val = last.val, first.val | 1 step | Swaps only the values.
+The front pointer makes (k − 1) + (n − k) = n − 1 steps in total. So it goes through the list **exactly once**.
+@space
+Three pointers.
+@hidden
+Swapping the nodes themselves is also O(1), but you have to change many arrows, and neighbors are a special case.
+@say
+Two pointers with a fixed distance find both nodes in one pass. So it's O(n) time and O(1) space.
+
+# fair-pieces
+= O(n + k) | O(1)
+? n is how many nodes the list has, and k is how many pieces you need.
+> while node: | n times | Counts the nodes.
+> for i in range(k): | k times | One round for each piece, also for the empty ones.
+> for _ in range(piece - 1): | n in total | All the pieces together have n nodes.
+The inner loop walks on where the last piece ended. So it's n steps in total, and not k · n. But why **+ k**? If there are more pieces than nodes, the empty ones still cost a round.
+@space
+A few numbers. The list with the k starts is the answer.
+@say
+I count the nodes once and then cut the list in a second pass. So it's O(n + k) time, and O(1) space besides the output.
+
+# cut-and-merge
+= O(n log n) | O(log n)
+? n is how many nodes the list has.
+> while fast and fast.next: | n / 2 per floor | Finds the middle of each piece.
+> left, right = sortList(head), sortList(middle) | log n floors | Each floor cuts the pieces in half.
+> while left and right: | n per floor | Merges the pieces again.
+Imagine floors: one list with n nodes, then two with n / 2, then four with n / 4. **Each floor has n nodes** in total, so it costs about n steps. And you can halve only log n times.
+@space
+The calls wait for each other, and that's log n of them. The nodes themselves aren't copied.
+@hidden
+You can also merge from short to long with loops. Then there are no calls, and it's O(1) space. That's the follow-up on LeetCode.
+@say
+It's merge sort: log n levels with n steps each. So it's O(n log n) time, and O(log n) space for the recursion.
+
+# list-sets-the-pace
+= O(n) | O(log n)
+? n is how many nodes the list has.
+> while node: | n times | Counts the nodes once.
+> left = build(size // 2) | n calls | One call for each node, and some for empty places.
+> head = head.next | 1 step | The list moves on by one node.
+The slow way searches for the middle again for each piece, and that's n log n. Here, the tree is built in the **same order as the list**. So the next value is always right there.
+@space
+The tree is balanced, so at most about log n calls wait. The tree itself is the answer.
+@say
+I build the tree in order, so each list node is used exactly once. That's O(n) time, and O(log n) space because the tree is balanced.
+
+# build-from-the-back
+= O(m + n) | O(m + n)
+? m and n are how many digits the two numbers have.
+> while l1: | m times | Puts the digits on a stack.
+> while digits1 or digits2 or carry: | max(m, n) + 1 | Adds from the back to the front.
+> head = ListNode(carry % 10, head) | 1 step | Each new node goes in front.
+Three walks one after the other. Each digit goes onto a stack once and comes off once.
+@space
+Both stacks hold all the digits. The new list is the answer.
+@hidden
+You could turn both lists around and back again. Then you don't need stacks, and it's O(1) extra space. But you change the input for a while.
+@say
+Two stacks give me the digits from the back. So it's O(m + n) time and O(m + n) space. Reversing the lists would save the space.
+
+# peek-ahead
+= O(n) | O(1)
+? n is how many digits the number has.
+> while node: | n times | One round for each digit.
+> node.val = node.val * 2 % 10 | 1 step | Doubles the digit.
+> if node.next and node.next.val > 4: | 1 step | Will there be a carry from the right?
+The carry seems to come from the back. But doubling a digit gives a carry only if it's **larger than 4**. So one look at the neighbor is enough, and you never have to go back.
+@space
+One pointer, and at most one new node in front.
+@say
+A digit above 4 always creates a carry of 1, so I just peek at the next node. That's one pass: O(n) time and O(1) space.
+
+# reverse-solve-reverse
+= O(n) | O(1)
+? n is how many nodes the list has.
+> head = node = reverse(head) | n | Turns the list around once.
+> while node.next: | n − 1 times | Removes everything that's smaller than the largest so far.
+> return reverse(head) | n at most | Turns it back again.
+Three walks one after the other are 3 · n, so O(n). Looking for a larger node behind each one would be n².
+@space
+A few pointers. The version that calls itself is shorter, but it needs O(n) space for the calls.
+@say
+From the back, I only need the maximum so far. So I reverse, filter, and reverse again: three passes, O(n) time and O(1) space.
+
+# same-total
+= O(n) | O(n)
+? n is how many nodes the list has.
+> last_node[total] = node | n times | The first walk remembers the last node for each total.
+> node.next = last_node[total].next | n at most | The second walk jumps over everything that adds up to 0.
+Checking every piece would be about n² / 2. But if the same total comes **twice**, everything in between adds up to 0. One look in the dictionary jumps over all of it.
+@space
+One entry for each different total, so up to n + 1.
+@say
+I store the last node for each prefix sum, and then jump straight to it in a second pass. That's O(n) time and O(n) space.
+
+# count-the-endings
+= O(n + k) | O(k)
+? n is how many nodes the list has, and k is how many numbers are in `nums`.
+> inside, count = set(nums), 0 | k | Puts the numbers into a set.
+> while head: | n times | One walk through the list.
+> if not after or after.val not in inside: | 1 step | Does the group end here?
+Each group has **exactly one end**. So you count the ends, and you don't have to remember which group you're in.
+@space
+The set with the k numbers.
+@hidden
+If you search in the list `nums` itself, each question costs up to k steps. Then it's O(n · k).
+@say
+I put the numbers into a set and count the nodes where a group ends. That's O(n + k) time and O(k) space.
+
+# weave-the-copies
+= O(n) | O(1)
+? n is how many nodes the list has.
+> node.next = Node(node.val, node.next) | n times | Puts each copy right behind its original.
+> node.next.random = node.random.next | n at most | The copy is always one step further.
+> head.next = twin.next | n times | Takes both lists apart again.
+Three walks one after the other. The dictionary from the normal solution isn't necessary, because the list itself shows you **where each copy is**.
+@space
+Besides the copy, there are only a few pointers. The copy is the answer, so it doesn't count.
+@hidden
+For a moment, the original list is changed. If someone else reads it at the same time, that's a problem.
+@say
+I weave each copy behind its original, set the random pointers, and split the lists. That's three passes: O(n) time and O(1) extra space.
+
+# pick-one-fairly
+= O(n) per pick | O(1)
+? n is how many nodes the list has.
+> while node: | n times | Each pick walks through the whole list.
+> if randrange(seen) == 0: | 1 step | Draws a lot for each node.
+> pick = node.val | 1 step | The new one replaces the old one.
+You don't know the length, and you don't have to. Each node gets a fair chance **at the moment when you see it**.
+@space
+One value and one counter.
+@hidden
+If you pick often, write all the values into a list first. That costs O(n) space, but then each pick is O(1).
+@say
+It's reservoir sampling: one pass per pick and only one stored value. So it's O(n) time and O(1) space, even if the length isn't known.
+
+# unfold-the-branches
+= O(n) | O(1)
+? n is how many nodes there are on all the floors together.
+> while node: | n times | Walks through everything once.
+> while tail.next: | n in total | Looks for the end of a floor, only once per floor.
+> node.next = node.child | 1 step | The lower floor moves in between.
+The inner loop looks for an end, and that sounds expensive. But each floor is fitted in **only once**. So each node is passed at most once by `tail`, and once by `node`.
+@space
+A few pointers. The version that calls itself would need one waiting call for each floor.
+@say
+Every node is visited once by the main pointer and at most once in the search for a tail. So it's O(n) time and O(1) space.
+
+# list-without-nodes
+= O(n log n) | O(n)
+? n is how many numbers are in the list.
+> heapify(heap) | n | All the neighbors go into the heap.
+> total, first = heappop(heap) | log n | Takes out the smallest pair.
+> heappush(heap, (total + nums[right], first)) | log n | A merge makes at most two new pairs.
+There are at most n − 1 merges, and each one puts at most two new pairs into the heap. So it holds fewer than 3 · n pairs in the **whole run**, and each one goes out once, for log n.
+@space
+The heap, and two lists with the neighbors.
+@hidden
+Old pairs stay in the heap. They're only recognized when they come out. That's faster than looking for them.
+@say
+Each merge costs a few heap operations, and there are at most n minus 1 merges. So it's O(n log n) time and O(n) space.
+
+# list-for-every-count
+= O(1) per call | O(c)
+? c is the capacity, so how many entries the cache may hold.
+> value = self.lists[times].pop(key) | 1 step | Takes the key out of its old list.
+> self.lists[times + 1][key] = value | 1 step | And puts it at the end of the next one.
+> oldest, _ = least_used.popitem(last=False) | 1 step | The oldest one of the lowest list goes out.
+You never search for the lowest count. It can only go up **by one**, or fall back to 1 when a new key arrives. So one number is enough to remember it.
+@space
+Each key is in exactly one list.
+@hidden
+Empty lists stay in the dictionary here. With very many calls, they add up, so a careful version deletes them.
+@say
+There's one ordered list for each count, and I remember the lowest count. So get and put are O(1), with O(capacity) space.
+
+# express-lanes
+= O(log n) per call on average | O(n)
+? n is how many numbers are stored right now.
+> for lane in range(15, -1, -1): | 16 lanes | From the fastest lane to the slowest one.
+> while (node.next[lane] | about 2 per lane | Goes right as long as it's not too far.
+> if random() < 0.5: | 1 step | A coin decides if the number also gets a higher lane.
+Each lane has about **half as many** stops as the one below it. So you only make a few steps per lane, and after about log n lanes, you've found the place.
+@space
+Each number is on two lanes on average: 1 + 1/2 + 1/4 and so on. That's about 2 · n.
+@hidden
+With a lot of bad luck, all the numbers get just one lane. Then it's O(n). But that practically never happens.
+@say
+Every level skips about half of the nodes, so search, add and erase take O(log n) on average. The expected space is O(n).

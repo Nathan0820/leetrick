@@ -116,3 +116,317 @@ The set holds all the different numbers.
 Without the question `if num - 1 not in numbers`, each number of a train would walk to its end again. With one long train, that's O(n²).
 @say
 I only start counting at the beginning of a sequence. So each number is visited a constant number of times, and the nested loop is still O(n) in total. The set takes O(n) space.
+# prefix-map
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One walk through the list.
+> count += sums_seen.get(total - k, 0) | 1 step | The dictionary knows how often this sum came before.
+There are about n² / 2 pieces. But you don't try every start for each end. One look at the dictionary counts **all the matching starts at once**.
+@space
+In the worst case, every running total is different, and then the dictionary has n + 1 entries.
+@say
+For each end, I look up how many earlier prefix sums are k smaller. That's one lookup per number, so it's O(n) time and O(n) space.
+
+# first-sighting
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for i, num in enumerate(nums): | n times | One walk through the list.
+> if total in first_index: | 1 step | Did this total come before?
+> first_index[total] = i | 1 step | Only the first place counts, so each total is written down once.
+You want the longest piece, and that always begins at the **first place** with the same total. So you don't have to compare the later ones.
+@space
+The totals lie between −n and n, so the dictionary has at most n + 1 entries.
+@hidden
+The totals are so small that a list with 2 · n + 1 places works as well. It's the same Big O, but usually a bit faster.
+@say
+I store where each running total appears first. Then each number needs just one lookup. So it's O(n) time and O(n) space.
+
+# remainders
+= O(n + k) | O(k)
+? n is how many numbers are in the list, and k is the number to divide by.
+> remainder_count = [0] * k | k | Makes one counter for each remainder.
+> for num in nums: | n times | One walk through the list.
+> count += remainder_count[remainder] | 1 step | All the earlier totals with the same remainder count at once.
+Making the counters and walking through the list happen one after the other. So you add: k + n.
+@space
+There are only k possible remainders, no matter how long the list is.
+@hidden
+With a dictionary, you'd only store the remainders that really come up. Then it's O(n) time and O(min(n, k)) space.
+@say
+I count the remainders of the prefix sums. There are k counters and one pass, so it's O(n + k) time and O(k) space.
+
+# switches
+= O(n) | O(1)
+? n is how many letters the text has.
+> for i, letter in enumerate(s): | n times | One walk through the text.
+> if letter in "aeiou": | 5 at most | Always compares it with the same five letters.
+> if odd_vowels in first_index: | 1 step | Did the same pattern of switches come before?
+Five letters stay five, even in a very long text. So the work for each letter is fixed, and only the n rounds count.
+@space
+Five switches have just 2 · 2 · 2 · 2 · 2 = 32 positions. So the dictionary can **never** have more than 32 entries.
+@say
+I keep one bit for each vowel and store where each pattern first appears. That's O(n) time, and O(1) space, because there are only 32 patterns.
+
+# same-key
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> for row in matrix: | m times | One round for each row.
+> pattern = tuple(bit ^ row[0] for bit in row) | n | Makes the key out of all the n bits.
+> count[pattern] = count.get(pattern, 0) + 1 | n | The dictionary has to read the whole key.
+n + n steps for each of the m rows, so O(m · n). Trying all the ways to flip the columns would be 2ⁿ. But rows with the **same key** always want the same flips.
+@space
+In the worst case, all the rows are different. Then the dictionary stores m keys with n bits each.
+@say
+I turn each row into a key and count equal keys. Every cell is read a constant number of times, so it's O(m · n) time and space.
+
+# rearrange
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One walk through the list.
+> flipped = int(str(num)[::-1]) | 10 at most | Turns around the digits. There are at most 10.
+> pairs += key_count.get(key, 0) | 1 step | All the earlier numbers with the same key count at once.
+Comparing every pair would be about n² / 2. After rearranging, each number has its **own key**, and equal keys are a pair.
+@space
+If all the keys are different, the dictionary has n entries.
+@hidden
+To be exact, a number x has about log x digits. So it's O(n · log x) for the largest number x. With a limit of a billion, that's just a fixed 10.
+@say
+I rearrange the equation, so that each number has one key. Then I count equal keys in a dictionary. That's O(n) time and O(n) space.
+
+# meet-in-middle
+= O(n²) | O(n²)
+? n is how many numbers each of the four lists has.
+> for b in B: | n · n in total | All the pairs from the first two lists.
+> for d in D: | n · n in total | All the pairs from the other two lists.
+> count += pair_sums.get(-(c + d), 0) | 1 step | Is there a partner that makes it 0?
+The two double loops run **one after the other**: n² + n². With four loops inside each other, it would be n⁴. For n = 200, that's 80,000 steps instead of 1.6 billion.
+@space
+In the worst case, every pair has a different sum, and then the dictionary has n² entries.
+@hidden
+The split has to be in the middle. One list against three would be n³.
+@say
+I split the four lists into two halves and store all the sums of the first half. So it's O(n²) time instead of O(n⁴), and it costs O(n²) space.
+
+# buckets
+= O(n) | O(min(n, d))
+? n is how many numbers are in the list, and d is `indexDiff`, so how far apart two places may be.
+> for i, num in enumerate(nums): | n times | One walk through the list.
+> for near in (bucket - 1, bucket + 1): | 2 times | Only the two buckets next to it can have a partner.
+> del buckets[too_old // width] | 1 step | The number that's too far away goes out.
+Comparing each number with the last d ones would be n · d. Here, you only look into **three buckets**. And each bucket has at most one number, because two in the same bucket are already an answer.
+@space
+Only the last d numbers are in the buckets, and never more than n.
+@say
+Each number only has to be compared with three buckets, so it's O(n) time. I keep a window of the last d numbers, so it's O(min(n, d)) space.
+
+# rolling-hash
+= O(n) | O(n)
+? n is how many letters the text has, and L is how long each piece is. Here, L is always 10.
+> for i, letter in enumerate(s): | n times | One walk through the text.
+> window = window * 10 + digit[letter] | 1 step | One letter comes in, and another one went out.
+> if window in seen: | 1 step | Compares a number, and not ten letters.
+Cutting out every piece costs L letters each time, so n · L. Here, each piece **grows out of the last one** with two small calculations.
+@space
+The set can have one number for nearly each of the n places.
+@hidden
+`s[i - L + 1:i + 1]` copies L letters. But that only happens for a piece that comes again. And since L is always 10, it's a fixed amount.
+@say
+I keep the window as a number and update it in O(1). So it's O(n) time, and O(n) space for the set of codes.
+
+# loop
+= O(d) | O(d)
+? d is the denominator, so the number below the line.
+> while remainder: | d at most | Each round calculates one digit.
+> if remainder in position: | 1 step | Did this remainder come before? Then it repeats from here on.
+> digits.insert(position[remainder], "(") | d | Moves the other digits, but it only happens once.
+If you divide by d, the remainder is always smaller than d. So there are only d **different remainders**. After at most d rounds, one of them has to come back, or it's 0.
+@space
+The digits and the places of the remainders, so up to d of each.
+@say
+There are at most d different remainders, so after d steps, one repeats. That's O(d) time, and O(d) space for the digits and the dictionary.
+
+# stock
+= O(n log n) | O(n)
+? n is how many numbers are in the list.
+> stock = Counter(changed) | n | Counts everything once.
+> for num in sorted(changed): | n log n + n | Sorts once, and then there's one round for each number.
+> if stock[2 * num] == 0: | 1 step | Is the double still there?
+Everything is one after the other: n + n log n + n. Sorting is the largest part, so that's what's left.
+@space
+The counts, the sorted copy and the answer have up to n entries each.
+@hidden
+You only need the sorting to start with the smallest number, because that one can't be the double of another one.
+@say
+I count the numbers and go through them in sorted order. Sorting decides, so it's O(n log n) time and O(n) space.
+
+# own-order
+= O(n log n) | O(n)
+? n is how many numbers there are. Each one has at most 10 digits.
+> words.sort(key=cmp_to_key(order)) | n log n | About n · log n comparisons.
+> return -1 if a + b > b + a else 1 | 1 step | Glues two short texts together, with at most 20 digits.
+> words = [str(num) for num in nums] | n | Turns each number into a text.
+Your own order doesn't make the sorting slower. It still asks about n log n times “who comes first?”. And each question is quick, because the texts are **short**.
+@space
+The n texts, and the answer.
+@hidden
+If the numbers could have any length L, each comparison would cost L. Then it would be O(n · L · log n).
+@say
+I sort with my own comparison: a + b against b + a. The texts are short, so it's O(n log n) time and O(n) space.
+
+# difference
+= O(n + b) | O(n)
+? n is how many flights there are, and b is how many bookings.
+> for first, last, seats in bookings: | b times | Each booking changes only two places.
+> for i in range(n): | n times | One walk adds everything up.
+> total += change[i] | 1 step | One addition for each flight.
+Writing each booking on every flight would be n · b. Here, you only mark **where it begins and where it ends**. The walk at the end does the rest for all the bookings at the same time.
+@space
+One list with n + 1 places for the changes.
+@hidden
+You can write the sums right into this list. Then it's the answer, and there's no extra space at all.
+@say
+Each booking is two updates, and one prefix sum gives all the results. So it's O(n + b) time and O(n) space.
+
+# rectangles
+= O(1) per question, O(m · n) once | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> for col in range(cols): | m · n in total | Fills each cell of the table once, at the start.
+> return (prefix[row2+1][col2+1] | 4 numbers | Each question looks at just four corners.
+The preparation costs m · n, but **only once**. After that, it doesn't matter whether the rectangle is small or huge: it's always four numbers.
+@space
+The table has one row and one column more than the matrix.
+@hidden
+This only pays off if the numbers don't change. One new number could change the whole table, and that's O(m · n).
+@say
+I prepare the 2D prefix sums in O(m · n). Then each query is four lookups, so O(1). The table takes O(m · n) space.
+
+# ring
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One walk for everything.
+> high_end = max(high_end + num, num) | 1 step | The best piece that ends here.
+> low_end = min(low_end + num, num) | 1 step | The worst piece that ends here.
+Trying every start on the ring would be n · n. But a piece that goes around the corner **leaves out** a piece in the middle. So you only need the best and the worst piece, and you get both in the same walk.
+@space
+A few numbers. The ring isn't written down twice.
+@say
+The answer is either the best subarray, or the total minus the worst one. Both come from one pass, so it's O(n) time and O(1) space.
+
+# shares
+= O(n) | O(n)
+? n is how many letters the text has.
+> for i, letter in enumerate(s): | n times | Writes down the place of each letter.
+> for before, i, after in neighbors: | n in total | Each place is used once, over all the letters together.
+> total += (i - before) * (after - i) | 1 step | Counts many pieces with one multiplication.
+There are about n² / 2 pieces, and you never look at them. You turn the question around: **in how many pieces does this letter count?** One multiplication answers that.
+@space
+All the n places are stored, and two extra ones for each different letter.
+@hidden
+You only need the last two places of each letter. So with 26 letters, you could get down to O(1) space.
+@say
+For each letter, I multiply the distances to the same letter on both sides. Every position is used once, so it's O(n) time and O(n) space.
+
+# both-ends
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> smallest_right[i] = min(arr[i], smallest_right[i + 1]) | n times | The first walk, from the right.
+> largest_left = max(largest_left, arr[i]) | n times | The second walk, from the left.
+> if largest_left <= smallest_right[i + 1]: | 1 step | Can you cut here?
+Two walks one after the other: n + n. Without the prepared list, you'd have to look at the whole rest for each cut, and that's n².
+@space
+The list with the smallest number from the right. From the left, a single number is enough, because you **carry it along**.
+@say
+I store the minimum from the right and carry the maximum from the left. Then each cut is one comparison. So it's O(n) time and O(n) space.
+
+# seats
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for i in range(n): | n times | One round for each place. There are two such walks.
+> while 1 <= nums[i] <= n and | n in total | Each swap brings one number to its seat for good.
+> if nums[i] != i + 1: | 1 step | Who sits in the wrong seat?
+A loop inside a loop, but not n². Each swap puts **one number on its final seat**, and it never leaves it again. So there can't be more than n swaps in the whole run.
+@space
+The list itself is the seating plan. A set would be O(n).
+@hidden
+This changes the list that you got. In an interview, ask if that's allowed.
+@say
+Every swap puts one number on its correct seat, so there are at most n swaps. That's O(n) time, and O(1) space because I use the array itself.
+
+# voting
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One walk for the votes.
+> votes_a -= 1 | 1 step | A third number cancels one vote of each.
+> if num is not None and nums.count(num) > needed] | 2 · n | Counts the two candidates again. `count` reads the whole list.
+First one walk, then at most two more to check: about 3 · n. Three is a fixed number, so it's O(n).
+@space
+Two names and two counters. A dictionary with all the numbers would be O(n).
+@hidden
+Don't forget the check at the end. The votes only tell you who **could** be a winner.
+@say
+At most two numbers can appear more than n over 3 times. I find two candidates by voting and then count them. That's O(n) time and O(1) space.
+
+# three-zones
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> while i <= two_start: | n times | In each round, the unknown part gets one smaller.
+> nums[zero_end], nums[i] = nums[i], nums[zero_end] | 1 step | A single swap.
+Either `i` goes right, or `two_start` goes left. So the part in between shrinks **by one in every round**, and after n rounds, nothing is left.
+@space
+Three positions. The numbers are swapped inside the list.
+@hidden
+Counting the zeros, ones and twos first is O(n), too, but it needs two walks. Normal sorting would be O(n log n).
+@say
+Each step makes the unknown zone one smaller, so it's a single pass: O(n) time. I swap in place, so it's O(1) space.
+
+# next-order
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> while pivot >= 0 and | n at most | From the right, until the numbers go down.
+> while nums[bigger] <= nums[pivot]: | n at most | From the right again, to the first larger one.
+> while left < right: | n / 2 at most | Turns the end around.
+Three walks one after the other, and none is longer than n. Writing down all the orders and looking for the next one would be n!.
+@space
+A few positions, and everything happens inside the list.
+@hidden
+The end of the list goes down already. So turning it around is enough, and you don't have to sort it. Sorting would be O(n log n).
+@say
+I scan from the right twice and reverse the end. So that's three linear passes: O(n) time and O(1) space.
+
+# two-in-one
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> for col in range(cols): | m · n in total | One visit for each cell, and there are two such walks.
+> for near_col in (col - 1, col, col + 1): | 9 per cell | The cell and its eight neighbors.
+> board[row][col] |= 2 | 1 step | Writes the new state next to the old one.
+Four loops, but the two inner ones always have just 3 · 3 = 9 rounds. So they're a **fixed number**, and only the cells count: 9 · m · n.
+@space
+Both states are in the same number. A copy of the board would be O(m · n).
+@say
+Each cell looks at eight neighbors, so that's O(m · n) time. I keep the old and the new state in two bits of the same cell, so it's O(1) extra space.
+
+# swap-delete
+= O(1) per call | O(n)
+? n is how many values are stored right now.
+> self.items.append(val) | 1 step | A new value goes to the end.
+> self.items[hole] = last | 1 step | The last one moves into the hole.
+> return random.choice(self.items) | 1 step | Picks any place in the list.
+Deleting from the middle of a list would move all the values behind it, and that's O(n). Here, only **one value moves**, because the order doesn't matter.
+@space
+Each value is in the list, and its place is in the dictionary. So that's 2 · n.
+@hidden
+To be exact, it's O(1) on average. Once in a while, Python has to make the list or the dictionary larger, and then a single call takes longer.
+@say
+The dictionary finds a value, and the last element fills the hole. So insert, remove and getRandom are O(1) on average, with O(n) space.
+
+# piles
+= O(1) per call | O(n)
+? n is how many values are on the stack.
+> times = self.count.get(val, 0) + 1 | 1 step | How often is it there now?
+> self.piles.setdefault(times, []).append(val) | 1 step | Goes onto the pile for this count.
+> val = self.piles[self.highest].pop() | 1 step | Takes it from the highest pile.
+`pop` never has to search for the most frequent value. It's always on the highest pile. And if that pile is empty, the next one is **exactly one lower**, so there's no searching, either.
+@space
+Each value that you push is on exactly one pile.
+@say
+Each value goes onto the pile for its count, and I remember the highest pile. So push and pop are O(1), and everything together takes O(n) space.

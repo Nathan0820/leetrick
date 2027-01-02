@@ -42,3 +42,252 @@ The tree has at most one node for each letter of each word. The search itself wa
 A search can never take more steps than the tree has nodes. So even a word full of dots takes at most O(w · L).
 @say
 Adding and searching without dots are O(L). Each dot may branch into 26 children, so with d dots, it's up to O(26ᵈ · L). The trie takes O(w · L) space.
+# count-at-every-door
+= O(C) | O(C)
+? C is how many letters all the words have together.
+> node = node.setdefault(letter, {'#': 0}) | C in total | Builds the tree, one step for each letter.
+> node['#'] += 1 | 1 step | Counts everyone who comes through this door.
+> total += node['#'] | C in total | The second walk only collects the numbers.
+For one word, comparing each beginning with all the other words would mean that you go through everything again. Here, the **numbers are already there**, and you just pick them up.
+@space
+At most one node for each letter.
+@say
+I count at each trie node while I build it, and then walk each word once more. So it's O(total letters) for time and space.
+
+# stop-at-the-first-flag
+= O(C + T) | O(C + T)
+? C is how many letters the short words have together, and T is how long the sentence is.
+> node = node.setdefault(letter, {}) | C in total | Builds the tree out of the short words.
+> if letter not in node: | 1 step | No branch? Then the word stays as it is.
+> if '#' in node: | 1 step | The first flag is the shortest word.
+You walk along each word at most once, and often you stop early. So it **doesn't matter how many** short words there are: you never try them one by one.
+@space
+The tree, and the words of the sentence.
+@hidden
+With a set, you'd have to cut out each beginning. A word with L letters then costs about L² / 2 steps.
+@say
+Each word of the sentence walks down the trie at most once. So it's O(C + T) time, for building the trie and reading the sentence, and the same space.
+
+# send-the-difference
+= O(L) per call | O(C)
+? L is how many letters the word has, and C is how many letters all the different words have together.
+> diff = val - self.value.get(key, 0) | 1 step | What changes compared to before?
+> node['#'] += diff | L times | Tells it to each node on the way.
+> return node['#'] | 1 step | The sum is already there.
+Without the sums in the nodes, a question would have to add up everything below this place. Here, `insert` does a little more work, so that `sum` only has to **walk to one node**.
+@space
+The tree, and a dictionary with the last value of each word.
+@say
+Every node stores the sum of everything below it. So insert and sum both take O(L), and an update just sends the difference along the path.
+
+# keep-the-best-three
+= O(C log n + T) | O(C)
+? n is how many words there are, C is how many letters they have together, and T is how many letters you type.
+> products.sort() | C log n at most | Comparing two words can take several letters.
+> node['#'].append(word) | 3 per node | The first three are the best ones, because they're sorted.
+> result.append(node.get('#', [])) | T times | One step for each letter that you type.
+The answer is **ready** before you even type. For each letter, you take one step down and get a list with three words.
+@space
+Each node holds at most three words. They aren't copied, and the node only points to them.
+@hidden
+Without a tree, it works, too: sort, and then find the place with binary search. That needs less memory.
+@say
+I sort the products and store the first three at every trie node. Building costs O(C log n), and then every typed letter is a single step.
+
+# write-it-backward
+= O(C) | O(C)
+? C is how many letters all the words have together.
+> for word in dict.fromkeys(words): | n words | Each word comes once, without doubles.
+> for letter in reversed(word): | C in total | Goes in backward, letter by letter.
+> return sum(size for node, size in ends | n | Only the words at the end of a branch count.
+Comparing every pair of words would be n². In the tree, you can see it right away: if the last node of a word has **children**, then it's the ending of a longer one.
+@space
+At most one node for each letter.
+@say
+I insert the words reversed, and only the leaves count. That's one step per letter: O(total letters) time and space.
+
+# glue-end-to-front
+= O(w · L²) once, then O(L) per question | O(w · L²)
+? w is how many words there are, and L is how many letters the longest one has.
+> for i in range(len(word)): | L times | One text for each ending of the word.
+> self.add(word[i:] + '#' + word, index) | 2 · L + 1 at most | Puts the whole text into the tree.
+> for char in suff + '#' + pref: | 2 · L + 1 at most | The question is just one walk.
+You do a lot of work at the start, so that each question is **cheap**. That's only possible because the words are short: with 7 letters, there are at most 7 texts per word.
+@space
+Up to L texts for each word, with up to about 2 · L letters each.
+@hidden
+With words of 1,000 letters, this would be far too much. Always look at the limits before you choose a trick like this.
+@say
+I insert every suffix glued to the word, and that's O(w · L²) time and space. Then each query is a single O(L) walk. It's fine, because L is at most 7.
+
+# two-letters-in-one
+= O(C) | O(C)
+? C is how many letters all the words have together.
+> for pair in zip(word, reversed(word)): | C in total | One step for each letter.
+> count += node['#'] | 1 step | All the words that end here fit at the front and at the back.
+> node['#'] += 1 | 1 step | This word ends here.
+Comparing all the pairs would be n² words with many letters each. With a **pair of letters** as one step, you check the front and the back at the same time.
+@space
+At most one node for each letter.
+@say
+Each step is a pair: one letter from the front and one from the back. So every word walks down once, and it's O(total letters) time and space.
+
+# a-name-is-a-letter
+= O(C) | O(C)
+? C is how many characters all the paths have together.
+> for name in path.split('/')[1:]: | C in total | Each name is one step in the tree.
+> if '/' in node: | 1 step | A folder ends here, so you don't look below it.
+> for child in node.values(): | once per node | Goes on to the next floor.
+You read each path once to build the tree. Then you walk through it, and **skip everything** below a folder that you've found.
+@space
+At most one node for each name.
+@hidden
+Sorting the paths works, too: a folder always comes right before its subfolders. That's shorter, but for n folders, it's O(C log n).
+@say
+I build a trie with folder names as steps and stop at the first folder that ends. So it's linear in the input: O(C) time and space.
+
+# write-down-the-shape
+= O(n log n + n · d) | O(n · d)
+? n is how many folders there are, and d is how many floors deep it gets. The names are short, so they count as one step.
+> node = node.setdefault(name, {}) | n · d at most | Builds the tree out of the paths.
+> text = ''.join(f'{name}({shape(node[name])})' | n · d in total | Each name is copied into all the folders above it.
+> for name in sorted(node)) | n log n in total | The same shape needs the same order.
+> same_shape[text].append(node) | 1 look | Equal texts mean equal folders.
+Comparing every pair of folders would be n². As a text, each folder has a **fingerprint**, and a dictionary finds the twins right away. But a name is written again on each floor above it, and that's where the d comes from.
+@space
+All the fingerprints together have about n · d names.
+@hidden
+If you give each shape a number instead of a long text, the d disappears. That's the trick “Name every subtree”.
+@say
+Each folder gets a serialized fingerprint, and a name appears once per level above it. So it's O(n · d) plus the sorting, with O(n · d) space.
+
+# carry-your-mistakes
+= O(L²) per search | O(C)
+? L is how many letters the word has, and C is how many letters all the words have together.
+> for letter, child in node.items(): | 26 at most | Tries each branch.
+> if letter == '#' or cost > changes: | 1 step | One mistake too many? Then this branch ends.
+> if walk(child, i + 1, changes - cost): | 1 call | Takes the rest of the allowed mistakes along.
+The one mistake can be at L places, with up to 25 other letters. After that, every letter has to fit, and that's **at most L steps**. So it's about 25 · L · L nodes, and the 25 disappears.
+@space
+The tree. The search waits at most L calls deep.
+@hidden
+The 26 hide a lot here. But a search can never visit more nodes than the tree has, so it's also at most O(C).
+@say
+The one change can happen at L places, and after that, the path is fixed. So a search is O(L²) with the alphabet as a constant. Building the trie is O(C).
+
+# the-rest-is-a-mirror
+= O(w · L²) | O(w · L)
+? w is how many words there are, and L is how many letters the longest one has. The pairs in the answer come on top.
+> if is_palindrome(backward[j:]): | L | Checks the rest, for each letter of each word.
+> node = node.setdefault(letter, {'rest': []}) | w · L in total | Builds the tree out of the words backward.
+> if 'end' in node and is_palindrome(word[j:]): | L at most | Only checks if a word really ends here.
+Gluing all the pairs together would be w² · L. With 5,000 words, that's 25 million pairs. Here, each word walks **once** down the tree, and checks a rest with up to L letters at each step.
+@space
+At most one node for each letter, and each word is in at most L + 1 of the lists.
+@say
+Each word walks the trie of reversed words once and does a palindrome check per letter. So it's O(w · L²) time instead of O(w² · L), and O(w · L) space.
+
+# newest-letter-first
+= O(L) per letter | O(C)
+? L is how long the longest word is, and C is how many letters all the words have together.
+> node = node.setdefault(recent, {}) | C in total | Builds the tree once, out of the words backward.
+> self.seen.appendleft(letter) | 1 step | The newest letter comes to the front.
+> for recent in self.seen: | L at most | Walks back from the newest letter.
+It doesn't matter how many letters have come so far. You only look at the last L ones, because **no word is longer**. And often, you stop after the first few.
+@space
+The tree, and the last L letters.
+@hidden
+With a normal list, putting something in front would move everything. A `deque` does it in one step, and `maxlen` throws the old ones out by itself.
+@say
+I store the words reversed and walk back from the newest letter. So each query takes at most O(L), no matter how long the stream is. The trie takes O(C) space.
+
+# one-walk-all-words
+= O(n · L + C) | O(n + C)
+? n is how long the text is, L is how long the longest word is, and C is how many letters all the words have together.
+> node = node.setdefault(letter, {}) | C in total | Builds the tree.
+> for start in reversed(range(n)): | n times | Each place is a start once.
+> if s[end] not in node: | L at most | No branch? Then no longer word can fit, either.
+One walk from each start finds **all the words** that begin there. With a set, you'd cut out each piece as a new text, and that costs its length each time.
+@space
+The tree, and one number for each place.
+@say
+From every start, a single walk down the trie finds all the matching words. So it's O(n · L) time, plus O(C) for building the trie.
+
+# opposites-attract
+= O(n · b) | O(n · b)
+? n is how many numbers there are, and b is how many bits the largest one has. That's at most 31.
+> node = node.setdefault(num >> place & 1, {}) | n · b in total | Builds the tree out of the bits.
+> if want in node: | 1 step | Is there someone with the opposite bit?
+> node = node[want] | b per number | One step down for each bit.
+Comparing all the pairs would be n². Here, each number finds its **best partner** in b steps, because a higher bit is always worth more than all the lower ones together.
+@space
+At most b nodes for each number.
+@hidden
+Because b is at most 31, you can also say O(n). But mention the 31, because it's not that small.
+@say
+Each number walks down the bit trie once and always tries the opposite bit. That's O(n · b) time and space, with at most 31 bits.
+
+# answer-in-another-order
+= O(n log n + q log q + (n + q) · b) | O(n · b + q)
+? n is how many numbers there are, q is how many questions, and b is how many bits a number has. Here, b is 30.
+> order = sorted(range(len(queries)), | q log q | The question with the smallest limit first.
+> add(nums[added]) | n in total | Each number goes in only once, for b steps.
+> answer[i] = best(num) | q times | Each question is one walk with b steps.
+The questions have different limits. In the given order, you'd need another tree for each one. **Sorted by the limit**, the same tree just keeps growing.
+@space
+The tree, and the order of the questions.
+@hidden
+This is called “offline”, and it only works if you know all the questions in advance.
+@say
+I sort the queries by their limit, so the trie only grows. That's the two sorts plus O(b) per number and per query, and O(n · b) space.
+
+# take-the-whole-side
+= O(n · b) | O(n · b)
+? n is how many numbers there are, and b is how many bits a number has. Here, b is 15.
+> return below(high + 1) - below(low) | 2 times | Two easy questions instead of a hard one.
+> count += node[bit]['#'] | 1 step | Takes a whole side of the tree at once.
+> node = node.setdefault(bit, {'#': 0}) | n · b in total | Then the number goes into the tree, too.
+Checking all the pairs would be n² / 2. Here, one look at a counter can count **thousands of partners** at once. So each number needs just one walk of b steps.
+@space
+At most b nodes for each number.
+@say
+Each number walks down the trie once and counts whole subtrees. I do that for two limits and subtract, so it's O(n · b) time and space.
+
+# come-in-go-out
+= O((n + q) · b) | O(n · b + q)
+? n is how many nodes the family tree has, q is how many questions, and b is how many bits a number has. Here, b is 18.
+> change(node, 1) | b | Comes in: b steps, once for each node.
+> answer[i] = best(value) | b | Each question is one walk.
+> change(~node, -1) | b | Goes out again: another b steps.
+Walking up to all the ancestors for each question can be n steps. Here, the trie always holds **exactly the ancestors** of the place where you are. So you can ask it right away.
+@space
+The trie, the children and the questions of each node, and the stack.
+@hidden
+The nodes of the trie aren't removed, and only their counter goes back. That's why it says O(n · b), and not only the height.
+@say
+During the walk, the trie holds exactly the current path. Every node is added and removed once, so it's O((n + q) · b) time and O(n · b + q) space.
+
+# a-set-is-a-flat-trie
+= O((m + n) · d) | O(m · d)
+? m and n are how many numbers the two lists have, and d is how many digits a number has.
+> while num and num not in seen: | m · d at most | Stops as soon as it knows the beginning.
+> while num and num not in seen: | n · d at most | Cuts off digits until something fits.
+Comparing every pair would be m · n. Here, all the beginnings of the first list are in a **set**. Each number of the second list just asks: do you know me?
+@space
+At most d beginnings for each number of the first list.
+@say
+I store all the prefixes of the first list in a set and shorten each number of the second one until it's found. That's O((m + n) · d) time and O(m · d) space.
+
+# the-trie-of-all-numbers
+= O(log² n) | O(1)
+? n is the largest number.
+> count = count_from(prefix) | log n | Counts a whole branch, floor by floor.
+> if count <= k: | 1 step | Is the goal further right? Then skip the whole branch.
+> prefix *= 10 | log n times at most | Otherwise, go one floor down.
+The tree has n numbers, but you never build it. A number has about log n digits, so there are that many floors. On each floor, you look at up to **10 branches**, and counting one takes another log n steps.
+@space
+A few numbers.
+@hidden
+For a billion, that's 10 floors with up to 10 branches and 10 steps each. So it's about a thousand steps.
+@say
+I walk down an imaginary trie and count whole subtrees. There are O(log n) levels, and each count is O(log n), so it's O(log² n) time and O(1) space.

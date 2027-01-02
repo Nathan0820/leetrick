@@ -178,3 +178,288 @@ For each word, L patterns with L letters are stored.
 Each word of a wave looks into its groups again. That's fine, because a group has at most 26 words: one for each letter at the place of the star.
 @say
 Each word has L patterns with L letters, so building the groups takes O(n · L²). The search visits each word once. The space is also O(n · L²).
+# name-the-islands
+= O(n²) | O(n²)
+? n is how many rows and columns there are. So there are n² cells.
+> while stack: | n² in total | Each land cell goes onto the stack once.
+> for near_row, near_col in neighbors(*cell): | 4 per cell | Looks at the four neighbors.
+> names = {grid[near_row][near_col] | 4 per water cell | Asks the neighbors for their names.
+Counting the island again for each water cell would be n² · n². With a **name for each island**, the size is measured only once. After that, a water cell just asks its four neighbors.
+@space
+The stack and the sizes can have up to about n² entries.
+@hidden
+The names are in a set, because two neighbors can belong to the same island. Without it, you'd count that island twice.
+@say
+I label each island once and store its size, and then every water cell checks its four neighbors. So it's O(n²) time and space for n² cells.
+
+# zoom-in
+= O(n²) | O(n²)
+? n is how many rows and columns there are.
+> wall = [[False] * n for _ in range(n)] | 9 · n² | Each cell becomes 3 times 3 small ones.
+> while stack: | 9 · n² in total | Each small cell is visited once.
+> for near_y, near_x in neighbors: | 4 per cell | Looks at the four neighbors.
+The code calls the new size `n`, and that's 3 times the old one. So there are 9 times more cells. But 9 is a **fixed number**, so it's still O(n²).
+@space
+The large grid with the walls.
+@say
+I blow up each cell to 3 by 3, and then it's a normal flood fill. That's 9 · n² cells, so O(n²) time and space.
+
+# grow-until-you-touch
+= O(n²) | O(n²)
+? n is how many rows and columns there are. So there are n² cells.
+> first = next((row, col) for row in range(n) | n² at most | Looks for the first island.
+> for cell in ring: | n² in total | First the island, and then one ring after another.
+> if (near_row, near_col) in seen: | 1 step | Each cell is used only once.
+Measuring the distance between every pair of cells could be n⁴. Here, the **whole island** grows at the same time. Each cell joins at most once, and the first touch is the answer.
+@space
+The set with the cells that you've seen.
+@say
+I find one island and expand it ring by ring until it touches the other one. Each cell is visited at most once: O(n²) time and space.
+
+# the-place-isnt-enough
+= O(m · n · k) | O(m · n)
+? m and n are the rows and columns, and k is how many walls you may break.
+> while ring: | m · n · k at most | You can come to each cell with different budgets.
+> for near in neighbors: | 4 per state | Looks at the four neighbors.
+> if budget_left > best_budget.get(near, -1): | 1 step | Only goes there again if the budget is larger.
+In a normal grid, you visit each cell once. Here, it can be useful to come **a second time** with more budget left. But each time, the budget has to be larger, so there are at most k + 1 visits.
+@space
+For each cell, just the best budget so far. And a ring holds each cell only a few times.
+@hidden
+If k is very large, you can walk straight to the goal. The third line checks that, and it saves everything else.
+@say
+The state is the cell plus the remaining budget, so it's O(m · n · k) time. I only store the best budget for each cell, so the space is O(m · n).
+
+# keys-in-your-pocket
+= O(m · n · 2ᵏ) | O(m · n · 2ᵏ)
+? m and n are the rows and columns, and k is how many keys there are. That's at most 6.
+> while ring: | m · n · 2ᵏ in total | Each cell comes up at most once for each set of keys.
+> for near_row, near_col in neighbors: | 4 per state | Looks at the four neighbors.
+> if state not in seen: | 1 step | The same place with the same keys? Then skip it.
+Going back to an old place can be useful, if you have **another key** by now. So a state is the place plus your keys. With 6 keys, there are 2⁶ = 64 sets, and that's fine.
+@space
+All the states that you've seen.
+@hidden
+The keys are just bits in one number. That makes the state small, and you can look it up quickly.
+@say
+I run a breadth-first search over cell and key set. That's m · n · 2ᵏ states with four moves each, for time and space, and k is at most 6.
+
+# free-rides-first
+= O(m · n) | O(m · n)
+? m and n are the rows and columns.
+> price, row, col = queue.popleft() | 4 · m · n at most | Each cell is put in at most four times.
+> if (row, col) in cost: | 1 step | But it's only finished once.
+> queue.appendleft((price, near_row, near_col)) | 1 step | A free ride goes to the front.
+With a heap, each step would cost log(m · n). But here, a step costs only **0 or 1**. So two ends of a queue are enough to keep everything in order.
+@space
+The price of each cell, and the queue.
+@say
+It's a 0-1 BFS: free moves go to the front and paid moves go to the back. Every cell is finished once, so it's O(m · n) time and space, without the log of Dijkstra.
+
+# dig-from-both-sides
+= O(b^(d/2)) | O(b^(d/2))
+? b is how many moves you have at each step, and d is how many steps the shortest way has. Here, b is 8.
+> if len(near) > len(far): | 1 step | Always grows the smaller side.
+> for after in turns(code)} - seen | 8 per code | Turns each of the 4 wheels up or down.
+> if near & far: | the smaller side | Did the two sides meet?
+From one side, the search gets 8 times larger with each step: 8ᵈ. From both sides, each one only has to go **half the way**. With 6 steps, that's 2 · 8³ = 1,024 instead of 8⁶ = 262,144.
+@space
+Both sides, and everything that you've seen.
+@hidden
+The lock has only 10,000 codes, so that's the real limit here. The trick helps much more when there are far more states.
+@say
+I search from both ends, so each side only goes half the depth: O(b^(d/2)) instead of O(bᵈ). For this lock, it's never more than 10,000 states.
+
+# the-bus-is-a-node
+= O(C) | O(C)
+? C is how many stops all the routes have together.
+> buses[stop].append(bus) | C in total | Writes down which buses stop where.
+> for bus in buses[stop]: | C in total | Each stop asks for its buses once.
+> for next_stop in routes[bus]: | C in total | Each route is driven only once.
+Connecting every pair of stops on a route would be the square of its length. With the **bus as a node**, each bus is used once, and then its whole route is done.
+@space
+The buses of each stop, and the sets.
+@hidden
+Without `used`, you'd walk through the same route again from each of its stops, and that's very slow for long routes.
+@say
+I do a BFS over the buses, and each route is expanded only once. So it's linear in the total length of all the routes, for time and space.
+
+# use-the-shortcut-once
+= O(n) | O(n)
+? n is how many places the list has.
+> same[value].append(i) | n in total | Puts equal values into one group.
+> jumps = same.pop(arr[i], []) | 1 step | Uses a group only once, and then it's gone.
+> for j in jumps + [i - 1, i + 1]: | 3 · n in total | The group once, and always the two neighbors.
+If all the numbers are equal, each place could jump to all the others, and that's n². But after the **first** jump, the whole group is already visited. So you take the group away.
+@space
+The groups, and the places that you've seen.
+@say
+It's a BFS, and each group of equal values is used only once. So the edges add up to O(n): O(n) time and O(n) space.
+
+# walk-the-arrows-backward
+= O(n log n + E) | O(n + E)
+? n is how many nodes there are, and E is how many arrows.
+> comes_from[target].append(node) | E in total | Turns all the arrows around.
+> for node in comes_from[target]: | E in total | Each arrow is used once.
+> return sorted(safe) | n log n | The answer has to be in order.
+Starting a new search at each node could be n · E. From the back, each node gets **crossed off once**, as soon as all its ways are safe.
+@space
+All the arrows, and one counter for each node.
+@hidden
+You can avoid the sorting: go through the nodes from 0 to n − 1, and take all those with `exits_left[node] == 0`. Then it's O(n + E).
+@say
+It's a topological sort on the reversed graph, so each node and edge is used once: O(n + E). Sorting the answer adds O(n log n), and that can be avoided.
+
+# the-last-one-decides
+= O(n + E) | O(n + E)
+? n is how many courses there are, and E is how many rules.
+> for before, after in relations: | E times | Writes down who waits for whom.
+> for course in ready: | n in total | Each course is ready once.
+> for follower in followers[course]: | E in total | Each rule is used once.
+Trying every chain of courses could get exponential. In the right order, each course only needs to know **one number**: when is the last one before it done?
+@space
+The rules, and a few lists with one place per course.
+@say
+I process the courses in topological order and keep the latest finish time. Every course and every rule is used once: O(n + E) time and space.
+
+# sort-the-boxes-too
+= O(n + m + E) | O(n + m + E)
+? n is how many things there are, m is how many boxes, and E is how many rules.
+> items = order(n, pairs) | n + E | Puts the things in order.
+> boxes = order(m, {(group[before], group[after]) | n + m + E | Puts the boxes in order.
+> return [item for box in boxes for item in inside[box]] | n + m | Packs everything together.
+It's the **same function twice**: once for the things, and once for the boxes. One after the other means plus, so it stays linear.
+@space
+The rules, and the lists for both orders.
+@hidden
+Things without a box get their own one. So there can be up to n + m boxes, and that doesn't change the formula.
+@say
+I run a topological sort for the items and another one for the groups. Both are linear, so it's O(n + m + E) time and space.
+
+# what-lies-on-top
+= O(c · m · n) | O(c²)
+? m and n are the rows and columns, and c is how many colors there are. That's at most 60.
+> for col, color in enumerate(line): | m · n in total | Finds the frame of each color.
+> for row in range(top, bottom + 1) | m · n per color | Looks at everything inside of its frame.
+> while above: | c times at most | Takes off at least one color per round.
+The expensive part is looking into the frames: each of the c colors can have a frame **as large as the whole picture**. Taking the colors off is only about c² steps.
+@space
+For each color, the other colors that lie on top of it.
+@say
+For each color, I scan its bounding box, and that's O(c · m · n). Then it's a topological sort over at most 60 colors, with O(c²) space.
+
+# leave-a-timestamp
+= O(n) | O(n)
+? n is how many nodes there are. Each one has at most one arrow.
+> for node in range(len(edges)): | n times | Each node may be a start.
+> while node >= 0 and time[node] == 0: | n in total | Stops as soon as someone was here before.
+> if node >= 0 and time[node] >= began: | 1 step | Was it in this walk? Then it's a new cycle.
+A new walk from each node with its own list would be n². With a **time** on each node, no node is walked twice, and the length of the cycle is just a subtraction.
+@space
+One time for each node.
+@say
+Each node gets its timestamp exactly once, and the time tells me if the cycle belongs to this walk. So it's O(n) time and O(n) space.
+
+# the-round-table
+= O(n) | O(n)
+? n is how many people there are. Each one has exactly one favorite.
+> for person in ready: | n at most | Takes away everyone who isn't in a cycle.
+> while fans[current]: | n in total | Walks around each cycle only once.
+> pairs += tail[person] + tail[favorite[person]] | 1 step | A pair brings both of its chains along.
+Trying all the seating plans would be n!. But if everyone has **one arrow**, there are only cycles with chains. So you measure the chains once, and then the cycles once.
+@space
+Two lists with one place per person, and the list `ready`.
+@say
+I peel off the chains with a topological sort and then walk around each cycle once. Everyone is handled a constant number of times: O(n) time and space.
+
+# carry-the-ratio
+= O((n + q) · log n) at most, practically O(n + q) | O(n)
+? n is how many equations there are, and q is how many questions.
+> root_a, root_b = find(a), find(b) | usually short | Looks for the two bosses.
+> parent[name] = root | 1 step | Next time, the way is short.
+> answers.append(ratio[a] / ratio[b]) | 1 step | Two numbers are enough for the answer.
+Searching a way through the equations for each question would be q · n. Here, everyone knows its **boss and the ratio to it**. So each question is practically one division.
+@space
+One boss and one ratio for each name.
+@hidden
+This `find` calls itself. If there's a long chain, many calls wait at the same time, so the calls can need O(n) as well.
+@say
+It's union-find with a ratio on every link. With path compression, each operation is nearly constant, so it's practically O(n + q) time and O(n) space.
+
+# rows-meet-columns
+= O(n log n) at most, practically O(n) | O(n)
+? n is how many stones there are.
+> parent[find(row)] = find(~col) | n times | Each stone ties its row to its column.
+> parent[line] = parent[parent[line]] | 1 step | The shortcut that keeps the ways short.
+> groups = {find(row) for row, col in stones} | n | Counts the groups at the end.
+Comparing every pair of stones would be n². But a stone doesn't have to know the other stones. It only says: **my row and my column belong together**. That's one step per stone.
+@space
+One entry for each row and each column with a stone.
+@say
+I union the row and the column of each stone. With path compression, that's nearly constant per stone, so it's practically O(n) time and O(n) space.
+
+# rewind-time
+= O((c + h) · log c) at most, practically O(c + h) | O(c + h)
+? c is how many cells the grid has, and h is how many shots there are.
+> parent[brick] = parent[parent[brick]] | 1 step | The shortcut that keeps the ways short.
+> join(row * cols + col, near) | 4 per brick | Ties a brick to its neighbors.
+> for row, col in reversed(hits): | h times | Puts the bricks back, one by one.
+Checking after each shot who still hangs on the roof would be h · c. Union-find can tie things together quickly, but it **can't cut them**. So you run the film backward, and then there's only tying.
+@space
+One boss and one size for each cell, and one answer for each shot.
+@say
+I process the hits in reverse, so bricks are only added. With union-find, each step is nearly constant: practically O(cells + hits) time, and the same space.
+
+# forget-the-meeting
+= O(m log m + n) | O(n + m)
+? m is how many meetings there are, and n is how many people.
+> meetings.sort(key=lambda meeting: meeting[2]) | m log m | By time, once.
+> parent[find(a)] = find(b) | m in total | Ties together the people of a meeting.
+> parent[person] = person | 2 · m in total | Nobody with the secret? Then forget the meeting.
+Each meeting is touched only **two times**: once to connect people, and once to check. With the shortcut in `find`, both cost at most about log n steps. So the sorting is the largest part.
+@space
+One boss for each person, and the meetings that are sorted and grouped.
+@hidden
+Why can't you just leave everyone connected? Because someone could hear the secret later, and then the old meeting would spread it, too.
+@say
+I sort the meetings by time and use union-find for each group of the same time. Sorting is the main cost: O(m log m + n) time and O(n + m) space.
+
+# count-the-rings
+= O(n log n) at most, practically O(n) | O(n)
+? n is how many people there are. So there are n / 2 sofas.
+> for i in range(0, len(row), 2): | n / 2 times | One round for each sofa.
+> parent[sofa] = parent[parent[sofa]] | 1 step | The shortcut that keeps the ways short.
+> if sofa_a != sofa_b: | 1 step | A new connection means one swap.
+You don't make any real swaps. Each ring with k couples needs **k − 1 swaps**, and that's exactly the number of new connections.
+@space
+One boss for each couple.
+@hidden
+The direct way is O(n), too: go from sofa to sofa and swap the right partner in, if you remember where everyone sits.
+@say
+Every ring of k couples needs k minus 1 swaps, and that's the number of successful unions. So it's practically O(n) time and O(n) space.
+
+# the-opposite-side
+= O(n + E · log n) at most, practically O(n + E) | O(n)
+? n is how many people there are, and E is how many pairs don't like each other.
+> parent = list(range(2 * n + 1)) | 2 · n | Each person has a second place: “not me”.
+> for a, b in dislikes: | E times | One round for each pair.
+> if find(a) == find(b): | usually short | Both in the same group? Then it can't work.
+Trying all the splits would be 2ⁿ. With the **“not me” places**, each pair just says two things: a belongs to “not b”, and b belongs to “not a”.
+@space
+Two places for each person.
+@hidden
+Coloring with two colors is always O(n + E). But it needs the whole graph first. This way works even if the pairs arrive one by one.
+@say
+Each person gets a node and an opposite node, and every dislike is two unions. With path compression, it's practically O(n + E) time and O(n) space.
+
+# two-suspects
+= O(n log n) at most, practically O(n) | O(n)
+? n is how many arrows there are. There are just as many nodes.
+> if parent[b]: | n times | Does somebody have two parents?
+> if [a, b] == second: | n times | Leaves out the second suspect.
+> if find(a) == find(b): | usually short | Is there still a ring?
+Leaving out each arrow once and checking everything again would be n². But there are at most **two suspects**, and one try is enough to know which one it was.
+@space
+One parent and one boss for each node.
+@say
+I find the node with two parents and test without the second edge. That's one pass with union-find, so it's practically O(n) time and O(n) space.

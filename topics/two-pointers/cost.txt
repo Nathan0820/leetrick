@@ -59,3 +59,260 @@ Two positions, two walls, and the water.
 You can also write down the highest wall for every place, once from each side. That's O(n) time as well, but the two lists need O(n) space.
 @say
 Each bar is settled once, so it's O(n) time. I only keep the highest wall from each side, so it's O(1) space. With two lists for the walls, it would be O(n) space.
+# fix-and-squeeze
+= O(n³) | O(n)
+? n is how many numbers are in the list.
+> for first in range(n - 3): | n times | Fixes the first number.
+> for second in range(first + 1, n - 2): | n at most | Fixes the second one.
+> while left < right: | n at most | The two pointers walk through the rest once.
+Here, all three are **inside each other**, and each one really begins again. So you multiply: n · n · n. Four loops would be n⁴, and the two pointers save you one of them.
+@space
+Only the sorting needs up to O(n) in Python. The answer usually doesn't count.
+@hidden
+Each more number costs one more loop: 3Sum is O(n²), 4Sum is O(n³), and 5Sum would be O(n⁴).
+@say
+I fix two numbers and find the other two with two pointers. That's O(n³) time. Besides the output, only the sort needs space.
+
+# whole-batch
+= O(n²) | O(n)
+? n is how many numbers are in the list.
+> nums.sort() | n log n | Once at the start.
+> for longest in range(len(nums) - 1, 1, -1): | n times | Each number is the longest side once.
+> while left < right: | n at most | Each round moves one of the pointers.
+> count += right - left | 1 step | Counts a whole group at once.
+There can be about n³ / 6 triangles, so you can't count them one by one. But if the smallest number fits, **all the ones between** fit as well. So one subtraction counts them all.
+@space
+Just a few numbers. The sorting needs up to O(n) in Python.
+@say
+For each longest side, two pointers count the pairs in one pass. So it's O(n²) time. The sort may take O(n) space.
+
+# heaviest-first
+= O(n log n) | O(n)
+? n is how many people there are.
+> people.sort() | n log n | Once at the start.
+> while light <= heavy: | n at most | In each round, the heaviest person leaves.
+> if people[light] + people[heavy] <= limit: | 1 step | Does the lightest one fit in, too?
+The walk takes at most n rounds, and it's much smaller than the sorting. So only n log n is left.
+@space
+The pointers need O(1). Python's sorting needs up to O(n).
+@hidden
+The weights are at most 30,000 on LeetCode. So you could count them instead of sorting, and then it's O(n + limit).
+@say
+After sorting, every step sends away the heaviest person, so that's linear. Sorting decides: O(n log n) time, and the space of the sort.
+
+# horse-race
+= O(n log n) | O(n)
+? n is how many horses each side has.
+> mine = sorted(nums1) | n log n | Sorts your own horses.
+> rivals = sorted(range(len(nums2)), | n log n | Sorts the places of the rivals.
+> for i in rivals: | n times | One race for each rival.
+> if mine[fastest] > nums2[i]: | 1 step | One comparison decides.
+Two times sorting, and then one walk: you add them all up. Trying all the orders would be n!.
+@space
+The two sorted lists. The answer has n places, too.
+@say
+I sort both sides and decide each race with one comparison. So it's O(n log n) time and O(n) space.
+
+# one-pardon
+= O(n) | O(1)
+? n is how many letters the text has.
+> while left < right: | n / 2 at most | From the outside to the inside.
+> return (is_palindrome(left + 1, right) | n at most | Happens only once, at the first mistake.
+> or is_palindrome(left, right - 1)) | n at most | The second try.
+Trying to delete each letter would be n checks with n steps, so n². But only **two letters** can be the problem: the ones at the first mistake. So there are at most two more walks.
+@space
+The checks get positions, and not copies of the text.
+@hidden
+With slices like `s[left + 1:right + 1]`, the code gets shorter. But each slice is a copy, and that needs O(n) space.
+@say
+At the first mismatch, I try both ways once. So there are at most three linear passes: O(n) time and O(1) space.
+
+# fill-from-back
+= O(m + n) | O(1)
+? m and n are how many numbers the two lists have.
+> while last2 >= 0: | m + n at most | Each round fills one place.
+> nums1[write] = nums1[last1] | 1 step | The larger number goes to the back.
+Each round puts one number on its final place. So after at most m + n rounds, everything is done. Putting the lists together and sorting them would be O((m + n) · log(m + n)).
+@space
+The free places at the end of `nums1` are enough. From the front, you'd **write over** numbers that you still need, so you'd have to copy them first.
+@say
+I fill the array from the back, so nothing gets overwritten. Each number moves once: O(m + n) time and O(1) space.
+
+# right-corner
+= O(m + n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> while row < len(matrix) and col >= 0: | m + n at most | Each round leaves one row or one column behind.
+> if matrix[row][col] > target: | 1 step | One comparison throws out a whole line.
+You only go down or to the left. You can go down at most m times, and left at most n times. For 300 · 300 = 90,000 cells, that's at most 600 steps.
+@space
+Two positions.
+@hidden
+A binary search in each row is O(m · log n). That's good as well, but usually slower than this.
+@say
+From the top right corner, every comparison removes a row or a column. So it's O(m + n) time and O(1) space.
+
+# grow-outward
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> while left > 0 or right < len(nums) - 1: | n − 1 times | Each round takes in one more number.
+> if left_value > right_value: | 1 step | Which side is larger?
+> lowest = min(lowest, nums[left], nums[right]) | 1 step | The lowest number so far is enough.
+There are many pieces that contain place k. But for each width, you only look at **one piece**, the best one. So there are just n of them.
+@space
+A few numbers.
+@say
+The window grows by one in every step and takes the larger neighbor. So that's n steps: O(n) time and O(1) space.
+
+# read-backward
+= O(m + n) | O(1)
+? m and n are how many letters the two texts have.
+> while at >= 0 and | m + n in total | Each letter is read just once.
+> if s[i] != t[j]: | 1 step | Compares two letters that are left.
+The helper begins **where it stopped** the last time, and never at the back again. So all its rounds together are at most m + n.
+@space
+Two positions and a counter. Typing both texts on a stack is easier, but it needs O(m + n) space.
+@say
+From the back, I know right away which letters get deleted. So I read each text once: O(m + n) time and O(1) space.
+
+# read-and-write
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for num in nums: | n times | The reader goes through the list once.
+> if write < 2 or num != nums[write - 2]: | 1 step | Looks back at just one place.
+> nums[write] = num | 1 step | Writes it to the front.
+Deleting a number from the middle moves all the others, and that would be n² in total. Here, each number is **written at most once**.
+@space
+One position. The list is used again.
+@say
+One pointer reads and the other one writes, and both only go forward. So it's O(n) time and O(1) space.
+
+# chase
+= O(n log n) | O(n)
+? n is how many numbers are in the list.
+> nums.sort() | n log n | Once at the start.
+> while right < len(nums): | 2 · n at most | Each round moves at least one pointer, and only forward.
+> gap = nums[right] - nums[left] | 1 step | One subtraction tells you who has to move.
+Both pointers only go to the right, and neither of them makes more than n steps. So the chase is linear, and sorting is the larger part.
+@space
+Two positions. Python's sorting needs up to O(n).
+@hidden
+Counting the numbers in a dictionary is O(n) time, with O(n) space. Then you look for num + k for each different number.
+@say
+After sorting, both pointers only move right. So sorting decides: O(n log n) time. A hash map would make it O(n) with O(n) space.
+
+# two-calendars
+= O(m + n) | O(1)
+? m and n are how many intervals the two lists have.
+> while i < len(first_list) and j < len(second_list): | m + n at most | Each round puts one interval away.
+> start = max(first_list[i][0], second_list[j][0]) | 1 step | Where do both begin?
+> if first_list[i][1] < second_list[j][1]: | 1 step | The one that ends first is done.
+Comparing each interval with every other one would be m · n. But the one that ends first can't touch **anything that comes later**. So you never need it again.
+@space
+Two positions. The answer usually doesn't count.
+@say
+In every step, the interval that ends first is finished. So there are at most m + n steps, and O(1) space besides the output.
+
+# subsequence
+= O(w · (n + L log w)) | O(w)
+? n is how many letters `s` has, w is how many words there are, and L is how long the longest word is.
+> dictionary.sort( | w log w · L | Sorting texts means comparing letters.
+> for word in dictionary: | w at most | Stops at the first word that fits.
+> for letter in s: | n | One walk through `s` for each word.
+The walk is **inside** the loop over the words, so you multiply: w · n. Sorting is added on top of that. Usually, `s` is the longest text, and then w · n is the larger part.
+@space
+Python's sorting needs up to O(w), because it also makes a key for each word.
+@hidden
+You can do it without sorting: check all the words, and remember the best one. Then it's O(w · n), and O(1) space.
+@say
+For each word, I walk through s once, so that's O(w · n), plus the time for sorting the words. The space is only what the sort needs.
+
+# skip-blanks
+= O(n) | O(1)
+? n is how long both texts are.
+> while i < n and start[i] == "_": | n in total | Skips the blanks. `i` never goes back.
+> while j < n and target[j] == "_": | n in total | The same for `j`.
+> if start[i] != target[j]: | 1 step | Compares two pieces.
+There are loops inside a loop. But both pointers only move to the right, and each one makes at most n steps **in the whole run**. So it's n + n.
+@space
+Two positions. You don't have to write the texts again without the blanks.
+@say
+Both pointers only move forward, so that's O(n) time in total, and O(1) space.
+
+# run-by-run
+= O(w · (n + L)) | O(1)
+? n is how many letters `s` has, w is how many words there are, and L is how long the longest word is.
+> return sum(stretchy(word) for word in words) | w times | One check for each word.
+> while i < len(s) and s[i] == s[s_start]: | n in total | `i` walks through `s` just once per check.
+> if s_run < word_run or | 1 step | Compares the lengths of two groups.
+In one check, `i` and `j` only go forward. So that's n + L steps, and you multiply them by the number of words.
+@space
+A few positions. Nothing is copied.
+@hidden
+For each word, the groups of `s` are counted again. You could write them down once, but the Big O hardly changes.
+@say
+For each word, both pointers walk forward once. So it's O(n + L) per word and O(w · (n + L)) in total, with O(1) space.
+
+# glue
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> while right > 0 and | n at most | Finds the sorted end of the list.
+> for left in range(n): | n at most | Walks through the sorted start.
+> while right < n and arr[right] < arr[left]: | n in total | `right` never goes back.
+Trying all the pieces to remove would be about n² / 2. But if `left` gets larger, `right` can only move **to the right as well**. So both of them walk through the list once.
+@space
+A few positions.
+@say
+I keep a sorted start and a sorted end, and both pointers only move right. So it's O(n) time and O(1) space.
+
+# many-pointers
+= O(n) | O(n)
+? n says which ugly number you're looking for.
+> while len(ugly) < n: | n − 1 times | Each round adds exactly one number.
+> smallest = min(double, triple, fivefold) | 1 step | Compares just three candidates.
+> if smallest == double: | 1 step | Moves on the pointers that are used up.
+If you checked every number 1, 2, 3 and so on, you'd look at far too many: the 1,690th ugly number is above 2 billion. Here, you **only make numbers that count**.
+@space
+The list with all the ugly numbers so far, because the pointers still need the older ones.
+@hidden
+With a heap, it's O(n log n), and you have to take care of duplicates. The three pointers are simpler and faster.
+@say
+Every new number is the smallest of three candidates. So that's constant work per number: O(n) time and O(n) space.
+
+# tortoise
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while fast and fast.next: | n at most | Until they meet, or the list ends.
+> if slow is fast: | 1 step | Did they meet?
+> while walker is not slow: | n at most | From the start to the entrance of the loop.
+The second loop is inside the first one. But after it, the function **returns** right away. So it runs only once, and you add: n + n.
+@space
+Three pointers. A set with all the nodes that you've seen would be O(n).
+@say
+The pointers meet after at most n steps, and a second walk finds the entrance. So it's O(n) time and O(1) space.
+
+# fold-in-half
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while fast and fast.next: | n / 2 times | Finds the middle.
+> while slow: | n / 2 times | Turns the second half around.
+> while back: | n / 2 at most | Compares both halves.
+Three walks with half the length, one after the other. So that's about 1.5 · n.
+@space
+Only a few pointers. Writing the values into a list is easier, but it needs O(n) space.
+@hidden
+Afterward, the list isn't the same as before. A careful solution turns the second half back again, and that's n / 2 more steps.
+@say
+I find the middle, reverse the second half, and compare. That's three linear passes: O(n) time and O(1) space.
+
+# switch-tracks
+= O(m + n) | O(1)
+? m and n are how many nodes the two lists have.
+> while walker_a is not walker_b: | m + n at most | After that, both have walked the same way.
+> walker_a = walker_a.next if walker_a else headB | 1 step | At the end, it goes on in the other list.
+Both walkers go through their own list and then through the other one. So both have exactly m + n nodes in front of them, and they're **at the same place at the same time**.
+@space
+Two pointers. A set with the nodes of one list would be O(m).
+@hidden
+If the lists don't meet, both walkers arrive at `None` at the same time. So the loop always ends.
+@say
+Each walker goes through both lists once, so that's at most m + n steps. It only needs two pointers, so it's O(1) space.

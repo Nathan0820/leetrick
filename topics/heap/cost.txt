@@ -98,3 +98,285 @@ All n numbers are stored, half of them in each heap.
 A sorted list finds the place for a new number in O(log n). But then it has to move all the others, and that's O(n).
 @say
 Each new number takes a few heap operations, so adding is O(log n). The median is on top of the heaps, so reading it is O(1). All the numbers stay: O(n) space.
+# let-it-sink
+= O(n log n) | O(1)
+? n is how many numbers are in the list.
+> for parent in reversed(range(n // 2)): | n in total | Builds the heap. That's cheaper than it looks.
+> for end in reversed(range(1, n)): | n − 1 times | Puts the largest one at the end each time.
+> while 2 * parent + 1 < end: | log n at most | A number sinks one floor per round.
+n times sinking, with log n floors at most. Building the heap alone is only O(n), because **most numbers are near the bottom** and can't sink far.
+@space
+Everything happens inside the list. And it's a loop, so no calls are waiting.
+@hidden
+Merge sort is O(n log n), too, but it needs O(n) space. Quicksort needs O(n²) if you're unlucky. Heapsort has neither problem.
+@say
+Building the heap is O(n), and then there are n removals with O(log n) each. So it's O(n log n) time, even in the worst case, and O(1) extra space.
+
+# worst-on-top
+= O(n log k) | O(n)
+? n is how many words there are, and k is how many you need.
+> for text, count in Counter(words).items(): | n at most | Counts first. Then there's one round for each different word.
+> heappush(heap, Word(count, text)) | log k | The heap never has more than k + 1 words.
+> best = [heappop(heap).text for _ in range(k)] | k log k | Takes out the winners, from the worst to the best.
+Sorting all the different words would be n log n. Here, the heap stays **small**, because the worst one is thrown out right away.
+@space
+The counts of all the different words. The heap itself only needs k.
+@hidden
+Comparing two words can take a few steps if they begin the same way. But here, they have at most 10 letters.
+@say
+I count the words and keep only the k best in a heap with the worst on top. So it's O(n log k) time, and O(n) space for the counts.
+
+# ignore-the-ghosts
+= O(log n) per change | O(n + c)
+? n is how many foods there are, and c is how many changes.
+> heappush(heap, (-newRating, food)) | log(n + c) | The new rating goes in, and the old one stays as a ghost.
+> while -heap[0][0] != self.rating[heap[0][1]]: | c in total | Each ghost is thrown out only once.
+> return heap[0][1] | 1 step | The best one is on top.
+Searching for the old entry in the heap would take n steps. So you leave it there, and check it only **when it comes to the top**. One call can throw out many ghosts, but then they're gone for good.
+@space
+Each change leaves one more entry in a heap.
+@hidden
+To be exact, the heap can have n + c entries, so it's log(n + c). If there aren't far more changes than foods, that's practically the same as log n.
+@say
+I push the new rating and skip outdated entries later. So each operation is O(log n) amortized, and the heaps grow with the number of changes.
+
+# move-the-border
+= O(log n) per call | O(n)
+? n is how many places there are so far.
+> heappush(self.left, Place(name, score)) | log n | The new one gets compared with the best ones.
+> worst = heappop(self.left) | log n | The worst of them moves over.
+> score, name = heappop(self.right) | log n | `get` moves the border by one.
+Sorting everything again for each call would be n log n. But the question only ever moves **one place further**. So two heaps with a border between them are enough.
+@space
+Each place is in one of the two heaps.
+@hidden
+Here, the order of the calls is a gift: `get` always asks for the next place. If it could ask for any place, you'd need a sorted list.
+@say
+Two heaps keep the border between the places that are done and the rest. Every call is a few heap operations: O(log n) time, and O(n) space.
+
+# locked-and-ready
+= O(n log n) | O(n)
+? n is how many projects there are, and k is how many you can do.
+> locked = sorted(zip(capital, profits), reverse=True) | n log n | By the money that you need, once.
+> while locked and locked[-1][0] <= w: | n in total | Each project is unlocked only once.
+> w -= heappop(ready) | log n | Takes the best one that you can afford.
+The loop for the k projects ends as soon as nothing is ready. So it never has **more than n** useful rounds, and each one costs log n. Looking through all the projects each time would be n · k.
+@space
+The sorted list and the heap.
+@say
+I sort by capital and keep the affordable projects in a heap. Each one is pushed and popped at most once, so it's O(n log n) time and O(n) space.
+
+# free-and-busy
+= O(m log m + m log n) | O(n + m)
+? m is how many meetings there are, and n is how many rooms.
+> for start, end in sorted(meetings): | m log m + m | Sorts by the start, and then there's one round per meeting.
+> while busy and busy[0][0] <= start: | m in total | Each meeting ends only once.
+> heappush(busy, (end, room)) | log n | There are never more than n rooms in a heap.
+Looking through all the rooms for each meeting would be m · n. The heaps give you the **right room on top**: the free one with the smallest number, or the one that's free first.
+@space
+The rooms in the heaps, and the sorted meetings.
+@say
+I sort the meetings, and two heaps hold the free and the busy rooms. So it's O(m log m + m log n) time, and O(n + m) space.
+
+# sweep-from-both-sides
+= O(n log n) | O(n)
+? The list has 3 · n numbers.
+> heapify(heap) | n | Begins with the first n numbers.
+> for num in values[n:2 * n]: | n times | The border moves on by one.
+> dropped = -heappushpop(heap, -num) | log n | The new one comes in, and the largest one goes out.
+The function runs twice, once from each side. Then you go over the n + 1 borders. Choosing the numbers again for each border would be n times sorting, so n² log n.
+@space
+The heap, and one sum for each border. The slices are copies, too, and they have the same size.
+@say
+For each border, a heap keeps the best sum from the left and from the right. That's two sweeps with O(log n) per step: O(n log n) time and O(n) space.
+
+# pay-when-you-must
+= O(n log n) | O(n)
+? n is how many gas stations there are.
+> while (nearest < len(stations) | n in total | Each station is passed only once.
+> heappush(passed, -stations[nearest][1]) | log n | Remembers how much gas it had.
+> reach -= heappop(passed) | log n | Takes the largest one, but only if you must.
+At each station, you could stop or drive on, and that's 2ⁿ plans. Here, you decide **afterward**: when the tank is empty, you take the best one that you've passed. So each station goes into the heap once and out at most once.
+@space
+The heap with the stations that you've passed.
+@say
+I only refuel when I have to, and then from the largest station I've passed. So every station is pushed and popped at most once: O(n log n) time and O(n) space.
+
+# swap-out-the-worst
+= O(n log n) | O(n)
+? n is how many courses there are.
+> courses.sort(key=lambda course: course[1]) | n log n | By the deadline, once.
+> heappush(taken, -length) | log n | Takes every course at first.
+> time += heappop(taken) | log n | If there's not enough time, the longest one goes.
+Trying all the choices would be 2ⁿ. But if you have too much, it's always best to drop the **longest** one. The heap finds it in log n.
+@space
+The heap with the courses that you take. The sorting needs up to O(n), too.
+@say
+I sort by deadline, and if the time runs out, I drop the longest course. Each course is pushed once and popped at most once: O(n log n) time and O(n) space.
+
+# best-tool-for-the-worst
+= O(n log k) | O(k)
+? n is how many buildings there are, and k is how many ladders.
+> for i in range(len(heights) - 1): | n − 1 times | One round for each step.
+> heappush(climbs, climb) | log k | Uses a ladder at first.
+> bricks -= heappop(climbs) | log k | Too many? Then the smallest climb gets bricks.
+The heap only holds the climbs with ladders. So it never has more than k + 1 entries, and that makes it log k, and **not log n**.
+@space
+The heap.
+@hidden
+If there are no ladders, the heap has just one entry at a time. Then it's simply O(n).
+@say
+The heap keeps the k largest climbs for the ladders. So each step is O(log k): O(n log k) time and O(k) space.
+
+# fix-the-weakest
+= O(n log n) | O(n)
+? n is how many pairs there are, and k is how many you choose.
+> pairs = sorted(zip(nums2, nums1), reverse=True) | n log n | By the second number, from large to small.
+> for weakest, num in pairs: | n times | Each pair is the weakest one once.
+> total -= heappop(heap) | log k | Throws out the smallest number.
+Choosing k out of n numbers can be done in extremely many ways. But if you fix **the weakest one**, the rest is easy: take the k largest numbers among those before. The heap has them ready.
+@space
+The sorted pairs, and the heap with up to k + 1 numbers.
+@say
+I sort by the multiplier and keep the k largest values in a heap. Sorting decides, so it's O(n log n) time and O(n) space.
+
+# biggest-gain-next
+= O(n + e log n) | O(n)
+? n is how many classes there are, and e is how many extra students.
+> heapify(heap) | n | One entry for each class.
+> for _ in range(extraStudents): | e times | One round for each student.
+> heapreplace(heap, entry(passed + 1, students + 1)) | log n | The class on top gets a new gain.
+A student changes only **one class**. So all the other gains stay correct, and you don't have to calculate them again. Looking through all the classes each time would be e · n.
+@space
+One entry for each class.
+@say
+The heap always shows the class with the largest gain. Each student is one heap operation, so it's O(n + e log n) time and O(n) space.
+
+# most-urgent-first
+= O(n log n) | O(n)
+? n is how many events there are.
+> events.sort(reverse=True) | n log n | By the start, once.
+> while events and events[-1][0] <= day: | n in total | Each event is opened only once.
+> heappop(ends) | log n | Goes to the one that ends first.
+Why isn't the number of days in the formula? Because `day` **jumps** to the next event if nothing is open. So each round with a visit uses up one event, and there are at most n of them.
+@space
+The heap with the open events.
+@say
+Every day, I attend the open event that ends first. Each event is pushed and popped once, so it's O(n log n) time and O(n) space.
+
+# invite-the-neighbors
+= O(k log k) | O(k)
+? k is how many pairs you need.
+> for i, num in enumerate(nums1[:k])] | k at most | One start for each of the first numbers.
+> while heap and len(pairs) < k: | k times | Each round finds one pair.
+> heappush(heap, (total, i, j + 1)) | log k | Only the next neighbor comes in.
+With two lists of 100,000 numbers, there are 10 billion pairs. But you only look at **the next candidate** in each row. So the length of the lists doesn't even matter.
+@space
+At most k candidates are in the heap.
+@hidden
+The first list for the heap doesn't need `heapify`: the numbers are sorted, so it's a heap already.
+@say
+Only the next candidate of each row is in the heap. So there are k rounds with O(log k) each: O(k log k) time and O(k) space.
+
+# one-from-each
+= O(n log k) | O(k)
+? n is how many numbers there are in all the lists together, and k is how many lists.
+> heapify(heap) | k | One number from each list.
+> while True: | n at most | Each round moves one list on by one place.
+> smallest, i, j = heappop(heap) | log k | The smallest one has to move on.
+You don't try all the ranges. Only the **smallest number** can make the range better, so you replace just that one. Each number comes into the heap at most once.
+@space
+Always exactly one number from each list.
+@say
+The heap holds one element per list, and I always advance the smallest. So it's O(n log k) time and O(k) space.
+
+# add-or-swap
+= O(n log n + k log k) | O(n + k)
+? n is how many numbers there are, and k says which sum you're looking for.
+> losses = sorted(abs(num) for num in nums) | n log n | The smallest losses first.
+> for _ in range(k - 1): | k − 1 times | Each round finds the next smaller sum.
+> heappush(heap, (more, i + 1)) | log k | Two new candidates per round, and one goes out.
+There are 2ⁿ sums. But you build them **in the right order**, and stop after k. Each one makes only two new candidates: add one more loss, or swap the last one.
+@space
+The sorted losses, and a heap with up to k candidates.
+@say
+I start with the best sum and take the losses in increasing order from a heap. So it's O(n log n + k log k) time, and O(n + k) space.
+
+# lowest-wall-first
+= O(m · n · log(m · n)) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> level, row, col = heappop(heap) | log(m · n) | The lowest wall, where water would run out first.
+> for near_row, near_col in neighbors: | 4 per cell | Looks at the four neighbors.
+> heappush(heap, (wall, near_row, near_col)) | log(m · n) | Each cell goes in only once.
+Each of the m · n cells goes into the heap once and out once. In the version with just one row, two pointers are enough. Here, water can run out **in all directions**, so you need the heap.
+@space
+The heap, and the set with the cells that you've seen.
+@say
+I go from the border inward, always at the lowest wall. Each cell is pushed and popped once: O(m · n · log(m · n)) time and O(m · n) space.
+
+# bench-the-last-one
+= O(n log a) | O(n)
+? n is how many letters the text has, and a is how many different ones.
+> while heap: | n at most | Each round places one letter.
+> count, letter = heappop(heap) | log a | The most frequent letter that's allowed.
+> heappush(heap, bench) | log a | The one on the bench may come back.
+There are at most 26 letters, so log a is smaller than 5. That's why you can also say **O(n)**. Trying all the orders would be n!.
+@space
+The heap has at most 26 entries. The new text has n letters, and it's the answer.
+@hidden
+`result += letter` could copy the text each time. Python usually avoids that, but a list with `join` at the end is safer.
+@say
+I always place the most frequent letter and bench the last one. The heap has at most 26 entries, so it's practically O(n) time. The result takes O(n) space.
+
+# glue-the-smallest
+= O(n log n) | O(1)
+? n is how many sticks there are.
+> heapify(sticks) | n | Turns the list into a heap.
+> while len(sticks) > 1: | n − 1 times | After each round, there's one stick less.
+> glued = heappop(sticks) + heappop(sticks) | 2 · log n | Takes the two shortest ones.
+> heappush(sticks, glued) | log n | Puts the new one back.
+Each round has three heap moves with log n each. So it's about 3 · n · log n, and the 3 disappears. Sorting again after each round would be n² log n.
+@space
+The list that you get is used as the heap. So nothing new is made, but the input gets changed.
+@say
+I always glue the two shortest sticks. That's n minus 1 rounds with three heap operations: O(n log n) time, and O(1) extra space.
+
+# one-way-only
+= O(n · log m · log n) | O(n)
+? n is how many numbers there are, and m is the largest one.
+> heapify(heap) | n | All the numbers go in, already made as large as possible.
+> while True: | n · log m at most | Each number can only be halved log m times.
+> heapreplace(heap, -(highest // 2)) | log n | Only the largest one changes.
+First, everything becomes large. After that, the numbers can **only get smaller**. With a limit of a billion, each one can be halved at most about 30 times. So it has to end.
+@space
+The heap with n numbers.
+@say
+After doubling the odd numbers, I only halve the maximum. Each number can be halved log m times, so it's O(n · log m · log n) time and O(n) space.
+
+# play-it-backward
+= O(n + log s · log n) | O(n)
+? n is how many numbers there are, and s is their sum.
+> heapify(heap) | n | All the numbers go in once.
+> while -heap[0] > 1: | log s at most | The sum gets much smaller in each round.
+> previous = largest % rest | 1 step | Many steps back at once.
+> heapreplace(heap, -previous) | log n | The largest one gets its old value.
+Taking away the rest again and again could be a billion rounds, for example with the numbers 1 and 1,000,000,000. The `%` does all of them **in one step**. After that, the largest number is less than half as large as before.
+@space
+The heap.
+@say
+I go backward with a modulo, like in Euclid's algorithm. So there are only O(log s) rounds with O(log n) each, plus O(n) for building the heap.
+
+# draw-the-skyline
+= O(n log n) | O(n)
+? n is how many buildings there are.
+> stops = sorted( | n log n | The left and right edges, so at most 2 · n places.
+> while (started < len(buildings) | n in total | Each building begins only once.
+> while standing and standing[0][1] <= spot: | n in total | And it's thrown out at most once.
+> top = -standing[0][0] if standing else 0 | 1 step | The highest one is on top.
+The outline can only change at an **edge**. So you look at 2 · n places, and not at every meter. The heap tells you the height right away.
+@space
+The edges, and the heap with the buildings that are standing.
+@hidden
+A building that's over can stay in the heap for a while. It only has to go when it's on top.
+@say
+I go through the edges from left to right and keep the heights in a heap. Each building is pushed and popped once: O(n log n) time and O(n) space.

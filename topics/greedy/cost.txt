@@ -96,3 +96,279 @@ Two numbers.
 A table over the place and the number of open brackets works as well. But that's O(n²) time.
 @say
 I track the lowest and the highest possible number of open brackets. That's one pass: O(n) time and O(1) space.
+# swap-two-neighbors
+= O(n log n) | O(n)
+? n is how many tasks there are.
+> tasks.sort(key=lambda task: task[0] - task[1]) | n log n | The task with the largest gap comes first.
+> for cost, minimum in tasks: | n times | Does each task once.
+> if energy < minimum: | 1 step | Not enough? Then you need more at the start.
+Trying all the orders would be n!. But if you compare **only two neighbors**, you see which one should go first. That gives you a rule for sorting, and then you never have to try anything.
+@space
+Two numbers. But Python's sorting needs up to O(n).
+@say
+An exchange argument gives me the sorting key. After that, it's one pass, so the sorting decides: O(n log n) time and O(n) space for it.
+
+# sort-by-the-difference
+= O(n log n) | O(n)
+? n is how many people there are.
+> costs.sort(key=lambda pair: pair[0] - pair[1]) | n log n | Who saves the most in city A?
+> for i, (price_a, price_b) in enumerate(costs): | n times | One half goes to A, and the other half to B.
+> total += price_a if i < half else price_b | 1 step | Adds one price.
+There are extremely many ways to split the people into two halves. But what matters is only the **difference** between the two prices. After sorting, the cut is always in the middle.
+@space
+Two numbers. But Python's sorting needs up to O(n).
+@hidden
+You don't need the whole order, and only the cheaper half. So with quickselect, O(n) on average is possible.
+@say
+I sort by the price difference and send the first half to city A. So it's O(n log n) time, and O(n) space for the sorting.
+
+# tallest-first
+= O(n²) | O(n)
+? n is how many people there are.
+> people.sort(key=lambda person: (-person[0], person[1])) | n log n | The tallest ones first.
+> for height, front in people: | n times | Places each person once.
+> line.insert(front, [height, front]) | n at most | Everyone behind moves back by one.
+There are n! orders, but you don't try a single one. Each person goes **straight to their place**. The expensive part is only the inserting, because a list has to move the others.
+@space
+The line is the answer. But Python's sorting needs up to O(n), too.
+@hidden
+With 2,000 people, that's at most 2 million small moves, and the computer does them in whole blocks.
+@say
+After sorting by height, each person is inserted at their index. Inserting into a list is O(n), so it's O(n²) time and O(n) space.
+
+# only-the-cuts-count
+= O(n log n) | O(n)
+? n is how many marbles there are, and k is how many bags.
+> pairs = sorted(left + right | n log n | Each possible cut with its price.
+> most = sum(pairs[len(pairs) - cuts:]) | k − 1 | The most expensive cuts.
+> least = sum(pairs[:cuts]) | k − 1 | The cheapest cuts.
+Trying all the ways to fill the bags is hopeless. But a bag only costs its **two ends**. So each cut has a fixed price, and you just take the largest and the smallest ones.
+@space
+A list with n − 1 prices.
+@hidden
+You only need the k − 1 largest and smallest prices. With two heaps, that's O(n log k).
+@say
+Only the pairs at the cuts matter, so I sort the n minus 1 pair sums. That's O(n log n) time and O(n) space, or O(n log k) with heaps.
+
+# try-every-border
+= O(n log n) | O(n)
+? n is how many numbers there are.
+> nums.sort() | n log n | From small to large, once.
+> for below, above in pairwise(nums): | n − 1 times | Tries each border.
+> low = min(first + k, above - k) | 1 step | Only two numbers can be the smallest one.
+Each number can go up or down, and that's 2ⁿ ways. But in the best solution, there's always **one border**: everyone below goes up, and everyone above goes down. So there are only n − 1 ways to try.
+@space
+A few numbers. But Python's sorting needs up to O(n).
+@say
+After sorting, I try each split point, and four numbers decide the range. So it's O(n log n) time, and O(n) space for the sorting.
+
+# as-long-as-it-helps
+= O(n log n) | O(n)
+? n is how many dishes there are.
+> satisfaction.sort(reverse=True) | n log n | The best dishes first.
+> gain += taste | n at most | What does one more dish bring?
+> if gain <= 0: | 1 step | It doesn't help anymore? Then stop.
+If you put a dish in front, all the others move back by one. You don't have to calculate everything again: the total simply grows by the **sum of all the chosen dishes**.
+@space
+Two numbers. But Python's sorting needs up to O(n).
+@say
+I sort from best to worst and add dishes as long as the running sum is positive. So it's O(n log n) time, and O(n) space for the sorting.
+
+# only-the-climbs
+= O(n) | O(1)
+? n is how many numbers there are.
+> for height in target: | n times | One look at each number.
+> steps += max(0, height - before) | 1 step | Only a climb needs new steps.
+Building it up layer by layer could be n times the height. But a layer that's already running just **runs on for free**. So only the climbs count, and that's one subtraction for each place.
+@space
+Two numbers.
+@say
+Only the increases between neighbors cost something. So one pass is enough: O(n) time and O(1) space.
+
+# only-the-largest-matters
+= O(n) | O(1)
+? n is how many projects there are.
+> total = sum(milestones) | n | Adds up everything.
+> biggest = max(milestones) | n | Looks for the largest one.
+> if biggest <= rest + 1: | 1 step | Is there enough work in between?
+Trying it week by week would take as many steps as there are weeks, and that can be extremely many. But only **one project** can cause trouble: the largest one. So a sum and a maximum are enough.
+@space
+Three numbers.
+@say
+Only the largest project can block the plan. So I need the sum and the maximum: O(n) time and O(1) space.
+
+# what-must-pass-through
+= O(n) | O(1)
+? n is how many machines there are.
+> each, rest = divmod(sum(machines), len(machines)) | n | How many clothes should each one have?
+> for clothes in machines: | n times | One look at each machine.
+> moves = max(moves, abs(flow), extra) | 1 step | Where is the narrowest place?
+You don't play the moves one by one. You only ask at each place **how much has to go through**. Everything happens at the same time, so the worst place decides.
+@space
+A few numbers.
+@say
+For every gap, I know how many clothes must cross it, and the worst place is the answer. That's one pass: O(n) time and O(1) space.
+
+# collect-them-all
+= O(n) | O(k)
+? n is how many rolls there are, and k is how many sides the dice has.
+> for roll in rolls: | n times | One look at each roll.
+> if len(seen) == k: | 1 step | Do you have all the sides?
+> seen.clear() | n in total | Each roll is thrown out at most once.
+There are k · k · k sequences with only three rolls, and you don't check any of them. You just count **how often you can collect all the sides**. That's enough.
+@space
+The set with at most k sides.
+@say
+I count how many times I can collect all k values. That's one pass: O(n) time and O(k) space.
+
+# the-middle-wins
+= O(n) | O(n)
+? n is how many numbers there are.
+> shifted = [place - before | n at most | The place of each 1, minus the ones before it.
+> prefix = [0, *accumulate(shifted)] | n at most | Running sums.
+> for start in range(len(shifted) - k + 1): | n at most | Tries each group of k ones.
+Adding up the distances for each group would be n · k. With running sums, each group takes **one subtraction** on the left and one on the right, no matter how large k is.
+@space
+Three lists with one place for each 1.
+@say
+For each window of k ones, the middle one is the best meeting point. Prefix sums give the cost in O(1), so it's O(n) time and O(n) space.
+
+# once-from-each-side
+= O(n) | O(n)
+? n is how many children there are.
+> for i in range(1, n): | n − 1 times | Looks at the left neighbor.
+> for i in reversed(range(n - 1)): | n − 1 times | Looks at the right neighbor.
+> return sum(sweets) | n | Adds up everything.
+If you corrected it until everything fits, you'd need up to n rounds, so n². Here, each direction gets **one walk**, and after that, both rules are true.
+@space
+One number for each child.
+@hidden
+With a clever count of the climbs and descents, it works with O(1) space. But that's much harder to explain.
+@say
+One pass handles the left neighbors and one the right neighbors. So it's O(n) time and O(n) space.
+
+# go-backward
+= O(log t) | O(1)
+? t is the target.
+> while target > startValue: | 2 · log t at most | The target is halved at least every second round.
+> if target % 2: | 1 step | Odd? Then there's only one way.
+> return steps + startValue - target | 1 step | Does the rest with one subtraction.
+Forward, there are always two ways, and that's 2 · 2 · 2 and so on. Backward, each step is **clear**: an even number gets halved, and an odd one gets one more first.
+@space
+One counter.
+@say
+Going backward, every step is forced, and the target is halved at least every second step. So it's O(log t) time and O(1) space.
+
+# as-equal-as-possible
+= O(n) | O(1)
+? n is how many numbers there are.
+> for num in reversed(nums): | n times | One look at each number, from the back.
+> pieces = -(-num // limit) | 1 step | How many pieces do you need?
+> limit = num // pieces | 1 step | The limit for the next number.
+A single number can break into a billion pieces. You never write them down, because a **division** tells you how many there are and how large the smallest one is.
+@space
+Two numbers.
+@say
+From the right, each number needs one division to find the number of pieces. So it's O(n) time and O(1) space.
+
+# the-first-one-decides
+= O(n) | O(1)
+? n is how many numbers there are.
+> for i in range(len(nums) - 2): | n − 2 times | One look at each place.
+> if nums[i] == 0: | 1 step | Then there's only one way to fix it.
+> for j in i, i + 1, i + 2: | 3 times | Turns three numbers around.
+Each place could be turned or not, and that's 2ⁿ ways. But the first 0 can only be fixed by **one single move**. So there's nothing to choose, and one walk is enough.
+@space
+The list itself is changed.
+@say
+The leftmost zero forces the move, so one pass is enough. That's O(n) time and O(1) space, because I flip in place.
+
+# close-the-first-gap
+= O(m + log n) | O(1)
+? m is how many numbers you get, and n is the largest sum that you need.
+> while gap <= n: | m + log n at most | Each round uses a number or doubles the gap.
+> gap += nums[i] | m at most | Uses a coin that you already have.
+> gap += gap | log n at most | Adds a coin, and you can pay twice as much.
+Trying all the sums is hopeless, if n is two billion. But with each new coin, the amount that you can pay **doubles**. So after about 31 coins, you're done.
+@space
+Three numbers.
+@say
+Each step either consumes a given number or doubles the covered range. So it's O(m + log n) time and O(1) space.
+
+# extend-before-you-start
+= O(n) | O(n)
+? n is how many numbers there are.
+> left = Counter(nums) | n | How often is each number there?
+> for num in nums: | n times | One round for each number.
+> if ends[num - 1]: | 1 step | Is there a run that it can extend?
+You don't store the runs themselves. It's enough to know **how many** of them end with each number. Then each decision is just one or two looks.
+@space
+Two tables with at most one entry for each different number.
+@say
+I always extend an existing run before I start a new one. With two hash maps, each number is O(1), so it's O(n) time and O(n) space.
+
+# the-next-free-place
+= O(n log n) | O(n)
+? n is how many numbers there are.
+> for num in sorted(nums): | n log n | Sorts once, and then there's one round for each number.
+> place = max(num, free) | 1 step | The next place that's free.
+> steps += place - num | 1 step | Jumps there with one subtraction.
+Moving each number by 1 until it's alone could be n² moves. Here, you know the **next free place** right away, so you add all of its steps at once.
+@space
+The sorted list is a copy.
+@hidden
+If the numbers are small, you can count them instead of sorting. Then it's O(n + the largest number).
+@say
+After sorting, every number goes straight to the next free value. So it's O(n log n) time and O(n) space for the sorted copy.
+
+# fill-it-up
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> table = [[0] * cols for _ in range(rows)] | m · n | Builds the empty table.
+> while row < rows and col < cols: | m + n at most | Each round finishes a row or a column.
+> amount = min(rowSum[row], colSum[col]) | 1 step | Puts in as much as possible.
+The real work is only **m + n rounds**, because after each one, a row or a column is done. But the table has m · n cells, and someone has to make them.
+@space
+The table is the answer. Besides that, there are only two positions.
+@say
+The greedy part takes at most m + n steps, and creating the matrix is O(m · n). Besides the output, it's O(1) space.
+
+# one-big-beats-all-small
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> for col in range(1, cols): | n − 1 times | One round for each column.
+> ones = sum(row[col] == row[0] for row in grid) | m | Counts one column.
+> ones = max(ones, rows - ones) | 1 step | Turn the column or not?
+There are 2ᵐ · 2ⁿ ways to turn the rows and columns. But the first column is worth **more than all the others together**. So that decides the rows, and then each column is free on its own.
+@space
+A few numbers. You don't even have to turn anything, because you can compare with the first cell of the row.
+@say
+The first column forces the row flips, and every other column is decided by a count. So I look at each cell once: O(m · n) time and O(1) space.
+
+# swap-with-the-last-one
+= O(d) | O(d)
+? d is how many digits the number has.
+> last_index = {digit: i for i, digit in enumerate(digits)} | d | Where is each digit for the last time?
+> for larger in '987654321': | 9 at most | Is there a larger digit further back?
+> digits[i] = larger | 1 step | Swaps only once, and then it's done.
+Trying every pair would be d² / 2 swaps. But there are only **9 digits** that could be larger. So you remember the last place of each one and just look it up.
+@space
+A list with the digits.
+@hidden
+The number has at most 9 digits, so in practice, both ways are fast. This one shows that you see the pattern.
+@say
+I store the last position of each digit and find the first place where a larger one comes later. That's O(d) time and space for d digits.
+
+# remove-as-little-as-possible
+= O(n log n) | O(n)
+? n is how many digits there are.
+> digits.sort() | n log n | The small ones first.
+> rest = sum(digits) % 3 | n | How much is too much?
+> for digit in one[:1] or two[:2]: | 2 at most | Removes one or two digits.
+Trying all the groups of digits would be 2ⁿ. But a number can be divided by 3 if its **digit sum** can. So you only have to remove one or two small digits.
+@space
+A few lists with the digits. The text is the answer.
+@hidden
+There are only ten different digits. If you count them instead of sorting, it's O(n).
+@say
+I sort the digits and remove at most two of them to fix the sum. That's O(n log n) time, or O(n) with counting sort, and O(n) space.

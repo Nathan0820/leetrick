@@ -80,3 +80,266 @@ Only positions from the current window can be in the deque, so at most k. The an
 With a normal list, `pop(0)` would move all the others each time. That's O(k) for each one. That's why you need a **deque** here.
 @say
 Each index enters the deque once and leaves it at most once. So it's O(n) time in total, and O(k) space for the deque.
+# one-in-one-out
+= O(n) | O(k)
+? n is how many numbers are in the list, and k is how wide the window is.
+> for right, num in enumerate(nums): | n times | One number comes in per round.
+> total -= old | 1 step | The oldest one goes out of the sum.
+> if len(count) == k: | 1 step | Are all of them different?
+Adding up every window again would be n · k. But two neighboring windows are **nearly the same**: one number goes, and one comes. So you only change those two.
+@space
+The dictionary has at most k + 1 entries, because only the window is in it.
+@say
+The window slides with one addition and one subtraction. So it's O(n) time, and O(k) space for the counts.
+
+# whats-left
+= O(n) | O(n)
+? n is how many cards there are, and k is how many you take.
+> left_behind = cheapest = sum(cards[:size]) | n − k | Adds up the first window once.
+> for right in range(size, len(cards)): | k times | The window slides k places.
+> return sum(cards) - cheapest | n | Adds up all the cards.
+Three parts one after the other: (n − k) + k + n, so about 2 · n. Trying all the ways to take from the left or the right would be 2ᵏ.
+@space
+The idea needs only two numbers. But `cards[:size]` makes a copy for a moment, and that's O(n).
+@hidden
+Add up the first window with a loop over the positions, and there's no copy. Then it's really O(1).
+@say
+The cards that stay behind are one window, so I look for the cheapest one. That's O(n) time. My slice copies O(n) numbers, and with a loop, it would be O(1) space.
+
+# around-the-corner
+= O(n) | O(n)
+? n is how many numbers are on the circle.
+> n, size = len(nums), sum(nums) | n | How many ones are there?
+> for start in range(1, n): | n − 1 times | Every start on the circle gets a turn.
+> end = (start + size - 1) % n | 1 step | Goes on at the front if the list is over.
+The window slides around the circle once. In every step, one number leaves and another one joins. Counting each window again would be n · n.
+@space
+The walk needs only a few numbers. But `nums[:size]` copies the first window for a moment, and that's O(n).
+@hidden
+A small loop avoids the copy, and then it's O(1). And thanks to `% n`, you don't have to write the list down twice.
+@say
+The window has as many places as there are ones, and it slides once around the circle. So it's O(n) time. Without the slice for the first window, it's O(1) space.
+
+# word-by-word
+= O(n · L) | O(w · L)
+? n is how many letters the text has, L is how long each word is, and w is how many words there are.
+> for offset in range(width): | L times | A word can begin at L different places.
+> for right in range(offset, len(s) - width + 1, width): | n / L times | Jumps from word to word.
+> word = s[right:right + width] | L | Cuts out one word with L letters.
+> while window[word] > need[word]: | n / L per offset | The left edge never goes back.
+Multiply it: L starts, n / L words each, and L letters per word. One L cancels out, so it's **n · L**. Checking all the w words again at every place would be n · w · L.
+@space
+The table with the needed words, and the one for the window.
+@hidden
+The window also counts words that you don't need. They get thrown out right away, but their entries stay with a 0. So to be exact, the table can get larger than w.
+@say
+For each of the L offsets, I slide word by word through the text. So it's O(n · L) time. The tables hold the words: O(w · L) space.
+
+# rolling-code
+= O(n) | O(min(n, 2ᵏ))
+? n is how many digits the text has, and k is how long each code is.
+> for i, digit in enumerate(s): | n times | One round for each digit.
+> code = (code * 2 + int(digit)) % 2 ** k | 1 step | One digit comes in, and the oldest one falls out.
+> seen.add(code) | 1 step | Stores a number, and not a text.
+Cutting out each code as a text would cost k letters, so n · k. As a number, the next code is made with **one small calculation**.
+@space
+There are 2ᵏ different codes, and the text has at most n. The smaller of the two counts.
+@hidden
+If the text has fewer than 2ᵏ codes, the answer is no right away. You could check that first.
+@say
+I keep the window as a binary number and update it in O(1). So it's O(n) time, and the set has at most 2 to the k entries.
+
+# two-baskets
+= O(n) | O(1)
+? n is how many trees there are.
+> for right, kind in enumerate(fruits): | n times | One fruit comes in per round.
+> while len(count) > 2: | n in total | The left edge never goes back.
+> left += 1 | 1 step | One fruit goes out.
+Each fruit comes in once and goes out at most once. So that's 2 · n moves, although there's a loop inside a loop.
+@space
+At most three kinds are in the table at the same time.
+@say
+Both edges only move right, so each fruit enters and leaves at most once. That's O(n) time and O(1) space.
+
+# never-shrink
+= O(n) | O(1)
+? n is how many numbers are in the list. The k doesn't change the time.
+> for right, num in enumerate(nums): | n times | One round for each number.
+> if zeros > k: | 1 step | Too many zeros? Then the whole window moves on by one.
+> left += 1 | 1 step | At most one step per round.
+There's an `if` here, and no `while`. So each round has a fixed number of steps, and you see right away that it's O(n). The window **never gets smaller**, because only a larger one would help you.
+@space
+Two numbers.
+@say
+The window only grows or slides, so each step is constant work. That's O(n) time and O(1) space.
+
+# look-outside
+= O(n) | O(1)
+? n is how many letters the text has.
+> for right, letter in enumerate(s): | n times | One letter comes into the window.
+> while (left < len(s) | n in total | The left edge never goes back.
+> and all(outside[c] <= limit for c in "QWER")): | 4 at most | Always checks the same four letters.
+Each edge makes at most n steps, and each step checks four letters. That's at most 4 · 2 · n, and the 8 disappears.
+@space
+Four counters.
+@say
+I shrink the window while the rest is fine. Both edges only move right, and each check looks at four counters. So it's O(n) time and O(1) space.
+
+# sort-then-slide
+= O(n log n) | O(n)
+? n is how many numbers are in the list.
+> nums.sort() | n log n | Once at the start.
+> for right, target in enumerate(nums): | n times | Each number is the target once.
+> while target * window - total > k: | n in total | The left edge never goes back.
+After sorting, the cheapest numbers to raise are **right next to** the target. So a window is enough, and it slides through the list once. The sorting is the larger part.
+@space
+The window needs a few numbers. Python's sorting needs up to O(n).
+@hidden
+One multiplication replaces all the single additions: target times size, minus the sum.
+@say
+I sort and then slide a window, where both edges only move right. So sorting decides: O(n log n) time, and the space of the sort.
+
+# light-switches
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for right, num in enumerate(nums): | n times | One number comes in per round.
+> while used_bits & num: | n in total | Each number leaves at most once.
+> used_bits |= num | 1 step | One operation for all the bits at once.
+Comparing the new number with every other one in the window would cost much more. Here, one number holds **all the bits that are in use**, so one comparison is enough.
+@space
+A single number with 32 bits.
+@hidden
+The window can never have more than about 30 numbers, because each one needs its own bit. Only zeros don't need any.
+@say
+One integer stores all the used bits, so each check is O(1). Both edges only move right, so it's O(n) time and O(1) space.
+
+# fix-the-kinds
+= O(n) | O(1)
+? n is how many letters the text has.
+> for kinds in range(1, len(set(s)) + 1): | 26 at most | One full walk for each number of kinds.
+> for right, letter in enumerate(s): | n | One letter comes in per round.
+> while len(count) > kinds: | n per walk | The left edge never goes back.
+> if all(times >= k for times in count.values()): | 26 at most | Checks all the kinds in the window.
+Multiply the fixed parts: 26 walks with n rounds and up to 26 checks each. That's a **large fixed number**, but it doesn't grow with n. So it's O(n).
+@space
+At most 26 counters.
+@hidden
+You could count how many kinds are already complete, and not check all of them each time. Then it's about 26 · n.
+@say
+There are at most 26 passes, one for each number of distinct letters. So it's O(26 · n), and that's O(n). The counts take O(1) space.
+
+# count-by-end
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for right, num in enumerate(nums): | n times | Each number is the end once.
+> while product >= k: | n in total | Each number is divided out at most once.
+> answer += right - left + 1 | 1 step | Counts all the pieces that end here.
+There can be about n² / 2 pieces that fit. You don't count them one by one: a single subtraction tells you **how many end here**.
+@space
+The product and two positions.
+@hidden
+The product stays small, because it's smaller than k after each round. Otherwise, multiplying would get slower and slower.
+@say
+For each right end, I count all the valid starts at once. Both edges only move forward, so it's O(n) time and O(1) space.
+
+# count-by-start
+= O(n) | O(1)
+? n is how many letters the text has.
+> for letter in s: | n times | Each letter is the end once.
+> while all(count.values()): | n in total | The left edge never goes back.
+> answer += left | 1 step | Counts all the starts that work.
+If a piece has all three letters, a longer one has them, too. So all the starts on the left of the window **work as well**, and you add them with one number.
+@space
+Three counters.
+@say
+For each end, `left` is the number of valid starts. Both edges only move forward, so it's O(n) time and O(1) space.
+
+# exactly-k
+= O(n) | O(k)
+? n is how many numbers are in the list, and k is how many different ones you need.
+> return at_most(k) - at_most(k - 1) | 2 walks | Two times the same easy question.
+> for right, num in enumerate(nums): | n times | One number comes in per round.
+> while len(count) > k: | n per walk | The left edge never goes back.
+“Exactly k” is difficult for one window. But “at most k” minus “at most k − 1” gives you the **same answer**, and it only costs a second walk. So it's 2 · n.
+@space
+The dictionary never has more than k + 1 numbers.
+@say
+I count the subarrays with at most k and subtract the ones with at most k minus 1. That's two linear passes: O(n) time and O(k) space.
+
+# last-seen
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for i, num in enumerate(nums): | n times | Each number is the end once.
+> last_bad = i | 1 step | Remembers the last place that breaks everything.
+> answer += max(0, min(last_min, last_max) - last_bad) | 1 step | Counts all the starts at once.
+There isn't even a second loop. Three places tell you everything about the past: the last bad one, the last minimum, and the last maximum.
+@space
+Three positions and the answer.
+@say
+I only need the last position of three things, so one pass is enough: O(n) time and O(1) space.
+
+# two-queues
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for right, num in enumerate(nums): | n times | One number comes in per round.
+> while largest and nums[largest[-1]] < num: | n in total | Each place leaves each queue only once.
+> while nums[largest[0]] - nums[smallest[0]] > limit: | n in total | The left edge never goes back.
+Three inner loops, and none of them makes it n². Each place joins each queue **once** and leaves it once. So that's a fixed number of moves per number.
+@space
+If the numbers only go up, they all wait in one of the queues.
+@hidden
+Two heaps work, too. But then each step costs log n, so it's O(n log n).
+@say
+Two monotonic queues give me the maximum and the minimum of the window in O(1). Each index enters and leaves once, so it's O(n) time and O(n) space.
+
+# negatives
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> prefix = [0, *accumulate(nums)] | n | All the running totals, once.
+> while starts and total - prefix[starts[0]] >= k: | n in total | Each start is used only once.
+> while starts and prefix[starts[-1]] >= total: | n in total | Worse starts are thrown out.
+With negative numbers, a normal window doesn't work. But each start can **leave the queue only once**, either in the front or in the back. So it's still linear.
+@space
+The n + 1 totals and the queue.
+@say
+I keep the useful starts in a deque over the prefix sums. Each one enters and leaves once, so it's O(n) time and O(n) space.
+
+# feed-a-dp
+= O(n) | O(n)
+? n is how many places there are, and k is how far you can jump.
+> for i in range(1, len(nums)): | n − 1 times | One round for each place.
+> score.append(nums[i] + score[candidates[0]]) | 1 step | The best place to come from is right in front.
+> while (candidates | n in total | Each place is thrown out at most once.
+The simple way looks at the last k places for each new one, and that's n · k. The queue always has the best of them **in front**, so nobody has to search.
+@space
+The scores of all the places. The queue itself has at most k + 1.
+@hidden
+You only need the scores of the last k places. So you could get down to O(k) space.
+@say
+It's a DP where the queue gives me the best of the last k scores in O(1). So it's O(n) time instead of O(n · k), and O(n) space.
+
+# sorted-window
+= O(n · k) | O(k)
+? n is how many numbers are in the list, and k is how wide the window is.
+> for right, num in enumerate(nums): | n times | One number comes in, and one goes out.
+> insort(window, num) | k at most | Finds the place in log k, but then it has to move the others.
+> del window[bisect_left(window, old)] | k at most | Here, the others move up again.
+Searching is fast, but a list has **no gaps**. So for each new number, up to k others have to move, and that decides. Sorting each window again would be n · k · log k.
+@space
+Only the window is stored. The answer usually doesn't count.
+@hidden
+Python moves the numbers of a list in one very fast block. With two heaps, it's O(n log n) on paper, but the code is much longer.
+@say
+I keep the window sorted. Finding the place takes log k, but inserting shifts up to k numbers. So it's O(n · k) time and O(k) space. Two heaps would be O(n log n).
+
+# two-windows
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for right, num in enumerate(arr): | n times | One number comes in per round.
+> while total > target: | n in total | The left edge never goes back.
+> answer = min(answer, size + best_until[left]) | 1 step | The best piece on the left is already written down.
+Comparing every pair of pieces could be n². But when you've found one piece, you only need the **shortest one before it**. And that's one look at the list.
+@space
+The list with the shortest piece up to each place.
+@say
+The window finds the pieces, and a list stores the best one so far. So each step is constant on average: O(n) time and O(n) space.

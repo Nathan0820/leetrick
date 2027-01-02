@@ -86,3 +86,271 @@ The result, the sign and one digit.
 A 32-bit number has at most 10 digits. So O(1) is also a correct answer here.
 @say
 There's one step per digit, and a number x has about log x digits. So it's O(log x) time and O(1) space. For 32-bit numbers, that's at most 10 steps.
+# split-them-by-one-bit
+= O(n) | O(1)
+? n is how many numbers there are.
+> both = reduce(xor, nums) | n | All the twins disappear. Two numbers are left.
+> bit = both & -both | 1 step | Finds a bit where the two are different.
+> for num in nums: | n times | Splits everyone into two teams.
+Two walks one after the other are 2 · n, so O(n). A set that remembers who's alone would be just as fast. But it would need **memory for n numbers**.
+@space
+Three numbers.
+@say
+One pass gives the XOR of the two singles, and a second pass splits the numbers by one bit. So it's O(n) time and O(1) space.
+
+# count-to-three
+= O(n) | O(1)
+? n is how many numbers there are.
+> for place in range(32): | 32 times | One round for each bit.
+> ones = sum(num >> place & 1 for num in nums) | n | How many numbers have a 1 here?
+> if ones % 3: | 1 step | Is one left over? Then it belongs to the answer.
+That's 32 · n steps, and the 32 is **always the same**, no matter how many numbers there are. So it's O(n).
+@space
+Two or three numbers. A dictionary with the counts would need O(n).
+@hidden
+There's also a way with just two numbers and one walk. It's faster, but it's very hard to explain.
+@say
+I count the ones for each of the 32 bits modulo three. That's 32 passes, so O(n) time and O(1) space.
+
+# equal-means-zero
+= O(n) | O(n)
+? n is how many numbers there are.
+> for end, num in enumerate(arr, 1): | n times | One walk through the list.
+> result += count[now] * (end - 1) - places[now] | 1 step | Counts many triples at once.
+> places[now] += end | 1 step | Adds up the places for later.
+There are three borders, so trying everything would be n³ or even more. But if the running XOR is the **same twice**, everything in between is 0. And then, each cut in between works.
+@space
+Two tables with at most n + 1 entries.
+@say
+Equal prefix XORs mean a zero range, and every cut inside works. With a count and a sum of positions, it's one pass: O(n) time and O(n) space.
+
+# take-it-out-of-the-brackets
+= O(m + n) | O(1)
+? m and n are how many numbers the two lists have.
+> left = reduce(xor, arr1) | m | One number for the first list.
+> right = reduce(xor, arr2) | n | One number for the second list.
+> return left & right | 1 step | All the pairs at once.
+With two lists of 100,000 numbers, there are **10 billion pairs**. But it's the same as in math: a · x + a · y = a · (x + y). So you add up each list first, and calculate only once.
+@space
+Two numbers.
+@say
+AND distributes over XOR, so I reduce each list on its own and combine them once. That's O(m + n) time and O(1) space.
+
+# keep-only-whats-new
+= O(n · b) | O(b)
+? n is how many numbers there are, and b is how many bits a number has. That's about 30.
+> for num in nums: | n times | One round for each number.
+> for block in blocks: | b at most | Takes away everything that you can already build.
+> if num: | 1 step | Is something left? Then it's really new.
+There are 2ⁿ groups of numbers. But each number in `blocks` brings a **new highest bit**, so there are never more than b of them. And from those, you can build everything else.
+@space
+The list `blocks` with at most b numbers.
+@say
+I build an XOR basis, and it never has more than 30 elements. So it's O(n · 30) time and O(30) space, and that's practically linear time and constant space.
+
+# one-column-at-a-time
+= O(n · b) | O(1)
+? n is how many numbers there are, and b is how many bits a number has. Here, b is 30.
+> for place in range(30): | 30 times | One round for each bit.
+> ones = sum(num >> place & 1 for num in nums) | n | How many numbers have a 1 here?
+> total += ones * (len(nums) - ones) | 1 step | Each 1 with each 0 is one difference.
+Comparing every pair would be n² / 2. But in **one column**, there are only ones and zeros. So one multiplication counts all the pairs that are different there.
+@space
+Two numbers.
+@say
+For each bit, the number of differing pairs is ones times zeros. That's 30 passes, so O(n) time with a constant of 30, and O(1) space.
+
+# only-the-common-front
+= O(log n) | O(1)
+? n is the larger number, `right`.
+> while left < right: | 31 at most | One round for each 1 that goes away.
+> right &= right - 1 | 1 step | Jumps over many numbers at once.
+Going through all the numbers could be 2 billion steps. But each time, the lowest 1 disappears, and then `right` is suddenly **much smaller**. A number only has as many ones as bits, so at most 31.
+@space
+Just the two numbers.
+@say
+Every step removes one set bit, so there are at most 31 steps. That's O(log n) time and O(1) space.
+
+# when-was-it-last-here
+= O(n · b) | O(b)
+? n is how many numbers there are, and b is how many bits a number has. Here, b is 30.
+> for i in reversed(range(len(nums))): | n times | One round for each place, from the back.
+> for place in range(30): | 30 times | Updates when each bit comes next.
+> answer[i] = max(i, *last) - i + 1 | 30 | The bit that's farthest away decides.
+Trying out each start would be up to n² steps. From the back, you only have to remember the **next place for each bit**. That's 30 numbers, and the largest one decides.
+@space
+The list `last` with 30 places. The answer doesn't count.
+@say
+I go from the back and remember the nearest position of each bit. So it's 30 steps per element: O(n · 30) time, and O(30) extra space.
+
+# they-only-ever-grow
+= O(n · b) | O(n · b)
+? n is how many numbers there are, and b is how many bits a number has. That's about 30.
+> for num in arr: | n times | One round for each number as the end.
+> ending_here = {old | num for old in ending_here} | b + 1 at most | The results of all the pieces that end here.
+> seen |= ending_here | b + 1 at most | Collects them all.
+There are about n² / 2 pieces. But for the ones that **end at the same place**, the result only grows, and each time, at least one new bit comes in. So there are at most b + 1 different results.
+@space
+The set with all the results.
+@say
+For a fixed end, there are at most about 30 different OR values. So it's O(n · 30) time, and the set of results takes the same space.
+
+# dare-the-highest-bit-first
+= O(n · b) | O(1)
+? n is how many numbers there are, and b is how many bits a number has. Here, b is 30.
+> for place in reversed(range(30)): | 30 times | Makes one wish for each bit, the largest one first.
+> for num in nums: | n times | Tests the wish with one walk.
+> if steps > k: | 1 step | Too expensive? Then the bit stays a 1.
+Trying all the ways to merge would be 2ⁿ. But a higher bit is always worth **more than all the lower ones together**. So you decide from the top, and you never have to change your mind.
+@space
+A few numbers.
+@say
+I decide the bits from high to low, and each test is one greedy pass. So it's O(n · 30) time and O(1) space.
+
+# pour-it-into-the-gaps
+= O(log n + log x) | O(1)
+? n is how many numbers the list should have, and x is the result that you want.
+> while rest: | log n + log x at most | One round for each place, until all the bits are poured in.
+> if not x & bit: | 1 step | Is there a gap?
+> rest >>= 1 | log n times | One more bit has found its place.
+Counting up number by number could be 100 million steps. But the gaps simply count **like a normal number**. So you write n − 1 into them, bit by bit.
+@space
+Three numbers.
+@say
+I write the bits of n minus 1 into the zero positions of x. That's one step per bit: O(log n + log x) time and O(1) space.
+
+# double-and-double-again
+= O(b) | O(1)
+? b is how many bits a number has. Here, b is 32.
+> for power in reversed(range(32)): | 32 times | From the largest step to the smallest one.
+> if size << power <= rest: | 1 step | Does a step this large still fit?
+> rest -= size << power | 1 step | Takes away a lot at once.
+Dividing 2 billion by 1 with single steps would be 2 billion rounds. Here, you first take away the **largest doubled piece** that fits, then the next one. So 32 rounds are always enough.
+@space
+A few numbers.
+@hidden
+32 is a fixed number, so you can also say O(1). Or you say O(log n), where n is the number that gets divided.
+@say
+I subtract the largest shifted divisor that fits, from high to low. That's at most 32 rounds: O(log n) time and O(1) space.
+
+# jump-over-the-ones
+= O(log n) | O(1)
+? n is the number that you want to bring to 0.
+> while n: | log n at most | Each round clears at least one 1.
+> lowest = n & -n | 1 step | Finds the lowest 1.
+> n += lowest | 1 step | Clears a whole group of ones with one move.
+Plus or minus at each bit would be 2 ways each time. But the decision is **always clear**: if two or more ones are next to each other, plus is better. So there's nothing to try.
+@space
+Just two numbers.
+@say
+Every step removes the lowest block of ones or a single one. So there are at most about log n steps: O(log n) time and O(1) space.
+
+# guess-how-many-steps
+= O(log n) | O(1)
+? n is the larger of the two numbers, without its sign.
+> for steps in range(1, 61): | 60 at most | Tries each number of steps.
+> rest = num1 - steps * num2 | 1 step | What's left for the powers of two?
+> if rest.bit_count() <= steps: | 1 step | Are there enough steps for it?
+Trying all the ways would be 60 possibilities in each step. But if you **guess the number of steps**, the rest is a simple question: can you write a number as a sum of that many powers of two?
+@space
+Two numbers.
+@say
+I try each number of steps, and one popcount checks it. At most about 60 guesses are needed, so it's O(log n) time and O(1) space.
+
+# change-from-the-smallest-coin
+= O(n · b + b²) | O(b)
+? n is how many numbers there are, and b is how many bits a number has. Here, b is about 31.
+> have = [nums.count(1 << place) for place in range(32)] | 32 · n | Counts each kind of coin.
+> while not have[larger]: | 31 at most | Looks for the next larger coin.
+> have[place + 1] += have[place] // 2 | 1 step | Two small ones make a larger one.
+Trying all the groups of coins would be 2ⁿ. But from the smallest place on, it's **always clear** what to do: pay, if you can. Otherwise, break the next larger coin.
+@space
+One number for each of the 32 kinds.
+@hidden
+Counting with a single walk would be n steps instead of 32 · n. Both are O(n).
+@say
+I count the powers of two and go from the lowest bit up. Counting takes O(n), and the rest is at most 31² steps. So it's O(n) time and O(1) space with a fixed number of bits.
+
+# the-columns-have-a-rhythm
+= O(b²) | O(1)
+? b is how many bits the answer can have. Here, b is 60.
+> while 1 << place <= n: | b at most | One round for each column.
+> total += (n + 1) // block * half | 1 step | Counts all the ones of a column at once.
+> while low < high: | 60 times | Binary search for the largest number.
+Counting up number by number would take up to 10¹⁵ steps or more. But each column has a **fixed rhythm**: 4 zeros, 4 ones, 4 zeros and so on. So one division counts it.
+@space
+A few numbers.
+@say
+I can count the set bits up to n with one formula per column. With binary search around it, that's about 60 · 60 steps at most: one log for the search and one for the bits. The space is O(1).
+
+# all-numbers-in-a-line
+= O(log n) | O(1)
+? n is the number that you want to bring to 0.
+> while n: | log n times | One round for each bit.
+> place ^= n | 1 step | Flips many bits at once.
+> n >>= 1 | 1 step | One bit less.
+Playing the moves one by one could be over a billion. But all the numbers stand **in one line**, and each move goes one place further. So you only calculate the place of n.
+@space
+Two numbers.
+@say
+The numbers form a Gray code, so the answer is the position of n in it. That's one XOR per bit: O(log n) time and O(1) space.
+
+# every-subset-in-turn
+= O(C + p · 2⁷) | O(w)
+? C is how many letters all the words have together, p is how many puzzles there are, and w is how many words.
+> count = Counter(map(mask, words)) | C | Turns each word into one number.
+> while subset: | 127 per puzzle | Each group of the 7 letters.
+> subset = (subset - 1) & whole | 1 step | Jumps straight to the next group.
+Comparing each word with each puzzle would be 100,000 · 10,000, so a **billion** checks. But a puzzle has only 7 letters. So you ask 2⁷ = 128 times at most: how many words have exactly these letters?
+@space
+One entry for each different set of letters.
+@say
+I count the words by bitmask, and each puzzle goes through the subsets of its 7 letters. That's O(C + p · 128) time and O(w) space.
+
+# pass-it-on-bit-by-bit
+= O(n² + b · 2ᵇ) | O(2ᵇ)
+? n is how many numbers there are, and b is how many bits a number has. That's at most 16.
+> count[first & second] += 1 | n² | Counts the result of each pair.
+> for mask in range(1 << size): | 2ᵇ per bit | Passes the counts on, once for each bit.
+> return sum(count[full ^ num] for num in nums) | n | One look for each third number.
+Three loops would be n³, and with 1,000 numbers, that's a billion. Here, the pairs are counted **first**. After that, each third number needs just one look into the table.
+@space
+The table with one place for each possible number, so at most 65,536.
+@say
+I count the ANDs of all pairs, build subset sums over the bits, and look up each third number. That's O(n² + b · 2ᵇ) time and O(2ᵇ) space.
+
+# let-the-hats-choose
+= O(h · 2ⁿ · n) | O(2ⁿ + h · n)
+? h is how many hats there are, and n is how many people. Here, h is 40, and n is at most 10.
+> for people in likes.values(): | h times | One round for each hat.
+> for served, count in enumerate(ways): | 2ⁿ times | Who has a hat already?
+> for person in people: | n at most | Who takes this one?
+If the people choose, you have to remember which of the 40 hats are gone, and that's 2⁴⁰. If the **hats choose**, you only remember which of the 10 people have one, and that's 2¹⁰ = 1,024.
+@space
+Two lists with 2ⁿ places, and who likes which hat.
+@say
+I go through the hats and keep a bitmask of the people, because there are only ten. That's O(40 · 2ⁿ · n) time, and O(2ⁿ) space for the table.
+
+# turn-the-meaning-around
+= O(1) per call, O(n) for the text | O(n)
+? n is how many bits there are.
+> self.turned ^= 1 | 1 step | Turns all the bits around without touching them.
+> self.ones = len(self.bits) - self.ones | 1 step | The count turns around, too.
+> for bit in self.bits) | n | Only the text has to look at every bit.
+A real `flip` would change all n bits, each time. Here, only **one sign** changes, and it says: read everything the other way around. The number of ones is always ready, too.
+@space
+The list with the bits, and two numbers.
+@say
+A flip just toggles a flag, and I keep the number of ones up to date. So everything is O(1) except toString, and that's O(n). The space is O(n).
+
+# what-and-and-or-share
+= O(n + b²) | O(n)
+? n is how many numbers there are, and b is how many bits a number has. That's about 30.
+> for num in set(nums)) | n | Counts the ones of each different number.
+> for size1, count1 in sizes.items() | 30 at most | Each number of ones.
+> for size2, count2 in sizes.items() | 30 at most | With each other number of ones.
+Comparing every pair would be n². But only the **number of ones** matters, and there are just about 30 different ones. So you compare groups, and multiply how large they are.
+@space
+The set with the different numbers. The counts themselves need only about 30 places.
+@say
+The ones in AND plus OR are just the ones of both numbers. So I group by popcount and compare at most 30 · 30 groups: O(n) time, and O(n) space for the set.

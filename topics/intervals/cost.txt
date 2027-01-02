@@ -72,3 +72,280 @@ Both inner loops don't begin again for each question. They just **go on** where 
 The heap can hold all n intervals, and there's one answer for each question.
 @say
 I sort the intervals and the queries. Each interval is pushed and popped at most once. So it's O((n + q) log(n + q)) time, and O(n + q) space.
+# the-tie-decides
+= O(n log n) | O(n)
+? n is how many intervals there are.
+> intervals.sort(key=lambda pair: (pair[0], -pair[1])) | n log n | By the start, and the longer one first.
+> for start, end in intervals: | n times | One look at each interval.
+> if end > far: | 1 step | Does it reach further than all the others?
+Comparing every pair would be n² / 2. After sorting, everything that could cover an interval comes **before** it. So one number is enough: how far does it reach until now?
+@space
+Two numbers. But Python's sorting needs up to O(n).
+@say
+After sorting, one pass with the furthest end is enough. The sorting decides: O(n log n) time, and O(n) space for it.
+
+# two-nails
+= O(n log n) | O(n)
+? n is how many intervals there are.
+> intervals.sort(key=lambda pair: (pair[1], -pair[0])) | n log n | By the end, once.
+> for start, end in intervals: | n times | One look at each interval.
+> if start <= nail1: | 1 step | Are both nails already inside?
+You don't try out any places. Because of the order, the best place is always clear: **as far right as possible**. And only the last two nails can still help.
+@space
+Three numbers. But Python's sorting needs up to O(n).
+@say
+I sort by the end and always place the points as far right as possible. One pass, so the sorting decides: O(n log n) time and O(n) space for it.
+
+# cover-the-line
+= O(n log n) | O(n)
+? n is how many clips there are.
+> clips.sort() | n log n | By the start, once.
+> while (next_clip < len(clips) | n in total | Each clip is looked at only once.
+> end = far | 1 step | Jumps as far as possible.
+It looks like a loop inside a loop. But `next_clip` only **moves on** and never goes back. So both loops together take n steps, plus one round for each clip that you choose.
+@space
+A few numbers. But Python's sorting needs up to O(n).
+@say
+I always take the clip that reaches furthest. After sorting, each clip is looked at once: O(n log n) time, and O(n) space for the sorting.
+
+# grow-until-it-closes
+= O(26 · n), so O(n) | O(1)
+? n is how many letters the text has.
+> first = {letter: s.index(letter) for letter in set(s)} | 26 · n | Looks for each letter once from the front.
+> if first[letter] != start: | 1 step | A piece can only begin at the first place of a letter.
+> while at <= stop and first[s[at]] >= start: | n at most | Walks through the piece until it closes.
+There are about n² / 2 pieces. But only **26 places** can be a start, because there are only 26 letters. For each of them, you walk through the text once at most.
+@space
+Two tables with at most 26 entries. The pieces are the answer.
+@say
+There are at most 26 candidate starts, and each one scans the string at most once. So it's O(26 · n), and that's O(n) time. The tables have a fixed size.
+
+# everything-is-an-interval
+= O(n) | O(n)
+? n is how many numbers there are.
+> last_index = {num: i for i, num in enumerate(nums)} | n | Where is each number for the last time?
+> if i > end: | 1 step | Is no number in between still open? Then you can cut here.
+> ways = ways * 2 % (10**9 + 7) | 1 step | Cut or don't cut: twice as many ways.
+Trying all the cuts would be 2ⁿ. But each possible cut is **free from the others**. So each one just doubles the number.
+@space
+One place for each different number.
+@hidden
+Normally, you have to sort intervals. Here, they come in the right order by themselves, because you walk along the list. That's why there's no log.
+@say
+Each value spans from its first to its last position. One pass counts the possible cuts, and each one doubles the answer: O(n) time and O(n) space.
+
+# the-furthest-end
+= O(n log n) | O(n)
+? n is how many meetings there are.
+> for start, stop in sorted(meetings): | n log n | Sorts once, and then there's one round per meeting.
+> free += max(0, start - end - 1) | 1 step | Counts a whole gap at once.
+> end = max(end, stop) | 1 step | How far is it busy?
+Crossing off each day would take as many steps as there are days, and that can be a **billion**. Here, a gap is just a subtraction, no matter how long it is.
+@space
+The sorted list is a copy.
+@say
+I sort the meetings and add up the gaps. The number of days doesn't matter: O(n log n) time and O(n) space for the sorted copy.
+
+# three-are-enough
+= O(n log n) | O(n)
+? n is how many meetings there are.
+> gaps = [start - end for start, end in zip(starts, ends)] | n + 1 | Measures all the gaps.
+> largest = sorted(range(n + 1), | n log n | The gaps by size.
+> fits = any(gaps[gap] >= size for gap in largest[:3] | 3 at most | At most two of the three are next to the meeting.
+Looking through all the gaps for each meeting would be n². But only the two gaps **next to it** aren't allowed. So at least one of the three largest is always free.
+@space
+The gaps and a few lists of the same size.
+@hidden
+You only need the three largest gaps, and not the whole order. If you find them in one walk, it's just O(n).
+@say
+Only the three largest gaps matter for each meeting. With sorting, it's O(n log n). If I pick the three largest in one pass, it's O(n) time, and O(n) space.
+
+# the-best-one-thats-over
+= O(n log n) | O(n)
+? n is how many events there are.
+> for start, end, value in sorted(events): | n log n | Sorts by the start, once.
+> while running and running[0][0] < start: | n in total | Each event ends only once.
+> heappush(running, (end, value)) | log n | The next one to end is on top.
+Trying every pair would be n². Here, each event only asks for **one number**: what's the best one that's already over? The heap keeps it up to date.
+@space
+The sorted copy and the heap.
+@say
+I sort by start and use a heap by end to track the best finished event. Each one is pushed and popped once: O(n log n) time and O(n) space.
+
+# start-at-an-edge
+= O(n log n) | O(n)
+? n is how many pieces of white tiles there are.
+> tiles.sort() | n log n | From left to right, once.
+> before.append(before[-1] + right - left + 1) | n | Running sums of the white tiles.
+> last = bisect_right(starts, end) - 1 | log n | Which piece does the carpet reach?
+The carpet could begin at each of a billion places. But the best place is always at the **left edge** of a piece. So there are only n places to try, and each one is a binary search and a subtraction.
+@space
+The starts and the running sums.
+@say
+The carpet only needs to start at a left edge. For each one, I use binary search and prefix sums: O(n log n) time and O(n) space.
+
+# plus-one-minus-one
+= O(n log n) per booking | O(n)
+? n is how many bookings there are so far.
+> self.change[start] += 1 | 1 step | Somebody comes.
+> for moment in sorted(self.change): | n log n | Sorts all the moments again for each booking.
+> running += self.change[moment] | 2 · n at most | Walks through all the moments.
+You don't look at every minute, and only at the moments where **something changes**. There are at most two of them for each booking.
+@space
+At most two moments for each booking.
+@hidden
+The sorting isn't necessary each time. If you keep the moments in a sorted list, a booking costs only O(n).
+@say
+For every booking, I sort the change points and sweep over them. That's O(n log n) per call and O(n) space. A list that stays sorted would make it O(n).
+
+# cut-at-every-edge
+= O(n log n) | O(n)
+? n is how many segments there are.
+> change[start] += color | 2 · n | Writes down what changes, and where.
+> for start, end in pairwise(sorted(change)): | n log n | Sorts the edges, and then there's one round for each piece.
+> mix += change[start] | 1 step | The color for this whole piece.
+Painting each centimeter would take as many steps as the painting is long. But between two edges, **nothing changes**. So there are at most 2 · n − 1 pieces.
+@space
+One entry for each edge.
+@say
+The color only changes at the edges, so I sort them and keep a running sum. That's O(n log n) time and O(n) space.
+
+# begun-minus-ended
+= O((n + q) · log n) | O(n)
+? n is how many flowers there are, and q is how many people ask.
+> starts = sorted(start for start, end in flowers) | n log n | All the starts on their own.
+> begun = bisect_right(starts, day) | log n | How many have begun already?
+> ended = bisect_left(ends, day) | log n | And how many are over?
+Checking each flower for each person would be n · q. But nobody asks **which** flowers are in bloom, and only how many. So two binary searches and a minus are enough.
+@space
+Two sorted lists. The answer doesn't count.
+@say
+I sort the starts and the ends separately, and each query is two binary searches. So it's O((n + q) · log n) time and O(n) space.
+
+# ask-each-target
+= O(n + L) | O(L)
+? n is how many numbers there are, and L is the limit.
+> change = [0] * (2 * limit + 2) | 2 · L | One place for each possible target.
+> for i in range(len(nums) // 2): | n / 2 times | Each pair writes down five changes.
+> costs = list(accumulate(change))[2:-1] | 2 · L | One walk turns the changes into costs.
+Asking each pair for each target would be n · L. But a pair always says the same: two moves, then one, then none. So it only writes down the places where its answer **changes**.
+@space
+One place for each target.
+@say
+Each pair adds a constant number of changes to a difference array over the targets. A prefix sum gives the cost of each one: O(n + L) time and O(L) space.
+
+# around-the-corner
+= O(n) | O(n)
+? n is how many numbers there are.
+> for i, num in enumerate(nums): | n times | One round for each number.
+> change[start] += 1 | 1 step | From this turn on, the number gets a point.
+> points = list(accumulate(change)) | n | One walk gives the points for each turn.
+Trying each turn and counting the points would be n · n. But a number gets its point during **one single range** of turns. So it writes down where the range begins and where it ends.
+@space
+One list with n changes, and one with n sums.
+@say
+For each number, I mark the range of rotations where it scores. One prefix sum gives all the scores: O(n) time and O(n) space.
+
+# only-when-you-need-it
+= O(n + q) | O(n)
+? n is how many numbers there are, and q is how many questions.
+> for i, need in enumerate(nums): | n times | One round for each number.
+> while power < need: | q in total | Each question is used only once.
+> power += change[i] | 1 step | The sum of everything that reaches this place.
+With binary search, you'd try out log q amounts, and each one needs a whole walk. Here, you take the next question **only if you need it**. Both counters only go forward, so it's n + q.
+@space
+One list with n + 1 changes.
+@say
+I walk through the array and only apply the next query when the current number needs it. Both pointers only move forward, so it's O(n + q) time and O(n) space.
+
+# keep-the-overlaps
+= O(n) per booking | O(n)
+? n is how many bookings there are so far.
+> for other_start, other_end in self.twice: | 2 · n at most | Would it be three at the same time?
+> for other_start, other_end in self.once: | n at most | Where are there two now?
+> self.once.append((start, end)) | 1 step | Writes down the booking.
+Each new booking is compared with all the old ones. But it **isn't** compared with pairs of bookings: the overlaps are already written down. So it stays one simple walk.
+@space
+Both lists. The overlaps never touch each other, so there aren't more of them than the bookings have edges.
+@hidden
+After n bookings, it's n² steps in total. With at most 1,000 bookings, that's no problem.
+@say
+I keep the bookings and their overlaps in two lists, and each new booking scans both. That's O(n) per call and O(n) space.
+
+# one-list-of-edges
+= O(n) per change, O(log n) per question | O(n)
+? n is how many edges are in the list right now.
+> first = bisect_left(self.edges, left) | log n | Finds the place.
+> self.edges[first:last] = new_edges | n at most | The edges behind it move.
+> return first == last and first % 2 == 1 | 1 step | Is there no edge in between, and are you inside?
+Finding the place is fast. But if something changes in the middle of the list, everything **behind it has to move**. That's why a change is O(n), and a question isn't.
+@space
+Two edges for each range.
+@hidden
+This moving is very fast in practice, because the computer moves the whole block at once. And a change can also remove many edges.
+@say
+I keep the sorted boundaries in one list. A query is two binary searches, so it's O(log n). An update may shift the list: O(n). The space is O(n).
+
+# only-the-ends-know
+= O(1) per number, O(k log k) for the list | O(n)
+? n is how many numbers have come so far, and k is how many ranges there are.
+> left = self.left_of.pop(value - 1, value) | 1 step | Does a range end right before it?
+> right = self.right_of.pop(value + 1, value) | 1 step | Does one begin right after it?
+> return sorted([left, right] for left, right in ranges) | k log k | Only the list needs an order.
+A new number can only touch **two ranges**: the one on its left and the one on its right. And for a range, only its two ends matter. So nobody has to go through the middle.
+@space
+The set with all the numbers. The two dictionaries only need the ends.
+@say
+Only the endpoints of each range are stored, so adding a number is O(1). Returning the list sorts the k ranges: O(k log k). The set takes O(n) space.
+
+# jump-over-the-paint
+= O((n + c) · log c) at most, practically O(n + c) | O(c)
+? n is how many days there are, and c is how many cells can be painted.
+> while cell < end: | short in practice | Only steps on a few cells per day.
+> after = next_cell.get(cell, cell + 1) | 1 step | Is it painted already? Then jump.
+> next_cell[cell] = max(after, end) | 1 step | Makes the jump longer for the next time.
+Painting each cell again every day could be n · c steps. Here, each cell is painted **only once**. After that, there's only a sign that shows how far you can jump, and the signs get longer and longer.
+@space
+One sign for each painted cell.
+@hidden
+This is the same idea as the shortcut in union-find: whoever walks a long way makes it shorter for everyone after them.
+@say
+Every cell is painted once, and painted cells store a jump that gets longer with each visit. So it's practically linear in days plus cells, with O(c) space.
+
+# look-from-one-side
+= O(n log n) | O(n)
+? n is how many rectangles there are.
+> sides = [(rect[axis], rect[axis + 2]) | n | Only looks at one direction.
+> for start, stop in sorted(sides): | n log n | Sorts once, and then there's one round for each rectangle.
+> return groups(0) >= 3 or groups(1) >= 3 | 2 times | Once from below, and once from the side.
+The picture has two directions, but a straight cut only cares about **one of them**. So it's the same easy problem twice, and the 2 disappears. How large the picture is doesn't matter.
+@space
+A list with the sides, and its sorted copy.
+@say
+I project the rectangles onto each axis and count the separate groups. That's two sorts and two passes: O(n log n) time and O(n) space.
+
+# sweep-the-plane
+= O(n²) | O(n)
+? n is how many rectangles there are.
+> for left, right in pairwise(xs): | 2 · n − 1 at most | One round for each strip.
+> for x1, y1, x2, y2 in rectangles: | n times | Who is in this strip?
+> covered += max(0, y2 - max(y1, end)) | 1 step | Adds only what's new.
+Counting each unit square could be a **billion times a billion**. But within a strip, nothing changes from left to right. So you measure the height once and multiply it by the width.
+@space
+The edges, and Python's sorting.
+@hidden
+The rectangles are sorted from below only once, and not again for each strip. Otherwise, it would be O(n² log n).
+@say
+I cut the plane into at most 2 · n strips and merge the intervals in each one. Because the rectangles are sorted once, it's O(n²) time and O(n) space.
+
+# corners-cancel
+= O(n) | O(n)
+? n is how many rectangles there are.
+> for left, bottom, right, top in rectangles: | n times | One round for each rectangle.
+> corners ^= {(left, bottom), (left, top), | 4 per rectangle | Corners that come twice disappear.
+> return corners == outer and area == size > 0 | 4 corners | Exactly the four outer ones have to be left.
+Comparing every pair for an overlap would be n². But if everything fits, all the corners inside come **an even number of times**. So they cancel each other out, and you only look at what's left.
+@space
+The set can hold up to 4 · n corners for a while.
+@say
+I add up the areas and toggle the corners in a set. At the end, only the four outer corners may be left: O(n) time and O(n) space.

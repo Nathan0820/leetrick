@@ -264,7 +264,7 @@ class SORTracker:
   idea: ['Rooms get taken and come back later. You keep asking two things: **which free room has the lowest number**, and **which busy room is done first**? No single order can answer both.',
     'So every room lives in one of two heaps. In `free`, the room number decides. In `busy`, the end time decides. Before each meeting, move all rooms that are done from busy back to free.',
     'And if nothing is free? Then you wait for the top of `busy`. You don’t need to simulate the waiting minute by minute. Just **jump** to that end time and calculate the new one.'],
-  heap: 'Free: room numbers. Busy: pairs of end time and room.', top: 'Free: the lowest number. Busy: the first to be done.', why: 'Each room is in exactly one of the two heaps at any time.', cost: 'O(m log n) time for `m` meetings and `n` rooms.',
+  heap: 'Free: room numbers. Busy: pairs of end time and room.', top: 'Free: the lowest number. Busy: the first to be done.', why: 'Each room is in exactly one of the two heaps at any time.', cost: 'O(m log m + m log n) time for `m` meetings and `n` rooms. The first part is the sorting.',
   problem: 'Each meeting takes the free room with the lowest number. If there’s none, it waits, but keeps its length. Which room had the most meetings? Here: 2 rooms and `[0, 3], [1, 8], [4, 6], [5, 7], [6, 9]`.',
   trap: 'Push `(end, room)` as a pair. If two rooms are done at the same time, the tuple picks the **lower number** for you.',
   code: `def mostBooked(n, meetings):

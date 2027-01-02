@@ -483,7 +483,7 @@ const LESSONS = [
   idea: ['A node is safe if **every** path from it comes to an end. If you walk forward, you have to try all the paths, and take care that you don’t run in circles. That’s possible, but easy to get wrong.',
     'Turn it around! Who’s safe for sure? The nodes without any arrow going out: there, everything ends. And who’s next? A node whose arrows **all** lead to safe nodes.',
     'So begin at the ends, and walk the arrows backward. Each node counts how many of its arrows aren’t safe yet. When that number gets to 0, the node is safe as well. Whoever is in a cycle, or leads into one, never gets to 0. You don’t even have to **look for** the cycles.'],
-  node: 'As given in the problem.', edge: 'All arrows turned around.', why: 'It’s the normal topological sort, only from the other end.', cost: 'O(nodes + arrows).',
+  node: 'As given in the problem.', edge: 'All arrows turned around.', why: 'It’s the normal topological sort, only from the other end.', cost: 'O(nodes + arrows), plus sorting the answer.',
   problem: '`graph[i]` says where the arrows from i lead. Return all the nodes from which every path ends. Here: `[[1, 2], [2, 3], [5], [0], [5], []]`.',
   trap: 'Count the arrows that go **out**, and not the ones that come in. You’re walking backward, so the roles are swapped.',
   code: `def eventualSafeNodes(graph):
