@@ -1,0 +1,88 @@
+# lc-136
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One round for each number.
+> result ^= num | 1 step | Twins delete each other.
+One walk, and one tiny step per number. You can't be faster, because the single number could be anywhere.
+@space
+A single number. All the twins disappear in it, in **any order**.
+@hidden
+A set or a dictionary is O(n) time, too. But it needs O(n) space, and the problem forbids that.
+@say
+XOR deletes every pair, so one pass is enough: O(n) time. I only keep one number, so it's O(1) space. A hash set would need O(n).
+
+# lc-191
+= O(number of ones) | O(1)
+? The number has at most 32 bits.
+> while n: | once per 1 | Runs until no 1 is left.
+> n &= n - 1 | 1 step | Deletes exactly one 1.
+If you look at each bit, you always need up to 32 steps. This version **jumps from 1 to 1**. For 1000000000000000 in binary, a single round is enough.
+@space
+Just the counter.
+@hidden
+In the worst case, all 32 bits are ones. But that's also a fixed number, so you can say O(1) for both versions.
+@say
+Each step removes the lowest 1, so there are as many steps as ones. That's at most 32, so it's constant time and space.
+
+# lc-338
+= O(n) | O(1)
+? n is the last number.
+> ones = [0] * (n + 1) | n + 1 | Makes the list for the answer.
+> for i in range(1, n + 1): | n times | One round for each number.
+> ones[i] = ones[i // 2] + i % 2 | 1 step | Uses an answer that's already there.
+Counting the bits of each number takes up to log n steps, and that's O(n log n) in total. Here, each number **asks its half**, and that one is already done.
+@space
+The list has n + 1 places, but it's the answer. Besides that, there's nothing.
+@say
+Every number uses the result of its half, so that's one step each: O(n) time. Besides the output, it's O(1) space.
+
+# lc-190
+= O(1) | O(1)
+? There are always exactly 32 bits.
+> for _ in range(32): | 32 times | Always the same, for every number.
+> result = result * 2 + n % 2 | 1 step | Moves one bit over.
+The number of rounds doesn't depend on the input at all. Small or large, it's always 32. That's what **constant** means.
+@space
+Just the result.
+@hidden
+If the same function is called millions of times, you can prepare a table for pieces of 8 bits. Then 4 looks are enough. That's a common follow-up question.
+@say
+There are always 32 steps, so it's O(1) time and O(1) space. For a number with b bits, it would be O(b).
+
+# lc-268
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for i, num in enumerate(nums): | n times | One round for each place.
+> result ^= i ^ num | 1 step | A number and its place delete each other.
+One walk with two tiny steps per place. Searching the list for 0, then for 1, then for 2 and so on would be O(n²).
+@space
+A single number.
+@hidden
+You can also add up everything: the sum from 0 to n minus the sum of the list. That's O(n) time and O(1) space, too. But in some languages, the sum can get too large. XOR can't.
+@say
+I XOR all the indexes with all the values, and only the missing one is left. That's O(n) time and O(1) space.
+
+# lc-371
+= O(1) | O(1)
+? The numbers have at most 32 bits.
+> while b & mask: | 32 at most | In each round, the carry moves at least one place to the left.
+> carry = (a & b) << 1 | 1 step | Where do both have a 1?
+> a, b = a ^ b, carry | 1 step | Adds without the carry.
+The carry gets a new 0 at the right end **in every round**. So after at most 32 rounds, nothing is left of it. Usually, it only takes a few.
+@space
+Two numbers and the mask.
+@say
+The carry moves left in every round, so there are at most 32 rounds. That's constant time and space for 32-bit numbers.
+
+# lc-7
+= O(log x) | O(1)
+? x is the number itself.
+> while x: | once per digit | Each round takes away one digit.
+> x, digit = divmod(x, 10) | 1 step | The last digit, and the rest.
+How many digits does a number have? 1,000 has 4, and 1,000,000 has only 7. A number that's ten times as large has just **one more digit**. That's a log again.
+@space
+The result, the sign and one digit.
+@hidden
+A 32-bit number has at most 10 digits. So O(1) is also a correct answer here.
+@say
+There's one step per digit, and a number x has about log x digits. So it's O(log x) time and O(1) space. For 32-bit numbers, that's at most 10 steps.

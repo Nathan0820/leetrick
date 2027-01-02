@@ -1,0 +1,148 @@
+# lc-206
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while head: | n times | One round for each node.
+> head.next = prev | 1 step | Turns one arrow.
+Each round turns exactly one arrow, and each node is visited once.
+@space
+Three names: `prev`, `head` and `rest`. No node is copied. The same nodes just get other arrows.
+@hidden
+The version that calls itself also takes O(n) time. But n calls wait for each other, so it needs O(n) space.
+@say
+I turn each arrow once, so it's O(n) time. I only keep three pointers, so it's O(1) space. The recursive version would need O(n) space for the calls.
+
+# lc-21
+= O(m + n) | O(1)
+? m and n are how many nodes the two lists have.
+> while list1 and list2: | m + n at most | Each round hangs on exactly one node.
+> tail.next = list1 or list2 | 1 step | The whole rest comes along with a single arrow.
+Each round uses up one node, and then it's done for good. So there can't be more rounds than nodes.
+@space
+Only the dummy and a pointer to the end. The nodes are **used again**, not copied.
+@say
+Each comparison places one node, so it's O(m + n) time. I reuse the nodes, so the extra space is O(1).
+
+# lc-143
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while fast.next and fast.next.next: | n / 2 times | Finds the middle.
+> while node: | n / 2 times | Turns the second half around.
+> while prev: | n / 2 times | Puts both halves together.
+Three walks **one after the other**, and each one covers half of the list. Together, that's about 1.5 · n, so O(n). The slow way walks to the end again for each node: O(n²).
+@space
+Only a few pointers, and the arrows change inside the list.
+@hidden
+If you put all the nodes into a Python list first, the code gets shorter. But that list needs O(n) space.
+@say
+Finding the middle, reversing the second half and merging are three linear passes. So it's O(n) time, and O(1) space because I only change the arrows.
+
+# lc-19
+= O(s) | O(1)
+? s is how many nodes the list has. The letter n is already taken: it says which node from the end has to go.
+> for _ in range(n): | n times | The front pointer gets a head start.
+> while front: | s − n times | Both walk until the front one falls off the end.
+The front pointer walks through the list once: n + (s − n) = s steps.
+@space
+Two pointers and a dummy.
+@hidden
+Counting the nodes first and then walking again is O(s), too. That's two passes, but Big O doesn't see the difference. One pass is just what the interviewer often asks for.
+@say
+The front pointer goes through the list once, and the other one follows. That's O(s) time in a single pass, and O(1) space.
+
+# lc-138
+= O(n) | O(n)
+? n is how many nodes the list has.
+> while node: | n times | The first walk makes a copy of each node.
+> copy[node].random = | 1 step | The second walk sets the arrows. The dictionary finds each copy at once.
+Two walks one after the other: n + n. Without the dictionary, you'd have to count from the front for each random arrow, and that's O(n²).
+@space
+The dictionary has one entry for each node. The new list doesn't count, because it's the answer.
+@hidden
+You can also put each copy right behind its original, like A → A′ → B → B′. Then you don't need a dictionary, and the extra space is O(1). Interviewers like to ask for it.
+@say
+I go over the list twice, and use a dictionary from each node to its copy. That's O(n) time and O(n) space. By weaving the copies into the list, I could get down to O(1).
+
+# lc-2
+= O(max(m, n)) | O(1)
+? m and n are how many digits the two numbers have.
+> while l1 or l2 or carry: | max(m, n) + 1 | As many rounds as the longer number has digits, and maybe one for the carry.
+> carry, digit = divmod(total, 10) | 1 step | One small sum per digit.
+Both lists are read **at the same time**, so you don't add m and n. The longer one decides.
+@space
+Just the carry. The new list has up to max(m, n) + 1 digits, but it's the answer, so it usually doesn't count.
+@hidden
+If you count the new list as well, it's O(max(m, n)) space. Just say which one you mean.
+@say
+I walk through both numbers at the same time, so it's O(max(m, n)) time. Besides the new list, I only keep the carry, so it's O(1) extra space.
+
+# lc-141
+= O(n) | O(1)
+? n is how many nodes the list has.
+> while fast and fast.next: | n at most | Without a loop, the fast one reaches the end after n / 2 rounds.
+> if slow is fast: | 1 step | Did they meet?
+And with a loop? As soon as both are inside, the gap between them gets **one smaller in every round**. So the fast one catches the slow one before the slow one has finished its first lap.
+@space
+Two pointers.
+@hidden
+A set with all the nodes that you've seen is O(n) time, too. But it needs O(n) space.
+@say
+Inside the loop, the distance shrinks by one in every step, so they meet after at most n steps. That's O(n) time and O(1) space. A set would need O(n) space.
+
+# lc-287
+= O(n) | O(1)
+? n is how long the list is.
+> while True: | n at most | Runs until both meet inside the loop.
+> while slow != fast: | n at most | Runs until both meet at the entrance.
+Two walks one after the other, and neither takes more than n rounds. So it's O(n).
+@space
+Two positions. The list isn't changed, and the problem even demands that.
+@hidden
+A set finds the twin in O(n) time, but with O(n) space. Sorting needs no set, but it changes the list, and it takes O(n log n).
+@say
+I read the list as arrows and find the start of the loop with a slow and a fast pointer. That's O(n) time and O(1) space, and the list stays as it is.
+
+# lc-146
+= O(1) per call | O(c)
+? c is the capacity, so how many entries the cache may hold.
+> node = self.cache[key] | 1 step | The dictionary finds the node at once.
+> prev.next, next.prev = next, prev | 1 step | Takes out a node by changing two arrows.
+> lru = self.left.next | 1 step | The oldest one always stands right at the left end.
+Each part does what the other one can't. The dictionary **finds** quickly, but it can't tell you who's the oldest. The list knows the **order**, but it can't find anything quickly. Together, every move is O(1).
+@counted
+This is the whole run. There are three calls for each place, so each single call costs the same, no matter how large the cache is.
+@space
+The dictionary and the list hold at most c + 1 entries, and the two end nodes.
+@hidden
+The list needs arrows in **both** directions. With only one arrow, you'd have to walk from the front to find the node before, and that's O(c).
+@say
+The hash map finds a node in O(1), and the doubly linked list moves or removes it in O(1). So both get and put are O(1). The space is O(capacity).
+
+# lc-23
+= O(n log k) | O(k)
+? n is how many nodes there are in all the lists together, and k is how many lists there are.
+> for i, head in enumerate(lists): | k times | The first node of each list goes into the heap.
+> while heap: | n times | Each round places one node for good.
+> val, idx = heapq.heappop(heap) | log k | Takes out the smallest one, and the heap tidies up.
+n rounds with log k each. The heap never has more than **one node per list**. So it's log k, and not log n. The slow way compares all k first nodes each time: n · k.
+@space
+The heap has at most k entries.
+@hidden
+Our code makes new nodes for the answer, and that's n more. You can also hang on the old nodes, and then only the heap is left.
+@say
+The heap holds one node per list, so each pop and push is O(log k). With n nodes, that's O(n log k) time. The heap needs O(k) space.
+
+# lc-25
+= O(n) | O(n / k)
+? n is how many nodes the list has, and k is how long a group is.
+> while cur and grp < k: | n in total | Counts whether there are still k nodes.
+> while grp > 0: | n in total | Turns the arrows of this group.
+> cur = reverseKGroup(cur, k) | n / k calls | One call for each group.
+Each node is counted once and turned once. So that's about 2 · n steps, no matter how large the groups are.
+@counted
+The slow way needs fewer steps here. But it puts all the nodes into a list, so it pays with memory.
+@space
+Each group calls the function for the rest, and **waits** until that's done. So up to n / k calls wait at the same time.
+@hidden
+With a loop, nobody has to wait, and the space is O(1). That's the follow-up question of this problem on LeetCode.
+@say
+Each node is visited twice: once to count and once to reverse. So it's O(n) time. My recursive version has n over k calls waiting, and a loop would get that down to O(1).

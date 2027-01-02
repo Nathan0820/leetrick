@@ -1,0 +1,118 @@
+# lc-217
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for num in nums: | n times | If there's no twin, you have to see every number once.
+> if num in seen: | 1 step | A set jumps right to the correct place. It doesn't search.
+So that's n rounds with a few steps each. Twice as many numbers take about twice as long.
+@space
+If no number comes twice, all n numbers end up in the set. You pay with memory to save time.
+@hidden
+If `seen` were a list, `num in seen` would read it from the front each time. Then the same code would need O(n²) time.
+@say
+I look at each number once, and each lookup in the set takes constant time. So it's O(n) time. The set can hold all the numbers, so it's O(n) space.
+
+# lc-242
+= O(n) | O(1)
+? n is how many letters each word has.
+> for letter in s: | n times | One step up for each letter of the first word.
+> for letter in t: | n times | One step down for each letter of the second word.
+> return all( | 26 at most | One look at each different letter.
+The two loops come **one after the other**, so you add them: n + n + 26. Big O drops the 2 and the 26, because they don't grow with the word.
+@space
+The table has one entry for each different letter. There are only 26 letters, so it stays small even for a word with a million letters. That's what O(1) means: it doesn't grow with n.
+@hidden
+Sorting both words also works, but it takes O(n log n).
+@say
+I count up for one word and down for the other, so it's O(n) time. The table has at most 26 entries, so the space is constant.
+
+# lc-1
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for i, num in enumerate(nums): | n times | One walk through the list.
+> if needed in index_of: | 1 step | The dictionary knows the answer at once. No second loop!
+The slow way searches the rest of the list for every number, and that's n · n. Here, the dictionary replaces the whole inner search with one step.
+@space
+In the worst case, the partner is the very last number. Then nearly all the other numbers are in the dictionary already.
+@say
+I walk through the list once, and look up the missing number in a dictionary. That's O(n) time and O(n) space. I trade memory for speed.
+
+# lc-49
+= O(n · k log k) | O(n · k)
+? n is how many words there are, and k is how many letters the longest word has.
+> for word in strs: | n times | One round for each word.
+> sorted_letters = | k log k | Sorting the k letters of this word.
+> groups[sorted_letters].append(word) | k | The dictionary has to read the key once, and it has k letters.
+Sorting happens **inside** the loop, so you multiply: n times k log k. Reading the key is smaller than sorting it, so it disappears.
+@space
+The dictionary stores a sorted copy of each word as its key: n keys with up to k letters.
+@hidden
+You can also use the counts of the 26 letters as the key. Then there's no sorting, and it takes O(n · k).
+@say
+For each of the n words, I sort its k letters. That's O(n · k log k) time. The keys need O(n · k) space.
+
+# lc-347
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> count = Counter(nums) | n | Counting everything once.
+> for num, times in count.items(): | n at most | Each different number goes into one bucket.
+> for bucket in reversed(buckets): | n at most | One look at each bucket, from the fullest count down.
+Three walks **one after the other**: n + n + n, and that's still O(n). The trick is that nobody sorts. A number can't come more than n times, so n buckets are enough.
+@space
+There are n + 1 buckets, and the counts need up to n entries.
+@hidden
+Sorting the counts takes O(n log n), and a heap with k places takes O(n log k). Both are good answers, too. But this one is faster.
+@say
+A number can appear at most n times, so I use the count as the index of a bucket. That avoids sorting: O(n) time and O(n) space.
+
+# lc-271
+= O(n · k) | O(n · k)
+? n is how many words there are, and k is how many letters the longest one has. So n · k is about the number of all the letters.
+> return ''.join( | n · k | Writes each letter once.
+> while start < len(s): | n times | One round for each word.
+> words.append( | k | Cuts out one word with k letters.
+Each letter is written once and read once. You can't do better, because the whole text has to go through.
+@space
+The one long text has all the letters, plus a short number before each word.
+@hidden
+Adding the words with `text += word` in a loop can copy the whole text again each time. `join` writes everything just once.
+@say
+Every letter is written once and read once. So both functions are linear in the total number of letters, in time and in space.
+
+# lc-238
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for i in range(n): | n times | From the left: one multiplication to keep the product up to date.
+> for i in reversed(range(n)): | n times | The same again from the right.
+Two walks one after the other are n + n, so O(n). For every place, the slow way multiplies all the others again. Here, each product **grows from the last one** with a single multiplication.
+@space
+Besides the answer, there are only two numbers: the product from the left and the one from the right. The answer itself usually doesn't count, because you have to return it anyway.
+@hidden
+The easy version stores both lists of products, and that's O(n) space. Interviewers like to ask for the version without them.
+@say
+I walk once from the left and once from the right, so it's O(n) time. I write right into the answer, so the extra space is O(1).
+
+# lc-36
+= O(1) | O(1)
+? The board always has 9 · 9 = 81 cells.
+> for row in range(9): | 9 times | The number of rows never changes.
+> for col in range(9): | 9 times | The same for the columns.
+> if places & seen: | 1 step | Three quick lookups.
+At most 81 cells, and a few steps for each. Nothing here can grow, so it's **constant**. If the board had n rows and n columns, it would be O(n²), because you visit each cell once.
+@space
+For each digit, three notes go into the set. That's at most 3 · 81 = 243.
+@say
+The board is always 9 by 9, so time and space are constant. For a general n by n board, it would be O(n²) for both.
+
+# lc-128
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> numbers = set(nums) | n | Puts everything into a set.
+> for num in numbers: | n times | One question for each number: are you a start?
+> while end + 1 in numbers: | n in total | Only a start walks, and only along its own train.
+It looks like a loop inside a loop, so like n². But the inner loop doesn't begin again each time. Each number belongs to exactly **one train**, so all the walks together take at most n steps. So it's n + n + n.
+@space
+The set holds all the different numbers.
+@hidden
+Without the question `if num - 1 not in numbers`, each number of a train would walk to its end again. With one long train, that's O(n²).
+@say
+I only start counting at the beginning of a sequence. So each number is visited a constant number of times, and the nested loop is still O(n) in total. The set takes O(n) space.

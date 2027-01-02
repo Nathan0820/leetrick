@@ -153,7 +153,7 @@ t O(n) | O(n · k) | O(n log n) | O(k²)
 s n · p | n | n log p
 x Divide all the bananas by the hours ~ Each pile takes whole hours, so that speed can be too slow.
 x Take the largest pile as the speed ~ That’s always fast enough, but a slower speed may do, too.
-t O(n log m), for the largest pile m | O(n · m) | O(n²) | O(log n)
+t O(n log p), for the largest pile p | O(n · m) | O(n²) | O(log n)
 > Why does binary search work here, although there’s no sorted list?
 + If a speed is enough, each higher speed is enough, too
 - Because the piles are sorted
@@ -374,7 +374,7 @@ t O(m · n) | O((m · n)²) | O(m · n · log(m · n)) | O(m + n)
 s n! | n + E | n²
 x Check whether two courses need each other ~ A ring can also go through three courses, or more.
 x Count the rules: with fewer rules than courses, it works ~ Two rules are enough for a ring, no matter how many courses there are.
-t O(V + E) | O(V · E) | O(V²) | O(log V)
+t O(n + E) | O(n · E) | O(n²) | O(log n)
 > You can take any number of courses at once. How many semesters do you need?
 + The same algorithm, and count the rounds
 - Always as many as there are courses
@@ -387,7 +387,7 @@ t O(V + E) | O(V · E) | O(V²) | O(log V)
 s n² | n | n log n
 x Always take the last line of the list ~ It isn’t always a part of the ring.
 x Take a line between the nodes with the most neighbors ~ They can be outside of the ring.
-t Practically O(n) | O(n²) | O(n log n) | O(2ⁿ)
+t Practically O(n), with path compression | O(n³) | O(n log n) | O(2ⁿ)
 > How do you know that a line closes the ring?
 + Its two ends are already in the same group
 - It’s always the longest line
@@ -1375,7 +1375,7 @@ t O(n + E) | O(n²) | O(n!) | O(E log n)
 s n · E | n + E | n²
 x Check only whether there are n − 1 lines ~ There can be a ring on one side, and a lonely node on the other.
 x Check whether every node has a line ~ Two separate parts can still be there.
-t O(n), practically | O(n²) | O(n log n) | O(2ⁿ)
+t Practically O(n), with path compression | O(n³) | O(n log n) | O(2ⁿ)
 > Why is it enough to look at the number of lines and at rings?
 + n − 1 lines without a ring always connect all n nodes
 - Because each node has exactly one line
@@ -1388,7 +1388,7 @@ t O(n), practically | O(n²) | O(n log n) | O(2ⁿ)
 s n · E | n + E | n²
 x Subtract the number of lines from the number of nodes ~ With a ring, some lines don’t connect anything new.
 x Count the nodes without a line ~ Those are only the lonely ones.
-t O(n + E), practically | O(n · E) | O(n²) | O(E²)
+t Practically O(n + E), with path compression | O(n · E) | O(n²) | O(E²)
 > New lines keep arriving, and you want to know the number after each one. DFS or union-find?
 + Union-find, because each new line only takes a few steps
 - DFS, because it’s shorter
@@ -1766,7 +1766,7 @@ t O(m · n) | O(m + n) | O(2ⁿ) | O(m³)
 s n! | n log n | n²
 x Always fly to the first city in the alphabet ~ You can get stuck there, although some tickets are left.
 x Sort the tickets by the alphabet, and use them in that order ~ The next ticket has to start where you’ve landed.
-t O(n log n), for n tickets | O(n!) | O(n²) | O(2ⁿ)
+t O(E log E), for E tickets | O(n!) | O(n²) | O(2ⁿ)
 > Why do you write the route backward?
 + The place where you get stuck first must be the end of the trip
 - Because the tickets are sorted backward

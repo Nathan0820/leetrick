@@ -1,0 +1,180 @@
+# lc-200
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns. So there are m · n cells.
+> if str(grid[row][col]) == '1': | m · n times | The two loops look at each cell once.
+> grid[row][col] = '0' | m · n at most | Each piece of land sinks only once.
+> sink(row + 1, col) | 4 per land cell | Looks at the four neighbors.
+It looks like a loop with a search inside. But the searches don't begin again for each cell. Each piece of land sinks **once in the whole run**, and looks at 4 neighbors. So it's about m · n + 4 · m · n, and that's O(m · n).
+@space
+If everything is land, the calls can wait for each other through the whole grid. That's up to m · n.
+@hidden
+In Python, such a deep recursion can crash in a large grid. A stack or a queue of your own helps, but it can also get large.
+@say
+Every cell is looked at a constant number of times, so it's O(m · n) time. If everything is land, the recursion can be m times n deep, so that's also the space.
+
+# lc-695
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> return max(area(row, col) | m · n starts | Begins once in each cell. In the water, it stops at once.
+> grid[row][col] = 0 | m · n at most | Each piece of land is counted only once.
+> return (1 + area(row + 1, col) | 4 per land cell | Looks at the four neighbors.
+As soon as a cell is counted, it turns into water. So no cell can be counted **a second time**, and all the islands together take O(m · n).
+@space
+If everything is land, the calls can be up to m · n deep.
+@say
+I sink each cell when I count it, so every cell is visited a constant number of times. That's O(m · n) time, and the same for the recursion in the worst case.
+
+# lc-133
+= O(n + E) | O(n)
+? n is how many nodes there are, and E is how many lines connect them.
+> copy[old] = Node(old.val) | n times | Each node is copied exactly once.
+> copy[old].neighbors = [clone(neighbor) | 2 · E in total | Each line is seen from both of its ends.
+> if old in copy: | 1 step | Already there? Then give it back at once.
+In a graph, you count nodes and lines **separately**, and then you add them. Each node is opened once, and each line is looked at twice: n + 2 · E.
+@space
+The dictionary has one entry for each node, and up to n calls wait. The copied graph is the answer, and it has n + E parts.
+@hidden
+Without the dictionary, it would never end: A asks B, B asks A, and so on.
+@say
+I visit every node once and every edge twice, so it's O(n + E) time. The hash map and the recursion take O(n) space, besides the copy itself.
+
+# lc-286
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> queue = deque( | m · n | Looks for all the gates once.
+> row, col = queue.popleft() | m · n at most | Each room comes into the queue only once.
+> if (0 <= near_row < rows | 4 per room | Looks at the four neighbors.
+All the gates start **at the same time**. So the first wave that reaches a room already has the shortest way, and nobody has to come back. If you started a new search at each room, that would be (m · n)².
+@space
+The queue can hold many cells at the same time, at most m · n. In the worst case, all the cells are gates.
+@say
+It's one search that starts from all the gates at the same time. Every room is filled once, so it's O(m · n) time, and O(m · n) space for the queue.
+
+# lc-994
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> cells = [ | m · n | Collects all the cells once.
+> while wave and fresh: | once per minute | One round for each minute.
+> for row, col in wave: | m · n in total | Each orange belongs to just one wave.
+Don't multiply the minutes with the cells! Each orange goes bad **once**, and then it's in exactly one wave. So all the waves together have at most m · n oranges.
+@space
+The list of all the cells, and the waves.
+@hidden
+Looking at the whole grid again in every minute would be O((m · n)²), because it can take about m · n / 2 minutes.
+@say
+Each orange rots once and then checks four neighbors. So all the waves together are O(m · n) time. The lists also need O(m · n) space.
+
+# lc-417
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> both = climb(top + left) & climb(bottom + right) | 2 climbs | One for each ocean.
+> row, col = todo.pop() | m · n at most | In one climb, each cell is visited only once.
+> if near_height < heights[row][col]: | 4 per cell | Looks at the four neighbors.
+Starting at every cell and walking down to the sea would be (m · n)². If you start **at the sea** and climb up, two searches are enough: 2 · m · n.
+@space
+Two sets, and each one can hold all the cells.
+@hidden
+The last line sorts the cells, so that the answer looks nice. To be exact, that's O(m · n · log(m · n)). LeetCode accepts any order, so you can leave out `sorted`.
+@say
+I climb up from both oceans, and each search visits every cell at most once. So it's O(m · n) time and O(m · n) space for the two sets.
+
+# lc-130
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> save(row, 0) | 2 · m starts | The left and the right edge.
+> save(0, col) | 2 · n starts | The upper and the lower edge.
+> board[row][col] = 'S' | m · n at most | Each cell is saved only once.
+> safe = board[row][col] == 'S' | m · n times | The last walk through the whole board.
+The starts on the edge are few. All the saving together touches each cell **at most once**, and then there's one more walk. So it's about 2 · m · n.
+@space
+If nearly everything is an O, the calls can be up to m · n deep.
+@say
+Starting from the border, every cell is marked at most once, and then I go over the board again. So it's O(m · n) time, and the recursion can take O(m · n) space.
+
+# lc-207
+= O(n + E) | O(n + E)
+? n is how many courses there are, and E is how many rules.
+> for course, first in prerequisites: | E times | Writes down each rule once.
+> for course in free: | n at most | Each course gets free only once.
+> for later in unlocks[course]: | E in total | Each rule is crossed off only once.
+The last two loops are inside each other, but you **don't multiply**. All the lists in `unlocks` together have exactly E entries. So it's n + E + E.
+@space
+`unlocks` stores all the rules, and there's a counter for each course.
+@say
+Every course is taken once and every rule is removed once. So it's O(n + E) time. The graph and the counters need O(n + E) space.
+
+# lc-210
+= O(n + E) | O(n + E)
+? n is how many courses there are, and E is how many rules.
+> for course, first in prerequisites: | E times | Writes down each rule once.
+> for course in order: | n at most | Each course goes into the order only once.
+> for later in unlocks[course]: | E in total | Each rule is crossed off only once.
+It's the same as in Course Schedule. The order is already there, because you write down each course when it gets free. So the better answer costs **nothing extra**.
+@space
+`unlocks` stores all the rules, and there's a counter for each course.
+@hidden
+E can be much larger than n. With 2,000 courses, there can be nearly 4 million rules. That's why you mention both letters.
+@say
+Every course enters the order once, and every rule is removed once. That's O(n + E) time and O(n + E) space.
+
+# lc-261
+= O(n²), practically O(n) with a shortcut | O(n)
+? n is how many nodes there are.
+> if len(edges) != n - 1: | 1 step | So from here on, there are fewer lines than nodes.
+> for a, b in edges: | n − 1 times | One round for each line.
+> while boss[node] != node: | usually short | Walks up to the boss of the group.
+Most of the time, a boss is only a few steps away. But with bad luck, the bosses hang below each other **like a chain**. Then `find` needs up to n steps, and that makes n · n.
+@counted
+Our lines come in a good order here, so no long chain builds up.
+@space
+One boss for each node.
+@hidden
+One more line in the loop prevents the chain: `boss[node] = boss[boss[node]]`. Each walk makes the way shorter for the next one. Then `find` takes practically one step, and everything together is practically O(n).
+@say
+Union-find checks every edge once. With path compression, each find is nearly constant, so it's practically O(n) time, and O(n) space. Without it, a long chain could make it O(n²).
+
+# lc-323
+= O(n + E · n), practically O(n + E) with a shortcut | O(n)
+? n is how many nodes there are, and E is how many lines.
+> boss, groups = list(range(n)), n | n | At the start, each node is its own boss.
+> for a, b in edges: | E times | One round for each line.
+> while boss[node] != node: | usually short | Walks up to the boss of the group.
+Most of the time, a boss is only a few steps away. But with bad luck, the bosses hang below each other like a chain, and then `find` needs up to n steps.
+@counted
+Our lines come in a good order here, so no long chain builds up.
+@space
+One boss for each node. The lines aren't stored again.
+@hidden
+One more line in the loop prevents the chain: `boss[node] = boss[boss[node]]`. Then `find` takes practically one step. A normal search with a graph is always O(n + E), but it needs O(n + E) space.
+@say
+Union-find looks at every edge once. With path compression, each find is nearly constant, so it's practically O(n + E) time and O(n) space.
+
+# lc-684
+= O(n²), practically O(n) with a shortcut | O(n)
+? n is how many lines there are. There are just as many nodes.
+> for a, b in edges: | n at most | One round for each line.
+> while boss[node] != node: | usually short | Walks up to the boss of the group.
+> if boss_a == boss_b: | 1 step | Same boss? Then this line closes the ring.
+The slow way leaves out each line once, and checks everything again. Here, you add the lines **one by one**, and stop at the first one that's too much.
+@counted
+Our lines come in a good order here, so no long chain builds up.
+@space
+One boss for each node.
+@hidden
+This short `find` can build a long chain, and then it needs up to n steps. That's where the O(n²) comes from. One more line in the loop prevents it: `boss[node] = boss[boss[node]]`.
+@say
+I add the edges one by one with union-find. With path compression, each find is nearly constant, so it's practically O(n) time. It takes O(n) space.
+
+# lc-127
+= O(n · L²) | O(n · L²)
+? n is how many words there are, and L is how many letters each word has.
+> for word in words: | n times | Sorts each word into its groups.
+> return [word[:i] + '*' + word[i + 1:] | L · L | L patterns for each word, and each one is a text with L letters.
+> while wave: | n in total | Each word is in just one wave.
+Comparing every pair of words would be n · n · L. Here, each word has only **L patterns**, like `h*t` and `*ot`. Words with the same pattern are neighbors, and nobody has to compare anything.
+@space
+For each word, L patterns with L letters are stored.
+@hidden
+Each word of a wave looks into its groups again. That's fine, because a group has at most 26 words: one for each letter at the place of the star.
+@say
+Each word has L patterns with L letters, so building the groups takes O(n · L²). The search visits each word once. The space is also O(n · L²).

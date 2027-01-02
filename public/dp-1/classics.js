@@ -30,7 +30,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
         before, best = best, max(best, take)¤go
     return best¤done`,
   run(s) { const A = [2, 7, 9, 3, 1], T = ['', '', '', '', '']; const v = is => [row(A, { label: 'Money', names: ['🏠', '🏠', '🏠', '🏠', '🏠'], is: { now: is.now ?? -1, hit: is.h || [] } }), row(T, { label: 'The best up to here', is: { now: is.now ?? -1, a: is.a || [], ghost: i => T[i] === '' } })]; s('init', 'We walk down the street, house by house.', ...v({})); A.forEach((x, i) => { const p = T[i - 1] || 0, q = T[i - 2] || 0; T[i] = Math.max(p, q + x); s('go', `Skip it: ${p}. Take it: ${q} + ${x} = ${q + x}. ${q + x > p ? '**Take it.**' : '**Skip it.**'}`, ...v({ now: i, a: [i - 1, i - 2] })); }); s('done', `The best is **${T[4]}**: 2 + 9 + 1. 🎉`, ...v({ h: [0, 2, 4] })); return T[4]; } },
-213: { under: 'turn-it-into-houses', emoji: '⭕', test: 'rob([4, 1, 2, 7, 5])', cost: 'O(n) time and O(1) memory.',
+213: { under: 'turn-it-into-houses', emoji: '⭕', test: 'rob([4, 1, 2, 7, 5])', cost: 'O(n) time. The two copies of the street need O(n) memory.',
   ask: 'Now the houses stand in a circle, so the first one and the last one are neighbors, too.',
   idea: ['What’s new is only this: you can’t have the first **and** the last house. So in any case, one of them is left out.', 'Then just solve the normal street **twice**: once without the last house, and once without the first one. The better one of both is the answer. Turning a new problem into an old one is a great habit.'],
   code: `def rob(nums):
@@ -101,7 +101,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
                 fewest[total] = min(fewest[total], with_coin)¤go
     return fewest[amount] if fewest[amount] < inf else -1¤done`,
   run(s) { const C = [1, 3, 4], B = [0, '', '', '', '', '', '']; const v = is => row(B, { label: 'The fewest coins for each amount', names: true, is: { ...is, ghost: i => B[i] === '' } }); s('init', 'For the amount 0, you need 0 coins.', v({ now: 0 }), chips('Coins', C)); for (let a = 1; a <= 6; a++) { const O = C.filter(c => c <= a); B[a] = Math.min(...O.map(c => B[a - c])) + 1; s('go', `Amount **${a}**: ${list(O.map(c => `with a ${c}, ${B[a - c]} + 1`))}. The best is **${B[a]}**.`, v({ now: a, a: O.map(c => a - c) }), chips('Coins', C, { is: { hit: O.findIndex(c => B[a - c] + 1 === B[a]) } })); } s('done', `**${B[6]}** coins: 3 + 3. 🎉`, v({ hit: 6 }), chips('Coins', C)); return B[6]; } },
-152: { under: 'swapped-or-not', emoji: '✖️', test: 'maxProduct([2, -3, 4, -1, 0, 3])', cost: 'O(n) time and O(1) memory.',
+152: { under: 'swapped-or-not', emoji: '✖️', test: 'maxProduct([2, -3, 4, -1, 0, 3])', cost: 'O(n) time. The idea needs O(1) memory, and only `nums[1:]` makes a copy.',
   ask: 'Which part of the list, without gaps, has the largest product?',
   idea: ['With sums, you’d only keep the best so far. With products, there’s a surprise: a **negative** number turns the smallest one into the largest one.', 'So keep **both**: the largest and the smallest product that ends here. For the next number x, there are three candidates: x alone, x · largest and x · smallest.'],
   code: `def maxProduct(nums):
@@ -112,7 +112,7 @@ const CLASSIC_PAGES = (({ row, grid, chips, facts, chain, tree, net, hills, span
         best = max(best, largest)¤go
     return best¤done`,
   run(s) { const A = [2, -3, 4, -1, 0, 3], H = [2], L = [2]; let b = 2; const p = X => A.map((_, i) => X[i] === undefined ? '' : X[i]), v = i => [row(A, { label: 'Numbers', is: { now: i } }), row(p(H), { label: 'The largest that ends here', is: { hit: i, ghost: j => j >= H.length } }), row(p(L), { label: 'The smallest that ends here', is: { bad: i, ghost: j => j >= L.length } }), facts({ Best: b })]; s('init', 'The first number is the largest and the smallest at the same time.', ...v(0)); for (let i = 1; i < 6; i++) { const x = A[i], O = [x, x * H[i - 1], x * L[i - 1]].map(y => y || 0); H.push(Math.max(...O)); L.push(Math.min(...O)); b = Math.max(b, H[i]); s('go', `**${num(x)}**: the candidates are ${list(O.map(num))}.${x === -1 ? ' The minus turns the smallest one into the largest one!' : x === 0 ? ' The 0 deletes everything before it.' : ''}`, ...v(i)); } s('done', `The largest product is **${b}** = 2 · −3 · 4 · −1. 🎉`, ...v(-1)); return b; } },
-139: { under: 'the-last-piece', emoji: '🔡', test: 'wordBreak("catsand", ["cat", "cats", "and", "sand"])', cost: 'O(n · words) comparisons.',
+139: { under: 'the-last-piece', emoji: '🔡', test: 'wordBreak("catsand", ["cat", "cats", "and", "sand"])', cost: 'O(n · words) checks. Each one compares the letters of a word.',
   ask: 'Can you cut the text into pieces that are all in the word list? You may use a word several times.',
   idea: ['Ask for each place: “can the text **up to here** be cut?” For the empty text, the answer is yes.', 'For a place i, look at the last word. If a word from the list ends exactly here, and the place **where it begins** is a yes, then this one is a yes, too.'],
   code: `def wordBreak(s, words):

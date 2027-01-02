@@ -188,6 +188,24 @@ function explained(slug) {
     for (const [sum] of said.replace(/\*\*|`/g, '').matchAll(/(?<![\w.^)\]] ?[+−×·÷/-] ?|[\w.^])[−-]?\d[\d,]*(?:\.\d+)?(?: [+−×·÷/-] [−-]?\d[\d,]*(?:\.\d+)?)+ = [−-]?\d+(?:,\d{3})*(?:\.\d+)?(?! ?[\w^]| [+−×·÷/])/g)) if (!calc(sum)) off.push(`${k}: ${sum}`); }
   if (off.length) throw Error(`${slug}/explain.txt:\n` + off.join('\n')); return out;
 }
+// cost.txt: the time and the space of every NeetCode problem. # id, then "= time | space", "? what the letters mean", "> a line of the code (its beginning) | how often | why", and paragraphs. Then @counted (a note on the counted steps, if they look odd), @space, @hidden (easy to miss), and @say (one good answer for the interview).
+// Every line has to be in the code of the page, every sum has to be right, and no NeetCode problem may be missing.
+function costsOf(slug) {
+  const out = {}, off = []; let id, at;
+  for (const line of fs.readFileSync(path.join(__dirname, 'topics', slug, 'cost.txt'), 'utf8').split('\n').filter(l => l.trim())) {
+    if (line.startsWith('# ')) { id = line.slice(2); if (out[id]) off.push(`${id} is there twice`); out[id] = { rows: [], time: [], counted: [], space: [], hidden: [], say: [] }; at = 'time'; continue; }
+    const X = out[id], code = codes.find(c => c.nc && c.id === `${slug}/${id}`)?.code.split('\n').map(l => l.trim()); if (!code) { off.push(`${id} isn’t a NeetCode problem`); continue; }
+    if (line[0] === '@') { at = line.slice(1); if (!['counted', 'space', 'hidden', 'say'].includes(at)) off.push(`${id}: ${line}`); } else if (line.startsWith('= ')) { X.is = line.slice(2).split(' | '); if (X.is.length !== 2 || X.is.some(t => !t.includes('O('))) off.push(`${id}: ${line}`); } else if (line.startsWith('? ')) X.names = curly(line.slice(2));
+    else if (line.startsWith('> ')) { const all = line.slice(2).split(' | '), why = all.pop(), often = all.pop(), head = all.join(' | '), hits = code.filter(l => l.startsWith(head)); // there can be a | in the code
+      if (!head || at !== 'time' || new Set(hits).size !== 1 || often.length > 24) off.push(`${id}: ${hits.length} lines begin with ${head}`); else X.rows.push([hits[0].replace(/\s+#.*$/, ''), often, curly(why)]); }
+    else X[at].push(curly(line));
+  }
+  for (const c of codes) if (c.nc && c.id.startsWith(slug + '/') && !out[c.id.slice(slug.length + 1)]) off.push(`${c.id} is missing`);
+  for (const k in out) { const X = out[k], said = [X.names, ...X.rows.map(r => r[2]), ...X.time, ...X.counted, ...X.space, ...X.hidden, ...X.say].join('\n');
+    if (!X.is || !X.names || X.rows.length < 1 || X.rows.length > 4 || !X.time.length || X.space.length !== 1 || X.counted.length > 1 || X.hidden.length > 1 || X.say.length !== 1 || /—|"/.test(said.replace(/`[^`]*`/g, '')) || (said.match(/`/g) || []).length % 2 || (said.match(/\*\*/g) || []).length % 2) off.push(`${k}: ${X.rows.length} rows, ${X.time.length} ${X.space.length} ${X.say.length}`);
+    for (const [sum] of said.replace(/\*\*|`/g, '').matchAll(/(?<![\w.^)\]] ?[+−×·÷/-] ?|[\w.^])[−-]?\d[\d,]*(?:\.\d+)?(?: [+−×·÷/-] [−-]?\d[\d,]*(?:\.\d+)?)+ = [−-]?\d+(?:,\d{3})*(?:\.\d+)?(?![\w,.]*[\w^]| [+−×·÷/])/g)) if (!calc(sum)) off.push(`${k}: ${sum}`); }
+  if (off.length) throw Error(`${slug}/cost.txt:\n` + off.join('\n')); return out;
+}
 // simple.txt: the simple way of each NeetCode problem. SIMPLE[n] = [how it works, what it wastes, its cost, what the solution costs here], or just [why there's none].
 const SIMPLE = Object.fromEntries(rows('simple.txt').map(line => { const [n, way, waste, ...more] = line.split(' | '), lim = LIMIT[n], alone = way.startsWith('= '); if (!lim || more.length || alone === !!waste || alone && lim.w) wrong.push('simple.txt: ' + line);
   if (alone || !lim?.w) return [n, alone ? [way.slice(2)] : [way, waste]];
@@ -281,7 +299,7 @@ for (const s of SITES) {
   for (const n in simple) if (!process.env.WIP && !!simple[n][1] !== has.includes(+n)) throw Error(`slow.txt, ${s.slug}: ${n} ${simple[n][1] ? 'is missing' : 'has no slow way'}`);
   // Some slow ways are animated with a smaller example than the question has. The page says so.
   for (const n of has) { const e = EG[`${s.slug}/lc-${n}`], tight = t => t.replace(/\s/g, '').replace(/'/g, '"'), fig = tight(slow[n].fig); if (e && n !== 141 && (/^`\w+\(/.test(fig) ? !e.in.every(x => fig.includes(tight(x[1]).replace(/∞/g, 'inf'))) : [207, 210, 211, 2013].includes(n))) slow[n].other = 1; }
-  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\nconst WORDS = ${JSON.stringify(wordsFor(s.slug))};\n`); }
+  for (const dir of dirs) { fs.writeFileSync(path.join(dir, 'slow.js'), `// Made by build.js from slow.json.\nconst SLOW = ${JSON.stringify(slow)};\n`); fs.appendFileSync(path.join(dir, 'heads.js'), `const PATTERN_OF = ${JSON.stringify(of)};\nconst SIMPLE = ${JSON.stringify(simple)};\nconst SLOW_WAYS = ${JSON.stringify(has)};\nconst RACES = ${JSON.stringify(races)};\nconst EXPLAIN = ${JSON.stringify(explained(s.slug))};\nconst COSTS = ${JSON.stringify(costsOf(s.slug))};\nconst WORDS = ${JSON.stringify(wordsFor(s.slug))};\n`); }
 }
 console.log('practice:', questions.length, 'questions,', PAIRS.length, 'pairs,', twists.length, 'what-ifs,', clues.length, 'clues,', ideas.length + snips.length, 'speed questions,', Object.keys(CODE).length, 'code exercises,', MOCK.length, 'interviews');
 if (new Set(MOCK.map(m => m.n)).size !== Object.keys(CODE).length || MOCK.length !== Object.keys(CODE).length) throw Error('mock.txt: every problem needs exactly one interview');

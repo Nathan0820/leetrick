@@ -1,0 +1,100 @@
+# lc-703
+= O(log k) per add | O(k)
+? k says which number you're looking for, like the 3rd largest.
+> heappush(self.best, val) | log k | The new number moves up to its place.
+> heappop(self.best) | log k | The smallest one goes out.
+> return self.best[0] | 1 step | The answer is always on top.
+The heap only keeps the k largest numbers. So a step costs log k, **no matter how many** numbers there have been. At the beginning, the n first numbers take O(n log k).
+@counted
+This is the whole run. Here, k is always 3, so each single call costs the same.
+@space
+At most k numbers, and for a moment k + 1.
+@hidden
+It's a heap with the **smallest** one on top, although you're looking for a large number. The smallest of the k best is exactly the k-th largest.
+@say
+I keep only the k largest numbers in a min-heap. So each add is O(log k), and the answer is on top. The space is O(k).
+
+# lc-1046
+= O(n log n) | O(n)
+? n is how many stones there are.
+> heapify(heap) | n | Turns the list into a heap. That's cheaper than n single pushes.
+> while len(heap) > 1: | n − 1 at most | After each round, there's at least one stone less.
+> heavy, light = | 2 · log n | Takes out the two heaviest ones.
+Up to n rounds, and each one costs a few times log n. The slow way sorts again after each round, and that's O(n² log n).
+@space
+The heap with the negative numbers is a second list.
+@say
+Each round removes at least one stone, and costs O(log n) in the heap. So it's O(n log n) time and O(n) space.
+
+# lc-973
+= O(n log k) | O(k)
+? n is how many points there are, and k is how many you need.
+> for x, y in points: | n times | One round for each point.
+> heappush(heap, (-distance, x, y)) | log k | The heap never has more than k + 1 points.
+> heappop(heap) | log k | The farthest one goes out.
+n rounds with log k each. Sorting everything is O(n log n). That's nearly the same if k is large. But with a million points and k = 10, log k is only about 3, and log n is 20.
+@space
+Only the k best points. So it even works if the points come in one by one, and don't fit into memory.
+@hidden
+You don't need a square root. If one distance is larger, its square is larger, too.
+@say
+I keep the k closest points in a heap with the farthest one on top. So it's O(n log k) time and O(k) space. Quickselect would be O(n) on average.
+
+# lc-215
+= O(n) on average | O(n)
+? n is how many numbers there are.
+> larger = [ | n | Reads all the numbers that are left.
+> nums = larger | 1 step | Goes on with one part only, and forgets the other one.
+A random number splits the list somewhere. On average, a good part of it is gone each time. It's like n + n/2 + n/4 + … and that never gets larger than **2 · n**. Sorting also goes on with the other half, and that's why it's slower.
+@space
+The new lists with the larger and smaller numbers. Together, they're at most as long as the old one.
+@hidden
+With a lot of bad luck, only one number goes away each time. Then it's O(n²). That's why the number is picked at random. A heap is always O(n log k).
+@say
+Quickselect only goes on with one side, so the work shrinks each time. That's O(n) on average and O(n²) in the worst case. A heap of size k would be O(n log k).
+
+# lc-621
+= O(t) | O(1)
+? t is the answer, so how many units of time the whole plan takes.
+> counts = Counter(tasks).items() | 1 per task | Counts once how often each task comes.
+> while ready or resting: | t times | One round for each unit of time, also for the breaks.
+> left, task = heappop(ready) | log 26 | There are at most 26 different letters in the heap.
+The heap can't get larger than the alphabet. So log 26 is a fixed number, smaller than 5, and it disappears. What's left is the number of rounds.
+@space
+At most 26 letters are in the heap or resting.
+@hidden
+There's also a formula with the most frequent letter. It doesn't have to go through the breaks, so it only takes one step per task. But it doesn't give you the plan itself.
+@say
+I simulate each unit of time, and the heap never has more than 26 entries. So the time is linear in the length of the schedule, and the space is constant.
+
+# lc-355
+= O(f) for a feed, O(1) for the rest | O(n)
+? f is how many people someone follows. n is how many tweets and follows were saved.
+> self.tweets[user].append( | 1 step | A new tweet goes to the end.
+> for person in self.follows[user] | {user}: | f times | Takes only the newest tweet of each person.
+> while heap and len(feed) < 10: | 10 at most | The feed never gets longer.
+> _, tweet, person, index = heappop(heap) | log f | At most one tweet per person is in the heap.
+One look at each person, then at most 10 rounds with log f. So to be exact, it's O(f + 10 log f), and f is the larger part. The old tweets **aren't even looked at**.
+@counted
+These steps also contain saving all the tweets. The feed itself always costs the same here, because nobody follows more people.
+@space
+All the tweets and all the follows are stored. A feed needs f more places for its heap.
+@hidden
+`heapify` turns the whole list into a heap in O(f). With f single pushes, it would be O(f log f).
+@say
+Posting and following are O(1). For the feed, I put the newest tweet of each person into a heap and pop ten times. That's O(f + 10 log f).
+
+# lc-295
+= O(log n) for add, O(1) for the median | O(n)
+? n is how many numbers there are so far.
+> heappush(self.small, -num) | log n | Each new number makes two or three trips through a heap.
+> return float(-self.small[0]) | 1 step | The middle is right on top.
+You never sort. The two heaps only make sure that the **middle** is on top. The order of all the others doesn't matter, and that saves the work.
+@counted
+This is the whole run with all the numbers. Each single one only gets a little more expensive.
+@space
+All n numbers are stored, half of them in each heap.
+@hidden
+A sorted list finds the place for a new number in O(log n). But then it has to move all the others, and that's O(n).
+@say
+Each new number takes a few heap operations, so adding is O(log n). The median is on top of the heaps, so reading it is O(1). All the numbers stay: O(n) space.

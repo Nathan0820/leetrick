@@ -1,0 +1,82 @@
+# lc-121
+= O(n) | O(1)
+? n is how many days there are.
+> for price in prices: | n times | One round for each day.
+> cheapest = min( | 1 step | The cheapest day so far only needs one comparison.
+> best = max( | 1 step | Would selling today be better?
+There are about n² / 2 pairs of days. But for each day to sell, only **one day to buy** matters: the cheapest one before it. And you carry that one along.
+@space
+Two numbers: the cheapest price and the best profit.
+@say
+I go through the prices once, and keep the cheapest one so far. So it's O(n) time and O(1) space.
+
+# lc-3
+= O(n) | O(1)
+? n is how many characters the text has.
+> for right, letter in enumerate(s): | n times | The right edge moves one step per round.
+> while letter in inside: | n in total | The left edge moves, too, but never back.
+> inside.add(letter) | 1 step | A set doesn't search.
+Two edges walk from the left to the right, and each one makes at most n steps. So that's at most n + n moves, although there's a loop inside a loop.
+@space
+The window never holds a letter twice. So the set can't get larger than the alphabet, and that doesn't grow with n. If you don't know the alphabet, say O(min(n, a)) for a different characters.
+@say
+Both edges only move forward, so that's at most 2n steps: O(n) time. The set holds each character at most once, so its size is limited by the alphabet.
+
+# lc-424
+= O(n) | O(1)
+? n is how many letters the text has. The k of this problem doesn't change the time.
+> for r, c in enumerate(s): | n times | The right edge moves one step per round.
+> most = max( | 1 step | Only the letter that just came in can set a new record.
+> while (r - l + 1) - most > k: | n in total | The left edge never goes back.
+Each edge moves at most n times, so it's n + n.
+@space
+The table has at most 26 entries, one for each capital letter.
+@hidden
+`most` never goes down when the window moves on. That's allowed: only a **larger** record could make the answer better. If you looked for the maximum in the table each time, it would be O(26 · n). That's still linear, but slower.
+@say
+Both edges only move forward, so it's O(n) time. I count at most 26 different letters, so the space is O(1).
+
+# lc-567
+= O(n) | O(1)
+? n is how many letters the longer text `s2` has.
+> for right in range(size, len(s2) + 1): | n at most | One round for each window.
+> if window == need: | 26 at most | Compares two small tables.
+> window[s2[right]] += 1 | 1 step | One letter comes in, and another one goes out.
+n rounds, and at most 26 comparisons in each. 26 doesn't grow with the text, so it disappears: O(n). The slow way counts all the letters of every window again.
+@space
+Two tables with at most 26 entries each.
+@hidden
+Counting `s1` costs something, too. But if it's longer than `s2`, the answer is no anyway.
+@say
+The window slides one letter at a time, and I compare two tables with at most 26 letters. So it's O(26 · n), and that's O(n). The space is constant.
+
+# lc-76
+= O(m + n) | O(1)
+? m is how many letters `s` has, and n is how many letters `t` has.
+> need, missing = Counter(t), len(t) | n | Counts what you need.
+> for right, letter in enumerate(s): | m times | The right edge moves one step per round.
+> while missing == 0: | m in total | The left edge never goes back.
+> if need[letter] > 0: | 1 step | One look at the table.
+Each edge walks through `s` at most once: m + m moves, and n for the counting.
+@counted
+Our text here is the worst case: the window gets better in nearly every round, and `best` is copied each time. So the steps grow faster than O(m + n). You find more about it below.
+@space
+The table only has one entry for each different letter. Then there's the best piece so far, and that's the answer.
+@hidden
+Look at `best = s[left:right + 1]`. Each time, it **copies** the whole piece. If the window gets better many times in a row, that can add up to O(m²) letters. In an interview, only remember `left` and `size`, and cut the piece out once at the end.
+@say
+Both edges only move forward, so it's O(m + n) time. The table is limited by the alphabet, so it's O(1) space. And I'd store the position of the best window, not a copy of it.
+
+# lc-239
+= O(n) | O(k)
+? n is how many numbers there are, and k is how wide the window is.
+> for i, num in enumerate(nums): | n times | One round for each number.
+> while candidates and | n in total | Each number can only be thrown out once.
+> candidates.popleft() | 1 step | A deque gives away its first one without moving the others.
+Each number goes in once and out at most once. So that's about 2 · n moves, no matter how wide the window is. The slow way reads all k numbers again for each window: n · k.
+@space
+Only positions from the current window can be in the deque, so at most k. The answer doesn't count.
+@hidden
+With a normal list, `pop(0)` would move all the others each time. That's O(k) for each one. That's why you need a **deque** here.
+@say
+Each index enters the deque once and leaves it at most once. So it's O(n) time in total, and O(k) space for the deque.

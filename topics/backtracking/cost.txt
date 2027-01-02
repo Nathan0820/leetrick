@@ -1,0 +1,137 @@
+# lc-78
+= O(n · 2ⁿ) | O(n)
+? n is how many numbers there are.
+> bag.append(nums[i]) | 2 ways | Take it, or leave it. Each number doubles the possibilities.
+> result.append(bag[:]) | n | Copies one finished subset.
+Each number doubles the count: 2 · 2 · 2 and so on, n times. That makes **2ⁿ subsets**, and copying one takes up to n steps. You can't do better, because you have to write all of them down.
+@space
+The bag holds at most n numbers, and at most n + 1 calls wait. The answer itself has up to n · 2ⁿ numbers, but it usually doesn't count.
+@hidden
+One more number doubles the time. 10 numbers are about 1,000 subsets, 20 are about a million, and 30 are about a billion.
+@say
+There are 2 to the n subsets, and copying one takes up to n steps. So it's O(n · 2ⁿ) time. Besides the output, the recursion needs O(n) space.
+
+# lc-39
+= Exponential, O(n^(t/s)) | O(t / s)
+? n is how many numbers there are, t is the target, and s is the smallest number.
+> for i in range(start, len(candidates)): | n at most | Each call can try up to n numbers.
+> build(i, remaining - num) | t / s deep | Even with the smallest number, the target is reached after t / s steps.
+> if num > remaining: | stops early | All the numbers behind it are too large as well.
+Imagine a tree: each node has up to n branches, and it's t / s floors high. So there are at most n · n · n and so on, **t / s times**. In practice, it's far less, because most branches are cut off early.
+@space
+The path has at most t / s numbers, and just as many calls wait.
+@hidden
+Nobody expects an exact formula here. It's important that you can say what the height and the width of the tree depend on.
+@say
+It's exponential: each level tries up to n candidates, and the depth is at most the target divided by the smallest candidate. Sorting lets me stop early. The space is the depth of the recursion.
+
+# lc-40
+= O(2ⁿ) | O(n)
+? n is how many numbers there are.
+> for i in range(start, len(candidates)): | takes or skips | Each number can be in the combination, or not.
+> if num > remaining: | stops early | All the numbers behind it are too large as well.
+> if i > start and num == candidates[i - 1]: | 1 step | A twin at the same place would only repeat everything.
+Each number may be used **once**. So there are at most as many paths as subsets, and that's 2ⁿ. Sorting before that is only O(n log n), so you don't see it.
+@counted
+Why fewer steps in the last row? The numbers are random, and the target is always 10. So sometimes, more branches are cut off early.
+@space
+The path and the waiting calls are at most n deep. Python's sorting also needs up to O(n).
+@hidden
+2ⁿ is the worst case on paper. Here, the target is small, so the combinations are short, and nearly everything is cut off.
+@say
+Every number is either used or not, so the worst case is O(2ⁿ). Sorting lets me skip duplicates and stop early. The recursion needs O(n) space.
+
+# lc-46
+= O(n · n!) | O(n)
+? n is how many numbers there are.
+> for i, num in enumerate(nums): | n times | Each call looks at all the numbers.
+> build() | n! orders | n choices for the first place, n − 1 for the second, and so on.
+> result.append(path[:]) | n | Copies one finished order.
+For the first place, there are n choices, then n − 1, then n − 2. That's 4 · 3 · 2 · 1 = 24 orders for 4 numbers. Mathematicians write **n!** for that. And each order is copied with n steps.
+@space
+The path, the list `used` and the waiting calls each need n places. The answer doesn't count.
+@hidden
+n! grows even faster than 2ⁿ. 10 numbers already have 3,628,800 orders. That's why the limit here is only 6.
+@say
+There are n factorial orders, and building and copying each one takes about n steps. So it's O(n · n!) time, and O(n) space besides the output.
+
+# lc-90
+= O(n · 2ⁿ) | O(n)
+? n is how many numbers there are.
+> nums.sort() | n log n | Once, so that twins stand next to each other.
+> result.append(bag[:]) | n | Each call writes down one subset.
+> if i > start and nums[i] == nums[i - 1]: | 1 step | Skips a twin with everything behind it.
+Without twins, there are 2ⁿ subsets, and copying each one takes up to n steps. With twins, it's **less**, because whole branches are skipped. Big O talks about the worst case, so about the list without twins.
+@space
+The bag and the waiting calls are at most n deep. The answer doesn't count.
+@hidden
+You could also make all the subsets and throw out the twins with a set. That's the same Big O, but it does all the extra work.
+@say
+In the worst case, all the numbers are different, and there are 2 to the n subsets with up to n numbers. So it's O(n · 2ⁿ) time, and O(n) space besides the output.
+
+# lc-22
+= O(4ⁿ / √n) | O(n)
+? n is how many pairs of brackets there are.
+> if opened < n: | 2 ways at most | Put an open one.
+> if closed < opened: | 2 ways at most | Put a closing one, but only if it fits.
+> result.append(''.join(text)) | 2 · n | Writes down one finished text.
+Each text has 2 · n places, with at most two choices each. That would be 2 · 2 · 2 and so on, 2 · n times, and that's 4ⁿ. But **wrong beginnings are never built**, so it's less. The exact number of results is called the Catalan number, and it's about 4ⁿ / (n · √n). Each one has 2 · n brackets, and that gives you 4ⁿ / √n.
+@space
+The text and the waiting calls are at most 2 · n deep.
+@hidden
+You don't have to know the exact formula. “At most O(4ⁿ), because there are two choices for each of the 2n places” is a good answer, too.
+@say
+There are 2n positions with at most two choices each, so it's bounded by O(4ⁿ). The exact bound is a Catalan number, so it's a bit less. The recursion needs O(n) space.
+
+# lc-79
+= O(m · n · 3ᴸ) | O(L)
+? m and n are the rows and columns, and L is how many letters the word has.
+> return any(search(row, col, 0) | m · n starts | The word could begin in any cell.
+> found = (search(row + 1, col, i + 1) | 3 ways | Four directions, but you never go back to the cell you came from.
+> or board[row][col] != word[i]): | stops early | A wrong letter ends the path at once.
+From each start, the path splits up to three times per letter: 3 · 3 · 3 and so on, L times. That's **3ᴸ**. In a real grid, most paths end after one or two letters.
+@space
+At most L + 1 calls wait, one for each letter. The board itself is used to mark the path, so there's no extra set.
+@hidden
+Why 3 and not 4? The cell where you come from has a # in it. Only the very first letter has four ways.
+@say
+I may start in every cell, and each letter has up to three directions. So it's O(m · n · 3ᴸ) in the worst case. The recursion is as deep as the word, so it's O(L) space.
+
+# lc-131
+= O(n · 2ⁿ) | O(n)
+? n is how many letters the text has.
+> for end in range(start + 1, len(s) + 1): | cut or not | Tries every next piece.
+> if piece == piece[::-1]: | n at most | Reads one piece forward and backward.
+> result.append(pieces[:]) | n at most | Copies one finished way.
+There are n − 1 gaps between the letters, and in each gap, you can **cut or not**. So that's about 2ⁿ ways. In a text like `aaaa`, all of them are allowed, and that's the worst case.
+@space
+The pieces and the waiting calls are at most n deep. The answer doesn't count.
+@hidden
+The same piece is checked many times. You could write all the answers into a table first. That's faster, but it's still O(n · 2ⁿ), because there can be so many results.
+@say
+Between the letters, I can cut or not, so there are up to 2 to the n ways. Each one costs up to n steps. That's O(n · 2ⁿ) time and O(n) space for the recursion.
+
+# lc-17
+= O(n · 4ⁿ) | O(n)
+? n is how many digits you get.
+> for letter in keys[digits[i]]: | 3 or 4 times | The 7 and the 9 have four letters.
+> result.append(''.join(path)) | n | Writes down one finished text.
+Each digit multiplies the number of texts by 3 or 4. With four digits, that's at most 4 · 4 · 4 · 4 = 256 texts. In general, it's **4ⁿ**, and each text has n letters.
+@space
+The path and the waiting calls are at most n deep. The table with the keys never changes its size.
+@say
+Each digit has up to 4 letters, so there are at most 4 to the n combinations with n letters each. That's O(n · 4ⁿ) time, and O(n) space besides the output.
+
+# lc-51
+= O(n!) | O(n)
+? n is how many queens there are, and also how many rows and columns.
+> for col in range(n): | n times | Tries each column of this row.
+> if (col in cols or row - col in down | 1 step | Three lookups in sets. Nobody walks over the board.
+> place(row + 1) | fewer each time | Each queen takes away one column for all the rows below.
+The first row has n choices. The second one has at most n − 1, the third n − 2, and so on. That's about **n!**. In truth, it's less, because the diagonals block even more places.
+@space
+The sets and the list of queens have at most n entries each, and n + 1 calls wait. The finished boards don't count.
+@hidden
+Drawing a finished board takes n · n steps. But there are so few solutions that it doesn't matter.
+@say
+Every row has fewer free columns than the one before, so it's roughly O(n!). The sets make each check O(1). The recursion and the sets need O(n) space.

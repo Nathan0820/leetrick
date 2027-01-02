@@ -256,21 +256,36 @@ function home() {
 }
 
 // ---------- a page with an animation: a trick, or a NeetCode 150 problem ----------
-const bigO = cost => { const m = cost.replace(/`/g, '').match(/^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
+const bigO = (cost, id) => { const X = COSTS[id], m = (X ? X.is[0] : cost).replace(/`/g, '').match(X ? /^O\((?:[^()]|\([^()]*\))*\)/ : /^O\([^)]*\)(?=( time)?([.,;]|$))/); return m && m[0].length < 34 ? X ? `<button data-open="cost" title="Time. Tap to see why">⏱ ${safe(m[0])}</button>` : `<span title="Time">⏱ ${safe(m[0])}</span>` : ''; };
+// The time and the space of a NeetCode problem (cost.txt), line by line, and how many steps both ways really took (races.json).
+const LADDER = [['O(1)', 'the same', '1'], ['O(log n)', 'one step more', '10'], ['O(n)', 'twice as many', '1,000'], ['O(n log n)', 'a bit more than twice', '10,000'], ['O(n²)', '4 times as many', '1,000,000'], ['O(2ⁿ)', 'it explodes', 'forever']];
+const O = t => t.replace(/O\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '<span class="nb">$&</span>'), timesOf = x => x < 1.15 ? 'about as many' : `${x < 10 ? +x.toFixed(1) : Math.round(x).toLocaleString('en-US')} times as many`;
+function costs(id, n) {
+  const X = COSTS[id]; if (!X) return ''; const say = t => O(md(t)), para = L => L.map(t => `<p>${say(t)}</p>`).join(''), R = RACES[n], [a, b] = R ? [R.rows[0], R.rows.at(-1)] : [], num = x => x.toLocaleString('en-US'), lim = SIMPLE[n]?.[2]?.[1].match(/^With (.*), that’s /)?.[1].replace(/(?<![\wα-ω])([a-zA-Z]) ≤ /g, (m, x) => new RegExp(`(?<!\\w)${x}(?![\\w’])`).test(X.names) ? m : 'up to '), most = SIMPLE[n]?.[3];
+  const big = t => { const [o] = t.match(/O\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/), at = t.indexOf(o); return `<b class="${o.length > 13 ? 'long' : ''}">${at ? `<small>${safe(t.slice(0, at))}</small>` : ''}${safe(o)}</b>${t.slice(at + o.length) ? `<small>${O(safe(t.slice(at + o.length).replace(/^, /, '')))}</small>` : ''}`; };
+  return `<div class="bigo"><div><span>⏱️ Time</span>${big(X.is[0])}</div><div><span>💾 Space</span>${big(X.is[1])}</div></div><p class="names">${say(X.names)}</p><details class="deep"><summary>New to Big O? Start here</summary><p>Big O doesn’t count seconds. It says <b>how the number of steps grows</b> when the input grows. Imagine that your input gets twice as large:</p><div class="steps"><table><thead><tr><th>Time</th><th>Twice the input</th><th>Steps for n = 1,000</th></tr></thead><tbody>${LADDER.map(([o, t, k]) => `<tr${o === X.is[0] ? ' class="me"' : ''}><th scope="row"><span class="nb">${o}</span></th><td>${t}</td><td>${k}</td></tr>`).join('')}</tbody></table></div><ul><li>Two loops <b>one after the other</b>: you add them.</li><li>A loop <b>inside</b> another one: you multiply them. But only if the inner one begins again each time!</li><li>Fixed numbers and smaller parts disappear: 3 · n + 20 is just O(n).</li><li>A look into a set or a dictionary counts as one step. That’s true on average.</li><li>For the space, you only count what you need <b>extra</b>. The input doesn’t count, and the answer usually doesn’t, either.</li></ul></details>
+    <h2>⏱️ Why this time?</h2><ul class="lines">${X.rows.map(([line, often, why]) => `<li><p><code>${paintCode(line)}</code><b>${say(often)}</b></p>${say(why)}</li>`).join('')}</ul>${para(X.time)}
+    ${R?.rows.length > 1 && b[0] > a[0] ? `<h2>📈 We counted the steps</h2><div class="steps"><table><thead><tr><th>${safe(R.what[0].toUpperCase() + R.what.slice(1))}</th><th>🐢 Slow way</th><th>🐇 This way</th></tr></thead><tbody>${R.rows.map(r => `<tr>${r.map((x, i) => i ? `<td>${num(x)}</td>` : `<th scope="row">${num(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div><p>From the first row to the last one, the input gets <b>${timesOf(b[0] / a[0]).replace(/ as many$/, '')}</b> as large. The slow way needs ${timesOf(b[1] / a[1])} steps, and this way needs <b>${timesOf(b[2] / a[2])}</b>.${X.counted.length ? ` ${say(X.counted[0])}` : ''}</p>` : ''}
+    ${lim && most ? `<p>And with LeetCode’s largest input? ${most.replace(/^Here, that’s/, `With ${O(safe(lim))}, that’s`)}</p>` : ''}
+    <h2>💾 Why this space?</h2>${para(X.space)}${X.hidden.length ? `<p class="when"><b>🕵️ One more thing</b>${say(X.hidden[0])}</p>` : ''}
+    <h2>💬 Say it in the interview</h2><blockquote>${say(X.say[0])}</blockquote>`;
+}
+const toCosts = id => { const X = COSTS[id]; return X ? `<button class="jumpto" data-open="cost"><span aria-hidden="true">⏱️</span><span>What does it cost?<small>Time ${O(safe(X.is[0]))}, space ${O(safe(X.is[1]))}. See why, line by line.</small></span></button>` : ''; };
 const problem = ([n, , slug, diff, prem]) => `<a href="${url(slug)}" ${AWAY} title="Open on LeetCode, in a new tab">${FACE[diff]} LC ${n}${prem ? ' 🔒' : ''} ↗</a>`;
 // tabs: [[id, name, html], …] for everything but the steps, which are always in the middle.
 // Which lines light up: RAN is recorded from the running code (practice/steps.py). "5,6|3": 5 and 6 run in this step, and 3 ran on the way there.
 const RUNS = '<span><i></i>runs now</span><span><i class="by"></i>ran on the way</span>';
-function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, steps, jump, eg, egNote, ways = '', whatif = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
+function page({ id, kick, title, pills, prob, fig, code, tip, learn, more, cost = '', steps, jump, eg, egNote, ways = '', whatif = '', remember = '💡 <b>Remember:</b>', keynote = `${RUNS}<span><u>the key line</u></span>` }) {
   document.title = `${title} | Leetrick`; const n = steps.length;
   put(`<main class="lesson" data-tab="learn"><div class="lmid"><div class="ttl"><div><p class="kick">${kick}</p><h1>${title}</h1></div><p class="pills">${pills}</p></div>${ways}<p class="prob">${prob.replace(/<code>([^<]{1,12})<\/code>/g, '<code class="nb">$1</code>')}</p>${example(eg, egNote, 1)}
     <div class="panel stage"><div class="tools${eg && !egNote && /^<code>\w+\([^]*<\/code>$/.test(fig) ? ' call' : ''}"><p class="fig">${fig}</p></div><div id="view"></div><div id="mem"></div></div>
     <div class="panel track"><div><button id="play">▶ Play</button><output id="count" class="sr" for="scrub"></output><label>Speed <input id="speed" type="range" min="1" max="10" value="${speed}"></label><button id="jump">${jump}</button></div>
       <div class="dots${n > 14 ? ' many' : n > 10 ? ' some' : ''}" style="--n:${n}">${steps.map((_, i) => `${i ? '<u></u>' : ''}<i aria-hidden="true">${i + 1}</i>`).join('')}<input id="scrub" type="range" min="0" max="${n - 1}" value="0" aria-label="Step"></div></div></div>
-  <div class="lright">${grip('right')}<div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${t}</button>`).join('')}</div>
+  <div class="lright">${grip('right')}<div class="tabs" role="tablist" aria-label="Parts of this page">${[['learn', learn[0]], ['steps', '🎬 Steps'], ...cost ? [['cost', '⏱️ Big O']] : [], ['more', more[0]]].map(([k, t]) => `<button role="tab" id="t-${k}" aria-controls="${k}" data-tab="${k}">${cost ? `<i aria-hidden="true">${t.split(' ')[0]}</i> ${t.slice(t.indexOf(' ') + 1)}` : t}</button>`).join('')}</div>
     <section class="pane panel" id="learn" role="tabpanel" aria-labelledby="t-learn" tabindex="0">${learn[1]}</section>
     <section class="pane" id="steps" role="tabpanel" aria-labelledby="t-steps"><div class="panel stepcard"><p class="kick" id="nth"></p><div aria-live="polite" aria-atomic="true"><h2 id="head"></h2><p id="note"></p></div>${steps[0].delta ? '<p id="delta"></p>' : ''}<p class="keyidea">${remember} ${tip}</p>${whatif ? `<div id="whatif" hidden>${whatif}</div>` : ''}<div id="quiz" aria-live="polite"></div></div>${grip('card')}
       <div class="panel codebox"><header>The code<button id="guess" hidden></button><button id="copy">Copy</button></header><pre tabindex="0" aria-label="Python code">${code}</pre><p class="keynote">${keynote}</p></div></section>
+    ${cost ? `<section class="pane panel" id="cost" role="tabpanel" aria-labelledby="t-cost" tabindex="0">${cost}</section>` : ''}
     <section class="pane panel" id="more" role="tabpanel" aria-labelledby="t-more" tabindex="0">${more[1]}</section>
     <div class="goes"><div class="hops"><button id="last" hidden></button><button id="skip"></button></div><button id="back" title="Left arrow key">← Back</button><button id="fwd" class="main" title="Right arrow key"></button></div></div></main>`, id.split('/')[0]); wordy($('main.lesson'));
 }
@@ -307,7 +322,7 @@ function clip(id, title) {
 // Difficult words: the first time one comes up in a text, it gets a dotted line. A tap opens its card (words.txt).
 function wordy(box) {
   if (typeof WORDS === 'undefined' || !box) return; const left = new Map(WORDS.flatMap((w, i) => w[0].map(n => [n.toLowerCase(), i]))), used = new Set(), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const any = new RegExp(`(?<![\\w-])(${[...left.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\w²-])`, 'gi'), walk = document.createTreeWalker(box, 4, n => n.parentElement.closest('code,pre,button,a,summary,h1,h2,h3,[data-q]') ? 2 : 1), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
+  const any = new RegExp(`(?<![\\w-])(${[...left.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\w²-])`, 'gi'), walk = document.createTreeWalker(box, 4, n => n.parentElement.closest('code,pre,button,a,summary,h1,h2,h3,th,.bigo,[data-q]') ? 2 : 1), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
   for (const n of texts) { const out = []; let from = 0; for (const m of n.data.matchAll(any)) { const i = left.get(m[0].toLowerCase()); if (used.has(i)) continue; used.add(i); const b = document.createElement('button'); b.className = 'defn'; b.dataset.word = i; b.textContent = m[0]; b.setAttribute('aria-haspopup', 'dialog'); out.push(n.data.slice(from, m.index), b); from = m.index + m[0].length; } if (out.length) n.replaceWith(...out, n.data.slice(from)); }
 }
 let card = null, from = null, was = 0;
@@ -330,8 +345,8 @@ function lesson(L, k) {
   const stop = stopOf(site.slug, L.id), way = HUB && stop >= 0 && stopLink(stop + 1);
   const steps = []; L.run((tag, note, view, mem, o = {}) => steps.push({ tag, note, view, mem, ...o })); headlines(L.id, steps); SHAPES.dress(steps, recorded(L.id), !!site.mem);
   const lines = L.code.split('\n').map(l => l.split('¤')), [keyLine, caption, tip, icon, aside, glow] = NOTES[L.id], idea = explained(L.id, L.idea);
-  page({ id: L.id, steps, title: L.name, kick: placeIn(L.id, `trick ${k + 1} of ${LESSONS.length}`), pills: problem(L.lc) + bigO(L.cost) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
-    learn: ['💡 The trick', `${clip(L.id, L.lc[1])}<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + (SIMPLE[L.lc[0]][3] ? `<p>${SIMPLE[L.lc[0]][3]}</p>` : '') : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
+  page({ id: L.id, steps, title: L.name, kick: placeIn(L.id, `trick ${k + 1} of ${LESSONS.length}`), cost: costs(L.id, L.lc[0]), pills: problem(L.lc) + bigO(L.cost, L.id) + level(L.id), prob: `<b>${L.lc[1]}:</b> ${asks(L.problem)}`, eg: EXAMPLES[L.id], fig: caption, code: codeRows(lines, keyLine), tip: md(tip), jump: L.jump || site.jump || 'Next number ⏭', ways: NC.some(c => c.own && c.href === L.id) ? ways(L.lc[0], L.id) : '',
+    learn: ['💡 The trick', `${clip(L.id, L.lc[1])}<p class="when"><b>🔎 The clue</b>${md(L.signal)}</p>${NC.some(c => c.own && c.href === L.id) ? simple(L.lc[0], idea, L.id) + toCosts(L.id) : idea}<p class="trap"><b>⚠️ Watch out</b>${md(L.trap)}</p><details class="deep"><summary>Go deeper: ${site.recipe.length} short answers</summary><dl>${site.recipe.map(([q, f]) => `<dt>${q}</dt><dd>${md(L[f])}</dd>`).join('')}</dl></details>`],
     more: ['🧠 Quiz', `<h2>Did it stick?</h2>${L.quiz.map(asking).join('')}
       <h2>More problems 🏋️</h2><ul class="prac">${L.practice.map((p, i) => `<li><a href="${url(p[2])}" ${AWAY}><b>${p[0]}. ${p[1]}</b><span>${i === L.practice.findIndex(x => !x[4]) ? '<i class="pen">try this!</i>' : ''}${FACE[p[3]]} ${p[3]}${p[4] ? ' 🔒' : ''}</span></a></li>`).join('')}</ul>${HUB && (PATTERN_OF[L.id] || way) ? `<h2>Keep going 🚀</h2>${toPattern(L.id)}${way && !walking() ? jumpto(way[0], '⭐', `Next on the must-know path`, way[1]) : ''}${intoList(L.id)}` : ''}<p class="aside"><span aria-hidden="true">${icon}</span>${aside}</p>`] });
   play({ id: L.id, ran: linesOf(L.id), quiz: L.quiz, last: 'Take the quiz 🧠', next: onward(L.id), done: isDone }, steps, lines, glow);
@@ -343,8 +358,8 @@ const recorded = id => { const { said: own, list } = typeof STORIES !== 'undefin
 function classic(c) {
   const X = c.X, pages = LIST.filter(x => x[3]), k = pages.findIndex(x => x[3] === c), T = LESSONS.find(L => L.id === X.under), W = typeof WRONG !== 'undefined' && WRONG[c.p[0]];
   const lines = X.code.split('\n').map(l => { const [a, b = ''] = l.split('¤'); return [a, b.replace('!', '')]; }), keyLine = X.code.split('\n').findIndex(l => l.endsWith('!')), steps = KIT.steps(X); headlines(c.href, steps); SHAPES.dress(steps, recorded(c.href));
-  page({ id: c.href, steps, title: c.p[1], kick: placeIn(c.href, `NeetCode problem ${k + 1} of ${pages.length}`), pills: problem(c.p) + bigO(X.cost), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href), whatif: W && jumpto(`#${c.href}/wrong`, '💥', W.ask, W.small),
-    learn: ['💡 The idea', `${clip(c.href, c.p[1])}${simple(c.p[0], explained(c.href, X.idea), c.href)}<dl><dt>What does it cost?</dt><dd>${md(X.cost)} ${SIMPLE[c.p[0]]?.[3] || ''}</dd></dl>${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
+  page({ id: c.href, steps, title: c.p[1], kick: placeIn(c.href, `NeetCode problem ${k + 1} of ${pages.length}`), cost: costs(c.href, c.p[0]), pills: problem(c.p) + bigO(X.cost, c.href), prob: `<b>The problem:</b> ${md(X.ask)}`, eg: EXAMPLES[c.href], fig: X.fig ? md(X.fig) : `<code>${safe(X.test)}</code>`, code: codeRows(lines, keyLine), tip: md(c.tip), jump: 'To the end ⏭', ways: ways(c.p[0], c.href), whatif: W && jumpto(`#${c.href}/wrong`, '💥', W.ask, W.small),
+    learn: ['💡 The idea', `${clip(c.href, c.p[1])}${simple(c.p[0], explained(c.href, X.idea), c.href)}${toCosts(c.href)}${X.trap ? `<p class="trap"><b>⚠️ Watch out</b>${md(X.trap)}</p>` : ''}`],
     more: ['🚀 What’s next', `<h2>Your turn</h2>${canBuild(c.p[0]) ? jumpto(`#${c.href}/build`, '🧩', 'Build the code yourself', 'Line by line, and the picture runs it') : ''}${toPattern(`lc-${c.p[0]}`)}${jumpto(`#${T.id}`, T.emoji, T.name, `The closest trick. Its clue: ${md(T.signal)}`)}${jumpto(url(c.p[2]), '✍️', 'Solve it on LeetCode', `Problem ${c.p[0]}`)}${intoList(c.href)}`] });
   play({ id: c.href, ran: linesOf(c.href), nc: 1, whatif: W && W.at, quiz: [], last: 'What’s next 🚀', next: nextOf(c.href) }, steps, lines);
 }
@@ -497,7 +512,7 @@ function building(c) {
 
 // ---------- the player: steps, code and buttons ----------
 function play(L, steps, lines, glow) {
-  const mine = L.id.split('/')[0], skipTo = nextUp(mine);
+  const mine = L.id.split('/')[0], skipTo = nextUp(mine), costly = !!$('#cost');
   let at = 0, asked = -1, tries = 0, right = 0, tab = 'learn', sized = 0; const pre = $('.codebox pre'), rows = [...pre.children], ran = L.ran?.map(s => s.split('|').map(x => new Set(x ? x.split(',').map(Number) : []))), stage = $('.stage'), view = $('#view'), mem = $('#mem'), head = $('#head'), note = $('#note'), delta = $('#delta'), root = $('.lesson'), dots = [...$('.dots').querySelectorAll('i,u')], end = steps.length - 1;
   // Some pages have a picture made of blocks, which moves line by line (blocks.js).
   const light = (on, by) => { rows.forEach((r, j) => { r.classList.toggle('on', on.has(j)); r.classList.toggle('by', by.has(j)); }); follow([...on]); };
@@ -559,14 +574,14 @@ function play(L, steps, lines, glow) {
   const answer = () => { const b = [...stage.querySelectorAll('.facts b,.big b')].at(-1); if (b) return [b.closest('.facts') ? b.parentElement : b];
     const cells = [...stage.querySelectorAll('#view :is(.hit,.win):not(path,circle)')], y = e => Math.round(e.getBoundingClientRect().bottom / 8); return cells.every(c => y(c) === y(cells[0])) ? cells : []; };
   function buttons() {
-    const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? film?.more() ? 'Next move' : at < end ? 'Next step' : L.last : L.next[1];
+    const f = $('#fwd'), t = tab === 'learn' ? 'Start the steps' : tab === 'steps' ? film?.more() ? 'Next move' : at < end ? 'Next step' : costly ? 'Time and space ⏱️' : L.last : tab === 'cost' ? L.last : L.next[1];
     f.innerHTML = `<span>${safe(t)}</span><span aria-hidden="true">→</span>`; $('#back').disabled = tab === 'learn';
   }
   function open(t, quiet) {
     if (t !== 'steps') stop(); if (t !== 'learn') $('.clip video')?.pause(); tab = root.dataset.tab = t; if (toured && t === 'steps') { toured = false; stop(); untap(); root.classList.remove('onshow'); film?.rewind(); at = 0; quiet ||= 0; }
     app.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    for (const p of ['learn', 'steps', 'more']) $('#' + p).hidden = p !== t;
-    if (view.offsetParent && (!sized || sized !== (t === 'steps' ? 2 : 1) && (!film || t === 'steps') && t !== 'more')) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab }; place();
+    for (const p of ['learn', 'steps', 'cost', 'more']) if ($('#' + p)) $('#' + p).hidden = p !== t;
+    if (view.offsetParent && (!sized || sized !== (t === 'steps' ? 2 : 1) && (!film || t === 'steps') && t !== 'more' && t !== 'cost')) size(); else if (!quiet) show(at, true); else buttons(); here = { id: L.id, at, tab }; place();
     if (innerWidth < 900 && quiet !== 2) scrollTo({ top: t === 'learn' ? 0 : $('.tabs').offsetTop - $('#bar').offsetHeight - 6, behavior: 'instant' });
     // On a large screen, the picture moves up if it sticks out at the bottom.
     if (quiet !== 2) rise();
@@ -620,21 +635,22 @@ function play(L, steps, lines, glow) {
   root.querySelectorAll('.fold').forEach(b => b.onclick = () => { const on = b.closest('.eg').classList.toggle('open'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Close' : 'Why?'; size(); });
   root.querySelectorAll('.again').forEach(b => b.onclick = () => { const o = b.nextElementSibling, on = o.hidden; o.hidden = !on; b.setAttribute('aria-expanded', on); b.lastChild.innerHTML = on ? 'Close the other way' : 'Still unclear? <b>Explain it another way</b>'; if (on) { const p = $('#learn'); p.scrollTo({ top: p.scrollTop + b.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: MOTION.calm.matches ? 'instant' : 'smooth' }); } });
   const go = i => { stop(); show(i); }; if (film) { film.touched = stop; film.changed = () => { delta?.classList.toggle('later', at > 0 && film.more()); buttons(); }; } // “What changed” comes with the last move of a step
-  $('#back').onclick = () => { if (tab === 'more') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
+  $('#back').onclick = () => { if (tab === 'more' && costly) return open('cost'); if (tab === 'more' || tab === 'cost') return open('steps'); stop(); if (film?.back()) return; if (!at) return open('learn'); go(at - 1); };
   { const b = $('#last'), to = lastUp(mine); if (to) { b.hidden = false; b.innerHTML = `<span aria-hidden="true">«</span> ${to[2]}`; b.title = to[1]; b.onclick = () => visit(to[0]); } }
   // You can go to the next question at any time. In the NeetCode list, a problem that you didn't finish counts as skipped: the NeetCode page marks it, and doesn't suggest it again.
   { const b = $('#skip'); b.innerHTML = `${skipTo[2]} <span aria-hidden="true">»</span>`; b.title = skipTo[1];
     b.onclick = () => { const c = inList() && theList().some(x => x[0] === site.slug && x[1] === mine) && NC.find(c => c.href === mine); if (c && !c.done()) try { localStorage.setItem('leetrick-skip', JSON.stringify({ ...stored('leetrick-skip'), [`${site.slug}/${mine}`]: 1 })); } catch {} visit(skipTo[0]); }; }
-  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); stop(); at === end && !film?.more() ? open('more') : ahead(); }; label();
+  $('#fwd').onclick = () => { if (tab === 'learn') return open('steps'); if (tab === 'more') return visit(L.next[0]); if (tab === 'cost') return open('more'); stop(); at === end && !film?.more() ? open(costly ? 'cost' : 'more') : ahead(); }; label();
   guessB.onclick = () => { guess = !guess; try { localStorage.setItem('leetrick-guess', guess ? 1 : ''); } catch {} if (tab !== 'steps') open('steps'); label(); $('#quiz').textContent = ''; asked = -1; if (guess && !quiz()) $('#quiz').innerHTML = '<p class="pen">Press Next. I’ll ask you when it gets interesting.</p>'; };
   $('#jump').onclick = () => { if (tab !== 'steps') open('steps', 1); go(steps.findIndex((x, j) => j > at && (x.g || x.win))); };
   $('#play').onclick = () => { if (timer) return stop(); if (tab !== 'steps') open('steps', 1); if (at === end && !film?.more()) { film?.rewind(); show(0); } start(); };
   $('#speed').oninput = e => { speed = +e.target.value; try { localStorage.setItem('leetrick-speed', speed); } catch {} if (timer) start(); };
   $('#scrub').oninput = e => { if (tab !== 'steps') open('steps', 1); go(+e.target.value); };
   $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(lines.map(l => l[0]).join('\n')); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy', 1600); };
+  root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { open(b.dataset.open); $('#' + b.dataset.open).scrollTop = 0; });
   $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.tab); };
-  $('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.stopPropagation(); const all = [...e.currentTarget.children], b = all[(all.indexOf(document.activeElement) + d + 3) % 3]; open(b.dataset.tab); b.focus(); };
-  keys = e => { if (e.target.matches('input,pre,video') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { if (tab === 'learn') open('steps'); else if (tab === 'steps') { stop(); ahead(); } } if (e.key === 'ArrowLeft') $('#back').disabled || $('#back').click(); };
+  $('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.stopPropagation(); const all = [...e.currentTarget.children], b = all[(all.indexOf(document.activeElement) + d + all.length) % all.length]; open(b.dataset.tab); b.focus(); };
+  keys = e => { if (e.target.matches('input,pre,video') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { if (tab === 'learn') open('steps'); else if (tab === 'steps') { stop(); ahead(); } else if (tab === 'cost') open('more'); } if (e.key === 'ArrowLeft') $('#back').disabled || $('#back').click(); };
   app.querySelectorAll('.q').forEach(box => {
     const i = +box.dataset.q, q = L.quiz[i], bs = [...box.querySelectorAll('button')], why = box.querySelector('.why');
     const win = () => { bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('r', j === q[2]); }); why.innerHTML = '✓ ' + md(q[3]); };

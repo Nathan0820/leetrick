@@ -1,0 +1,155 @@
+# lc-70
+= O(n) | O(1)
+? n is how many stairs there are.
+> for _ in range(n - 1): | n − 1 times | One addition for each stair.
+Without remembering, each stair asks the two below it, and they ask again. That's exponential: for 45 stairs, there are about 1.8 billion ways. But there are only n **different questions**, so you answer each one once.
+@space
+For the next stair, you only need the last two numbers. So you can forget the whole table.
+@hidden
+The numbers themselves grow quickly. In Python, very large numbers take longer to add. With 45 stairs, that doesn't matter.
+@say
+There's one addition per step, so it's O(n) time. I only keep the last two values, so it's O(1) space and not O(n).
+
+# lc-746
+= O(n) | O(1)
+? n is how many stairs there are.
+> for price in cost: | n times | One round for each stair.
+> total = price + min(two_back, one_back) | 1 step | Compares two sums that are already there.
+Trying every way would double the work again and again, up to 2ⁿ. But the cheapest price **for one stair** is always the same, no matter how you ask. So you calculate it only once.
+@space
+Only the last two sums.
+@say
+Each step only depends on the last two, so one pass is enough: O(n) time and O(1) space.
+
+# lc-198
+= O(n) | O(1)
+? n is how many houses there are.
+> for money in nums: | n times | One round for each house.
+> before, best = best, max(best, take) | 1 step | Take it or leave it, with one comparison.
+For each house, there are two choices, and that would be 2ⁿ plans. But for the rest of the street, only **two numbers** matter: the best result up to the last house, and up to the one before.
+@space
+Two numbers. A table with all the results would be O(n).
+@say
+For each house, I compare taking it with skipping it. That's O(n) time. I only need the last two results, so it's O(1) space.
+
+# lc-213
+= O(n) | O(n)
+? n is how many houses there are.
+> for money in houses: | n − 1 times | One round for each house of the street.
+> return max(street(nums[:-1]), street(nums[1:])) | 2 streets | Once without the last house, and once without the first one.
+Two walks one after the other: 2 · (n − 1), so O(n). A circle sounds harder, but it just costs **one more walk**.
+@space
+The walk itself needs only two numbers. But `nums[:-1]` and `nums[1:]` are copies, and that's O(n).
+@hidden
+If you pass the first and the last position, and not a copy, it's O(1) space. Mention that, and you show that you see hidden copies.
+@say
+I solve the straight street twice, so it's O(n) time. My slices copy the list, so that's O(n) space. With two indexes instead, it would be O(1).
+
+# lc-5
+= O(n²) | O(1)
+? n is how many letters the text has.
+> for i in range(len(s)): | n times | Each place can be the middle.
+> for j in (i, i + 1): | 2 times | A letter in the middle, or a gap.
+> while (left >= 0 and right < len(s) | n / 2 at most | Grows until the two letters don't match.
+There are about 2 · n middles, and each one grows at most n / 2 steps. So that's about n². The slow way checks all the n² pieces, and each one letter by letter: n³.
+@space
+A few positions, and the best piece so far. That's the answer.
+@hidden
+The worst case is a text like `aaaa`, where everything matches. In a normal text, most middles stop right away.
+@say
+There are 2n minus 1 centers, and each one expands at most n over 2 steps. So it's O(n²) time and O(1) extra space. A table would also be O(n²), but it needs O(n²) space.
+
+# lc-647
+= O(n²) | O(1)
+? n is how many letters the text has.
+> for i in range(len(s)): | n times | Each place can be the middle.
+> for j in (i, i + 1): | 2 times | A letter in the middle, or a gap.
+> count += 1 | n² at most | Each successful step is one more piece.
+About 2 · n middles with at most n / 2 steps each. In `aaaa`, all the 4 + 3 + 2 + 1 = 10 pieces count. So there can really be about n² / 2 pieces, and you **count each one only once**.
+@space
+Just the counter and two positions.
+@say
+I expand around each of the 2n minus 1 centers, and every step counts one palindrome. That's O(n²) time and O(1) space.
+
+# lc-91
+= O(n) | O(1)
+? n is how many digits the text has.
+> for i, digit in enumerate(s): | n times | One round for each digit.
+> if i and 10 <= int(s[i - 1:i + 1]) <= 26: | 1 step | Cuts out two digits. That's always just two.
+Each digit can stand alone, or together with the one before. Trying everything would be up to 2ⁿ ways. But you only need **how many** there are up to this place, and that's the sum of two old numbers.
+@space
+Two numbers, `before` and `now`.
+@say
+The number of ways up to each digit depends only on the last two results. So it's O(n) time and O(1) space.
+
+# lc-322
+= O(a · c) | O(a)
+? a is the amount, and c is how many different coins there are.
+> for total in range(1, amount + 1): | a times | One round for each amount from 1 up.
+> for coin in coins: | c times | Each coin could be the last one.
+> with_coin = fewest[total - coin] + 1 | 1 step | Looks up an amount that's already done.
+The coins are tried **inside** the loop over the amounts, so you multiply. With 12 coins and an amount of 10,000, that's 12 · 10,000 = 120,000 steps.
+@space
+One number for each amount from 0 to a.
+@hidden
+The time depends on the **value** of the amount, and not on how many numbers you get. An amount of a billion would make the table far too large.
+@say
+For each amount up to the target, I try every coin. So it's O(amount times coins) time, and O(amount) space for the table.
+
+# lc-152
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for num in nums[1:]: | n − 1 times | One round for each number.
+> options = (num, num * largest, num * smallest) | 1 step | Only three candidates.
+There are about n² / 2 pieces. But for each place, you only need the **largest and the smallest** product that ends there. So the three candidates are enough.
+@space
+The idea needs only three numbers, so O(1). But `nums[1:]` copies the list, and that makes it O(n).
+@hidden
+You can avoid the copy: go over all of `nums`, and start with `largest = smallest = 1`. Then it's really O(1).
+@say
+I keep the largest and the smallest product that ends at each position, so it's O(n) time. The idea needs O(1) space. Only my slice makes a copy, and I could avoid it.
+
+# lc-139
+= O(n · w) checks | O(n)
+? n is how many letters the text has, and w is how many words there are.
+> for i in range(1, len(s) + 1): | n times | Can you build the first i letters?
+> for word in words: | w times | Each word could be the last one.
+> if s[:i].endswith(word) and can_build[start]: | 1 check | Does the word fit right before this place?
+Trying all the ways to cut would be up to 2ⁿ. But for each place, there's just one question: **can you get here, yes or no?** You answer it once, with w checks.
+@counted
+The input gets twice as long, but the steps grow faster. That comes from the copy `s[:i]`. You find more about it below.
+@space
+One yes or no for each place.
+@hidden
+A check isn't completely free. It compares up to L letters of the word, and `s[:i]` even copies i letters. With `s.endswith(word, 0, i)` there's no copy, and it's O(n · w · L) in total.
+@say
+For each of the n positions, I try all w words. That's O(n · w) checks, and each one compares up to L letters. The table needs O(n) space.
+
+# lc-300
+= O(n²) | O(n)
+? n is how many numbers are in the list.
+> for i in range(len(nums)): | n times | Each number could be the end.
+> for j in range(i): | i times | Looks back at all the smaller places.
+The inner loop gets longer and longer: 0 + 1 + 2 + … + (n − 1). That's about n² / 2, so O(n²). With 2,500 numbers, it's about 3 million steps, and that's fine. Trying all the choices would be 2ⁿ.
+@space
+One length for each place.
+@hidden
+The follow-up is often: “Can you do it faster?” With a list of the smallest ends and a binary search, it's O(n log n).
+@say
+For each number, I look at all the earlier ones, so it's O(n²) time and O(n) space. With patience sorting and binary search, it gets down to O(n log n).
+
+# lc-416
+= O(n · s) | O(s)
+? n is how many numbers there are, and s is their sum.
+> half, odd = divmod(sum(nums), 2) | n | Adds up everything once.
+> for num in nums: | n times | One round for each number.
+> sums |= { | s at most | Goes through all the sums that you can reach.
+There are 2ⁿ subsets, but many of them have the **same sum**. And a sum can't be larger than s. So the set never has more than s + 1 entries, and you go through it n times.
+@counted
+Here, the sum grows together with the numbers, so the steps grow faster than n alone.
+@space
+The set with the sums.
+@hidden
+You can leave out all the sums above half. They can never help you, and the set stays half as large.
+@say
+The sums can't get larger than s, so the set has at most s entries. I go through it once per number: O(n · s) time and O(s) space.

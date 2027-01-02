@@ -1,0 +1,190 @@
+# lc-226
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> root.left, root.right = | 1 step | Swaps the two sides of one node.
+> invertTree(root.left) | n calls | Together, the two calls visit each node once.
+One visit per node, and one swap per visit.
+@space
+The call for a node has to wait until its children are done. So at most the calls on **one path from the top to the bottom** wait at the same time. In a balanced tree, h is only about log n. In a chain, it's n.
+@say
+I visit every node once, so it's O(n) time. The space is the depth of the recursion: O(h), so O(log n) for a balanced tree and O(n) for a chain.
+
+# lc-104
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left = maxDepth(root.left) | n calls | Together, the two calls visit each node once.
+> return 1 + max(left, right) | 1 step | Compares two numbers.
+You can't skip a node, because the deepest one could be anywhere. So O(n) is the best you can get.
+@space
+The calls from the root down to the current node are waiting. That's at most h. With a million nodes, a balanced tree has only about 20 floors.
+@hidden
+If you go floor by floor with a queue, the widest floor counts, and not the height. In a balanced tree, that's about n / 2 nodes.
+@say
+I visit every node once, so that's O(n) time. The recursion goes as deep as the tree is high, so it's O(h) space.
+
+# lc-543
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left, right = arm(node.left), arm(node.right) | n calls | Each node is visited once.
+> best = max(best, left + right) | 1 step | Scores the path through this node.
+The slow way measures both heights **again at every node**, and that's O(n²) in a chain. Here, each node returns its height right away, so the parent doesn't have to ask twice.
+@space
+Only the recursion: at most h calls wait at the same time.
+@say
+Each call returns the height and updates the best diameter on the way. So one pass is enough: O(n) time and O(h) space for the recursion.
+
+# lc-110
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> leftHeight = dfs(node.left) | n calls | Together with the right side, each node is visited once.
+> if abs(leftHeight - rightHeight) > 1: | 1 step | Compares two heights that are already there.
+The heights come **from the bottom up**, so each one is measured only once. If you go from the top down and call a height function at every node, you count the lower nodes again and again. In a chain, that's O(n²).
+@space
+At most h calls wait at the same time.
+@say
+I calculate the heights from the bottom up and check the balance on the way. So every node is visited once: O(n) time and O(h) space.
+
+# lc-100
+= O(n) | O(h)
+? n is how many nodes the smaller tree has, and h is its height.
+> return (p.val == q.val | 1 step | Compares one pair of nodes.
+> and isSameTree(p.left, q.left) | n calls | One call for each pair.
+You walk through both trees **at the same time**, and stop at the first difference. So you never see more nodes than the smaller tree has, and a few empty places.
+@space
+At most h calls wait at the same time.
+@say
+I compare the nodes in pairs and stop at the first difference. So it's at most O(n) time for the smaller tree, and O(h) space for the recursion.
+
+# lc-572
+= O(m · n) | O(h)
+? m is how many nodes the large tree has, n is how many the small one has, and h is the height of the large one.
+> or isSubtree(root.left, sub) | m calls | Every node of the large tree could be the start.
+> return (same(root, sub) | n at most | Compares the two trees from here on.
+For each of the m starts, a comparison takes up to n steps. So you multiply. But `same` stops at the first difference, so usually it's **much faster**. The worst case needs many equal values.
+@space
+The calls for the large tree wait, and the ones for the comparison, too. Together, they're never deeper than the large tree plus one step.
+@hidden
+There's an O(m + n) solution: write both trees as texts, and look for one text inside the other. It's enough if you mention it.
+@say
+For every node of the large tree, I may compare the whole small tree. So the worst case is O(m · n). It usually stops early. The recursion needs O(h) space.
+
+# lc-235
+= O(h) | O(1)
+? h is the height of the tree.
+> while True: | h at most | Each round goes one floor down.
+> if p.val < node.val and q.val < node.val: | 1 step | One question tells you which side to take.
+You only walk along **one path**, and never look at the other side. In a balanced tree with a million nodes, that's about 20 steps. In a chain, h is as large as n.
+@counted
+Our tree here is a chain, so h is as large as n. In a balanced tree, there would be only a few steps.
+@space
+A single pointer. It's a loop, so no calls are waiting.
+@hidden
+In a normal tree without an order, you don't know which side to take. Then you have to visit all the nodes, and that's O(n).
+@say
+The order of the search tree tells me which way to go. So I follow a single path: O(h) time. With a loop, it's O(1) space.
+
+# lc-102
+= O(n) | O(n)
+? n is how many nodes there are.
+> while queue: | once per floor | One round for each floor.
+> for _ in range(len(queue)): | n in total | All the floors together have n nodes.
+> node = queue.popleft() | 1 step | A deque gives away its first one quickly.
+Don't multiply the floors with n. Each node goes into the queue once and comes out once, so both loops **together** run n times.
+@space
+The queue holds up to one whole floor. In a full tree, the lowest floor has about half of all the nodes. So that's n / 2, and O(n).
+@hidden
+With a normal list, `pop(0)` would move all the others each time. Then it could take O(n²).
+@say
+Each node enters and leaves the queue once, so it's O(n) time. The widest level can have about half of the nodes, so it's O(n) space.
+
+# lc-199
+= O(n) | O(n)
+? n is how many nodes there are.
+> while queue: | once per floor | One round for each floor.
+> view.append(queue[-1].val) | 1 step | The last one of the floor is the one you see.
+> for _ in range(len(queue)): | n in total | All the floors together have n nodes.
+You only need one node per floor. But you can't know which one is the last before you've seen the floor above completely. So you visit all n.
+@space
+The queue holds up to one whole floor, and that can be about n / 2 nodes.
+@hidden
+You can also go deep first, and always to the right before the left. That's O(n) time, too, but it only needs O(h) space.
+@say
+I go level by level and visit each node once: O(n) time. The queue can hold the widest level, so it's O(n) space.
+
+# lc-1448
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> good = node.val >= largest | 1 step | Compares it with the largest one on the way.
+> return (good + count_good(node.left, largest) | n calls | Together with the right side, each node is visited once.
+The slow way goes back to the root from every node. Here, each call **takes the largest value along**, so one comparison is enough.
+@space
+At most h calls wait at the same time. Each one only remembers a few values.
+@say
+I pass the largest value down the path, so each node needs just one comparison. That's O(n) time and O(h) space for the recursion.
+
+# lc-98
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> if not low < node.val < high: | 1 step | Two comparisons per node.
+> return (is_valid(node.left, low, node.val) | n calls | Together with the right side, each node is visited once.
+Each node brings two borders along, and they already contain everything from above. The slow way checks **everything below** every node again, and that's O(n²) in a chain.
+@space
+At most h calls wait at the same time.
+@hidden
+Comparing each node only with its two children is O(n), too. But it's wrong, because it misses mistakes further down.
+@say
+Each node is checked once against its lower and upper bound. So it's O(n) time and O(h) space for the recursion.
+
+# lc-230
+= O(h + k) | O(h)
+? h is the height of the tree, and k says which number you're looking for.
+> while node: | h at the start | First all the way down to the smallest one.
+> node = stack.pop() | k times | Each pop gives you the next smallest one.
+You walk down once, and then you take k numbers in order, and **stop**. So you don't have to see the whole tree. If k is as large as n, it's O(n).
+@counted
+Each time, it's a different random tree, and k is always 3. So only the way down counts, and that depends on luck.
+@space
+The stack holds the nodes on the way down, so at most h.
+@hidden
+Collecting all the values and sorting them takes O(n log n). You don't need to sort at all: in a search tree, going left, node, right already gives you the correct order.
+@say
+I go down to the smallest node and then take k steps in order. So it's O(h + k) time, and O(h) space for the stack.
+
+# lc-105
+= O(n) | O(n)
+? n is how many nodes there are.
+> index_of = { | n | Writes down once where each value stands.
+> node = TreeNode(next(roots)) | n times | One call for each node.
+> mid = index_of[node.val] | 1 step | No searching, just one look.
+Searching for the root in the list each time would take up to n steps per node, so O(n²). The dictionary turns that into **one step**.
+@space
+The dictionary has n entries, and the recursion needs up to h more.
+@hidden
+Many solutions cut the lists, like `inorder[:mid]`. Each cut makes a copy, and that adds up to O(n²). That's why we only pass the borders `low` and `high`.
+@say
+A hash map tells me the position of each root in O(1). So each node costs constant time: O(n) in total. The map needs O(n) space.
+
+# lc-124
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left = max(0, arm(node.left)) | n calls | Together with the right side, each node is visited once.
+> best = max(best, node.val + left + right) | 1 step | Scores the path that bends here.
+Every path has exactly one highest node. So it's enough to score **one path for each node**, and the two arms are already finished.
+@space
+At most h calls wait at the same time.
+@say
+Each node returns its best arm and scores the path that bends there. So one pass is enough: O(n) time and O(h) space.
+
+# lc-297
+= O(n) | O(n)
+? n is how many nodes there are.
+> return (f'{root.val} {serialize(root.left)} ' | n calls | One call for each node, and one for each empty place.
+> words = iter(data.split()) | n | Cuts the text into words once.
+> node = TreeNode(int(word)) | n times | Each word is read once.
+A tree with n nodes has n + 1 empty places. So the text has 2 · n + 1 words, and both functions go through them once.
+@space
+The text grows with the tree, and the recursion needs up to h more.
+@hidden
+To be exact, each call puts the texts of both sides together, and that **copies** them. In a chain, the long rest is copied again at every node, and that's O(n²) letters. To avoid that, collect all the words in one list, and use `' '.join` at the end.
+@say
+Both directions visit each node once, so they're linear in time and space. In Python, I'd collect the parts in a list and join them at the end, so that no text is copied again and again.

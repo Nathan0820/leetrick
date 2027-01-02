@@ -1,0 +1,61 @@
+# lc-125
+= O(n) | O(1)
+? n is how many characters the text has.
+> while left < right: | n at most | Each round moves at least one of the two pointers.
+> elif s[left].lower() | 1 step | Compares two letters.
+The pointers start n steps apart, and each round brings them closer. So they meet after at most n rounds.
+@space
+Only two positions. The text itself isn't copied.
+@hidden
+The short version `t == t[::-1]` first builds a cleaned copy, and then a backward one. It's also O(n) time, but it needs O(n) space.
+@say
+The two pointers only move toward each other, so that's O(n) time. I don't build a cleaned copy of the text, so the space is O(1).
+
+# lc-167
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> while left < right: | n at most | Each round moves one pointer by one step, and none ever goes back.
+> total = | 1 step | One sum.
+There are about n² / 2 pairs, but you don't look at all of them. Each step throws out **one number with all its pairs**. So after n steps, nothing is left.
+@space
+Two positions and a sum. The dictionary from the first Two Sum isn't necessary, because the list is sorted.
+@say
+Each step moves one pointer inward and removes one number for good. So it's O(n) time and O(1) space. Here, the sorted order replaces the dictionary.
+
+# lc-15
+= O(n²) | O(n)
+? n is how many numbers are in the list.
+> nums.sort() | n log n | Happens only once.
+> for i, first in enumerate(nums): | n times | Each number gets a turn as the first one.
+> while left < right: | n at most | The two pointers walk through the rest once.
+The pointers walk **inside** the loop, so you multiply: n · n. The sorting is added, and n log n is much smaller than n². So only n² is left.
+@space
+Python's sorting needs up to O(n) extra memory. The pointers themselves need only O(1), and the answer usually doesn't count.
+@hidden
+The inner `while` that skips twins isn't a third loop. It moves the same `left`, so it's part of the same walk.
+@say
+I fix one number and use two pointers for the rest. That's n walks with up to n steps, so O(n²). Sorting is only O(n log n), so it doesn't matter. The sort may take O(n) space.
+
+# lc-11
+= O(n) | O(1)
+? n is how many walls there are.
+> while left < right: | n − 1 times | Each round throws away one wall.
+> water_level = min( | 1 step | The lower wall decides.
+Checking every pair would be about n² / 2 pairs. But the shorter wall can never do better, because every other partner is closer. So you throw it away after **a single look**, with all its pairs.
+@space
+Two positions and the best result so far.
+@say
+Each step removes the shorter wall, because it can't get any better. So there are n minus 1 steps: O(n) time and O(1) space.
+
+# lc-42
+= O(n) | O(1)
+? n is how many bars there are.
+> while left <= right: | n times | Each round settles exactly one bar.
+> left_wall = max( | 1 step | The highest wall so far only needs one comparison.
+For every bar, the slow way searches for the highest wall on both sides, and that's n · n. Here, the two highest walls are **carried along**, so each bar costs only a few steps.
+@space
+Two positions, two walls, and the water.
+@hidden
+You can also write down the highest wall for every place, once from each side. That's O(n) time as well, but the two lists need O(n) space.
+@say
+Each bar is settled once, so it's O(n) time. I only keep the highest wall from each side, so it's O(1) space. With two lists for the walls, it would be O(n) space.

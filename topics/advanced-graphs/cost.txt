@@ -1,0 +1,89 @@
+# lc-743
+= O(E log E) | O(n + E)
+? n is how many nodes there are, and E is how many arrows.
+> signals[source].append((target, delay)) | E times | Writes down each arrow once.
+> time, node = heappop(heap) | log E | Takes out the earliest signal, at most E + 1 times.
+> if node in done: | 1 step | Too late? Then it's thrown away at once.
+> heappush(heap, (time + delay, other)) | log E | At most once for each arrow.
+Each node is settled only **once**. So each arrow is used at most once, and puts one entry into the heap. That's E pushes and E pops with log E each.
+@space
+The list of arrows, and a heap with up to E entries.
+@hidden
+Many people say O(E log n). That's the same: E is at most n², and log n² is just 2 · log n.
+@say
+It's Dijkstra with a heap. Every edge causes at most one push and one pop, so it's O(E log E), and that's the same as O(E log n). The space is O(n + E).
+
+# lc-332
+= O(E log E) | O(E)
+? E is how many tickets there are.
+> for start, end in sorted(tickets, reverse=True): | E log E | Sorts all the tickets once.
+> while flights[stack[-1]]: | E in total | Each ticket is used exactly once.
+> route.append(stack.pop()) | E + 1 times | Each airport of the route is written down once.
+It sounds like trying every order, and that's what E! means: E times E − 1 times E − 2 and so on. But if you get stuck, you don't have to begin again. You write the end down, and go on from the last open place. So each ticket is used **just once**, and only the sorting is left.
+@space
+The flights, the stack and the route each have about E entries.
+@hidden
+The lists are sorted backward on purpose. So the best flight is at the end, and `pop()` takes it in one step. `pop(0)` would have to move all the others.
+@say
+Each ticket is used exactly once, so the walk is O(E). Sorting the tickets takes O(E log E), and that decides. The space is O(E).
+
+# lc-1584
+= O(n²) | O(n)
+? n is how many points there are.
+> while outside: | n times | Each round connects one point.
+> nearest = min(outside, | n at most | Looks for the cheapest point among all that are left.
+> for other in outside: | n at most | Would the new point be a better neighbor?
+Inside the loop, there are two walks one after the other: n · (n + n). That's O(n²). You can connect every point with every other one, so there are about n² / 2 possible lines. And you **look at each one only once**, without sorting.
+@space
+One price for each point, and the set with the points that are left. The lines themselves are never stored.
+@hidden
+With a heap, it's O(n² log n) here, because there are so many lines. So the simple version without a heap is faster.
+@say
+Every pair of points is a possible edge, so Prim's algorithm without a heap is the best choice: O(n²) time and O(n) space. Kruskal would have to sort n squared edges.
+
+# lc-778
+= O(n² log n) | O(n²)
+? n is how many rows and columns there are. So there are n² cells.
+> time, row, col = heappop(heap) | log n | Takes out the lowest way so far.
+> if (0 <= near_row < n | 4 per cell | Looks at the four neighbors.
+> seen.add((near_row, near_col)) | n² at most | Each cell goes into the heap only once.
+n² cells, and each one goes into the heap once and out once. The heap has up to n² entries, and log n² is 2 · log n. The 2 disappears, so it's O(n² log n).
+@counted
+We count the cells here. So the steps grow only a bit faster than the cells.
+@space
+The heap and the set can each hold all n² cells.
+@hidden
+You could also do a binary search for the time, and check each one with a normal search. That's O(n² log n), too.
+@say
+It's Dijkstra on n squared cells. Each cell is pushed and popped once, so it's O(n² log n) time and O(n²) space.
+
+# lc-269
+= O(C) | O(n)
+? C is how many letters all the words have together, and n is how many words there are.
+> after = {letter: set() | C | Reads each letter once.
+> for letter1, letter2 in zip(word1, word2): | C in total | Compares neighbors, and stops at the first difference.
+> for letter in order: | 26 at most | There are only so many different letters.
+> for later in after[letter]: | 26 · 25 at most | And only so many rules between them.
+Each word is compared with just its two neighbors. So all the comparisons together read each letter at most twice. The rest works with the alphabet, and that **doesn't grow**.
+@space
+The rules between at most 26 letters are a fixed amount, so O(1). But `words[1:]` is a second list with n − 1 entries, and that makes it O(n).
+@hidden
+If you go over the positions of the words, you don't need the copy. Then it's O(1) for a fixed alphabet.
+@say
+I read every letter a constant number of times, so it's O(C) for the total length of the words. The graph has at most 26 nodes, so that part is constant space.
+
+# lc-787
+= O(k · E) | O(n)
+? k is how many stops you may make, E is how many flights there are, and n is how many cities.
+> for _ in range(k + 1): | k + 1 times | One round for each flight that you may take.
+> updated = best[:] | n | Copies the prices of the last round.
+> for start, end, price in flights: | E times | Tries each flight once per round.
+k + 1 rounds, and each one tries all E flights. There are usually more flights than cities, so the copy is the smaller part. To be exact, it's O(k · (n + E)).
+@counted
+Here, everything grows at the same time: more cities, more flights between them, and more stops. That's why it's much more than twice as many.
+@space
+Two lists with one price for each city.
+@hidden
+The copy isn't a waste. Without it, one round could use several flights in a row, and then you'd count too few stops.
+@say
+It's Bellman-Ford with k plus 1 rounds, and each one goes over all the flights. So it's O(k · E) time. I keep two price lists, so it's O(n) space.

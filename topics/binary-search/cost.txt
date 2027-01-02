@@ -1,0 +1,95 @@
+# partition
+= O(log(min(m, n))) | O(1)
+? m and n are how many numbers the two lists have.
+> if len(nums1) > len(nums2): | 1 step | From here on, `nums1` is the shorter list.
+> while l <= r: | log(min(m, n)) | Each round throws away half of the cuts that are left.
+> j = half - i | 1 step | The second cut follows from the first one. It isn't searched.
+You only search for the cut in the **shorter** list. With 1,000 and 1,000,000 numbers, that's about 10 rounds. Merging both lists would be more than a million steps.
+@space
+A few positions and four numbers next to the cuts. The lists aren't merged or copied.
+@hidden
+Without the swap at the beginning, j could get smaller than 0. So the swap makes the code correct, and not only faster.
+@say
+I do a binary search for the cut in the shorter array, and the other cut follows from it. So it's O(log(min(m, n))) time and O(1) space.
+
+# lc-704
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low <= high: | log n times | Each round throws away half of what's left.
+> if nums[mid] == target: | 1 step | One look at the middle.
+How often can you halve 1,000 until only 1 is left? 500, 250, 125, … about 10 times. That's what **log n** means. And if the list gets twice as long, you need just one more round.
+@space
+Three positions: `low`, `high` and `mid`.
+@hidden
+The version that calls itself is just as fast. But the calls wait for each other, so it needs O(log n) space.
+@say
+Each comparison cuts the search range in half, so it's O(log n) time. I only keep a few positions, so it's O(1) space.
+
+# lc-74
+= O(log(m · n)) | O(1)
+? m is how many rows there are, and n is how many columns. So there are m · n cells.
+> while low <= high: | log(m · n) times | Each round throws away half of the cells that are left.
+> num = matrix[mid // cols][mid % cols] | 1 step | Working out the row and the column is quick for any size.
+With 100 · 100 = 10,000 cells, that's about 14 rounds. Looking at all of them would be up to 10,000 steps.
+@space
+Only positions. The table **isn't copied** into a long list. That copy alone would take m · n steps, and the whole advantage would be gone.
+@hidden
+O(log(m · n)) and O(log m + log n) are the same. So first searching for the row, and then inside of it, is just as fast.
+@say
+I treat the table as one sorted list with m times n numbers. So it's O(log(m · n)) time and O(1) space, because I calculate the cell and don't copy anything.
+
+# lc-875
+= O(n log p) | O(1)
+? n is how many piles there are, and p is how many bananas the largest pile has.
+> low, high = 1, max(piles) | n | Finds the largest pile once.
+> while low < high: | log p times | Each round throws away half of the speeds.
+> hours = sum( | n | Tests one speed on all the piles.
+The test is **inside** the search, so you multiply: log p · n. Even with a billion bananas on a pile, that's only about 30 tests. Trying the speeds 1, 2, 3 and so on could take a billion.
+@space
+Two borders, one speed and a sum.
+@hidden
+Here, you don't halve the list, you halve the **possible answers**. So the log belongs to the size of a pile, and not to the number of piles.
+@say
+There are p possible speeds, so the binary search needs log p rounds. Each one checks all n piles. That's O(n log p) time and O(1) space.
+
+# lc-153
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low < high: | log n times | Each round throws away half of the list.
+> if nums[mid] > nums[-1]: | 1 step | One comparison tells you which half you can forget.
+The list isn't completely sorted, but one comparison is still enough to choose a side. And that's all you need for a log.
+@space
+Three positions. The list isn't turned back.
+@hidden
+This only works because all the numbers are different. With twins, you sometimes can't choose a side, and then it can take O(n).
+@say
+I compare the middle with the last number, and throw away half each time. So it's O(log n) time and O(1) space.
+
+# lc-33
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low <= high: | log n times | Each round throws away half of the list.
+> if nums[low] <= nums[mid]: | 1 step | Which half is sorted?
+> if nums[low] <= target < nums[mid]: | 1 step | Is the target in there?
+There are more questions per round than in a normal binary search. But it's still a fixed number, at most four or so. So the number of rounds decides, and that's log n.
+@space
+Three positions.
+@hidden
+You could first find the smallest number, and then search in the correct part. That's two searches one after the other: log n + log n. So it's O(log n), too.
+@say
+One half is always sorted, so a few comparisons tell me which half to keep. That's O(log n) time and O(1) space.
+
+# lc-981
+= O(log n) for get, O(1) for set | O(n)
+? n is how many values were saved.
+> self.history[key].append( | 1 step | The times only go up, so the new one belongs at the end.
+> while low < high: | log n times | Each round throws away half of the older values.
+Two different operations, so you give **two answers**. The times come in the correct order, so you never have to sort. That's why `set` is so cheap, and `get` may use a binary search.
+@counted
+These steps also contain all the calls of `set`, and there are more of them each time.
+@space
+Each saved value stays there, because someone could ask for an old time.
+@hidden
+If the times came in any order, you'd have to put each one into the correct place. In a list, that takes O(n).
+@say
+Setting only appends to a list, so it's O(1). Getting does a binary search over the times of that key, so it's O(log n). All the values are stored: O(n) space.

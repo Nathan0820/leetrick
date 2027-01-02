@@ -1,0 +1,159 @@
+# lc-62
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> ways = [[1] * n | m · n | Makes the table.
+> for row in range(1, m): | m − 1 times | One row after the other.
+> for col in range(1, n): | n − 1 times | One addition for each cell.
+For a table, there's a simple rule: **how many cells, times how much work per cell**. Here, that's m · n cells with one addition each. There can be billions of ways, but you never walk them.
+@counted
+Here, m and n grow at the same time, so the steps grow nearly like n · n.
+@space
+The whole table.
+@hidden
+Each cell only needs the one above and the one on the left. So a single row is enough, and that's O(n) space. This is a popular follow-up question.
+@say
+The table has m times n cells, and each one is a single addition. So it's O(m · n) time and space. I could keep only one row, and then it's O(n) space.
+
+# lc-1143
+= O(m · n) | O(m · n)
+? m and n are how many letters the two texts have.
+> for i in range(1, m + 1): | m times | One row for each letter of the first text.
+> for j in range(1, n + 1): | n times | One cell for each letter of the second one.
+> best[i][j] = max(best[i - 1][j], | 1 step | Compares two cells that are already done.
+m · n cells with constant work. Each cell answers the question for **one pair of beginnings**. There are only m · n such pairs, and not 2ⁿ choices.
+@counted
+Here, both texts get longer, so the steps grow nearly like n · n.
+@space
+The whole table, with one extra row and column.
+@hidden
+You only need the last row and the current one. So you can get down to O(n) space, or O(min(m, n)) if the shorter text is the row. But then you can't read the letters themselves from the table.
+@say
+There's one cell for each pair of prefixes, with constant work. So it's O(m · n) time and space. With two rows, it would be O(min(m, n)) space.
+
+# lc-309
+= O(n) | O(1)
+? n is how many days there are.
+> for price in prices: | n times | One round for each day.
+> hold, sold, free = ( | 3 states | Each one only needs the numbers from yesterday.
+Each day, you could do several things, and that would be up to 3ⁿ plans. But in the evening, there are only **three situations**: you have a share, you just sold one, or you're free. So it's 3 · n steps.
+@space
+Three numbers. Yesterday is enough, so you don't need a table.
+@say
+There are three states per day, and each one only depends on the day before. So it's O(n) time and O(1) space.
+
+# lc-518
+= O(a · c) | O(a)
+? a is the amount, and c is how many different coins there are.
+> for coin in coins: | c times | One round for each coin.
+> for total in range(coin, amount + 1): | a at most | One addition for each amount.
+Here, too: cells times work per cell. For each coin, you go through the amounts once, and each step is one addition.
+@space
+A single row with a + 1 places. It gets **written over** for each coin, and that saves the second dimension.
+@hidden
+If you swap the two loops, the time stays the same, but the answer changes. Then 1 + 2 and 2 + 1 would count as two ways.
+@say
+For each coin, I go over all the amounts once. So it's O(amount times coins) time. One row is enough, so it's O(amount) space.
+
+# lc-494
+= O(n · s) | O(s)
+? n is how many numbers there are, and s is their sum.
+> for num in nums: | n times | One round for each number.
+> for total, count in ways.items(): | 2 · s + 1 at most | Goes through all the sums that are possible right now.
+There are 2ⁿ ways to set the signs. But all the sums lie between −s and s. So there are at most 2 · s + 1 **different** ones, and equal sums are counted together.
+@counted
+Here, the sum grows together with the numbers, so the steps grow nearly like n · n.
+@space
+The table with the sums, and a new one for each round.
+@hidden
+If the numbers are very large, but there are only a few, 2ⁿ can be smaller than s. The dictionary only stores the sums that really come up. So it never gets larger than either of the two.
+@say
+The sums are always between minus s and s, so the table has at most 2s plus 1 entries. I update it once per number: O(n · s) time and O(s) space.
+
+# lc-97
+= O(m · n) | O(m · n)
+? m and n are how many letters the first two texts have.
+> for i in range(m + 1): | m + 1 times | How many letters come from the first text?
+> for j in range(n + 1): | n + 1 times | And how many from the second one?
+> if i and fits[i - 1][j] and s1[i - 1] == letter: | 1 step | Only looks at a neighbor.
+At each place, you can take a letter from either text, and that doubles again and again. But if you've used i and j letters, it doesn't matter **in which order**. So there are only about m · n situations.
+@counted
+Here, both texts get longer, so the steps grow nearly like n · n.
+@space
+The table with a yes or no for each situation.
+@hidden
+Each row only needs the one above it. So one row is enough, and that's O(n) space.
+@say
+The state is how many letters I've used from each string. That's m times n states with constant work: O(m · n) time and space. One row would be enough for O(n) space.
+
+# lc-329
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> @cache | m · n results | Each cell is calculated only once, and then it's remembered.
+> for near_row, near_col in ( | 4 times | Looks at the four neighbors.
+> return max(longest_from(row, col) | m · n starts | Most of them find the answer in the memory.
+Without the memory, you'd walk the same paths again and again, and that's exponential. With `@cache`, each cell does its work **once**: m · n cells with 4 neighbors.
+@space
+One result for each cell. And if the path winds through the whole grid, up to m · n calls wait.
+@hidden
+You don't need a list of visited cells. The numbers have to go up, so a path can never come back to itself.
+@say
+With memoization, each cell is calculated once and looks at four neighbors. So it's O(m · n) time. The cache and the recursion need O(m · n) space.
+
+# lc-115
+= O(m · n) | O(n)
+? m is how many letters `s` has, and n is how many letters `t` has.
+> for letter in s: | m times | One round for each letter of the long text.
+> for j in range(len(t), 0, -1): | n times | Updates the one row, from the back to the front.
+Trying every choice of letters would be 2ᵐ. But it's only important how many letters of `t` you already have. So that's m · n small steps.
+@counted
+Here, both texts get longer, so the steps grow nearly like n · n.
+@space
+One row with n + 1 numbers. The full table would be O(m · n).
+@hidden
+Going **backward** isn't a matter of taste. Forward, you'd use the new number of this round, and count the same letter twice.
+@say
+For each letter of s, I update one row over t. So it's O(m · n) time and only O(n) space. I go backward, so that each letter counts just once.
+
+# lc-72
+= O(m · n) | O(m · n)
+? m and n are how many letters the two words have.
+> for i in range(1, m + 1): | m times | One row for each letter of the first word.
+> for j in range(1, n + 1): | n times | One cell for each letter of the second one.
+> steps[i][j] = 1 + min(steps[i - 1][j - 1], | 1 step | Compares three neighbors.
+At each place, there are three possible changes, and that would be up to 3ⁿ ways. In the table, each pair of beginnings is solved **once**, and each cell only looks at three others.
+@counted
+Here, both words get longer, so the steps grow nearly like n · n.
+@space
+The whole table, with one extra row and column.
+@hidden
+For the number alone, two rows are enough, and that's O(n) space. But if you also want to say which changes to make, you need the whole table.
+@say
+There's one cell for each pair of prefixes, and each one takes the minimum of three neighbors. So it's O(m · n) time and space, or O(min(m, n)) space with two rows.
+
+# lc-312
+= O(n³) | O(n²)
+? n is how many balloons there are.
+> for size in range(2, n): | n times | From short pieces to long ones.
+> for left in range(n - size): | n at most | Each piece with this length.
+> for last in range(left + 1, right): | n at most | Each balloon could be the last one in there.
+Again: how many cells, times how much work per cell. There are about n² / 2 pieces, and for each one, you try **up to n** balloons. That's n³. With 300 balloons, it's about 27 million on paper, and only about 5 million in truth. Trying every order would be n!.
+@space
+One number for each piece, so a table with n · n places.
+@hidden
+You have to go from short to long. Otherwise, the two smaller pieces wouldn't be finished yet.
+@say
+There are n squared intervals, and for each one, I try up to n balloons as the last one. So it's O(n³) time and O(n²) space.
+
+# lc-10
+= O(m · n) | O(m · n)
+? m is how many characters the text has, and n is how many the pattern has.
+> for i in range(m + 1): | m + 1 times | How much of the text is done?
+> for j in range(1, n + 1): | n times | How much of the pattern is done?
+> fits[i][j] |= fits[i - 1][j] | 1 step | One more letter for the star. Only looks at a neighbor.
+A star can stand for no letter, for one, or for many. If you try all of that, it explodes. In the table, “many” is just **one look upward**, because the cell above already knows the rest.
+@space
+The table with a yes or no for each pair of beginnings.
+@hidden
+Each row only needs itself and the one above. So two rows are enough, and that's O(n) space.
+@say
+The state is how much of the text and of the pattern is matched. That's m times n cells with constant work: O(m · n) time and space.

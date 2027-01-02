@@ -1,0 +1,44 @@
+# saw-off-the-branch
+= O(m · n · 3ᴸ) | O(w · L)
+? m and n are the rows and columns, L is how many letters the longest word has, and w is how many words there are.
+> node = node.setdefault(letter, {}) | w · L in total | Builds the tree: one step for each letter of each word.
+> walk(row, col, root) | m · n starts | A word could begin in any cell.
+> walk(row + 1, col, child) | 3 ways | Four directions, but you never go back to the cell you came from.
+Look at what's **missing** in O(m · n · 3ᴸ): the number of words! All the words share one walk through the grid. If you searched for each word alone, you'd have to multiply by w, and that can be 30,000. Building the tree comes on top, with w · L steps.
+@space
+The tree has at most one node for each letter of each word. Words with the same beginning share their nodes.
+@hidden
+`del node[letter]` doesn't change the worst case on paper. But in practice, it helps a lot: a branch that's done is never searched again.
+@say
+I search for all the words at the same time with a trie, so the time doesn't multiply by the number of words: O(m · n · 3ᴸ). The trie needs O(w · L) space.
+
+# lc-208
+= O(L) per call | O(w · L)
+? L is how many letters the word has, and w is how many words were added.
+> for letter in word: | L times | One step down for each letter.
+> node = node.setdefault(letter, {}) | 1 step | Takes the branch, or makes a new one.
+> if letter not in node: | 1 step | No branch, so the word isn't there.
+Whether there are ten words or a million, a word with 5 letters takes 5 steps. That's the strength of this tree: the time **doesn't depend on w**.
+@counted
+This is the whole run. There are more words each time, but each one still takes about the same number of steps.
+@space
+In the worst case, no word shares its beginning with another one. Then there's one node for each letter of each word.
+@hidden
+A set can find a whole word in O(L), too. But for `startsWith`, it would have to look at all the words. That's why you need the tree.
+@say
+Every operation takes one step per letter, so it's O(L), no matter how many words there are. In the worst case, the trie stores every letter: O(w · L) space.
+
+# lc-211
+= O(L), or O(26ᵈ · L) with d dots | O(w · L)
+? L is how many letters the word has, d is how many dots are in it, and w is how many words were added.
+> return (word[i] in node | 1 way | A normal letter leads to one branch.
+> return any(matches(child, i + 1) | 26 ways at most | A dot has to try all the branches.
+Without dots, you walk down one path, and that's L steps. Each dot can multiply the number of paths by **up to 26**. With two dots, that's at most 26 · 26 = 676 paths.
+@counted
+This is the whole run. Each of our searches has one dot, so it has to try several branches.
+@space
+The tree has at most one node for each letter of each word. The search itself waits at most L calls deep.
+@hidden
+A search can never take more steps than the tree has nodes. So even a word full of dots takes at most O(w · L).
+@say
+Adding and searching without dots are O(L). Each dot may branch into 26 children, so with d dots, it's up to O(26ᵈ · L). The trie takes O(w · L) space.

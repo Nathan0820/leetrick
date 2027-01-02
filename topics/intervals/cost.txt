@@ -1,0 +1,74 @@
+# lc-57
+= O(n) | O(n)
+? n is how many intervals there are.
+> for start, end in intervals: | n times | One round for each interval.
+> new_start = min(new_start, start) | 1 step | Melting two intervals only takes two comparisons.
+The list is **already sorted**, so you don't have to sort it. If you just put the new one in and sorted again, it would be O(n log n).
+@space
+The lists `before` and `after` together have up to n intervals. They're the answer.
+@hidden
+A binary search finds the place for the new one in O(log n). But you still have to build the new list, and that's O(n). So it doesn't help.
+@say
+The intervals are already sorted, so one pass is enough: O(n) time. The new list needs O(n) space.
+
+# lc-56
+= O(n log n) | O(n)
+? n is how many intervals there are.
+> for start, end in sorted(intervals): | n log n + n | Sorts once, and then there's one round for each interval.
+> if result and start <= result[-1][1]: | 1 step | Only compares it with the last one.
+Sorting costs the most. After that, each interval can only touch the **last one in the result**, so one comparison is enough. Without sorting, you'd have to compare every pair.
+@space
+The sorted list is a copy, and the answer can have n intervals, too.
+@say
+Sorting takes O(n log n), and the pass after it is linear. So the sort decides: O(n log n) time and O(n) space.
+
+# lc-435
+= O(n log n) | O(n)
+? n is how many intervals there are.
+> intervals.sort( | n log n | By the end, once.
+> for start, end in intervals: | n times | One round for each interval.
+> if start >= last_end: | 1 step | Keep it, or remove it.
+Sorting first, then one walk: n log n + n. The walk is the smaller part, so it disappears.
+@space
+The walk only needs two numbers. But Python's sorting needs up to O(n) extra memory.
+@hidden
+In other languages, sorting often needs just O(log n) extra. So name it as “the space of the sort”, and you're right in any language.
+@say
+I sort by the end and then decide in one pass. So it's O(n log n) time. The space is only what the sort needs.
+
+# lc-252
+= O(n log n) | O(n)
+? n is how many meetings there are.
+> intervals.sort() | n log n | By the start, once.
+> for i in range(1, len(intervals)): | n − 1 times | Compares each meeting with the one before.
+Without sorting, every meeting could overlap with every other one, and that's about n² / 2 pairs. After sorting, only **neighbors** can be a problem.
+@space
+The walk needs nothing extra. But Python's sorting needs up to O(n).
+@say
+After sorting by the start, I only compare neighbors. So it's O(n log n) time, and the space is only what the sort needs.
+
+# lc-253
+= O(n log n) | O(n)
+? n is how many meetings there are.
+> moments += [(start, 1), (end, -1)] | 2 · n moments | A start and an end for each meeting.
+> for _, change in sorted(moments): | n log n + n | Sorts all the moments, and then walks through them.
+There are 2 · n moments, so sorting takes about 2 · n · log(2 · n). The 2 is a fixed number, so it disappears: O(n log n).
+@space
+The list with the 2 · n moments, and a sorted copy.
+@hidden
+The other well-known solution sorts by the start, and keeps the ends in a heap. That's O(n log n) time and O(n) space, too.
+@say
+I turn the meetings into 2n events and sort them. That's O(n log n) time and O(n) space. The sweep after it is linear.
+
+# lc-1851
+= O((n + q) · log(n + q)) | O(n + q)
+? n is how many intervals there are, and q is how many questions.
+> intervals.sort() | n log n | By the start.
+> for query in sorted(queries): | q log q | The questions from small to large.
+> while (opened < len(intervals) | n in total | Each interval is opened only once.
+> heappop(heap) | n in total | And it's thrown out only once. Each time, it's log n.
+Both inner loops don't begin again for each question. They just **go on** where they stopped. So each interval goes into the heap once and out once: n · log n. The slow way checks n intervals for each of the q questions.
+@space
+The heap can hold all n intervals, and there's one answer for each question.
+@say
+I sort the intervals and the queries. Each interval is pushed and popped at most once. So it's O((n + q) log(n + q)) time, and O(n + q) space.

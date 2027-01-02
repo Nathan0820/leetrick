@@ -1,0 +1,98 @@
+# lc-53
+= O(n) | O(1)
+? n is how many numbers are in the list.
+> for num in nums: | n times | One round for each number.
+> total = max(total, 0) + num | 1 step | Keep the old sum, or begin again here.
+There are about n² / 2 pieces. But for each place, only the **best piece that ends there** matters, and it comes from the one before with a single step.
+@space
+Two numbers: the running sum and the best one.
+@hidden
+Some interviewers ask for the version that splits the list in half again and again. It takes O(n log n), so it's slower, and it needs O(log n) space.
+@say
+I keep the best sum that ends at each position, and that takes one step per number. So it's O(n) time and O(1) space. It's called Kadane's algorithm.
+
+# lc-55
+= O(n) | O(1)
+? n is how many places there are.
+> for i, jump in enumerate(nums): | n times | One round for each place.
+> reach = max(reach, i + jump) | 1 step | How far do you get from here?
+You don't try the jumps one by one. All the places that you can reach lie **next to each other**, from 0 to `reach`. So one number describes them all.
+@space
+A single number.
+@hidden
+A table with “can I get here?” for each place works, too. But then each place marks up to n others, and that's O(n²).
+@say
+I only track the farthest position that I can reach. So one pass is enough: O(n) time and O(1) space.
+
+# lc-45
+= O(n) | O(1)
+? n is how many places there are.
+> for i in range(len(nums) - 1): | n − 1 times | One round for each place.
+> far = max(far, i + nums[i]) | 1 step | How far would the next jump get?
+> if i == end: | 1 step | The round is over, so you have to jump.
+It works in waves: all the places that you reach with one jump, then with two, and so on. Each place belongs to **one wave** only. So you need no queue, and just one walk.
+@space
+Three numbers.
+@say
+It's like a breadth-first search, but the levels lie next to each other. So one pass with three variables is enough: O(n) time and O(1) space.
+
+# lc-134
+= O(n) | O(1)
+? n is how many gas stations there are.
+> if sum(gas) < sum(cost): | 2 · n | Is there enough gas at all?
+> for i in range(len(gas)): | n times | One round for each station.
+> if tank < 0: | 1 step | Begin again behind this station.
+Starting at every station and driving around would be n · n. But if you get stuck, **all the starts in between** would get stuck there, too. So you can skip them all at once, and never go back.
+@space
+The start and the tank.
+@say
+If I run out of gas, no station in between can be the start, so I skip all of them. That makes one pass: O(n) time and O(1) space.
+
+# lc-846
+= O(n log n) | O(n)
+? n is how many cards there are. The length of a group is called k in the code.
+> count = Counter(hand) | n | Counts all the cards once.
+> for first in sorted(count): | n log n | The different cards, from small to large.
+> for card in range(first, first + k): | n in total | Each round uses up at least one card.
+It looks like n · k. But whenever the inner loop runs, it **takes cards away**: k rounds use up at least k cards. So all of them together are at most n rounds, and only the sorting is left.
+@space
+The counts of all the different cards, and a sorted list of them.
+@say
+Sorting the distinct cards takes O(n log n). The inner loop uses up cards, so it's O(n) in total. The counter needs O(n) space.
+
+# lc-1899
+= O(n) | O(1)
+? n is how many triplets there are.
+> for triplet in triplets: | n times | One round for each triplet.
+> if any(value > goal | 3 at most | Is one of its values too large?
+> for i in range(3): | 3 times | Which goals does it reach?
+There are 2ⁿ ways to choose some of the triplets. But you don't have to choose: you can use **every one that isn't too large**, because it never hurts. So one look at each is enough.
+@space
+A set with at most three places.
+@say
+I skip every triplet that's too large, and check which target values the others reach. That's constant work per triplet: O(n) time and O(1) space.
+
+# lc-763
+= O(n) | O(1)
+? n is how many letters the text has.
+> last_index = { | n | Writes down where each letter comes for the last time.
+> for i, letter in enumerate(s): | n times | One round for each letter.
+> end = max(end, last_index[letter]) | 1 step | One look at the table.
+Two walks one after the other: n + n. Searching for the last place of a letter each time would be up to n steps, so O(n²) in total.
+@space
+The table has at most 26 entries. The answer doesn't count.
+@say
+First I store the last index of every letter, and then I extend the current part. Two passes, so O(n) time. The table has at most 26 entries, so it's O(1) space.
+
+# lc-678
+= O(n) | O(1)
+? n is how many characters the text has.
+> for char in s: | n times | One round for each character.
+> min_open += 1 if char == '(' else -1 | 1 step | Only two numbers change.
+Each star has three meanings, so trying everything would be up to 3ⁿ. But only the **number of open brackets** matters, and all the possible numbers lie next to each other. So the smallest and the largest one are enough.
+@space
+Two numbers.
+@hidden
+A table over the place and the number of open brackets works as well. But that's O(n²) time.
+@say
+I track the lowest and the highest possible number of open brackets. That's one pass: O(n) time and O(1) space.

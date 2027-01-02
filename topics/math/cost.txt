@@ -1,0 +1,109 @@
+# lc-48
+= O(n²) | O(1)
+? n is how many rows and columns there are. So there are n² cells.
+> for row in range(n): | n times | One row after the other.
+> for col in range(row): | n² / 2 in total | Swaps each pair at the diagonal once.
+> line.reverse() | n per row | Turns each row around.
+n² / 2 swaps for the diagonal, and n² / 2 more for the rows. Together, that's about n². The picture has n² cells, and nearly all of them have to move. So you can't be faster.
+@counted
+We count the cells here. So the steps grow with the cells, and not with their square.
+@space
+Everything happens **inside** the picture. Two cells just change places.
+@hidden
+O(n²) sounds slow, but here n is only the length of one side. Measured by the number of cells, it's linear.
+@say
+Every cell moves a constant number of times, so it's O(n²) for an n by n matrix. That's linear in the number of cells. I swap in place, so it's O(1) space.
+
+# lc-54
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> while top <= bottom and left <= right: | once per ring | From the outside to the inside.
+> result += matrix[top][left:right + 1] | m · n in total | All the sides together visit each cell once.
+Don't multiply the rings with anything. Each cell is on **exactly one ring**, and it's written down once. So it's m · n in total.
+@space
+Four borders. The answer doesn't count. For a moment, a side is copied before it's added, and that's at most n cells.
+@hidden
+You could mark the visited cells in a second table. That's also O(m · n) time, but it needs O(m · n) space.
+@say
+Every cell is added to the result exactly once, so it's O(m · n) time. Besides the output, I only keep four borders, so that's O(1) space.
+
+# lc-73
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> row0 = 0 in matrix[0] | n | Looks at the first row, before it's used for notes.
+> if matrix[row][col] == 0: | m · n times | The first walk writes down where zeros are.
+> if matrix[row][0] == 0 or matrix[0][col] == 0: | m · n times | The second walk sets them.
+Two walks one after the other: 2 · m · n. If you cleared the whole row and column again for each zero, a table full of zeros would take m · n · (m + n) steps.
+@space
+The notes are in the **first row and the first column** of the table itself. Two sets for them would be O(m + n).
+@hidden
+To be picky: `[0] * len(matrix[0])` makes one new row. A small loop that sets each cell to 0 avoids even that.
+@say
+I go over the matrix twice, so it's O(m · n) time. I use the first row and column as markers, so it's O(1) extra space.
+
+# lc-202
+= O(log n) | O(1)
+? n is the number at the start.
+> return sum(int(digit) ** 2 | log n | Goes through the digits once.
+> while slow != fast: | a fixed limit | Runs until both meet.
+A number has about log n digits. After the first step, even a huge number gets tiny: with 10 digits, it's at most 10 · 81 = 810. From there, only a **few hundred** numbers are possible, so the two soon meet. That part doesn't grow with n.
+@space
+Two numbers. A set with all the numbers that you've seen works, too. It also stays small, but it needs more space.
+@hidden
+The large number only costs something in the very first steps. So the digits of n decide, and not the length of the circle.
+@say
+Each step goes over the digits, and that's O(log n). After one step, the values are below about a thousand, so the cycle has a fixed limit. In total, it's O(log n) time and O(1) space.
+
+# lc-66
+= O(n) | O(1)
+? n is how many digits the number has.
+> for i in range(len(digits) - 1, -1, -1): | n at most | From the last digit to the left.
+> if digits[i] < 9: | 1 step | No carry? Then you're done at once.
+Most of the time, a single step is enough, because only 1 of 10 digits is a 9. Only for a number like 9999, you go through **all the digits**. That's the worst case, and Big O talks about that one.
+@space
+The digits are changed in place. Only for 99…9, there's a new list with n + 1 digits, and that's the answer.
+@say
+In the worst case, all the digits are nines, and the carry goes through the whole number: O(n) time. Otherwise, I can stop early. I change the list in place, so it's O(1) space.
+
+# lc-50
+= O(log n) | O(1)
+? n is the power.
+> while n: | log n times | The power gets halved in every round.
+> x *= x | 1 step | x, x², x⁴, x⁸ and so on.
+Multiplying n times would be up to 2 billion steps. But if you have x⁸, a **single** multiplication gives you x¹⁶. So for a power of 2 billion, 31 rounds are enough.
+@space
+Three numbers.
+@hidden
+The version that calls itself also takes O(log n) time. But the calls wait for each other, so it needs O(log n) space.
+@say
+I square the base and halve the exponent, so there are log n rounds. That's O(log n) time and O(1) space.
+
+# lc-43
+= O(m · n) | O(m + n)
+? m and n are how many digits the two numbers have.
+> for i in range(len(num1) - 1, -1, -1): | m times | One round for each digit of the first number.
+> for j in range(len(num2) - 1, -1, -1): | n times | Times each digit of the second one.
+> total += int(num1[i]) * int(num2[j]) | 1 step | One small multiplication.
+Just like on paper: **every digit times every digit**. With 200 and 200 digits, that's 200 · 200 = 40,000 small multiplications.
+@counted
+Why does the slow way win? It uses Python's own huge numbers, and we count that as a single step. In truth, Python also works digit by digit in there. And the problem doesn't allow it.
+@space
+The result has at most m + n digits. For example, 99 · 99 = 9,801 has 2 + 2 = 4 digits.
+@hidden
+There are faster ways for huge numbers, for example Karatsuba. You don't have to know how it works, but it's nice to mention it.
+@say
+I multiply each digit with each digit, so that's O(m · n) time. The result has at most m plus n digits, so it's O(m + n) space.
+
+# lc-2013
+= O(1) for add, O(n) for count | O(n)
+? n is how many different points were added.
+> self.count_of[x, y] += 1 | 1 step | One entry in the dictionary.
+> for (corner_x, corner_y), times in corners: | n times | Each point could be the opposite corner.
+> * self.count_of[corner_x, y] | 1 step | The other two corners are known, so you just look them up.
+Trying all the groups of three points would be n³. But if you have your point and the **opposite corner**, the other two corners are fixed. So one loop is enough.
+@space
+One entry for each different point. `list(…)` also makes a copy of all of them for each question.
+@hidden
+The copy is only there to be safe. A `Counter` doesn't store a point just because you look it up, so you could leave out `list(…)`. With a `defaultdict`, the lookup would change the dictionary during the loop, and Python would stop with an error.
+@say
+Adding a point is O(1). For a query, I try every point as the opposite corner and look up the other two. So counting is O(n), and the space is O(n).

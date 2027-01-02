@@ -1,0 +1,81 @@
+# lc-20
+= O(n) | O(n)
+? n is how many brackets the text has.
+> for char in s: | n times | One round for each bracket.
+> stack.append(char) | 1 step | On top of the stack.
+> elif not stack or stack.pop() | 1 step | Off the top again. Nothing else has to move.
+n rounds with one small move each. The stack always has the right partner on top, so you **never search**.
+@space
+In the worst case, all the brackets are open, like `((((`. Then all n of them wait on the stack.
+@hidden
+Removing pairs with `s.replace('()', '')` again and again is shorter. But it reads the whole text each time, and that's O(n²).
+@say
+Each bracket is pushed at most once and popped at most once, so it's O(n) time. If all of them are open, the stack holds n brackets, so it's O(n) space.
+
+# lc-155
+= O(1) per call | O(n)
+? n is how many values are on the stack right now.
+> smallest = min(val, self.getMin()) | 1 step | Compares the new value with just one other.
+> self.stack.pop() | 1 step | Takes off the top pair. The old minimum is already below it.
+> return self.stack[-1][1] | 1 step | Only reads. It doesn't search.
+Searching the stack for the minimum would be O(n) for each question. Here, every entry already **knows the answer** for itself and everything below it.
+@counted
+This is the whole run. Four times as many calls take about four times as many steps, so each single call costs the same.
+@space
+Each of the n entries stores two numbers and not just one. So that's 2 · n, and O(n).
+@say
+Every value is stored together with the minimum up to there. So all the operations are O(1). That costs one more number per entry, so O(n) space.
+
+# lc-150
+= O(n) | O(n)
+? n is how many numbers and signs there are.
+> for token in tokens: | n times | You read each one once.
+> stack.append(int(token)) | 1 step | A number waits on the stack.
+> second, first = | 1 step | A sign takes the top two numbers.
+Each number goes onto the stack once. Each sign takes two numbers away, and puts one back. So each entry costs only a few steps.
+@space
+If all the numbers come first, like `1 2 3 4 + + +`, they all have to wait. That's about half of the entries, so O(n).
+@say
+I read each token once and do constant work on the stack. So it's O(n) time. Up to about half of the tokens can wait on the stack, so it's O(n) space.
+
+# lc-739
+= O(n) | O(n)
+? n is how many days there are.
+> for day, temp in enumerate(temps): | n times | One round for each day.
+> while stack and | n in total | Takes off the days that are done waiting.
+> stack.append(day) | 1 step | Each day goes on exactly once.
+It looks like n². But don't ask how long the inner loop can take **once**. Ask how often it can run **in total**. Each day goes on once, so it can only come off once. That's at most n times in the whole run.
+@space
+If it gets colder every day, nobody gets an answer, and all n days wait on the stack.
+@hidden
+One single day can take off very many others. But that only happens if they were all put there before. This way of counting is called **amortized**.
+@say
+Every day is pushed once and popped at most once. So although there's a loop inside a loop, it's O(n) in total. The stack can hold all the days: O(n) space.
+
+# lc-853
+= O(n log n) | O(n)
+? n is how many cars there are.
+> pairs = sorted( | n log n | The cars, from the front to the back.
+> for p, s in pairs: | n times | One round for each car.
+> if len(stack) > 1 | 1 step | Only compares it with the car right in front.
+Sorting comes first, and then there's one walk. You add them: n log n + n. The larger part wins, so it's O(n log n).
+@space
+The sorted pairs need n places. If no car catches up with another one, all n cars are on the stack, too.
+@hidden
+You only ever look at the top two times. So you could keep only the time of the last fleet and a counter. But the sorted list needs O(n) anyway.
+@say
+Sorting by position takes O(n log n). After that, it's a single pass. So sorting decides: O(n log n) time and O(n) space.
+
+# lc-84
+= O(n) | O(n)
+? n is how many bars there are.
+> for i, height in enumerate(heights): | n times | One round for each bar.
+> while (stack[-1] >= 0 and | n in total | A bar comes off when a lower one appears.
+> width = | 1 step | The stack already knows both borders.
+Each bar goes onto the stack once and comes off once. So all the rounds of the inner loop **together** are at most n. That makes about 2 · n moves.
+@space
+If the bars only get higher, they all wait on the stack. `heights + [0]` is also a copy with n + 1 places.
+@hidden
+The 0 at the end isn't just nice to have. Without it, the bars that are still on the stack would never be measured.
+@say
+Each bar is pushed once and popped once, and when it's popped, I know both of its borders. So it's O(n) time, and O(n) space for the stack.
