@@ -19,9 +19,12 @@ lc-36-valid-sudoku 7
 lc-39-combination-sum 20.1
 lc-40-combination-sum-ii 14.8
 lc-42-trapping-rain-water 12
+lc-45-jump-game-ii 16.5
 lc-46-permutations 13.9
 lc-49-group-anagrams 18
 lc-51-n-queens 15.1
+lc-53-maximum-subarray 14.6
+lc-55-jump-game 15.9
 lc-62-unique-paths 16.9
 lc-70-climbing-stairs 15
 lc-72-edit-distance 15.2
@@ -48,6 +51,7 @@ lc-128-longest-consecutive 14
 lc-130-surrounded-regions 17
 lc-131-palindrome-partitioning 15.8
 lc-133-clone-graph 15.5
+lc-134-gas-station 15.3
 lc-138-copy-random-list 14
 lc-139-word-break 16.4
 lc-141-linked-list-cycle 11.5
@@ -100,12 +104,15 @@ lc-567-permutation-in-string 12
 lc-572-subtree 11.5
 lc-621-task-scheduler 13.5
 lc-647-palindromic-substrings 14.8
+lc-678-valid-parenthesis-string 14.5
 lc-684-redundant-connection 14.5
 lc-695-max-area-of-island 13
 lc-703-kth-largest-stream 13
 lc-704-binary-search 11
 lc-739-daily-temperatures 9
 lc-746-min-cost-climbing-stairs 15.5
+lc-763-partition-labels 13.5
+lc-846-hand-of-straights 17
 lc-853-car-fleet 9
 lc-875-koko-eating-bananas 14
 lc-973-k-closest-points 12.5
@@ -114,3 +121,4 @@ lc-994-rotting-oranges 18
 lc-1046-last-stone-weight 15.5
 lc-1143-longest-common-subsequence 18.8
 lc-1448-good-nodes 11.8
+lc-1899-merge-triplets 19.5
