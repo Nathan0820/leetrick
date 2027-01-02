@@ -4,6 +4,7 @@ lc-2-add-two-numbers 13
 lc-3-longest-substring 10
 lc-4-median-two-arrays 14
 lc-5-longest-palindrome 13.3
+lc-10-regex-matching 17.6
 lc-11-container-with-most-water 14
 lc-15-three-sum 16
 lc-17-letter-combinations 15.2
@@ -21,7 +22,9 @@ lc-42-trapping-rain-water 12
 lc-46-permutations 13.9
 lc-49-group-anagrams 18
 lc-51-n-queens 15.1
+lc-62-unique-paths 16.9
 lc-70-climbing-stairs 15
+lc-72-edit-distance 15.2
 lc-74-search-matrix 13
 lc-76-minimum-window 12
 lc-78-subsets 14.4
@@ -29,12 +32,14 @@ lc-79-word-search 11.9
 lc-84-largest-rectangle 11
 lc-90-subsets-ii 18.2
 lc-91-decode-ways 17.9
+lc-97-interleaving-string 16.7
 lc-98-valid-bst 12.5
 lc-100-same-tree 11.5
 lc-102-level-order 11.5
 lc-104-max-depth 12.5
 lc-105-build-tree 12.5
 lc-110-balanced-tree 13
+lc-115-distinct-subsequences 17
 lc-121-best-time 10
 lc-124-max-path-sum 12.3
 lc-125-valid-palindrome 18
@@ -78,13 +83,18 @@ lc-287-find-duplicate 11.3
 lc-295-find-median 13
 lc-297-serialize 12.3
 lc-300-longest-increasing 18.9
+lc-309-stock-cooldown 19.3
+lc-312-burst-balloons 12.8
 lc-322-coin-change 15.8
 lc-323-connected-components 13.5
+lc-329-longest-increasing-path 14.2
 lc-347-top-k-frequent 13
 lc-355-design-twitter 16
 lc-416-partition-equal-sum 17
 lc-417-pacific-atlantic 18
 lc-424-longest-replacement 9
+lc-494-target-sum 19
+lc-518-coin-change-ii 17.5
 lc-543-diameter 13
 lc-567-permutation-in-string 12
 lc-572-subtree 11.5
@@ -102,4 +112,5 @@ lc-973-k-closest-points 12.5
 lc-981-time-map 14
 lc-994-rotting-oranges 18
 lc-1046-last-stone-weight 15.5
+lc-1143-longest-common-subsequence 18.8
 lc-1448-good-nodes 11.8
