@@ -46,6 +46,7 @@
     "lc-213-house-robber-ii": {"seconds": 166, "width": 1920, "height": 1080, "bytes": 13379121, "small": 6683743},
     "lc-215-kth-largest-array": {"seconds": 168, "width": 1920, "height": 1080, "bytes": 16615683, "small": 7938590},
     "lc-217-contains-duplicate": {"seconds": 162, "width": 1920, "height": 1080, "bytes": 15575846, "small": 6982794},
+    "lc-22-generate-parentheses": {"seconds": 186, "width": 1920, "height": 1080, "bytes": 17400094, "small": 8677896},
     "lc-226-invert-tree": {"seconds": 166, "width": 1920, "height": 1080, "bytes": 12975519, "small": 6514349},
     "lc-23-merge-k-lists": {"seconds": 170, "width": 1920, "height": 1080, "bytes": 12549511, "small": 6320827},
     "lc-230-kth-smallest": {"seconds": 169, "width": 1920, "height": 1080, "bytes": 10809827, "small": 5604016},
