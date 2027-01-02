@@ -188,3 +188,290 @@ The text grows with the tree, and the recursion needs up to h more.
 To be exact, each call puts the texts of both sides together, and that **copies** them. In a chain, the long rest is copied again at every node, and that's O(n²) letters. To avoid that, collect all the words in one list, and use `' '.join` at the end.
 @say
 Both directions visit each node once, so they're linear in time and space. In Python, I'd collect the parts in a list and join them at the end, so that no text is copied again and again.
+# return-two-answers
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left_take, left_skip = take_or_skip(node.left) | n calls | Together with the right side, each node is visited once.
+> take = node.val + left_skip + right_skip | 1 step | Puts together answers that are already finished.
+With only one answer per node, you'd have to ask the grandchildren again and again, and that gets exponential. Here, each call returns **both answers at once**, so nobody asks twice.
+@space
+At most h calls wait at the same time. In a chain, that's n.
+@say
+Each call returns two values, with and without this node. So every node is visited once: O(n) time and O(h) space.
+
+# count-the-crossings
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> extra += extra_coins(node.left) | n calls | Together with the right side, each node is visited once.
+> moves += abs(extra) | 1 step | This many coins have to cross the line above.
+You don't follow the single coins, because there could be many long ways. You only ask for each line: **how many coins have to cross it?**
+@space
+At most h calls wait at the same time.
+@say
+For each edge, I add the number of coins that must cross it. That's one visit per node: O(n) time and O(h) space.
+
+# leaves-first
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> kids = state(node.left), state(node.right) | n calls | Each node is visited once.
+> if DARK in kids: | 2 at most | Only looks at the two children.
+Trying every choice of cameras would be 2ⁿ. But from the bottom up, the best decision is always clear: a camera goes **above a dark leaf**. So nothing is tried out.
+@space
+At most h calls wait at the same time.
+@say
+I decide from the leaves up, and each node only looks at its children. So it's O(n) time and O(h) space for the recursion.
+
+# full-report
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left, right = report(node.left), report(node.right) | n calls | Each node is visited once.
+> if (left.is_bst and right.is_bst | 4 questions | Everything you need is in the two reports.
+> low = min(left.low, node.val) | 1 step | Makes the new report out of the old ones.
+Checking every part of the tree from the top again would be n². Here, each node gets a **finished report** from its children: is it in order, what are its borders, and what's its sum?
+@space
+At most h calls wait, and each one has two small reports.
+@say
+Every node returns whether it's a search tree, its range, and its sum. So one pass is enough: O(n) time and O(h) space.
+
+# pass-it-down
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> low, high = min(low, node.val), max(high, node.val) | 1 step | Updates the two values on the way down.
+> return max(widest_gap(node.left, low, high), | n calls | Together with the right side, each node is visited once.
+Comparing each node with all the nodes above it is n · h. But only the **smallest and the largest** value on the path can give the largest difference. So two numbers are enough.
+@space
+At most h calls wait at the same time.
+@say
+I pass the minimum and the maximum of the path down. So every node needs constant work: O(n) time and O(h) space.
+
+# undo-on-the-way-out
+= O(n) | O(n)
+? n is how many nodes there are, and h is the height of the tree.
+> found = seen[total - target] | 1 step | How many starts on this path fit?
+> found += count_paths(node.left, total) | n calls | Together with the right side, each node is visited once.
+> seen[total] -= 1 | 1 step | Takes the total away again on the way out.
+Starting a new search at each node would be n · h. Here, one walk is enough, because the table always knows the totals of the **path above you**.
+@space
+Only the path is needed, so the idea is O(h). But totals with a 0 stay in the table, and there can be n of them.
+@hidden
+Delete an entry when it falls to 0. Then the table never gets larger than the path, and it's really O(h).
+@say
+It's prefix sums on a path, with an undo on the way back. That's O(n) time. If I delete the empty entries, the space is O(h).
+
+# who-hears-both
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left = lowestCommonAncestor(root.left, p, q) | n calls | Together with the right side, each node is visited once.
+> if left and right: | 1 step | Did both sides find someone?
+In a search tree, the order shows you the way. Here, there's **no order**. So in the worst case, you have to look everywhere.
+@space
+At most h calls wait at the same time.
+@hidden
+Writing down both paths and comparing them is O(n), too. But it needs two walks and more memory.
+@say
+Without an order, I may have to visit every node once. So it's O(n) time, and O(h) space for the recursion.
+
+# walk-in-all-directions
+= O(n) | O(n)
+? n is how many nodes there are.
+> link(node.left, node) | n calls | The first walk connects each node with its parent.
+> for _ in range(k): | k rings | From one ring to the next.
+> for near in neighbors[node] | n in total | Each node is in just one ring.
+A node in a tree has at most three neighbors: two children and a parent. So all the rings together make at most about 3 · n looks, no matter how large k is.
+@space
+The neighbors of all the nodes, and the set of the ones that you've seen.
+@hidden
+If k is very large, the ring is empty at some point. The loop still counts to k, but that's very quick. On LeetCode, k is at most 1,000.
+@say
+I turn the tree into a graph and walk k rings outward. Every node is visited at most once, so it's O(n) time and O(n) space.
+
+# three-regions
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> left, right = size(node.left), size(node.right) | n calls | Each node is counted once.
+> above = n - 1 - left - right | 1 step | The third part is just a subtraction.
+Trying every node for the second player would be n games. But only the **three neighbors** of the red node make sense. So you count three parts, and that's all.
+@space
+At most h calls wait at the same time.
+@say
+The red node splits the tree into three parts, and I count them in one pass. So it's O(n) time and O(h) space.
+
+# move-the-root
+= O(n) | O(n)
+? n is how many nodes there are. A tree has n − 1 lines.
+> for node in order: | n times | Writes down an order from the top to the bottom.
+> for node in reversed(order[1:]): | n − 1 times | From the bottom up: sizes and the first answer.
+> total[node] = total[parent[node]] - closer + farther | n − 1 times | From the top down: each answer comes from the one above.
+Starting a new walk at each node would be n · n. But if you move by **one step**, some nodes get one closer, and all the others get one farther. So the next answer is one small sum.
+@space
+The neighbors and a few lists with n places.
+@say
+I solve it for one root and then move the root along the edges. Each move is O(1), so it's O(n) time in total, and O(n) space.
+
+# peel-the-leaves
+= O(n) | O(n)
+? n is how many nodes there are. A tree has n − 1 lines.
+> for a, b in edges: | n − 1 times | Writes down the neighbors.
+> while n > 2: | once per layer | One round for each layer of leaves.
+> for node in leaves: | n in total | Each node is a leaf only once.
+Measuring the height from each node would be n · n. Here, you peel the tree **from the outside**, and each node comes off once. What's left is the middle.
+@space
+The neighbors of all the nodes: each line is stored twice.
+@say
+I remove the leaves layer by layer, and every node is removed at most once. So it's O(n) time and O(n) space.
+
+# jump-in-powers
+= O(log k) per question, O(n log n) once | O(n log n)
+? n is how many nodes there are, and k is how many steps you go up.
+> for _ in range(n.bit_length()): | log n times | One list for each power of two.
+> for halfway in last] | n | Two half jumps make a whole one.
+> while k and node >= 0: | log k times | One round for each bit of k.
+Going up step by step takes k steps. But each number is a sum of powers of two: 13 = 8 + 4 + 1. So that's **three jumps** instead of 13.
+@space
+About log n lists with n places each. For 50,000 nodes, that's 17 lists.
+@hidden
+It's only worth it with many questions. For a single one, just walk up.
+@say
+I prepare the jumps for all powers of two in O(n log n). Then every query follows the bits of k: O(log k). The table takes O(n log n) space.
+
+# a-subtree-is-a-range
+= O(n + q) | O(n)
+? n is how many nodes there are, and q is how many questions.
+> visit(node.left, depth + 1) | n calls | Each node gets one place in the list.
+> left = [0, *accumulate(depths, max)] | n | The largest depth up to each place.
+> return [max(left[start], right[end]) | q times | Each question is one comparison.
+Walking through the tree again for each question would be q · n. But in this order, a subtree is **one piece of the list**. So you just leave out that piece, and look left and right of it.
+@space
+The depths, the two prepared lists, and the range of each node.
+@say
+In preorder, every subtree is a range. With a prefix and a suffix maximum, each query is O(1). So it's O(n + q) time and O(n) space.
+
+# number-the-seats
+= O(n) | O(n)
+? n is how many nodes there are.
+> while level: | once per floor | One round for each floor.
+> for node, seat in level: | n in total | All the floors together have n nodes.
+> seat = 2 * (seat - first) | 1 step | Begins to count at 0 again on each floor.
+You don't store the **empty seats**. In a deep tree, there could be 2ʰ of them on a single floor. The numbers are enough to know the width.
+@space
+One floor at a time, and it can have about n / 2 nodes.
+@hidden
+Without `- first`, the numbers would double on each floor. In Python, they'd get very long, and in other languages, they'd be too large.
+@say
+Each node gets a seat number, so the width is a subtraction. That's O(n) time, and O(n) space for the widest level.
+
+# use-the-finished-level
+= O(n) | O(1)
+? n is how many nodes there are.
+> while head: | n in total | Each node is the parent once.
+> for child in (head.left, head.right): | 2 times | Ties the children together.
+> head = dummy.next | 1 step | Goes down to the next floor.
+The inner and the outer loop together visit each node once. And you get from one node to the next with the arrows that you **just built** on the floor above.
+@space
+One dummy per floor, and a few pointers. The normal way with a queue needs O(n).
+@say
+I use the finished next pointers of one level to build the next one. So it's O(n) time and only O(1) space.
+
+# compare-the-slopes
+= O(log² n) | O(1)
+? n is how many nodes there are. The height is log n, because the tree is complete.
+> while root: | log n times | Each round goes one floor down.
+> left_height = height(root.left) | log n | Slides down the left edge.
+> total += 1 << left_height | 1 step | Counts a whole full tree at once.
+log n rounds with two slides of up to log n steps each. So that's log n · log n, and we write log² n. For a million nodes, it's **a few hundred steps** instead of a million.
+@space
+A few numbers. It's a loop, so no calls are waiting.
+@say
+One side is always a full tree, so I can calculate its size. That makes log n rounds with O(log n) each: O(log² n) time and O(1) space.
+
+# spot-the-dips
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> while node: | n in total | Each node goes onto the stack once.
+> node = stack.pop() | n times | And comes off once, in the order of the values.
+> if previous and previous.val > node.val: | 1 step | Compares two neighbors.
+In the correct order, the values only go up. So you need **one comparison per node** to find the two that are in the wrong place.
+@space
+The stack holds the nodes on the way down. Only the last value is remembered, and not the whole list.
+@hidden
+With the trick “Leave a thread”, you don't need the stack. Then it's O(1) space, and that's the follow-up on LeetCode.
+@say
+An in-order walk should only go up, and I look for the dips. That's O(n) time, and O(h) space for the stack.
+
+# borrow-the-next
+= O(h) | O(h)
+? h is the height of the tree.
+> root.left = deleteNode(root.left, key) | h at most | Goes down on one side only.
+> while heir.left: | h at most | Looks for the next larger value.
+> root.val = heir.val | 1 step | Only the value moves, and not the tree.
+You follow **one path** down. Then there's one more walk to the heir and one to delete it. So it's about 3 · h at most, and O(h).
+@space
+One waiting call for each floor.
+@hidden
+In a balanced tree, h is about log n. In a chain, it's n. That's why real databases use trees that balance themselves.
+@say
+I search along one path and replace the value with its successor. So it's O(h) time and O(h) space for the recursion.
+
+# press-pause
+= O(1) per call on average | O(h)
+? h is the height of the tree, and n is how many nodes it has.
+> while node: | n in total | Each of the n nodes goes onto the stack once.
+> node = self.stack.pop() | 1 step | The next value is always on top.
+> self.slide(node.right) | h at most | But usually, it's very short.
+A single `next` can slide down h steps. But over the whole tree, each node goes on **once** and comes off once. So for n calls, that's 2 · n steps, and about 2 per call.
+@space
+The stack holds only one path. Writing down all the values first would be O(n).
+@say
+Each node is pushed and popped once, so next is O(1) on average. The stack only holds one path: O(h) space.
+
+# leave-a-thread
+= O(n) | O(1)
+? n is how many nodes there are.
+> while node: | 2 · n at most | You come to some nodes twice.
+> while back.right and back.right is not node: | n in total, twice | Walks to the place for the thread.
+> back.right = node | 1 step | Ties the thread, and cuts it later.
+The inner loop looks for the way back. Each line of the tree is used at most **a few times**: to tie the thread, to cut it, and for the walk itself. So it's still O(n).
+@space
+Two pointers. The threads use places in the tree that were empty. The answer doesn't count.
+@hidden
+In the meantime, the tree is changed. So nobody else may read it at the same time.
+@say
+It's Morris traversal: temporary threads replace the stack. Every edge is walked a constant number of times, so it's O(n) time and O(1) extra space.
+
+# let-the-limits-decide
+= O(n) | O(h)
+? n is how many nodes there are, and h is the height of the tree.
+> if index == len(preorder) or preorder[index] > limit: | 1 step | Does the next value belong here?
+> root = TreeNode(preorder[index]) | n times | Each value becomes one node.
+> root.left = build(root.val) | n calls | Together with the right side, at most 2 · n + 1.
+Looking for the border between left and right each time can be n², in a chain. Here, the **limit** tells you right away where a value belongs.
+@space
+At most h calls wait. The tree is the answer.
+@say
+I read the values once, and the limit decides who belongs where. So it's O(n) time, and O(h) space for the recursion.
+
+# name-every-subtree
+= O(n) | O(n)
+? n is how many nodes there are.
+> key = node.val, name(node.left), name(node.right) | n calls | Each node is visited once.
+> if key not in ids: | 1 step | A key has just three small numbers.
+> count[my_id] += 1 | 1 step | How often did this shape come?
+If you wrote each subtree as a text, the texts would get longer and longer, and that's n² in a chain. A **number as a name** always stays short.
+@space
+At most one key for each node, and the recursion.
+@say
+Each subtree gets an id from its value and the ids of its children. So the keys have constant size, and it's O(n) time and O(n) space.
+
+# count-the-open-places
+= O(n) | O(n)
+? n is how many entries the text has.
+> for value in preorder.split(","): | n times | One round for each entry.
+> places -= 1 | 1 step | Each entry takes a place.
+> places += 2 | 1 step | And each real node opens two new ones.
+You don't build the tree at all. A **single number** is enough to see whether everything fits.
+@space
+The idea needs just one number. But `split` makes a list with all the entries, and that's O(n).
+@hidden
+If you read the text character by character and count the commas, there's no list. Then it's really O(1).
+@say
+I only count the open places, so it's one pass: O(n) time. Without the split, it would be O(1) space.

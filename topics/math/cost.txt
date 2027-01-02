@@ -107,3 +107,281 @@ One entry for each different point. `list(…)` also makes a copy of all of them
 The copy is only there to be safe. A `Counter` doesn't store a point just because you look it up, so you could leave out `list(…)`. With a `defaultdict`, the lookup would change the dictionary during the loop, and Python would stop with an error.
 @say
 Adding a point is O(1). For a query, I try every point as the opposite corner and look up the other two. So counting is O(n), and the space is O(n).
+# a-direction-without-fractions
+= O(n² · log v) | O(n)
+? n is how many points there are, and v is the largest distance between two of them.
+> for i, (x1, y1) in enumerate(points): | n times | Each point is the first one once.
+> for x2, y2 in points[i + 1:]: | n² / 2 in total | Looks at all the points after it.
+> divisor = gcd(dx, dy) | log v | Makes the direction as short as possible.
+Testing every line with every point would be n³. But from one fixed point, each other point only has a **direction**. Equal directions are on the same line, and a table counts them.
+@space
+The table with at most n directions, and a copy of the other points.
+@hidden
+The log v is small: for numbers up to 10,000, the gcd takes at most about 20 steps. That's why many people simply say O(n²).
+@say
+For each point, I count the reduced directions to the others in a hash map. That's O(n²) pairs with a gcd each: O(n² · log v) time and O(n) space.
+
+# walk-to-the-nearest-point
+= O(1) | O(1)
+? It doesn't matter how large the circle and the rectangle are.
+> nearest_x = min(max(x1, xCenter), x2) | 1 step | Pushes the center into the rectangle.
+> dx, dy = nearest_x - xCenter, nearest_y - yCenter | 1 step | How far is it?
+> return dx * dx + dy * dy <= radius * radius | 1 step | Compares without a square root.
+Testing all the points of the rectangle could be 400 million. But if the **nearest point** isn't in the circle, no other one is, either. So you test only that one.
+@space
+Four numbers.
+@say
+I clamp the center into the rectangle to get the nearest point, and compare one distance. So it's O(1) time and O(1) space.
+
+# always-turn-left
+= O(n log n) | O(n)
+? n is how many trees there are.
+> trees = sorted(map(tuple, trees)) | n log n | From left to right, once.
+> while len(fence) > 1 and turn( | n in total | Each tree is thrown out at most once.
+> lower, upper = half(trees), half(trees[::-1]) | 2 times | Once along the bottom, and once along the top.
+Testing each pair of trees to see if all the others are on one side would be n³. Here, each tree joins the fence once and leaves it **at most once**. So after the sorting, it's only about 4 · n steps.
+@space
+The sorted copy and the two halves of the fence.
+@say
+I sort the points and build the lower and the upper hull with a stack. Each point is pushed and popped at most once, so the sorting decides: O(n log n) time and O(n) space.
+
+# the-diagonals-know
+= O(n³) at worst | O(n²)
+? n is how many points there are. That's at most 50.
+> for a, b in combinations(points, 2): | n² / 2 | Writes down the middle and the length of each pair.
+> same[center, length].append((a, b)) | 1 step | Pairs that fit end up in the same group.
+> for (a, _), (b, c) in combinations(pairs, 2): | n³ at worst | Only compares within a group.
+Trying four points each time would be n⁴. But two lines with the **same middle and the same length** always make a rectangle. So you only compare pairs in the same group, and most groups are tiny.
+@space
+All the pairs of points.
+@hidden
+The worst case needs all the points on one circle, with each one opposite another. Normally, it's close to n².
+@say
+I group all point pairs by midpoint and length, and every two pairs in a group form a rectangle. That's O(n²) for the grouping and O(n³) in the worst case, with O(n²) space.
+
+# turn-the-map
+= O(n) | O(n)
+? n is how many points there are.
+> plus = [x + y for x, y in points] | n | And the same with x − y.
+> outer = {line.index(end(line)) | 4 · n | Finds the points at the very edge.
+> return min(map(largest, outer)) | 4 times at most | Only leaves out those points.
+Leaving out each point and comparing all the pairs would be n³. But the largest distance always belongs to **a point at the edge**. So you only have to try out four points, and each one costs a few walks.
+@space
+Two lists with n numbers, and a few copies of them.
+@say
+After turning the coordinates, the largest distance is a maximum minus a minimum. I only test removing the four extreme points: O(n) time and O(n) space.
+
+# unfold-the-mirrors
+= O(log p) | O(1)
+? p is how wide the room is.
+> shared = gcd(p, q) | log p | The only real work.
+> if high % 2 == 0: | 1 step | Even or odd tells you the corner.
+> return 1 if wide % 2 else 2 | 1 step | Right or left?
+Following the light step by step could be up to p reflections. If you **unfold** the room, the light is simply a straight line, and then a division tells you where it ends.
+@space
+Three numbers.
+@say
+Unfolding the mirrors turns it into a question about gcd and parity. So it's O(log p) time and O(1) space.
+
+# cross-out-from-the-square
+= O(n log log n) | O(n)
+? n is the limit, and you look at all the numbers below it.
+> is_prime = [True] * n | n | At first, everyone could be a prime.
+> for num in range(2, isqrt(n) + 1): | √n times | Larger numbers don't cross out anything new.
+> is_prime[num*num::num] = [False] * len(multiples) | n / num | Crosses out all the multiples of a prime.
+You cross out n / 2 numbers, then n / 3, n / 5, n / 7 and so on, only for the **primes**. All of that together is about n · log log n. For 5 million, log log n is smaller than 5, so that's almost n.
+@space
+One yes or no for each number.
+@hidden
+Testing each number on its own, up to its square root, would be up to n · √n steps.
+@say
+It's the sieve of Eratosthenes, starting at the square of each prime. That's O(n log log n) time, so almost linear, and O(n) space.
+
+# ask-the-multiples
+= O(n + m log m) | O(n)
+? n is how many numbers there are, and m is the largest one.
+> for divisor in range(1, largest + 1): | m times | Could this be a result?
+> for multiple in range(divisor, largest + 1, divisor): | m / divisor | Only looks at its multiples.
+> shared = gcd(shared, multiple) | short | Gets smaller and smaller.
+Trying all the groups of numbers would be 2ⁿ. Here, you ask each possible result: m / 1 + m / 2 + m / 3 and so on. That's **only about m · log m** in total, because the numbers get small so quickly.
+@space
+The set with the numbers.
+@hidden
+The sum 1 + 1/2 + 1/3 + … grows very slowly. For 200,000, it's only about 12.8.
+@say
+For each candidate, I take the gcd of its multiples in the set. The harmonic sum gives O(m log m) time, plus O(n) for the set, and O(n) space.
+
+# only-the-gcd-with-k
+= O(n · (d + log k)) | O(d)
+? n is how many numbers there are, k is the divisor that you get, and d is how many divisors k has.
+> shared = gcd(num, k) | log k | Only this part of the number matters.
+> for earlier, times in count.items(): | d at most | Compares with the groups, and not with each number.
+> if shared * earlier % k == 0: | 1 step | Together, do they have everything that k needs?
+Comparing every pair would be n² / 2, so 5 billion for 100,000 numbers. But each number is reduced to a **divisor of k**, and a number up to 100,000 has at most 128 of them.
+@space
+One counter for each divisor of k.
+@say
+I group the numbers by their gcd with k, and there are at most 128 groups. So it's O(n · (d + log k)) time and O(d) space.
+
+# what-the-gcd-can-build
+= O(n + log m) | O(1)
+? n is how many numbers there are, and m is the largest one.
+> for num in nums: | n times | One round for each number.
+> shared = gcd(shared, num) | short | It can only get smaller.
+> return shared == 1 | 1 step | Can you build the 1?
+Trying out groups and factors would never end, because there are infinitely many. But the gcd tells you **what's possible**: exactly its multiples. So one walk is enough.
+@space
+A single number.
+@hidden
+Why + log m, and not · log m? Because all the long steps of the gcd make `shared` much smaller. That can only happen about log m times in total.
+@say
+The numbers can build exactly the multiples of their gcd, so I only check if it's 1. That's O(n + log m) time and O(1) space.
+
+# count-the-fives
+= O(log² k) | O(1)
+? k is how many zeros you want, and n is the number that you test. It's at most about 5 · k.
+> n //= 5 | log n times | Counts the fives, the 25s, the 125s and so on.
+> while low < high: | log k times | Halves the range in each round.
+> if zeros(mid) < k: | log n | Too few zeros? Then go to the right.
+You can't calculate the factorial of a billion: it has billions of digits. But a 0 at the end only needs a **5 in the factors**, and you can count those with a few divisions.
+@space
+A few numbers.
+@say
+Counting the trailing zeros takes O(log n) divisions. With binary search around it, it's O(log² k) time and O(1) space.
+
+# there-is-only-one-way-back
+= O(log m) | O(1)
+? m is the larger number of the goal.
+> while tx > sx and ty > sy: | log m at most | Each `%` makes a number much smaller.
+> tx %= ty | 1 step | Goes back many steps at once.
+> return ty >= sy and (ty - sy) % sx == 0 | 1 step | Does the rest fit exactly?
+Forward, there are two ways each time, and that gets exponential. Backward, there's **only one way**, because the larger number was the last one that grew. And the `%` even jumps over many steps at once.
+@space
+Just the numbers that you get.
+@hidden
+With a minus instead of the `%`, it could be a billion rounds, for example from 1,000,000,000 and 1.
+@say
+Going backward, every step is forced, and modulo skips repeated subtractions. So it's like Euclid's algorithm: O(log m) time and O(1) space.
+
+# who-has-no-partner
+= O(1) | O(1)
+? It doesn't matter how many lamps there are.
+> return isqrt(n) | 1 step | How many squares are there up to n?
+Pressing all the switches would be about n · log n steps. But a lamp is only on at the end if it's pressed an **odd** number of times. That only happens for the squares 1, 4, 9 and so on.
+@space
+Nothing.
+@hidden
+Strictly speaking, a root takes a few steps, too. But for numbers this small, it counts as one.
+@say
+Only perfect squares have an odd number of divisors, so the answer is the square root. That's O(1) time and O(1) space.
+
+# skip-whole-blocks
+= O(log n) | O(log n)
+? n is the place of the digit that you're looking for.
+> while n > 9 * first * size: | log n at most | Skips all the numbers of one length.
+> number = first + (n - 1) // size | 1 step | Jumps straight to the right number.
+> return int(str(number)[(n - 1) % size]) | log n | Picks out one digit.
+Writing down all the digits could be 2 billion steps. But there are 9 numbers with one digit, 90 with two and 900 with three. So you **skip whole blocks**, and after at most 9 rounds, you're there.
+@space
+The number as a text, with about log n digits.
+@say
+I skip the blocks of numbers with the same length and then calculate the exact number. So it's O(log n) time, with at most nine blocks.
+
+# peel-off-the-exponent
+= O(d) | O(1)
+? d is how many digits the exponent has.
+> for digit in b: | d times | One round for each digit.
+> result = (pow(result, 10, MOD) | 4 rounds | Raises it to the power of 10.
+> * pow(a, digit, MOD)) % MOD | 4 rounds at most | Adds the new digit.
+The exponent can have 2,000 digits, so you could never multiply that often. Here, each new digit is **just two small powers**. And because of the `% MOD`, the numbers always stay small.
+@space
+One number below 1,337.
+@say
+I process the exponent digit by digit, and each digit costs two small powers. That's O(d) time for d digits and O(1) space.
+
+# divide-by-multiplying
+= O(n) | O(n)
+? n is how many characters the text has.
+> for word in s.split(): | n | Cuts the text into words.
+> for i, letter in enumerate(word, 1): | n in total | One round for each letter.
+> return top * pow(bottom, -1, MOD) % MOD | 30 rounds or so | Only one real division at the end.
+Writing down all the orders would be n!. And the normal numbers would get very, very long. Here, everything stays **below a billion**, and the division only comes once, at the end.
+@space
+The list with the words. The counters have at most 26 entries.
+@say
+I multiply the word lengths on top and the letter counts at the bottom, and use one modular inverse. That's O(n) time, and O(n) space for the split.
+
+# bars-between-the-balls
+= O(q · √k) | O(1)
+? q is how many questions there are, and k is the largest product.
+> while k > 1: | √k at most | Looks for the prime factors.
+> if prime * prime > k: | 1 step | Then the rest is a prime itself.
+> ways *= comb(copies + n - 1, copies) | 13 steps at most | Shares out the copies of one prime.
+Trying all the lists would be extremely many. But each **prime can be shared out on its own**, and the formula counts the ways for it. Up to 10,000, a number has at most 13 prime factors, because 2¹³ = 8,192.
+@space
+A few numbers. The answer doesn't count.
+@say
+I factor each product in O(√k), and stars and bars counts how to place each prime. So it's O(q · √k) time and O(1) extra space.
+
+# only-five-candidates
+= O(d) | O(d)
+? d is how many digits the number has. That's at most 18.
+> options = {10 ** (size - 1) - 1, 10 ** size + 1} | 2 | Two special cases, like 99 and 1,001.
+> for front in half - 1, half, half + 1: | 3 times | The front half, and its two neighbors.
+> mirror = text[::-1][size % 2:] | d / 2 | Turns the front half around.
+Going up and down by 1 could be a **billion steps** until a palindrome comes. But the front half decides everything. So there are only five numbers that could be the answer.
+@space
+Five numbers with d digits.
+@say
+The closest palindrome is one of five candidates, built from the first half. So it's O(d) time and space for d digits.
+
+# give-everybody-a-new-number
+= O(n) | O(1)
+? n is how many friends there are.
+> for size in range(2, n + 1): | n − 1 times | One friend more in each round.
+> place = (place + k) % size | 1 step | Where was the winner before?
+Playing the game would be n · k steps, or n² with a list. But you only want to know **where the winner sits**. So you follow just this one place, from the end back to the start.
+@space
+A single number.
+@say
+I follow the winner's position from one friend back up to n. That's the Josephus recurrence: O(n) time and O(1) space.
+
+# throw-it-away-and-roll-again
+= O(1) on average | O(1)
+? You don't get a number here. The time depends only on your luck.
+> while True: | 1.2 on average | Usually, the first round is enough.
+> row, col = rand7() - 1, rand7() - 1 | 2 rolls | One of 49 fields, and all of them are equally likely.
+> if field < 40: | 1 step | Otherwise, throw it away and roll again.
+In 40 of 49 cases, you're done right away. That makes 49 / 40 = 1.225 rounds on average, so about 2.45 rolls. But there's **no fixed limit**: with very bad luck, it could take long.
+@space
+Three numbers.
+@hidden
+You can save rolls: the 9 fields that are thrown away can be used for the next round.
+@say
+Each round succeeds with a chance of 40 out of 49, so I expect about 2.45 rolls. That's O(1) on average, but there's no worst-case limit.
+
+# how-many-stories-can-they-tell
+= O(log b) | O(1)
+? b is how many buckets there are.
+> rounds = minutesToTest // minutesToDie | 1 step | How often can you test?
+> while stories ** pigs < buckets: | log b at most | One more pig multiplies the stories.
+Trying out which pig drinks from which bucket would be endless. But you only ask **how many stories** the pigs can tell. Each pig multiplies that number, so you need very few of them.
+@space
+Three numbers.
+@hidden
+With a logarithm, it's one line. But rounding errors can make the result wrong by 1, so the loop is safer.
+@say
+Each pig multiplies the number of outcomes, so I need about log of the number of buckets. That's O(log b) time and O(1) space.
+
+# too-far-then-turn
+= O(√t) | O(1)
+? t is the target, without its sign.
+> while place < target or (place - target) % 2: | √(2 · t) or so | Jumps until it's far enough and the rest is even.
+> place += jumps | 1 step | Each jump is one longer than the last one.
+Trying left and right each time would be 2 · 2 · 2 and so on. But if you've gone too far by an **even** number, you can turn one jump around, and it fits. So you just keep jumping to the right.
+@space
+Three numbers.
+@hidden
+Why the root? After j jumps, you're at about j² / 2. For a target of a billion, that's only about 44,721 jumps.
+@say
+The sum of the first j jumps grows like j² / 2, so I need about √(2 · t) jumps plus at most two more. That's O(√t) time and O(1) space.

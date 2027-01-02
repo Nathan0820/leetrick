@@ -79,3 +79,282 @@ If the bars only get higher, they all wait on the stack. `heights + [0]` is also
 The 0 at the end isn't just nice to have. Without it, the bars that are still on the stack would never be measured.
 @say
 Each bar is pushed once and popped once, and when it's popped, I know both of its borders. So it's O(n) time, and O(n) space for the stack.
+# store-positions
+= O(n) | O(n)
+? n is how many characters the text has.
+> for i, char in enumerate(s): | n times | The first walk finds the troublemakers.
+> stack.append(i) | 1 step | An open bracket waits.
+> kept = [char for i, char in enumerate(s) | n | The second walk copies everything that stays.
+Two walks one after the other: n + n. Removing a character from a text in the middle would copy the whole text each time, and that can be n².
+@space
+The stack, the set and the new text each have up to n entries.
+@hidden
+`remove` is a set for a reason. In a list, `i not in remove` would search from the front for each character.
+@say
+One pass finds the brackets without a partner, and another one builds the text without them. So it's O(n) time and O(n) space.
+
+# wall-at-the-bottom
+= O(n) | O(n)
+? n is how many brackets the text has.
+> for i, char in enumerate(s): | n times | One round for each bracket.
+> stack.pop() | 1 step | Takes the partner away.
+> best = max(best, i - stack[-1]) | 1 step | One subtraction gives you the length.
+Checking all the pieces would be n² pieces with n steps each. Here, the top of the stack always shows you the **last place that doesn't fit**. So the length is just a subtraction.
+@space
+If all the brackets are open, all of them wait on the stack.
+@hidden
+Two counters, once from the left and once from the right, find the answer with O(1) space. That's a nice follow-up.
+@say
+The stack keeps the last unmatched position, so each length is one subtraction. That's O(n) time and O(n) space.
+
+# two-counters
+= O(n) | O(1)
+? n is how many characters the text has.
+> for char in s: | n times | One round for each character.
+> min_open += 1 if char == "(" else -1 | 1 step | The fewest brackets that can be open.
+> max_open += -1 if char == ")" else 1 | 1 step | The most brackets that can be open.
+Each star has three meanings, so trying everything is up to 3ⁿ. But only **how many are open** matters. And all the possible numbers lie between two counters.
+@space
+Two numbers. Two stacks with positions work, too, but they need O(n).
+@say
+I only track the smallest and the largest possible number of open brackets. That's one pass: O(n) time and O(1) space.
+
+# save-your-place
+= O(r) | O(r)
+? r is how long the result is. It can be much longer than the input.
+> for char in s: | once each | One round for each character of the input.
+> stack.append((text, count)) | 1 step | Remembers what was there before.
+> text = before + text * times | as long as it gets | Writes the whole piece as often as needed.
+For `100[a]`, the input has six characters, and the result has 100. So it's better to count with the **length of the result**. You have to write all of that in any case.
+@space
+The stack only holds pieces that end up in the result.
+@hidden
+Brackets inside brackets copy the inner text again at each level. Usually, the inner part is small compared with the whole. Only something silly like `1[1[1[…]]]` copies a lot for nothing.
+@say
+The work depends on the length of the decoded text, because I have to write it. So it's O(r) time and space for an output of length r.
+
+# wait-with-the-plus
+= O(n) | O(n)
+? n is how many characters the text has.
+> for char in s + "+": | n + 1 times | One round for each character.
+> stack.append(stack.pop() * number) | 1 step | Times and divided by happen at once.
+> return sum(stack) | n at most | Adds up everything that waited.
+One walk, and one sum at the end. You never have to go back, because only the **last number** can still change.
+@space
+If there are only plus and minus signs, all the numbers wait on the stack. That's about n / 2.
+@hidden
+The stack isn't necessary: keep the sum so far, and the last number. Then it's O(1) space. Interviewers often ask for that.
+@say
+I read the text once. Only the top of the stack can change, so each step is O(1). That's O(n) time and O(n) space, and O(1) if I keep a running sum.
+
+# who-is-running
+= O(m) | O(n + m)
+? m is how many lines the log has, and n is how many functions there are.
+> for log in logs: | m times | One round for each line.
+> total[stack[-1]] += time - since | 1 step | The time so far goes to the function on top.
+> stack.append(name) | 1 step | The new one runs now, and the old one waits.
+You don't go through each unit of time. You only look at the **moments when something changes**, and those are the lines. So a function can run for a million units, and it's still one subtraction.
+@space
+One total for each function. And if the calls are all inside each other, up to m / 2 of them wait on the stack.
+@hidden
+Strictly speaking, making the list `total` takes n more steps. But each function usually has a line in the log, so n is the smaller part.
+@say
+I handle each log line once with constant work, so it's O(m) time. The totals and the call stack need O(n + m) space.
+
+# count-the-run
+= O(n) | O(n)
+? n is how many letters the text has.
+> for char in s: | n times | One round for each letter.
+> stack[-1][1] += 1 | 1 step | The group on top gets one larger.
+> if stack[-1][1] == k: | 1 step | Is the group full?
+> return "".join(char * times for | n at most | Writes down what's left.
+The slow way removes a group and then reads the whole text again, up to n / k times. Here, the count is **already there** when the neighbors come together.
+@space
+If no neighbors are the same, there are n groups on the stack.
+@say
+Each letter changes only the top of the stack, so it's O(n) time. The stack can hold n groups, so it's O(n) space.
+
+# let-them-fight
+= O(n) | O(n)
+? n is how many rocks there are.
+> for rock in asteroids: | n times | One round for each rock.
+> while alive and rock < 0 and | 2 · n in total | Each fight destroys at least one rock.
+> stack.append(rock) | 1 step | Whoever survives joins the stack.
+One big rock can destroy many others. But each rock can be **destroyed only once**. So there are at most n fights in the whole run, no matter who fights whom.
+@space
+If all of them fly in the same direction, nobody fights, and all n are on the stack. But that's also the answer.
+@say
+Every fight destroys a rock, so there are at most n fights. That's O(n) time, and O(n) space for the stack.
+
+# just-play-it
+= O(n) | O(n)
+? n is how many numbers there are.
+> for num in pushed: | n times | Each number goes on once.
+> while stack and stack[-1] == popped[next_pop]: | n in total | Each number comes off at most once.
+n times on and at most n times off: that's 2 · n moves. So the inner loop can't make it n².
+@space
+If nothing can come off for a long time, all the n numbers are on the stack.
+@hidden
+You can use the list `pushed` itself as the stack, and write over its front part. Then it's O(1) extra space.
+@say
+I just play it through. Every number is pushed once and popped at most once, so it's O(n) time and O(n) space.
+
+# throw-out-the-bigger
+= O(n) | O(n)
+? n is how many digits the number has, and k is how many have to go.
+> for digit in num: | n times | One round for each digit.
+> while k and stack and stack[-1] > digit: | k in total | Each round removes one digit for good.
+> stack.append(digit) | 1 step | Each digit goes on once.
+The inner loop can't run more than k times **in the whole run**, because then there's nothing left to remove. And k is at most n.
+@space
+The stack holds the digits that stay, so up to n.
+@hidden
+The slow way looks for the best digit to remove, k times from the front. That's O(n · k).
+@say
+Each digit is pushed once and removed at most once. So it's O(n) time and O(n) space.
+
+# only-if-it-returns
+= O(n) | O(1)
+? n is how many letters the text has.
+> last_index = { | n | Where does each letter come for the last time?
+> if letter in stack: | 26 at most | The stack never has the same letter twice.
+> while (stack and stack[-1] > letter | n in total | Each letter comes off at most as often as it went on.
+`letter in stack` really searches from the front. But the stack has at most **26 letters**, so that's a fixed limit: 26 · n at most.
+@space
+At most 26 letters in the stack, and 26 places in the table.
+@hidden
+With a set next to the stack, the search is one step. That's a little faster, but it's the same Big O.
+@say
+Each letter is pushed and popped at most once. The stack holds at most 26 letters, so it's O(n) time and O(1) space.
+
+# go-around-twice
+= O(n) | O(n)
+? n is how many numbers are on the circle.
+> for i in range(2 * n): | 2 · n times | Two rounds around the circle.
+> while stack and nums[stack[-1]] < num: | n in total | Each place gets its answer just once.
+> stack.append(i) | n in total | Only the first round adds something.
+Two rounds are 2 · n, and Big O drops the 2. In the second round, **nothing new** goes on the stack. So it only answers what's still open.
+@space
+The stack with at most n places. The answer usually doesn't count.
+@hidden
+`i % n` saves you from writing the list down twice. That would be n more places.
+@say
+I go around twice, but each index is pushed once and popped at most once. So it's O(n) time and O(n) space.
+
+# swallow-the-smaller
+= O(1) per call on average | O(n)
+? n is how many days there are so far.
+> while self.stack and self.stack[-1][0] <= price: | n in total | Each day is swallowed at most once.
+> span += self.stack.pop()[1] | 1 step | Takes over everything that day had already counted.
+> self.stack.append((price, span)) | 1 step | One new entry for each day.
+A single call can take n steps, if it swallows everything. But then all of that is **gone**, and the next calls are cheap. Over n calls, it's at most 2 · n moves, so about 2 per call.
+@space
+If the price falls every day, nothing is swallowed, and all n days stay on the stack.
+@hidden
+This average is called **amortized**. It doesn't depend on luck: n calls together are always O(n).
+@say
+Each day is pushed once and popped at most once. So it's O(1) amortized per call, and the stack takes O(n) space.
+
+# last-one-thrown-out
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for num in reversed(nums): | n times | One walk from the right.
+> while stack and stack[-1] < num: | n in total | Each number comes off at most once.
+> if num < middle: | 1 step | Is this the small one in front?
+Trying all the groups of three would be n³. Here, `middle` always holds the **best candidate so far**. So you only compare each number with one other.
+@space
+If the numbers only get smaller on the way from right to left, all of them are on the stack.
+@say
+I walk from the right and keep the best middle value. Each number is pushed and popped at most once, so it's O(n) time and O(n) space.
+
+# count-the-kingdom
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for right, num in enumerate(arr + [0]): | n + 1 times | One round for each number, and one for the 0 at the end.
+> while stack and arr[stack[-1]] > num: | n in total | Each number comes off at most once.
+> total += arr[middle] * starts * ends | 1 step | One multiplication counts all the pieces with this minimum.
+There are about n² / 2 pieces. But you don't ask for the minimum of each piece. You ask each number: **in how many pieces are you the smallest?**
+@space
+If the numbers only get larger, they all wait on the stack. `arr + [0]` is also a copy.
+@hidden
+The result gets huge, so you only need its rest. In Python, you can take it at the end. In other languages, you have to do it in every step.
+@say
+For each number, the stack gives me the borders where it's the minimum. So each one is handled once: O(n) time and O(n) space.
+
+# widest-pair
+= O(n) | O(n)
+? n is how many numbers are in the list.
+> for left, num in enumerate(nums): | n times | Only new smallest numbers become candidates.
+> for right in range(len(nums) - 1, -1, -1): | n times | From the far right to the left.
+> while stack and nums[stack[-1]] <= nums[right]: | n in total | Each candidate is used only once.
+Two walks one after the other. As soon as a candidate has found a partner, it comes off, because every later partner is **closer**. So it's n + n + n at most.
+@space
+If the numbers only get smaller, all the places are candidates.
+@say
+I collect possible starts on a stack and go through the ends from the right. Each start is popped once, so it's O(n) time and O(n) space.
+
+# row-by-row
+= O(m · n) | O(n)
+? m is how many rows there are, and n is how many columns.
+> for row in matrix: | m times | One round for each row.
+> for col, cell in enumerate(row): | n | The bars grow, or they fall to 0.
+> while stack and heights[stack[-1]] > height: | n per row | Each bar comes off at most once per row.
+For each row, you solve the problem with the bars once, and that's O(n). So it's m times n. Every cell costs only a few steps, although there can be **very many rectangles**.
+@space
+One row of heights and a stack. You don't need a second table.
+@hidden
+The heights grow from the row above, with one addition. Counting them from the top again each time would be m more steps per cell.
+@say
+Each row is a histogram that I solve in O(n). So it's O(m · n) time in total, and O(n) space for the heights and the stack.
+
+# jump-to-the-smaller
+= O(n) | O(n)
+? n is how many towers there are.
+> for i, height in enumerate(heights): | n times | One round for each tower, and there are two such walks.
+> while stack and heights[stack[-1]] > height: | n in total | Each tower comes off at most once.
+> sums.append(own + (sums[before] if stack else 0)) | 1 step | Uses a sum that's already finished.
+For each peak, the slow way goes down both sides again, so n². Here, everything behind the next smaller tower is **already added up**. So you jump there and take over its sum.
+@space
+Two lists with sums, a stack, and the copies with `[::-1]`.
+@say
+I calculate the best sums from the left and from the right with a stack. Each tower is pushed and popped once, so it's O(n) time and O(n) space.
+
+# stack-of-stacks
+= O(1) per call | O(n)
+? n is how many values are on the stack.
+> self.count[val] += 1 | 1 step | How often is it there now?
+> self.levels[self.count[val] - 1].append(val) | 1 step | Goes onto the level for this count.
+> val = self.levels[-1].pop() | 1 step | The highest level has the most frequent values.
+You never search for the most frequent value, because it's always on the **last level**. The levels have no gaps, so an empty one can simply be removed.
+@space
+Each value that you push is on exactly one level. The counter has one entry for each different value.
+@say
+Every level is its own stack, and the last one has the most frequent values. So push and pop are O(1), with O(n) space.
+
+# pour-it-over
+= O(1) per call on average | O(n)
+? n is how many values are in the queue.
+> self.inbox.append(val) | 1 step | A new value goes into the inbox.
+> while self.inbox: | n at most | Pours everything over, but only if the outbox is empty.
+> return self.outbox.pop() | 1 step | The oldest one is on top.
+A single `pop` can pour over n values. But each value is poured **only once in its life**. So it costs four small moves in total: in, out, in, out.
+@space
+Each value is in exactly one of the two stacks.
+@hidden
+If you poured everything back after each call, it would be O(n) for every single one. The trick is to leave it there.
+@say
+Each element moves from one stack to the other at most once. So every operation is O(1) amortized, and O(n) in the worst case. The space is O(n).
+
+# leave-a-note
+= O(1) per call | O(n)
+? n is how large the stack may get.
+> self.notes[top] += extra | 1 step | One note stands for all the values below it.
+> self.notes[-1] += note | 1 step | The note moves down by one when the top leaves.
+> return self.stack.pop() + note | 1 step | Only now, it's really added.
+The slow way changes k values for each `increment`. Here, you write **one note**, and each value gets its sum only when it leaves. A value that never leaves costs nothing.
+@space
+One note for each value, so 2 · n.
+@hidden
+This idea is called **lazy**: you put off work until someone really needs the result.
+@say
+Increment only leaves a note at position k, and pop passes it on. So every operation is O(1), with O(n) space for the notes.

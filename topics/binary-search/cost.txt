@@ -93,3 +93,189 @@ Each saved value stays there, because someone could ask for an old time.
 If the times came in any order, you'd have to put each one into the correct place. In a list, that takes O(n).
 @say
 Setting only appends to a list, so it's O(1). Getting does a binary search over the times of that key, so it's O(log n). All the values are stored: O(n) space.
+# first-true
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low < high: | log n times | Each round throws away half. There are two such searches.
+> if nums[mid] >= target: | 1 step | Yes or no? That's enough.
+Two searches one after the other are log n + log n, and Big O drops the 2. If you find the target and then walk to its borders, it can take n steps, because **all the numbers** could be the same.
+@space
+Three positions.
+@hidden
+Don't stop when you hit the target. The search goes on until only the border is left.
+@say
+I run two binary searches, one for the first and one for the last position. So it's O(log n) time and O(1) space, even with many duplicates.
+
+# minimize-max
+= O(n log s) | O(1)
+? n is how many numbers are in the list, and s is their sum.
+> low, high = max(nums), sum(nums) | 2 · n | The borders for the answer.
+> while low < high: | log s times | Each round throws away half of the possible answers.
+> for num in nums: | n | Tests one limit with a walk through the list.
+The test is **inside** the search, so you multiply: log s times n. A sum of a billion is only about 30 tests. Trying all the ways to cut the list would explode.
+@space
+A few numbers.
+@hidden
+The k isn't in the formula. It only decides whether a test says yes or no.
+@say
+I search for the answer between the largest number and the sum. Each check is one pass, so it's O(n log s) time and O(1) space.
+
+# maximize-min
+= O(n log n + n log g) | O(n)
+? n is how many places there are, and g is the distance between the first and the last one.
+> position.sort() | n log n | Once at the start.
+> while low < high: | log g times | Each round throws away half of the distances.
+> for spot in position[1:]: | n | Tests one distance with a walk.
+Sorting comes first, and then there are log g tests with n steps each. You add both parts, because you don't know **which one is larger**.
+@space
+Python's sorting needs up to O(n), and `position[1:]` makes a copy in every test.
+@hidden
+With `range(1, len(position))`, there's no copy. Then only the sorting needs memory.
+@say
+I sort the positions and search for the distance. Each check is linear, so it's O(n log n + n log g) time. The space is O(n) because of the sort and the slice.
+
+# kth-count
+= O(n log v) | O(1)
+? n is how many rows and columns there are, and v is the largest number minus the smallest one.
+> while low < high: | log v times | Each round throws away half of the possible values.
+> while row >= 0 and col < n: | 2 · n at most | A staircase: only up or to the right.
+> total += row + 1 | 1 step | Counts a whole column at once.
+The matrix has n² numbers, but the count only walks **along the border** between small and large. That's at most 2 · n steps, and not n².
+@space
+A few positions. Writing all the numbers into a list and sorting them would be O(n²) space.
+@hidden
+The search also tries values that aren't in the matrix. But in the end, it stops at one that is.
+@say
+I search over the values and count with a staircase walk in O(n). So it's O(n log v) time and O(1) space, where v is the range of the values.
+
+# slope
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low < high: | log n times | Each round throws away half of the list.
+> if nums[mid] < nums[mid + 1]: | 1 step | Does it go up or down here?
+The list isn't sorted at all! But one look at the **slope** tells you on which side there has to be a peak. And that's enough to throw the other half away.
+@space
+Three positions.
+@hidden
+You don't find the highest peak, only some peak. For the highest one, you'd have to look at all n numbers.
+@say
+The slope in the middle tells me which side has a peak. So I halve the range each time: O(log n) time and O(1) space.
+
+# parity
+= O(log n) | O(1)
+? n is how many numbers are in the list.
+> while low < high: | log n times | Each round throws away half of the pairs.
+> if nums[mid] == nums[mid + 1]: | 1 step | Is this pair still in its place?
+XOR over all the numbers would work, too, but that's O(n). Here, the list is sorted. So one pair in the middle tells you **on which side** something is wrong.
+@space
+Three positions.
+@say
+Before the single number, each pair begins at an even index. I use that for a binary search: O(log n) time and O(1) space.
+
+# duplicates
+= O(log n), at worst O(n) | O(1)
+? n is how many numbers are in the list.
+> while low < high: | log n times, or n | It depends on how many ties there are.
+> low = mid + 1 | half is gone | The normal case.
+> high -= 1 | only 1 is gone | A tie: you don't know which side to take.
+In a list like 2, 2, 2, 0, 2, the middle looks just like the right end. Then you can only throw away **one number**. If that happens all the time, it's n rounds.
+@space
+Three positions.
+@hidden
+No method can avoid that. If all the numbers are the same except for one, you may have to look at each of them.
+@say
+It's O(log n) on most inputs. But with ties, I can only drop one element, so the worst case is O(n). The space is O(1).
+
+# window
+= O(log(n − k) + k) | O(1)
+? n is how many numbers are in the list, and k is how many you need.
+> while low < high: | log(n − k) times | Each round throws away half of the possible starts.
+> if x - arr[mid] > arr[mid + k] - x: | 1 step | Compares only the two edges of the window.
+> return arr[low:low + k] | k | Copies the answer.
+You don't search for a number, you search for the **start of the window**. There are n − k + 1 possible starts. Then you still have to write down the k numbers.
+@space
+Three positions. The k numbers are the answer, so they don't count.
+@hidden
+Searching for x first and then walking outward is O(log n + k). That's nearly the same.
+@say
+I binary search for the left edge of the window and then copy k elements. So it's O(log(n − k) + k) time and O(1) extra space.
+
+# prefix
+= O(log n) per pick, O(n) once | O(n)
+? n is how many weights there are.
+> for weight in w: | n times | Adds them up once, at the start.
+> while low < high: | log n times | Each pick is a binary search.
+> if self.prefix[mid] >= dart: | 1 step | Is the dart on the left or on the right?
+The totals only go up, because the weights are positive. So they're **already sorted**, and each pick can use a binary search. Without the totals, each pick would take up to n steps.
+@space
+One total for each weight.
+@hidden
+You could write each place down as often as its weight says. Then a pick is O(1), but with large weights, the list gets huge.
+@say
+Building the prefix sums takes O(n) once. Each pick is a binary search, so it's O(log n). The sums take O(n) space.
+
+# patience
+= O(n log n) | O(n)
+? n is how many numbers are in the list.
+> for num in nums: | n times | Each number is placed once.
+> while low < high: | log n at most | Finds its place in the sorted list `tails`.
+> tails[low] = num | 1 step | Replaces a single number.
+The normal table looks at all the earlier numbers each time, and that's n². Here, `tails` is **always sorted**, so a binary search is enough. For 2,500 numbers, that's about 30,000 steps instead of 3 million.
+@space
+`tails` can have up to n numbers.
+@hidden
+`tails` isn't the sequence itself. Only its length is correct.
+@say
+I keep the smallest end for each length, and this list stays sorted. So each number is a binary search: O(n log n) time and O(n) space.
+
+# dp-lookup
+= O(n log n) | O(n)
+? n is how many jobs there are.
+> jobs = sorted( | n log n | By the end, once.
+> for i, (start, end, gain) in enumerate(jobs): | n times | Each job: take it or leave it?
+> while low < high: | log n at most | Finds the last job that's over in time.
+Two parts with n log n each, one after the other. Looking for the last fitting job from the front would be n steps per job, so n². And choosing freely would be 2ⁿ.
+@space
+The sorted jobs, their ends, and the best results.
+@say
+I sort by end time, and for each job, a binary search finds the last compatible one. So it's O(n log n) time and O(n) space.
+
+# graph-check
+= O(n² log n) | O(n²)
+? n is how many rows and columns there are. So there are n² cells.
+> while low < high: | 2 · log n times | There are n² possible times, and each round throws away half.
+> while stack: | n² at most | Each cell is visited at most once per test.
+> for near_row, near_col in neighbors: | 4 per cell | Looks at the four neighbors.
+The log of n² is just 2 · log n. So it's about 2 · log n tests with up to n² cells each. Trying every time would be n² tests, so n⁴.
+@space
+The cells that you've seen, and the stack.
+@hidden
+A heap that always goes on with the lowest cell is O(n² log n) as well. Both are good answers.
+@say
+I binary search over the time, and each check is a flood fill with O(n²) cells. So it's O(n² log n) time and O(n²) space.
+
+# real-numbers
+= O(n log v) | O(1)
+? n is how many numbers are in the list, and v is the largest one.
+> while True: | 2 · log v at most | Each round halves the range of the fractions.
+> for top in range(n - 1): | n at most | One walk with two pointers.
+> while bottom < n and arr[top] > mid * arr[bottom]: | n in total | `bottom` never goes back in a round.
+With decimal numbers, you could halve forever. But two different fractions are at least 1 / v² apart. So after about 2 · log v rounds, **only one fraction** is left between the borders.
+@space
+A few numbers. Writing down all the fractions would be about n² / 2.
+@say
+I binary search over the value and count the smaller fractions with two pointers in O(n). So it's O(n log v) time and O(1) space.
+
+# guess-average
+= O(n log(r / e)) | O(1)
+? n is how many numbers are in the list, r is the largest minus the smallest one, and e is how exact the answer has to be.
+> while high - low > 1e-5: | log(r / e) times | Until the range is small enough.
+> for i, num in enumerate(nums): | n at most | Tests one average with a single walk.
+> lowest = min(lowest, earlier) | 1 step | The best piece to cut off is carried along.
+Here, the **accuracy** decides how often you halve. For a range of 20,000 and five decimals, that's about 31 rounds. Trying all the pieces would be n².
+@space
+A few numbers. The running sums are carried along, and not stored.
+@hidden
+Each more decimal place costs only 3 or 4 more rounds.
+@say
+I guess the average and check it in O(n). The number of guesses depends on the precision: O(n log(r / e)) time and O(1) space.

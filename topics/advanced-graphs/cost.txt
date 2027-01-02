@@ -87,3 +87,291 @@ Two lists with one price for each city.
 The copy isn't a waste. Without it, one round could use several flights in a row, and then you'd count too few stops.
 @say
 It's Bellman-Ford with k plus 1 rounds, and each one goes over all the flights. So it's O(k · E) time. I keep two price lists, so it's O(n) space.
+# it-only-gets-worse
+= O(E log E) | O(n + E)
+? n is how many nodes there are, and E is how many lines connect them.
+> chance, node = heappop(heap) | log E | Always takes the best chance first.
+> if node in done: | 1 step | Each node is finished only once.
+> heappush(heap, (chance * next_chance, neighbor)) | 2 · E at most | Each line can put in an entry from both sides.
+Trying every path would be exponential. But a path **only gets worse** when it gets longer. So the best entry in the heap is final, and you never have to come back to it.
+@space
+The graph, and a heap that can get up to 2 · E entries.
+@hidden
+Many books write O(E log n). That's the same: E is at most n², and log n² is just 2 · log n.
+@say
+It's Dijkstra with products instead of sums. Every edge can cause one heap push, so it's O(E log E) time and O(n + E) space.
+
+# count-the-ways-too
+= O(E log E) | O(n + E)
+? n is how many crossings there are, and E is how many roads.
+> distance, node = heappop(heap) | log E | The nearest crossing first.
+> for neighbor, length in graph[node]: | 2 · E in total | Each road is used from both sides.
+> ways[neighbor] += ways[node] | 1 step | The same length? Then add the ways.
+There can be extremely many shortest ways. So you don't walk them one by one, and you **count them on the way**. That's one more line, and the time stays like in a normal Dijkstra.
+@space
+The graph, the heap, and two numbers for each crossing.
+@say
+It's Dijkstra with a second array for the number of ways, and that adds O(1) per edge. So it's O(E log E) time and O(n + E) space.
+
+# let-the-second-one-in
+= O(n + E) | O(n + E)
+? n is how many nodes there are, and E is how many roads.
+> node, taken = queue.popleft() | 2 · n at most | Each node comes up at most twice.
+> for neighbor in graph[node]: | 4 · E in total | Each road, from both sides, up to two times.
+> for _ in range(steps[n][1]): | 2 · n at most | Calculates the waiting time at the end.
+All the roads take the same time, so you don't need a heap. And each node is let in **at most twice**: for the shortest way, and for the second shortest. So it's just a normal search times two.
+@space
+The graph, the queue, and two numbers for each node.
+@hidden
+The traffic lights are the same for everyone. So fewer steps always mean less time, and you can calculate it at the end.
+@say
+It's a BFS where each node may be visited twice. That's still linear: O(n + E) time and space, and the lights are added at the end.
+
+# step-back-and-forth
+= O(m · n · log(m · n)) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> time, row, col = heappop(heap) | log(m · n) | The cell that you reach first.
+> for near_row, near_col in neighbors: | 4 per cell | Looks at the four neighbors.
+> wait += wait % 2 | 1 step | Calculates the waiting in one go.
+Walking back and forth could take up to 100,000 steps. But you don't have to **play it**: one subtraction tells you how long you have to wait. So each cell goes into the heap just once.
+@space
+The heap, and the set with the cells that you've seen.
+@say
+It's Dijkstra on the grid, and the waiting time is calculated in O(1). Each cell is pushed once: O(m · n · log(m · n)) time and O(m · n) space.
+
+# cheap-or-fast
+= O(t · E · log(t · E)) at worst | O(n + t · E)
+? t is the time that you have, E is how many roads there are, and n is how many cities.
+> cost, time, node = heappop(heap) | log(t · E) | The cheapest way first.
+> if time >= fastest[node]: | 1 step | More expensive and not faster? Then it's useless.
+> heappush(heap, (pay, later, neighbor)) | 2 · t · E at most | Each city can come up several times.
+In a normal Dijkstra, each city is finished once. Here, a more expensive way can still be useful, if it's **faster**. But each time, it has to be at least one minute faster, so there are at most about t visits.
+@space
+The roads and the heap.
+@hidden
+In practice, most cities come up only a few times. The worst case needs roads that are built for it.
+@say
+I run Dijkstra by cost and allow a city again only if I get there faster. So there are at most t visits per city: O(t · E · log(t · E)) in the worst case.
+
+# how-far-from-each-side
+= O(E log E) | O(n + E)
+? n is how many large nodes there are, and E is how many roads between them.
+> distance, node = heappop(heap) | log E | The nearest node first.
+> heappush(heap, (distance + length, neighbor)) | 2 · E at most | A long road is just one large number.
+> total += min(inside, rest[node] + rest[neighbor]) | E times | Counts all the small nodes of a road at once.
+There can be up to 10,000 small nodes on each road. Walking through all of them would be far too slow. But you only need to know **how far you get from each side**, and that's one addition.
+@space
+The graph, the heap, and one number for each large node.
+@say
+I run Dijkstra on the original nodes only, and then count the inner nodes of each edge with a formula. That's O(E log E) time and O(n + E) space.
+
+# is-this-road-on-the-way
+= O(E log E) | O(n + E)
+? n is how many nodes there are, and E is how many roads.
+> front = dijkstra(0) | E log E | The distances from the start.
+> back = dijkstra(n - 1) | E log E | The distances from the goal.
+> there = front[node] + length + back[neighbor] | 1 step | One sum answers the question for a road.
+Searching again for each road would be E searches. With the distances from **both sides**, two are enough. Then each road just asks: is front + road + back exactly as long as the shortest way?
+@space
+The graph, the heap, and two lists of distances.
+@say
+Two Dijkstras, one from each end, and then an O(1) check for each edge. So it's O(E log E) time and O(n + E) space.
+
+# they-meet-somewhere
+= O(E log E) | O(n + E)
+? n is how many nodes there are, and E is how many arrows.
+> one = dijkstra(src1, graph) | E log E | And the same for the second start.
+> goal = dijkstra(dest, turned) | E log E | From the goal, with all the arrows turned around.
+> best = min(map(sum, zip(one, two, goal))) | n | Tries each node as the meeting point.
+There are extremely many pairs of ways. But they meet at **one node**, and from there, they stay together. So you only try the n nodes, and each one costs a sum of three numbers.
+@space
+The graph twice, the heap, and three lists of distances.
+@hidden
+Without the turned arrows, you'd need a search from each node to the goal. Turned around, one search answers all of them.
+@say
+Three Dijkstras, one of them on the reversed graph, and then I try every meeting node. That's O(E log E) time and O(n + E) space.
+
+# the-alphabet-is-a-map
+= O(n + c + a³) | O(a²)
+? n is how long the texts are, c is how many changes are possible, and a is how many letters there are. That's at most 26.
+> price[old, new] = min(price[old, new], fee) | c times | Writes down the direct prices.
+> for middle, start, end in product(letters, repeat=3): | a³ | Is there a cheaper way through a third letter?
+> total = sum(price[old, new] | n times | Looks up each letter of the text.
+Searching the cheapest way again for each of 100,000 letters would be a waste. There are only 26 · 26 = 676 pairs of letters. So you calculate **each pair once**, and that's 26³ = 17,576 steps.
+@space
+One price for each pair of letters.
+@hidden
+Three loops inside each other are usually a warning. But here, they only run over the alphabet, and never over the text.
+@say
+I run Floyd-Warshall on the 26 letters, and then each position is one lookup. So it's O(n + c + 26³) time, practically linear, and O(26²) space.
+
+# what-does-a-new-road-change
+= O(n³) once, O(n²) per new road, O(1) per question | O(n²)
+? n is how many places there are.
+> for middle, i, j in product(range(n), repeat=3): | n³, only once | All the distances at the start.
+> for j, rest in enumerate(self.dist[end]): | n² in total | Does the new road help this pair?
+> distance = self.dist[start][end] | 1 step | The answer is already in the table.
+Calculating everything again after each new road would be n³ each time. But a new road can only help if you **drive over it**. So for each pair, you compare just one new way.
+@space
+A table with n · n distances.
+@hidden
+If there are many new roads and few questions, it's better the other way around: store the roads, and run a Dijkstra for each question.
+@say
+Floyd-Warshall gives all the distances in O(n³) once. A new edge updates each pair in O(1), so that's O(n²), and a query is O(1). The table takes O(n²) space.
+
+# the-well-is-a-house-too
+= O(m log m) | O(m)
+? m is how many pipes and wells there are together.
+> edges.append((cost, 0, house)) | 1 per house | Each well becomes a pipe, too.
+> for cost, house, other in sorted(edges): | m log m | The cheapest ones first.
+> if house != other: | 1 step | Does it bring somebody new?
+Deciding for each house whether it gets a well would be 2ⁿ ways. With the **groundwater as a house**, it's the normal question: what's the cheapest way to connect everyone?
+@space
+The list with all the pipes, and one boss for each house.
+@hidden
+Union-find costs practically nothing next to the sorting, because of its shortcut.
+@say
+I add a virtual node for the groundwater and run Kruskal. Sorting decides: O(m log m) time and O(m) space for the pipes and wells.
+
+# with-you-and-without-you
+= O(E² · n) at most, practically O(E²) | O(n + E)
+? n is how many nodes there are, and E is how many roads. That's at most 200.
+> order = sorted(range(len(edges)), | E log E | Sorts only once.
+> for index in [*first, *order]: | E per tree | Builds one whole tree.
+> if price(without=index) > best: | E times | Tests each road, without it and with it.
+For each road, you build the tree again **up to two times**. That's 2 · E trees with E roads each, and that gives E². For 200 roads, it's only about 80,000 steps.
+@space
+One boss for each node, and the order of the roads.
+@hidden
+This `find` has no shortcut, so a long chain can cost up to n steps. And if you sorted again for each tree, it would be E² · log E.
+@say
+I build the minimum spanning tree once per edge without it and once with it. That's about 2 · E Kruskal runs, so practically O(E²) time with one sort, and O(n + E) space.
+
+# shared-roads-first
+= O(n + E · log n) at most, practically O(n + E) | O(n)
+? n is how many nodes there are, and E is how many roads.
+> shared = build(both, 3) | E | First the roads that both can use.
+> alice = build(both[:], 1) | E | Then the ones for Alice, and then the ones for Bob.
+> if road_kind == kind and node != other: | 1 step | Does this road connect something new?
+It's three walks through the roads, one after the other. Trying which roads to remove would be 2ᴱ ways. But a **shared road helps twice**, so it's always best to take those first.
+@space
+One boss for each node, three times.
+@say
+I use union-find, and the shared edges go first. That's three passes over the edges with nearly constant finds: practically O(n + E) time and O(n) space.
+
+# sort-the-questions-too
+= O(E log E + q log q) | O(n + E + q)
+? n is how many nodes there are, E is how many roads, and q is how many questions.
+> edges = sorted(edgeList, reverse=True, | E log E | The roads by length.
+> order = sorted(range(len(queries)), | q log q | The question with the smallest limit first.
+> while edges and edges[-1][2] < limit: | E in total | Each road goes in only once.
+> answer[i] = find(start) == find(end) | usually short | Are they connected by now?
+Starting a new search for each question would be q · E. In the **right order**, the limit only grows. So no road ever has to come out again, and each question just compares two bosses.
+@space
+The sorted roads, the order of the questions, and one boss for each node.
+@say
+I sort the edges and the queries, and add the edges step by step with union-find. Sorting decides: O(E log E + q log q) time, and O(n + E + q) space.
+
+# the-largest-comes-last
+= O(n log n) | O(n)
+? n is how many nodes there are. A tree has n − 1 lines.
+> for a, b in sorted(edges, key=larger): | n log n | The line with the small numbers first.
+> high, low = find(a), find(b) | usually short | The largest one is always the boss.
+> good += times[high] * times[low] | 1 step | Counts many ways at once.
+Checking all the ways would be n² pairs. Here, two groups grow together, and both know **how often their largest number** is there. So one multiplication counts all the new ways.
+@space
+Two numbers for each node, and the sorted lines.
+@say
+I add the edges by their larger value and multiply the counts of equal maxima. Union-find is nearly constant, so the sorting decides: O(n log n) time and O(n) space.
+
+# primes-are-meeting-places
+= O(n · p) | O(n)
+? n is how many numbers there are, and p is how many primes you try. That's at most 65.
+> for num in nums: | n times | One round for each number.
+> for prime in PRIMES: | 65 at most | All the primes up to 316.
+> root[find(-prime)] = find(num) | usually short | Ties the number to this prime.
+Comparing every pair would be n² / 2, and for 100,000 numbers, that's 5 billion. But a number doesn't have to know the others. It only goes to **its primes**, and there it meets them.
+@space
+One boss for each number, and for each prime that comes up. A number has at most 6 different ones here.
+@hidden
+65 primes are enough, because 316 · 316 is nearly 100,000. What's left after that is a prime itself.
+@say
+I union each number with its prime factors. Trial division uses at most 65 primes, so it's O(n · 65) time, and O(n) space because every number has only a few primes.
+
+# is-there-another-way-back
+= O(n + E) | O(n + E)
+? n is how many servers there are, and E is how many connections.
+> for neighbor in graph[node]: | 2 · E in total | Each connection is used from both sides.
+> low[node] = min(low[node], number[neighbor]) | 1 step | Found an old acquaintance? Then there's a way back.
+> if low[neighbor] > number[node]: | 1 step | No way back at all? Then it's a bridge.
+The slow way takes away each connection once and checks everything again: E · (n + E). Here, **one walk** is enough, because each node reports how far back it can get.
+@space
+The graph, two numbers for each node, and the calls. In a chain, n of them wait.
+@hidden
+The limit for the recursion has to be higher here. Otherwise, Python stops after about 1,000 calls.
+@say
+It's Tarjan's algorithm: one DFS that computes the earliest reachable node for each server. That's O(n + E) time and space.
+
+# two-are-always-enough
+= O(c²) | O(c)
+? c is how many cells the grid has.
+> while stack: | c at most | Counts the islands once.
+> for row, col in product(range(rows), range(cols)): | c times | Takes each cell away once.
+> if islands() != 1: | c | And counts the islands again.
+Trying every pair of cells would be c² pairs with c steps each, so c³. But the answer is **never more than 2**: you can always cut off a corner. So you only test the single cells.
+@space
+The set with the land, and the stack.
+@hidden
+With the trick for bridges, it also works in O(c). But the grid has at most 900 cells, so this is fast enough.
+@say
+The answer is 0, 1 or 2, so I only test removing each single cell. Each test is a flood fill: O(c²) time for c cells and O(c) space.
+
+# stuck-means-the-end
+= O(E) | O(E)
+? E is how many pairs there are. Each pair is one road.
+> graph[node].append(after) | E times | Writes down where each road goes.
+> stack.append(roads.pop()) | E in total | Each road is used only once, and then it's gone.
+> walk.append(stack.pop()) | E + 1 times | Stuck? Then write it down from the back.
+Trying all the orders would be E!. Here, you simply drive until you're stuck. And if something is left out, you **add it on the way back**. So each road comes up once there and once back.
+@space
+The roads, the stack, and the way.
+@say
+It's Hierholzer's algorithm: every edge is pushed once and popped once. So it's O(E) time and O(E) space.
+
+# the-overlap-is-the-node
+= O(kⁿ · n · k) | O(kⁿ · n)
+? k is how many digits there are, and n is how long the code is. So there are kⁿ codes.
+> while len(seen) < k ** n: | kⁿ times | Each round tries one new code.
+> for digit in reversed(range(k)): | k at most | Looks for a digit that gives a new code.
+> code = node + str(digit) | n | Builds the code as a text.
+One after the other, all the codes would be n · kⁿ digits long. Here, each code shares everything **except its last digit** with the one before it. So each new code costs only one more digit.
+@space
+All the codes that you've seen, with n digits each.
+@hidden
+You can't get below kⁿ, because you have to show each code once. And there are at most 4,096 of them here.
+@say
+Each of the kⁿ codes adds exactly one digit. With the strings, that's O(kⁿ · n · k) time and O(kⁿ · n) space, and kⁿ is at most 4,096.
+
+# only-the-odd-ones-matter
+= O(n + E) | O(n + E)
+? n is how many nodes there are, and E is how many lines.
+> graph[a].add(b) | E times | Writes down the neighbors, in both directions.
+> if len(graph[node]) % 2] | n times | Who has an odd number of lines?
+> for node in range(1, n + 1) if node not in odd) | n at most | Is there somebody in between who can help?
+Trying all the pairs for two new lines would be n⁴. But a new line only changes **its two ends**. So with two lines, you can repair at most four odd nodes, and then there are just a few cases.
+@space
+The neighbors of each node, as sets. So “are these two connected?” is one step.
+@say
+Only the nodes with an odd degree matter, and there can be at most four. So it's a few checks after one pass: O(n + E) time and space.
+
+# begin-in-the-middle
+= O(n + E) | O(n + E)
+? n is how many nodes there are, and E is how many lines.
+> best = [nlargest(3, near, key=lambda node: scores[node]) | 2 · E in total | The three best neighbors of each node.
+> for second, third in edges: | E times | Each line is the middle once.
+> for first, fourth in pairs: | 9 at most | Tries 3 times 3 neighbors.
+Trying all the chains with four nodes would be far too slow. But the line in the **middle** leaves only two places open. And for those, the three best neighbors are enough, because at most two of them are already used.
+@space
+The neighbors, and three numbers for each node.
+@say
+I fix the middle edge and try the top three neighbors on each side. That's 9 combinations per edge, so O(n + E) time and space.

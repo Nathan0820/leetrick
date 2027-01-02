@@ -84,7 +84,7 @@ const LESSONS = [
   idea: ['You take k cards, each from the left or the right end. That sounds like a tree of choices. But look at the cards you **don’t** take: they’re always one block in the middle.',
     'That block has a fixed length, n − k. The more it’s worth, the less you get. So find the **cheapest** block of that length and leave it on the table.',
     'Whenever a problem takes things from both ends, turn it around and ask what the middle must look like.'],
-  good: 'Exactly n − k cards, the ones that stay.', move: 'Every step, since the length is fixed.', why: 'Each way to split k cards between the ends leaves one block, and each block matches one split.', cost: 'O(n) time and O(1) space.',
+  good: 'Exactly n − k cards, the ones that stay.', move: 'Every step, since the length is fixed.', why: 'Each way to split k cards between the ends leaves one block, and each block matches one split.', cost: 'O(n) time. The idea needs O(1) space, and only `cards[:size]` makes a copy.',
   problem: 'Take exactly `k` cards, one at a time, from either end of the row. Return the most points you can get. Here: `cards = [9,2,7,1,3,8,4]`, `k = 3`.',
   trap: 'Taking the larger end each time looks tempting, but it’s wrong. With `[1,100,2,3]` and `k = 2`, it takes 3 and 2 and never sees the 100.',
   code: `def maxScore(cards, k):
@@ -114,7 +114,7 @@ const LESSONS = [
   idea: ['Two tricks in one. First: all the 1s must end up side by side, so they’ll fill a window **as long as the number of 1s**. You just don’t know which window.',
     'Pick any window. Every 0 inside has to be swapped with a 1 from outside. So the cost is the number of 0s inside, and the best window is the one that already has the **most 1s**.',
     'Second: in a circle, the window may run past the end and continue at the front. `index % n` does that for you, with no need to copy the array.'],
-  good: 'As long as the number of 1s, with as many 1s as possible.', move: 'Every step, all the way around.', why: 'A circle has n starting points, and the loop tries each one.', cost: 'O(n) time and O(1) space.',
+  good: 'As long as the number of 1s, with as many 1s as possible.', move: 'Every step, all the way around.', why: 'A circle has n starting points, and the loop tries each one.', cost: 'O(n) time. The idea needs O(1) space, and only `nums[:size]` makes a copy.',
   problem: 'The array is a circle. Return the fewest swaps that bring all 1s together. Here: `nums = [1,1,0,0,0,1,0,1]`.',
   trap: 'Count starting points, not right edges. A plain loop over the right edge would miss every window that wraps around.',
   code: `def minSwaps(nums):

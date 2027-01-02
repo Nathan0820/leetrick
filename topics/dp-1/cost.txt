@@ -153,3 +153,293 @@ The set with the sums.
 You can leave out all the sums above half. They can never help you, and the set stays half as large.
 @say
 The sums can't get larger than s, so the set has at most s entries. I go through it once per number: O(n · s) time and O(s) space.
+# turn-it-into-houses
+= O(n + m) | O(m)
+? n is how many numbers there are, and m is the largest one.
+> street[num] += num | n times | Puts each number into its house.
+> for points in street: | m + 1 times | Walks along the street once.
+> before, best = best, max(best, before + points) | 1 step | Take this house or skip it?
+First you sort the numbers into houses, and then you walk past them. One after the other means plus. If the largest number were a **billion**, this street would be far too long. Here, it's at most 10,000.
+@space
+The street has one house for each number from 0 to m.
+@hidden
+If the numbers were huge, you'd sort only the numbers that exist. That's O(n log n), and it doesn't depend on m.
+@say
+I add up the points for each value and then solve House Robber on that list. So it's O(n + m) time and O(m) space, where m is the largest number.
+
+# one-joker
+= O(n) | O(n)
+? n is how many numbers there are.
+> for num in arr[1:]: | n − 1 times | One walk through the list.
+> used = max(used + num, keep) | 1 step | The joker was already used, or it's used right now.
+> keep = max(keep + num, num) | 1 step | The joker is still there.
+Trying each number as the one that's left out would be n walks, so n². Here, you keep **both cases** at the same time, and one walk is enough.
+@space
+The idea needs only three numbers, so O(1). But `arr[1:]` copies the list, and that makes it O(n).
+@say
+I keep two running sums, one with the deletion and one without it. That's one pass: O(n) time, and O(1) space if I don't slice the list.
+
+# hold-or-not
+= O(n) | O(n)
+? n is how many days there are.
+> for price in prices[1:]: | n − 1 times | One round for each day.
+> cash = max(cash, sell) | 1 step | The best you can have without a stock.
+> stock = max(stock, buy) | 1 step | The best you can have with a stock.
+Every day, you could buy, sell or wait. That sounds like very many ways. But for tomorrow, only one thing matters: do you **have a stock or not**? So two numbers are enough.
+@space
+The idea needs only two numbers, so O(1). But `prices[1:]` copies the list, and that makes it O(n).
+@say
+There are only two states, holding or not holding. So it's O(n) time, and O(1) space if I loop over the positions instead of a slice.
+
+# swapped-or-not
+= O(n) | O(1)
+? n is how long both lists are.
+> for i in range(1, len(nums1)): | n − 1 times | One round for each place.
+> if prev1 < num1 and prev2 < num2: | 1 step | Does it fit if both or none are swapped?
+> if prev1 < num2 and prev2 < num1: | 1 step | Does it fit if only one is swapped?
+Each place can be swapped or not, and that's 2ⁿ ways. But the next place only asks: **was the last one swapped?** So there are just two results to remember.
+@space
+Four numbers.
+@say
+For each position, I keep the best result with and without a swap. Each step only looks at the previous one, so it's O(n) time and O(1) space.
+
+# only-the-remainder
+= O(n) | O(1)
+? n is how many numbers there are.
+> for num in nums: | n times | One round for each number.
+> for total in best[:]: | 3 times | Adds the number to each of the three sums.
+> best[rest] = max(best[rest], total) | 1 step | Keeps only the best sum for each remainder.
+Choosing any numbers would be 2ⁿ sums. But to know whether a sum can be divided by 3, only its **remainder** matters. So you keep three sums, and throw all the others away.
+@space
+A list with three places, and a copy of it.
+@hidden
+For any number k instead of 3, it's O(n · k) time and O(k) space.
+@say
+I keep the best sum for each remainder, and there are only three of them. So it's O(n) time and O(1) space.
+
+# start-at-the-end
+= O(n) | O(n)
+? n is how many questions there are.
+> best = [0] * (n + 1) | n + 1 | One place for each question, and one for the end.
+> for i in reversed(range(n)): | n times | One round for each question, from the back.
+> best[i] = max(best[i + 1], | 1 step | Skip it or solve it? Both results are ready.
+Each question can be solved or skipped, and that's 2ⁿ ways. From the **back**, each question only needs two numbers that are already there.
+@space
+One result for each question. You can jump far ahead, so you can't throw the table away.
+@say
+I go from the last question to the first one, and each answer needs two lookups. So it's O(n) time and O(n) space.
+
+# days-not-tickets
+= O(d) | O(d)
+? d is the last day of your trip. That's at most 365.
+> for day in range(1, len(price)): | d times | One round for each day of the year.
+> if day not in travel: | 1 step | No trip today? Then nothing changes.
+> price[max(0, day - length)] + cost | 3 times | Tries each of the three tickets.
+Trying all the tickets at each trip would be 3 ways each time, so 3ⁿ. But you only ask for each **day**: what's the cheapest price up to here? And there are at most 365 days.
+@space
+One price for each day, and the set with your days.
+@hidden
+Only the last 30 days matter. So a small window with 30 places would be enough.
+@say
+I compute the cheapest price for every day up to the last one, with three options each. So it's O(d) time and space, and d is at most 365.
+
+# the-last-piece
+= O(n · k) | O(n)
+? n is how many numbers there are, and k is how long a piece may be.
+> for i in range(1, n + 1): | n times | One round for each place.
+> for size in range(1, min(k, i) + 1): | k at most | Tries each length for the last piece.
+> largest = max(largest, arr[i - size]) | 1 step | The largest one grows along.
+You could cut at each place or not, and that's 2ⁿ ways. But you only ask **how long the last piece is**. Everything before it is already solved.
+@space
+One result for each place.
+@hidden
+The variable `largest` saves a whole loop. If you searched for the maximum again each time, it would be O(n · k²).
+@say
+For each position, I try up to k lengths for the last piece. So it's O(n · k) time and O(n) space.
+
+# lowest-first
+= O(n log n + n · d) | O(n)
+? n is how many bars there are, and d is how far you can jump.
+> for i in sorted(range(n), key=lambda i: arr[i]): | n log n | The low bars first.
+> for j in range(i + step, i + step * (d + 1), step): | d at most | Looks left and right, as far as you can jump.
+> visits[i] = max(visits[i], 1 + visits[j]) | 1 step | The lower bar is already finished.
+You can only jump down. So if you go **from low to high**, all the results that you need are already there. Without that order, you'd walk the same ways again and again.
+@space
+One result for each bar, and the sorted order.
+@hidden
+Recursion with a memory works, too. Then you save the sorting, and it's O(n · d).
+@say
+I process the bars by height, so every jump goes to a finished bar. Sorting costs O(n log n), and each bar looks at up to 2 · d neighbors. The space is O(n).
+
+# only-the-lead
+= O(n) | O(n)
+? n is how many stones there are.
+> for i in reversed(range(n)): | n times | One round for each start, from the back.
+> for j in range(i, min(i + 3, n)): | 3 at most | Takes one, two or three stones.
+> best = max(best, points - lead[j + 1]) | 1 step | Your points minus the lead of the other player.
+Playing through all the games would be 3 ways at each turn, so up to 3ⁿ. But what comes next only depends on **which stones are left**. That's just n + 1 situations.
+@space
+One number for each start.
+@hidden
+You only need the last three results. So three numbers would be enough, and then it's O(1).
+@say
+For every suffix, I store the best lead of the player to move, and there are three choices. So it's O(n) time and O(n) space, or O(1) with three variables.
+
+# order-or-no-order
+= O(t · n) | O(t)
+? t is the target, and n is how many numbers there are.
+> for total in range(1, target + 1): | t times | One round for each sum up to the target.
+> for num in nums: | n times | Which number could be the last one?
+> ways[total] += ways[total - num] | 1 step | Adds the ways that you've already counted.
+Writing down all the ways would take far too long: there can be **billions** of them. But you only count them, and for that, each sum is calculated just once.
+@space
+One number for each sum.
+@hidden
+Both orders of the loops cost the same. But they count something else: with the numbers outside, 1 + 2 and 2 + 1 are the same way.
+@say
+For every sum up to the target, I try each number as the last one. That's O(t · n) time and O(t) space.
+
+# subtract-the-last-time
+= O(n) | O(1)
+? n is how many letters the text has.
+> for letter in s: | n times | One round for each letter.
+> total = (2 * total - repeated) % MOD | 1 step | Doubles everything, and takes the doubles away.
+> last_added[letter] = before | 1 step | Remembers this for the next time.
+There can be 2ⁿ different subsequences. You never write down a single one of them. Each letter **doubles** the number, and one subtraction removes the ones that were counted twice.
+@space
+One number for each letter of the alphabet, so at most 26.
+@hidden
+Without `% MOD`, the number would get very long, and then each calculation takes longer, too.
+@say
+Each letter doubles the count, and I subtract what that letter added last time. So it's O(n) time, and O(1) space with at most 26 entries.
+
+# the-ragged-edge
+= O(n) | O(n)
+? n is how wide the board is.
+> for i in range(2, n + 1): | n − 1 times | One round for each column.
+> full.append((full[i-1] + full[i-2] | 1 step | Adds four results that are already there.
+> ragged.append((full[i-1] + ragged[i-1]) % MOD) | 1 step | The same for an edge that isn't straight.
+Placing all the tiles one by one would take exponentially long. But the next column only needs to know how the **edge** looks: is it straight, or does one cell stick out?
+@space
+Two lists with n + 1 numbers.
+@hidden
+Each step only looks back two places. So three numbers are enough, and then it's O(1).
+@say
+I only track two shapes of the edge, and each column takes constant time. So it's O(n) time and O(n) space, or O(1) if I keep only the last values.
+
+# best-and-how-many
+= O(n²) | O(n)
+? n is how many numbers there are.
+> for i in range(n): | n times | One round for each number as the end.
+> for j in range(i): | n² / 2 in total | Looks at all the numbers before it.
+> count[i] += count[j] | 1 step | The same length? Then add the ways.
+There can be very many longest sequences. So you **count them on the way**, and you never write them down. That's only one more line, and it doesn't change the time.
+@space
+Two lists: one with the lengths, and one with the counts.
+@hidden
+With a clever tree, O(n log n) is possible. In an interview, n² is normally enough, if you mention the faster way.
+@say
+For each number, I look at all the earlier ones and keep the best length and its count. That's O(n²) time and O(n) space.
+
+# what-does-the-new-one-add
+= O(n) | O(1)
+? n is how many letters the text has.
+> for i, letter in enumerate(s): | n times | One round for each letter.
+> ending_here += i - last_index.get(letter, -1) | 1 step | How many pieces get something new?
+> total += ending_here | 1 step | Adds all the pieces that end here at once.
+There are about n² / 2 pieces, and counting the letters in each one would be up to n³. Here, you only ask **what the new letter changes**, and that's one subtraction.
+@space
+The last place of each letter, so at most 26 numbers.
+@say
+I only compute what each new letter adds to the substrings that end there. So it's O(n) time, and O(1) space because there are 26 letters.
+
+# a-running-count
+= O(n) | O(n)
+? n is how long the text is.
+> for i in range(1, n): | n − 1 times | One round for each place.
+> count += reachable[i - minJump] | 1 step | One place comes into the window.
+> count -= reachable[i - maxJump - 1] | 1 step | And one place leaves it.
+Looking through the whole window for each place would be n · window, and that can be n². But the window only **moves on by one**. So the count changes by at most two places.
+@space
+A yes or no for each place.
+@say
+I keep a running count of the reachable positions in the jump window. Each step adds one and removes one, so it's O(n) time and O(n) space.
+
+# ask-the-dictionary
+= O(n) | O(n)
+? n is how many numbers there are.
+> for num in arr: | n times | One round for each number.
+> best[num] = best.get(num - difference, 0) + 1 | 1 step | There's only one number that can come before.
+In the usual longest sequence, each number looks at all the ones before it, and that's n². Here, the difference is fixed. So you know **exactly which number** you need, and you can look it up.
+@space
+One entry for each different number.
+@say
+The previous value is fixed, so a dictionary lookup replaces the inner loop. That's O(n) time and O(n) space.
+
+# shift-the-whole-row
+= O((n + s) · s) | O(s)
+? n is how many stones there are, and s is how heavy all of them are together.
+> sums |= sums << stone | s bits | Moves all the sums by one stone at once.
+> for pile in range(total + 1) | s times | Looks at each sum.
+> if sums >> pile & 1) | s bits at most | Is this sum possible?
+On paper, that's n · s and s · s steps. But the computer handles **many bits in one go**. So each shift takes only a tiny part of that time, and with s up to 3,000, you don't notice it at all.
+@space
+One number with s + 1 bits.
+@hidden
+Trying all the ways to split would be 2ⁿ. This only works because the stones have small weights.
+@say
+I store all the possible sums as bits of one number, so adding a stone is a single shift. It's at most O((n + s) · s) bit steps, and they're handled in large blocks. The space is O(s) bits.
+
+# jump-in-powers-of-two
+= O(log n) | O(1)
+? n is how long the word is.
+> while n: | log n times | One round for each bit of n.
+> jump = multiply(jump, step) | 125 | Only for the bits that are 1.
+> step = multiply(step, step) | 125 | One jump gets twice as long.
+Letter by letter would be n steps. Here, each table is for twice as many letters as the one before: 1, 2, 4, 8 and so on. The tables have 5 rows and 5 columns, so multiplying two of them takes 5³ = 125 steps. That's a **fixed number**.
+@space
+A few tables with 5 rows and 5 columns.
+@hidden
+For n = 20,000, the simple loop needs 100,000 small steps. Here, it's 15 rounds with up to 250 steps, so only about 4,000. It's really worth it when n gets to a billion.
+@say
+I raise the transition matrix to a power by repeated squaring. The matrix has a fixed size, so it's O(log n) time and O(1) space. In general, it's O(k³ log n) for k states.
+
+# leave-a-trail
+= O(n²) | O(n)
+? n is how many numbers there are.
+> nums = sorted(nums) | n log n | Then you only have to look at smaller numbers.
+> for j in range(i): | n² / 2 in total | Looks at all the numbers before it.
+> i = came_from[i] | n at most | Follows the trail back.
+Trying all the groups would be 2ⁿ. But in sorted order, it's enough if a number fits the **largest one** of a group. Then it also fits all the others.
+@space
+Two lists: the lengths, and the trail.
+@hidden
+Storing the whole group at each place would be O(n²) space. One number that says where you came from is enough.
+@say
+After sorting, it's like the longest increasing subsequence with a divisibility check: O(n²) time. I store one parent per number, so it's O(n) space.
+
+# grow-from-the-middle
+= O(n²) | O(n)
+? n is how many letters the text has.
+> for middle in range(n): | n times | Each place is the middle once.
+> for left, right in ((middle, middle), | 2 times | For an odd and an even length.
+> while (left >= 0 and right < n | n / 2 at most | Grows as long as both ends are equal.
+Checking each piece on its own would be n³. But a mirror text with a smaller one inside grows by **one comparison**. And with each one that you find, you update the cuts right away.
+@space
+One number for each place.
+@hidden
+Many solutions write down a table for all the pieces, and that's O(n²) space. You don't need it here.
+@say
+I expand around every center and update the minimum cuts as I go. That's O(n²) time and only O(n) space.
+
+# digit-by-digit
+= O(d) | O(d)
+? d is how many digits the number n has. So that's about log n.
+> total = sum(choices**i for i in range(1, size)) | d | All the numbers with fewer digits at once.
+> for i, digit in enumerate(text): | d times | One round for each digit.
+> smaller = sum(option < digit for option in digits) | 9 at most | How many digits are smaller here?
+For a billion, trying every number would be a billion steps. Here, it's **10 rounds**, because you count whole groups at once: “the first digit is smaller, and all the others are free”.
+@space
+The number as a text.
+@say
+I go through the digits of n and count all the numbers that are smaller from that place on. So it's O(log n) time, one step per digit.

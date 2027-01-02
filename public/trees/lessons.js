@@ -259,7 +259,7 @@ def maxSumBST(root):
   idea: ['From the root to any node, there’s just one path. So that path is like an array, and everything you know about arrays works on it. Count subarrays with a given sum? **Prefix sums and a map.**',
     'Walk down with a running total. If `total − target` is already in the map, then a path that ends here has exactly the target sum.',
     'But the tree has branches, and a total from the left branch means nothing on the right. So when you **leave a node, take its total out again**. The map then always describes just the path from the root to where you stand.'],
-  up: 'How many good paths were found below.', down: 'The running total. The map is shared.', why: 'After the undo, the map holds only the ancestors of the current node.', cost: 'O(n) time and O(height) space.',
+  up: 'How many good paths were found below.', down: 'The running total. The map is shared.', why: 'After the undo, the map holds only the ancestors of the current node.', cost: 'O(n) time. The idea needs O(height) space, but entries with a 0 stay in the table.',
   problem: 'Count the paths that go downward and add up to `target`. They can start and end anywhere. Here: `[10, 5, -3, 3, null, null, 11, 3, null, 5]` with `target = 8`.',
   trap: 'Look up **before** you add your own total. If the target is 0, you’d count an empty path otherwise.',
   code: `def pathSum(root, target):
@@ -980,7 +980,7 @@ def maxSumBST(root):
   idea: ['You could rebuild the tree from the text and see if it works out. But you don’t need the tree. You only need to know **how many places are still open**.',
     'At the start, there’s one: the place for the root. Every entry **fills one** place. A real node also **opens two** new ones, for its children. A `#` opens none.',
     'If the places run out while there’s still text, it’s wrong. If places are left at the end, it’s wrong too. It must come out at exactly 0, right at the end. That’s the same idea as counting open brackets.'],
-  up: 'Nothing. It’s one loop over the text.', down: 'Nothing. One number replaces the tree.', why: 'Each entry needs a place, and only real nodes make new ones.', cost: 'O(n) time and O(1) extra space.',
+  up: 'Nothing. It’s one loop over the text.', down: 'Nothing. One number replaces the tree.', why: 'Each entry needs a place, and only real nodes make new ones.', cost: 'O(n) time. The idea needs just one number, and only `split` makes a list.',
   problem: 'The text lists a tree as root, left, right, with a `#` for every empty place. Is it valid? Here: `"9,3,#,#,2,#,6,#,#"`.',
   trap: 'Check for 0 **before** each entry, not only at the end. In `"1,#,#,1"`, the tree is already finished, and then more text follows.',
   code: `def isValidSerialization(preorder):

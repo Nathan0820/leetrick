@@ -244,7 +244,7 @@ const LESSONS = [
   idea: ['You may move one meeting to get the longest free time. If you take it out, the hole before it and the hole after it become **one**. And if it fits into another hole, you even win its own length.',
     'So for each meeting, you ask: is there another hole that’s large enough? But it mustn’t be one of the **two next to it**. Searching all the holes for each meeting costs O(n²). Do you have to?',
     'No! Remember only the **three largest** holes. At most two of them are next to your meeting, so at least one is left, and it’s the largest that’s allowed. “The best one, except for these” is always solved with the best k + 1.'],
-  sort: 'Nothing. They’re in order already.', keep: 'All the holes, and the three largest ones.', why: 'Only two holes are forbidden. So the best allowed one is among the first three.', cost: 'O(n).',
+  sort: 'Nothing. They’re in order already.', keep: 'All the holes, and the three largest ones.', why: 'Only two holes are forbidden. So the best allowed one is among the first three.', cost: 'O(n log n), because of the sorting. With one walk for the three largest gaps, it’s O(n).',
   problem: 'The day goes from 0 to 10. You may move one meeting to a different place, without overlapping. How long can the longest free time be? Here: `[0,1], [3,4], [7,8], [9,10]`.',
   trap: 'If it doesn’t fit anywhere, you can still **push it** to the edge. Then you get both holes, but not its length.',
   code: `def maxFreeTime(eventTime, startTime, endTime):

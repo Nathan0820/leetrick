@@ -157,3 +157,296 @@ The table with a yes or no for each pair of beginnings.
 Each row only needs itself and the one above. So two rows are enough, and that's O(n) space.
 @say
 The state is how much of the text and of the pattern is matched. That's m times n cells with constant work: O(m · n) time and space.
+# walk-back-through-the-table
+= O(m · n) | O(m · n)
+? m and n are how long the two texts are.
+> for row in range(i): | m times | One row for each letter of the first text.
+> for col in range(j): | n times | One cell for each letter of the second one.
+> while i and j: | m + n at most | Walks back to the corner.
+Filling the table is the expensive part. The **way back** is short, because each step goes up or left, and there are only m + n of those.
+@space
+You need the whole table, because you walk back through it. So here, two rows aren't enough.
+@say
+I fill an LCS table and then walk back through it to build the answer. That's O(m · n) time, and O(m · n) space because I need the whole table.
+
+# the-star-stays
+= O(m · n) | O(n)
+? m is how long the pattern is, and n is how long the text is.
+> for symbol in p: | m times | One row for each sign of the pattern.
+> for j, letter in enumerate(s): | n times | One cell for each letter of the text.
+> new_row.append(row[j + 1] or new_row[j]) | 1 step | The star stands for nothing, or for one letter more.
+A star could stand for any number of letters, and trying them all gets huge with several stars. In the table, it just **stays where it is** and takes one more letter. That's one look to the left.
+@space
+Two rows with n + 1 places. The older ones aren't needed anymore.
+@hidden
+There's also a way with two pointers that remembers only the last star. It needs O(1) space, but it can still take m · n steps.
+@say
+Each cell only looks at its neighbors, so it's O(m · n) time. I keep just one row, so the space is O(n).
+
+# at-least-one-pair
+= O(m · n) | O(m · n)
+? m and n are how many numbers the two lists have.
+> for i, num1 in enumerate(nums1): | m times | One row for each number of the first list.
+> for j, num2 in enumerate(nums2): | n times | One cell for each number of the second one.
+> pair = num1 * num2 + max(0, best[i][j]) | 1 step | Begins with this pair, or goes on.
+Choosing any numbers from both lists would be exponential. But each cell only asks: **do these two belong together or not?** Everything before it is already solved.
+@space
+The whole table.
+@hidden
+Each row only needs the one above it. So two rows are enough, and then it's O(n).
+@say
+It's a table like LCS with a constant number of choices per cell: O(m · n) time and space. With two rows, the space is O(n).
+
+# count-the-columns-first
+= O(w · L + L · t) | O(w + t)
+? w is how many words there are, L is how long each one is, and t is how long the target is.
+> for column in zip(*words): | L times | One round for each column.
+> count = Counter(column) | w | Counts the letters of this column.
+> for j in reversed(range(len(target))): | t times | Does a letter of the target come from here?
+Asking each word on its own would be w · L · t, and with 1,000 words, that's a billion. But it only matters **how many** words have the letter in this column. So you count once, and after that, w doesn't matter anymore.
+@space
+One column at a time, and one number for each letter of the target.
+@say
+I count the letters per column first, and then it's a DP over columns and target. That's O(w · L + L · t) time instead of multiplying all three. The DP needs O(t) space.
+
+# ask-from-the-end
+= O(m · n) | O(m · n)
+? m is how many rows there are, and n is how many columns.
+> for row in reversed(range(rows)): | m times | From the bottom to the top.
+> for col in reversed(range(cols)): | n times | From the right to the left.
+> after = min(need[row + 1][col], | 1 step | The cheaper of two ways.
+The number of ways to the goal is exponential. And from the front, you'd have to remember **two things** for each room. From the back, one number is enough: how much do you need here?
+@space
+One number for each room, and a border around it.
+@hidden
+Each row only needs the one below it, so O(n) space is possible, too.
+@say
+From the goal backward, each cell needs one value from two neighbors. That's O(m · n) time and space, or O(n) space with one row.
+
+# two-walk-at-once
+= O(n³) | O(n²)
+? n is how many rows and columns there are.
+> for step in range(1, 2 * n - 1): | 2 · n − 2 times | One round for each step.
+> for (row1, row2), got in best.items(): | n² at most | Each pair of rows.
+> for next1, next2 in moves: | 4 times | Two ways for each of the two.
+Two places in the grid have four numbers, and that would be n⁴. But both have made the **same number of steps**. So if you know the row, you also know the column, and one dimension disappears.
+@space
+Only the pairs of the current step.
+@say
+Both walkers move at the same time, so the state is the step plus two rows. That's O(n³) time, and O(n²) space because I only keep one step.
+
+# the-best-and-the-runner-up
+= O(n²) | O(1)
+? n is how many rows and columns there are. So there are n² cells.
+> for row in grid: | n times | One round for each row.
+> for j, num in enumerate(row): | n times | One look at each cell.
+> total = num + (second if j == col else best) | 1 step | The best one from above, or the second best.
+Looking at the whole row above for each cell would be n³. But there are only two cases: normally, you take the **best one**. If that's in your own column, you take the second best one.
+@space
+Three numbers for each row.
+@say
+I only keep the best and the second best value of each row, plus the column. So it's O(n²) time for n² cells, and O(1) space.
+
+# lose-one-per-step
+= O(m · n) | O(n)
+? m is how many rows there are, and n is how many columns.
+> for row in points[1:]: | m − 1 times | One round for each row.
+> left[j] = max(left[j], left[j - 1] - 1) | n | The best one from the left side.
+> right[j] = max(right[j], right[j + 1] - 1) | n | The best one from the right side.
+Comparing each cell with the whole row above would be m · n². But the best one from the left just **walks along** and loses one point per step. So two short walks replace all the comparisons.
+@space
+A few rows with n numbers. The slice `points[1:]` only copies the m pointers to the rows.
+@say
+A sweep from the left and one from the right give the best predecessor for each cell. So it's O(m · n) time and O(n) space for the rows.
+
+# the-smallest-of-three
+= O(m · n) | O(1)
+? m is how many rows there are, and n is how many columns.
+> for i, row in enumerate(matrix): | m times | One round for each row.
+> for j, cell in enumerate(row): | n times | One look at each cell.
+> row[j] = 1 + min( | 3 looks | The smallest of the three neighbors.
+Checking every square on its own would be very slow: there are many sizes, and each one has many cells. Here, each cell only says **how large the largest square is** that ends there. And that's also how many squares end there.
+@space
+The numbers are written right into the grid.
+@hidden
+If you aren't allowed to change the grid, one extra row with n numbers is enough.
+@say
+Every cell stores the largest square that ends there, from three neighbors. That's O(m · n) time, and O(1) space because I reuse the matrix.
+
+# short-pieces-first
+= O(n²) | O(n²)
+? n is how many letters the text has.
+> for size in range(2, n + 1): | n − 1 times | The short pieces first.
+> for left in range(n - size + 1): | n at most | Each piece with this length.
+> if s[left] == s[right]: | 1 step | Only compares the two ends.
+Trying all the places for new letters is exponential. But there are only about **n² / 2 pieces**, and each one just needs the piece inside of it, which is already finished.
+@space
+One number for each piece.
+@hidden
+You can also compare the text with its reverse. That's the same time, but two rows are enough, so O(n) space.
+@say
+There are O(n²) substrings, and each one is solved in O(1) from shorter ones. So it's O(n²) time and space.
+
+# who-is-the-third
+= O(n³) | O(n²)
+? n is how many corners there are.
+> for left in reversed(range(n)): | n times | The left corner.
+> for right in range(left + 2, n): | n at most | The right corner.
+> for third in range(left + 1, right)) | n at most | Tries each third corner.
+The number of ways to cut the shape is exponential. But each side belongs to **exactly one triangle**. So you only ask for the third corner, and both remaining parts are already solved.
+@space
+One number for each pair of corners.
+@hidden
+To be exact, it's about n³ / 6 steps, because the left corner is always before the right one. With 50 corners, that's only about 20,000.
+@say
+There are O(n²) ranges, and for each one, I try every third corner. So it's O(n³) time and O(n²) space.
+
+# share-the-first-stroke
+= O(n³) | O(n²)
+? n is how many letters the text has.
+> s = [letter for letter, _ in groupby(s)] | n | Makes one letter out of “aaa”.
+> for right in range(left, n): | n² / 2 in total | One round for each piece.
+> for twin in range(left + 1, right + 1): | n at most | Which equal letter shares the stroke?
+Trying all the strokes is exponential. Here, you only ask **one question** for each piece: does the first letter share its stroke with a later one? All the smaller pieces are already finished.
+@space
+One number for each piece.
+@hidden
+The first line doesn't change the worst case. But for a text with many equal neighbors, n gets much smaller.
+@say
+For each substring, I try every later letter that equals the first one. So it's O(n²) substrings times O(n): O(n³) time and O(n²) space.
+
+# wait-for-your-friends
+= O(n⁴) at worst | O(n³)
+? n is how many boxes there are.
+> @cache | n³ at most | One result for each left, right and waiting.
+> while (left < right | n at most | Takes equal neighbors along at once.
+> for friend in range(left + 2, right + 1): | n at most | Which friend do you want to wait for?
+A piece alone isn't enough here: it also matters **how many friends are waiting** outside. That's a third number, so there are up to n³ situations, and n ways in each one.
+@space
+One result for each situation that really comes up.
+@hidden
+For 100 boxes, n⁴ would be 100 million. But most situations never come up, so it's much faster in practice.
+@say
+The state has three parts, the two ends and the number of waiting boxes. That's O(n³) states with O(n) choices: O(n⁴) time at worst and O(n³) space.
+
+# expect-the-worst
+= O(n³) | O(n²)
+? n is the largest number.
+> for low in reversed(range(1, n)): | n − 1 times | The smallest number that's still possible.
+> for high in range(low + 1, n + 1): | n at most | And the largest one.
+> for guess in range(low, high + 1)) | n at most | Tries each guess.
+Playing through all the games is exponential. But after some guesses, only **one range** is left, from low to high. There are about n² / 2 of them, and for each one, you try every guess.
+@space
+One number for each range.
+@hidden
+Why not simply always guess the middle? Because wrong guesses cost money, and large numbers are more expensive. So you have to try.
+@say
+For each range, I try every guess and assume the worst answer. That's O(n²) ranges times O(n) guesses: O(n³) time and O(n²) space.
+
+# make-a-price-list-first
+= O(n² · k) | O(n²)
+? n is how many houses there are, and k is how many mailboxes.
+> houses.sort() | n log n | From left to right, once.
+> cost[first][last] = (cost[first + 1][last - 1] | n² / 2 in total | The price for each group of houses.
+> for _ in range(k): | k times | One more mailbox per round.
+> for first in range(last + 1)) | n² / 2 per round | Where does the last group begin?
+Calculating the distances again for each group would cost one n more. The **price list** is made once, and each price comes from a shorter one with a single step. After that, you just look it up.
+@space
+The price list with one place for each group.
+@say
+I precompute the cost of every group of houses in O(n²). Then k rounds choose the last group: O(n² · k) time and O(n²) space.
+
+# enough-is-enough
+= O(j · n · p) | O(n · p)
+? j is how many jobs there are, n is how many people, and p is the profit that you need.
+> for members, gain in zip(group, profit): | j times | One round for each job.
+> for used in reversed(range(most_used + 1)): | n at most | How many people are busy already?
+> after = min(minProfit, earned + gain) | 1 step | More than enough counts as enough.
+Each job can be done or not, and that's 2ʲ ways. And the profits could get very large. But above the goal, **everything is the same**. So you cut it off there, and the table stays small.
+@space
+One table that's written over for each job.
+@hidden
+The loop over the people runs backward. That way, no job is used twice, and you don't need a second table.
+@say
+It's a knapsack with two limits, and the profit is capped at the goal. So it's O(j · n · p) time, and O(n · p) space with one table.
+
+# only-the-difference
+= O(n · s) | O(s)
+? n is how many rods there are, and s is how long all of them are together.
+> for rod in rods: | n times | One round for each rod.
+> for gap, height in list(best.items()): | s at most | Each difference that's possible so far.
+> best[closer] = max(best.get(closer, 0), higher) | 1 step | Keeps only the best height.
+Each rod goes left, right or nowhere, and that's 3ⁿ ways. But for the end, only the **difference** between the two poles matters, and there are at most s + 1 different ones.
+@space
+One entry for each difference, and a copy of them in each round.
+@say
+I store the best height for each difference between the two poles. That's n rods times at most s differences: O(n · s) time and O(s) space.
+
+# turn-the-question-around
+= O(k · a) | O(k)
+? k is how many eggs you have, and a is the answer, so the number of throws.
+> while floors[k] < n: | a times | One throw more per round.
+> for eggs in reversed(range(1, k + 1)): | k times | One step for each number of eggs.
+> floors[eggs] += floors[eggs - 1] + 1 | 1 step | Adds both halves: broken or not broken.
+The direct question is “how many throws for n floors?”. It needs k · n situations, and a search in each one. Turned around, it's “**how many floors with a throws?**”, and that's just an addition.
+@space
+One number for each number of eggs.
+@hidden
+The answer is small: with 2 eggs and 10,000 floors, it's 141 throws. With more eggs, it's even fewer.
+@say
+Instead of trying floors, I count how many floors I can cover with a given number of throws. So it's O(k · a) time and O(k) space, and a is small.
+
+# a-window-in-the-row-above
+= O(n · k) | O(k)
+? n is how many numbers there are, and k is how many pairs should be in the wrong order.
+> for size in range(2, n + 1): | n − 1 times | One more number per round.
+> for j in range(k + 1): | k + 1 times | One cell for each number of wrong pairs.
+> window += ways[j] | 1 step | One cell comes in, and one goes out.
+Each cell is a sum of up to n cells from the row above, and that would be n² · k. But the next cell has **almost the same sum**. So the window just moves on by one.
+@space
+Two rows with k + 1 numbers.
+@hidden
+Trying all the orders would be n!. Here, you only count them.
+@say
+Each cell is a window sum over the previous row, and I slide the window. So it's O(n · k) time and O(k) space.
+
+# only-the-rank-counts
+= O(n²) | O(n)
+? n is how many signs the text has.
+> for sign in s: | n times | One round for each sign.
+> ways = [0, *accumulate(ways)] | n at most | All the sums from the left in one walk.
+> ways = [*accumulate(ways[::-1])][::-1] + [0] | n at most | The same from the right.
+There are (n + 1)! orders. But for the next number, only the **rank of the last one** matters: how many of the ones that are left are smaller? So each row has at most n + 1 numbers.
+@space
+One row, and a few copies of it.
+@hidden
+Each cell is a sum of many cells from the last row. Without the running sums, it would be O(n³).
+@say
+The state is the relative rank of the last element, and prefix sums build each row in O(n). So it's O(n²) time and O(n) space.
+
+# which-ones-and-whos-last
+= O(n² · 2ⁿ + n² · L²) | O(n · 2ⁿ)
+? n is how many words there are, and L is how long they are at most.
+> saved = [[shared(first, second) for second in words] | n² · L² | How much does each pair share?
+> @cache | n · 2ⁿ times | One result for each set of words and each last word.
+> for before in range(n) if rest >> before & 1), | n at most | Who came right before it?
+Trying all the orders would be n!. For 12 words, that's 479 million. But it doesn't matter **in which order** the earlier words came, and only which ones they are and who's last. That's 12 · 2¹² = 49,152 situations.
+@space
+One result for each situation.
+@say
+It's like the traveling salesman: the state is the set of used words plus the last one. That's O(n² · 2ⁿ) time and O(n · 2ⁿ) space, plus the overlaps at the start.
+
+# a-column-is-one-state
+= O(n · s²) | O(s²)
+? n is how many columns there are, and s is how many ways there are to color one column.
+> if all(a != b for a, b in pairwise(column))] | 3ᵐ | Finds all the allowed columns with m cells.
+> if all(a != b for a, b in zip(column, other))] | s² pairs | Which columns can be next to each other?
+> for _ in range(n - 1): | n − 1 times | One more column per round.
+> for other in fits[column]) % MOD | s² at most | Adds up all the columns that fit.
+Cell by cell, there would be a huge number of pictures. But the next column only has to know **how the last one looks**. With m = 5 rows, there are just 3 · 2⁴ = 48 ways for a column.
+@space
+For each column, a list with the ones that fit.
+@hidden
+This only works because the columns are short, with at most 5 cells. So always choose the shorter side as the state.
+@say
+Each valid column is a state, and at most 48 of them exist. I check all pairs once, and then it's O(n · s²) time and O(s²) space.
